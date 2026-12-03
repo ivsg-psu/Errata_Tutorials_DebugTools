@@ -109,6 +109,11 @@ function fcn_DebugTools_installDependencies(...
 %   % * Copied edits from autoInstall subfunction (installDependencies)
 %   %   % back into this function - they were out of sync
 %   % * Updated flags to allow Linux/Unix usage
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_installDependencies
+%   % * BUG FIX: dependency_name(1:10) errored for a release name shorter
+%   %   % than 10 characters; now startsWith(dependency_name,'DebugTools')
 
 
 % TO-DO:
@@ -394,7 +399,7 @@ if ~exist(flag_varname,'var') || isempty(eval(flag_varname))
     %
     % In other words: DebugTools is a special case because folders not
     % added yet, and we use DebugTools for adding the other directories
-    if strcmp(dependency_name(1:10),'DebugTools')
+    if startsWith(dependency_name,'DebugTools')
         debugTools_function_folder = fullfile(root_directory_name, 'Utilities', dependency_name,'Functions');
 
         % Move into the folder, run the function, and move back

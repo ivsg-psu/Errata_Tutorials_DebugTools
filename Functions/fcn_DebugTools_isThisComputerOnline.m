@@ -44,7 +44,9 @@ function [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline(varargin
 %      wrong answer can be traced to its check: fields JavaIsReachable,
 %      WebreadSecure, WebreadUnsecure, Ping (each 1 online, 0 offline,
 %      -1 not run), PingCommand, PingOutput, and DecidedBy (the name of
-%      the check that found the internet, or 'none').
+%      the check that found the internet, or 'none'), and Seconds (how
+%      long each check took, with the same four field names; NaN if not
+%      run).
 %
 % DEPENDENCIES:
 %
@@ -93,6 +95,19 @@ function [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline(varargin
 %   % decided, to trace false "online" results (OneDrive on Windows,
 %   % VDCore W068).
 %   * Header: the default URL is google.com (it said github.com).
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_isThisComputerOnline
+%   * BUG B001 fixed: weboptions counts Timeout in seconds, but timeout
+%   % is in milliseconds, so 1000 ms became 1000 s and an offline check
+%   % hung (44 s per check seen). Now passes timeout/1000.
+%   * probeResults.Seconds: how long each check took, to find the check
+%   % that still hangs with Wi-Fi off (B002, Sean 15:04: 20.4 s)
+%   * BUG B002 fixed: the first check after the network dropped waited
+%   % ~20 s in the https check, whatever the timeout, because it reused
+%   % a connection left open by the check before. Web checks now ask for
+%   % a new connection each time ("Connection: close"); with Wi-Fi off
+%   % the first check took under 3 s (Sean, 15:23)
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -210,23 +225,39 @@ isOnline_ping = -1;
 pingCommand = '';
 pingOutput = '';
 decidedBy = 'none';
+% Seconds each check took (NaN = not run), to find a check that hangs
+% (B002: with Wi-Fi off, one whole check took 20 s)
+seconds_Java = NaN;
+seconds_webreadSecure = NaN;
+seconds_webreadUnsecure = NaN;
+seconds_ping = NaN;
 
 % Java isReachable: run and REPORTED, but it does not decide. It can say
 % "reachable" with no network: without administrator rights it tries a
 % TCP connection on port 7, and a refused connection counts as reachable
 % (OpenJDK bug JDK-5067312). VDCore W068.
+probeTimer = tic;
 try
 	addr = java.net.InetAddress.getByName(url);
 	isOnline_JavaIsReachable = double(addr.isReachable(timeout)); % timeout ms
 catch
 	isOnline_JavaIsReachable = 0;
 end
+seconds_Java = toc(probeTimer);
+
+% Settings for both web checks.
+% weboptions counts its Timeout in SECONDS; timeout is in
+% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
+% "Connection: close" asks for a new connection every time (B002): a
+% connection kept open from an earlier check, dead once the network
+% drops, made the first check after a drop wait ~20 s whatever the
+% timeout. Tested by Sean with Wi-Fi off, 2026-12-03 15:23.
+options = weboptions('Timeout', timeout/1000, 'HeaderFields', {'Connection','close'});
 
 % Check using webread secure: a real web page must come back
 if ~isOnline
+	probeTimer = tic;
 	try
-
-		options = weboptions('Timeout', timeout);
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'https://',url), options);
@@ -238,7 +269,8 @@ if ~isOnline
 		isOnline_webreadSecure = false;
 
 	end
-	
+	seconds_webreadSecure = toc(probeTimer);
+
 	isOnline = isOnline || isOnline_webreadSecure;
 	if isOnline
 		decidedBy = 'WebreadSecure';
@@ -249,9 +281,8 @@ end
 
 % Check again, using webread unsecure
 if ~isOnline
+	probeTimer = tic;
 	try
-
-		options = weboptions('Timeout', timeout);
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'http://',url), options);
@@ -263,6 +294,7 @@ if ~isOnline
 		isOnline_webreadUnsecure = false;
 
 	end
+	seconds_webreadUnsecure = toc(probeTimer);
 
 	isOnline = isOnline || isOnline_webreadUnsecure;
 	if isOnline
@@ -277,6 +309,7 @@ end
 % command, counted only for a real reply (VDCore W068: the old Windows-only
 % command called every offline Mac "online").
 if ~isOnline
+	probeTimer = tic;
 	try
 		[isOnline_ping, pingCommand, pingOutput] = ...
 			fcn_DebugTools_isOnlineByPing(Address='8.8.8.8', TimeoutMs=timeout, FigNum=-1);
@@ -284,6 +317,7 @@ if ~isOnline
 	catch
 		isOnline_ping = 0;
 	end
+	seconds_ping = toc(probeTimer);
 
 	isOnline = isOnline || (isOnline_ping==1);
 	if isOnline
@@ -302,7 +336,12 @@ probeResults = struct( ...
 	'Ping',            isOnline_ping, ...
 	'PingCommand',     pingCommand, ...
 	'PingOutput',      pingOutput, ...
-	'DecidedBy',       decidedBy);
+	'DecidedBy',       decidedBy, ...
+	'Seconds',         struct( ...
+		'JavaIsReachable', seconds_Java, ...
+		'WebreadSecure',   seconds_webreadSecure, ...
+		'WebreadUnsecure', seconds_webreadUnsecure, ...
+		'Ping',            seconds_ping));
 
 
 %% Plot the results (for debugging)?

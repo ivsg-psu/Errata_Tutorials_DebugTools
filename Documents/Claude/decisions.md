@@ -68,3 +68,56 @@ Affects: main.
 ## D011 · 2026-12-03 00:23 ET · Sean Brennan
 Sean makes the G3 branch himself in GitHub Desktop, then starts G3 (skills and README template from his other session). ← Q010: B
 Affects: the next session's branch.
+
+## D012 · 2026-12-03 00:59 ET · Sean Brennan
+G3 is the template v1.2 migration (skill repo-migration), with `Errata\MATLAB\Templates` as the pattern (00:41: "start the template v1.2 migration (skill repo-migration), README included, ... Plan first; I'll make the branch."). For the README, in Sean's words (00:59): "keep DebugTools' existing README.md layout and style as the starting point - hundreds of students read it on GitHub, and a format change would confuse them. Use the Templates README only as a checklist of required CONTENT (skill repo-migration, reference row 16: Directories, Dependencies, release notes, files named actually exist, install instructions matching the current installer). Do not adopt its layout. Record any required section that the old layout lacks as a style exception (KIT-D030)." ← Q013 (README part; the 00:50 link to DebugTools itself meant its README layout)
+Supersedes, for the README only: D002's "Do not update the README yet" and CLAUDE.md's "leave it alone until then".
+Why: students read the README on GitHub; a new layout would confuse them.
+Affects: README.md, Documents/Claude/style_exceptions.md (new), script_demo_DebugTools.m, Installer/ (new), CLAUDE.md (README line).
+
+## D013 · 2026-12-03 01:18 ET · Sean Brennan
+"Approve, Q014: A". The migration change list MC1–MC12 (01:02 message, amended 01:17: no `<details>` wrapper on the release notes, per KIT-D050) is approved. DebugTools' demo carries the IVSG BOOTSTRAP v1.2 block verbatim; the bootstrap installs the latest DebugTools release into Utilities/, and the repo's own folders, added after it, take precedence; a test keeps Installer/ and Functions/ copies of fcn_DebugTools_autoInstallRepos identical. ← Q014: A
+Why: MUST 6 met with no exception and no wait for a template change.
+Affects: script_demo_DebugTools.m, Installer/fcn_DebugTools_autoInstallRepos.m, Functions/script_test_fcn_DebugTools_autoInstallRepos.m, README.md, CLAUDE.md, Documents/Claude/style_exceptions.md.
+
+## D014 · 2026-12-03 01:20 ET · Sean Brennan
+"Q014 (B)". Supersedes D013's Q014 part (01:18, "Q014: A"); D013's approval of the rest of MC1–MC12 stands. DebugTools' demo does NOT carry the IVSG BOOTSTRAP block: it keeps a short setup of its own inside the template's layout (EDIT HERE settings, standard installer section), and the missing block is a recorded MUST 6 exception in Documents/Claude/style_exceptions.md. MC3 (bootstrap) and MC7 (Installer copy test) are dropped; MC4 is no longer needed (nothing installs into Utilities/). ← Q014: B
+Why: (not given; Claude did not ask). Option B as offered at 00:51: "recorded MUST 6 exception, own short path setup".
+Affects: script_demo_DebugTools.m, Documents/Claude/style_exceptions.md, README.md (install steps), CLAUDE.md.
+
+## D015 · 2026-12-03 01:55 ET · Sean Brennan
+No `Installer/` folder in DebugTools (MC6 and MC7 dropped): "Q015: (A) No. DebugTools is intended to be the source for all bootstrap an autoInstallRepos operations, not a recipient. It's the only exception. The VDCore library is an up-to-date example of usage." Recorded as a MUST 6 exception. ← Q015: A
+Also (01:53): the branch `claude/2026-12-03-DebugTools-template-v1.2` is made; "the one already in Debug is quite close" (on templates: no clear must-use one yet).
+Affects: Documents/Claude/style_exceptions.md, CLAUDE.md (Layout), README.md (Directories).
+
+## D016 · 2026-12-03 02:07 ET · Sean Brennan
+"Q016: A". Allow rules added to `.claude/settings.local.json` (git-ignored) for reading and writing only, nothing that runs code: Read under the IVSG root, `~/.claude/skills` and `_Kit`; Edit under `Project_DebugTools`. (WebFetch for github.com and raw.githubusercontent.com was already there.) Take effect in a new session. ← Q016: A
+Why: stop repeated prompts in this session (permission log, KIT-D048).
+Affects: .claude/settings.local.json.
+
+## D017 · 2026-12-03 ~02:08 ET · Sean Brennan
+"Q017 - no need to ask approval for minor doc fixes such as this". Claude fixes minor documentation errors (a broken comment marker, a typo, a wrong file name) without asking, and reports them in the message. ← Q017
+Done: README.md line 7 `>` → `-->`. Correction: Claude's 02:03 reading was wrong; line 8's `<!-- PROJECT LOGO -->` already closed the comment, so the title and image were never hidden. The fix only makes the comment well-formed.
+Affects: README.md, how Claude handles small doc fixes (L001).
+
+## D018 · 2026-12-03 02:11 ET · Sean Brennan
+Deny rules added to `.claude/settings.local.json`: no reading, under the IVSG root, of files named `PowerpointAccessCodesFor*` or anything in `StudentWork/`, `Submissions/` or `Rosters/` folders. Deny wins over the 02:09 Read allow for the IVSG root.
+Why: private files (access codes, student work, rosters) in other IVSG repos stay closed to Claude during scans.
+Affects: .claude/settings.local.json; the rescan (Goal 2).
+
+## D019 · 2026-12-03 02:16–02:17 ET · Sean Brennan
+The demo's "Package installs from GitHub URLs" section looks up the newest release with `fcn_DebugTools_findLatestGitHubRelease` instead of hard-coding one. Sean, 02:16: "It would be poor practice to hard-code something in here only to have it break again if there's an online change ... the point of the demo code is to demonstrate good practice." 02:17: "Yes, write it". Supersedes Claude's 02:13 proposal to hard-code `DebugTools_2026_09_25`.
+Affects: script_demo_DebugTools.m (W002); the test script (W004).
+
+## D020 · 2026-12-03 02:32–02:34 ET · Sean Brennan
+T001 passed (02:32): "The script_demo runs end-to-end now. It's still slow, and requires user entry, but no need to test it further now." "Q019: Yes": commit the migration. "Q020: Yes": read by Claude as the recommended A: W006 builds one list that drives both the fcn_DebugTools_menuManageSelections menu and a no-prompt run of chosen or all demos. ← Q019, Q020
+Affects: branch claude/2026-12-03-DebugTools-template-v1.2 (commit); W006.
+
+## D021 · 2026-12-03 02:40–02:41 ET · Sean Brennan
+Git mode changed from branch mode to owner commits. 02:40: "Please make it a project rule to provide copy/paste box each time a commit needs to occur. Sean handles Git operations (see rules). Were rules vague?" 02:41: "Q021: A". Claude posts every commit message in a code block; Sean does every git operation that changes something. Claude's commit 6cac2a0 and push of claude/2026-12-03-DebugTools-template-v1.2 (02:35–02:36, under the old branch-mode line) stand; Sean merges or closes that pull request. ← Q021: A
+Why: Sean handles git; the rules as written said otherwise (kit review points in the 02:40 message).
+Affects: CLAUDE.md (Git), .claude/settings.json (owner-commits deny rules, branch-mode allows removed), .claude/settings.local.json (git add/commit allows removed).
+
+## D022 · 2026-12-03 02:51–02:55 ET · Sean Brennan
+Tonight's release: the migration merge, W007 (the installer's internet detection), W004 and W003. 02:51: "create a release, quickly, solving the issue with the internet detection, and polish up, quickly, items that are obvious errors ... This repos release is holding up other repos right now." 02:55: "Q022: (A)". W005, W006, W001 and Goals 2–4 wait for later releases. ← Q022: A
+Affects: Functions/fcn_DebugTools_autoInstallRepos.m, Functions/script_test_fcn_DebugTools_installDependencies.m, script_demo_DebugTools.m; VDCore (W072) and the repos waiting on this release.

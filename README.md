@@ -4,7 +4,7 @@
 The following template is based on:
 Best-README-Template
 Search for this, and you will find!
->
+-->
 <!-- PROJECT LOGO -->
 <br />
 <p align="center">
@@ -90,10 +90,6 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
      </ul>
     </li>
     <li><a href="#usage">Usage</a></li>
-     <ul>
-     <li><a href="#examples">Examples</li>
-     <li><a href="#definition-of-endpoints">Definition of Endpoints</li>
-     </ul>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
@@ -126,7 +122,7 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Make sure to run MATLAB 2020b or higher. Why? The "digitspattern" command used in the DebugTools was released late 2020 and this is used heavily in the Debug routines. If debugging is shut off, then earlier MATLAB versions will likely work.
+1. Make sure to run MATLAB R2021a or higher; the code is tested on R2025b. Why? Some functions, such as fcn_DebugTools_isOnlineByPing, use Name=Value optional inputs, which need R2021a. As well, the "digitspattern" command used in the DebugTools was released late 2020 and this is used heavily in the Debug routines.
 
 2. Clone the repo
 
@@ -152,7 +148,7 @@ To get a local copy up and running follow these simple steps.
    script_test_fcn_DebugTools_extractNumberFromStringCell
    ```
 
-For more examples, please refer to the [Documentation](https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/tree/main/Documents)
+For more examples, please refer to the [Documentation](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools/tree/main/Documents)
 
 <a href="#debugtools">Back to top</a>
 
@@ -164,12 +160,14 @@ For more examples, please refer to the [Documentation](https://github.com/ivsg-p
 
 The following are the top level directories within the repository:
 <ul>
+ <li>/Classes folder: The class class_DebugFlags and its test script.</li>
  <li>/Data folder: Contains example data used for demonstrating the debugging tools.</li>
  <li>/Documents folder: Presentations of best practices for debugging - many of which were made by prior students.</li>
      <li>/Example Code Snippets folder: Example codes demonstrating some very powerful capabilities in MATLAB including how to set up a class, how to set environmental variables, how to perform unit testing, and how to run multiple test scripts with logging.</li>
  <li>/Functions folder: The majority of the code functionalities are implemented in this directory. All functions as well as test scripts are provided.</li>
      <li>/Images folder: Location of images used in this and or other README files.</li>
- <li>/Utilities folder: (empty) Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often folders containing other cloned repositories.</li>
+ <li>/LargeData folder: Data files too large for GitHub. Not part of the repo (it is in .gitignore).</li>
+ <li>/Utilities folder: Not part of the repo (it is in .gitignore). In other IVSG repos, dependencies are installed here. DebugTools has no dependencies, so it is not normally present; the demo of fcn_DebugTools_installDependencies creates it briefly and deletes it again.</li>
 </ul>
 
 <a href="#debugtools">Back to top</a>
@@ -434,7 +432,7 @@ Finally, the code sets a global flag to indicate that the folders are initialize
 %% Basic test case
 % NOTE: this installs under the current directory!
 % Define the name of subfolder to be created in "Utilities" subfolder
-dependency_name = 'DebugTools_v2023_01_18';
+dependency_name = 'DebugTools_2026_09_25';
 
 % Define sub-subfolders that are in the code package that also need to be
 % added to the MATLAB path after install. Leave empty ({}) to only add
@@ -444,66 +442,13 @@ dependency_subfolders = {'Functions','Data'};
 % Define a universal resource locator (URL) pointing to the zip file to
 % install. For example, here is the zip file location to the Debugtools
 % package on GitHub:
-dependency_url = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools/blob/main/Releases/DebugTools_v2023_01_25.zip?raw=true';
+dependency_url = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools/archive/refs/tags/DebugTools_2026_09_25.zip';
 
 % Call the function to do the install
 fcn_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url)
 ```
 
-Note, the first time code is run, the location of this function is not going to be known. So typically, the initialization codes must be hard-coded first. The first part of the demo code for the DebugTools library does this, adn the code below is from the Laps class library to demonstrate how it is done for codes that are using DebugTools as a utility, which is more typical.
-
-```Matlab
-%% Dependencies and Setup of the Code
-% The code requires several other libraries to work, namely the following
-%%
-% 
-% * DebugTools - the repo can be found at: https://github.com/ivsg-psu/Errata_Tutorials_DebugTools
-% * PathClassLibrary - the repo can be found at: https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary
-% 
-% Each should be installed in a folder called "Utilities" under the root
-% folder, namely ./Utilities/DebugTools/ , ./Utilities/PathClassLibrary/ .
-% If you wish to put these codes in different directories, the function
-% below can be easily modified with strings specifying the different
-% location.
-% 
-% For ease of transfer, zip files of the directories used - without the
-% .git repo information, to keep them small - are included in this repo.
-% 
-% The following code checks to see if the folders flag has been
-% initialized, and if not, it calls the DebugTools function that loads the
-% path variables. It then loads the PathClassLibrary functions as well.
-% Note that the PathClass Library also has sub-utilities that are included.
-if ~exist('flag_Laps_Folders_Initialized','var')
-    
-    % add necessary directories for function creation utility 
-    %(special case because folders not added yet)
-    debug_utility_folder = fullfile(pwd, 'Utilities', 'DebugTools');
-    debug_utility_function_folder = fullfile(pwd, 'Utilities', 'DebugTools','Functions');
-    debug_utility_folder_inclusion_script = fullfile(pwd, 'Utilities', 'DebugTools','Functions','fcn_DebugTools_addSubdirectoriesToPath.m');
-    if(exist(debug_utility_folder_inclusion_script,'file'))
-        current_location = pwd;
-        cd(debug_utility_function_folder);
-        fcn_DebugTools_addSubdirectoriesToPath(debug_utility_folder,{'Functions','Data'});
-        cd(current_location);
-    else % Throw an error?
-        error('The necessary utilities are not found. Please add them (see README.md) and run again.');
-    end
-    
-    % Now can add the Path Class Library automatically
-    utility_folder_PathClassLibrary = fullfile(pwd, 'Utilities', 'PathClassLibrary');
-    fcn_DebugTools_addSubdirectoriesToPath(utility_folder_PathClassLibrary,{'Functions','Utilities'});
-    
-    % utility_folder_GetUserInputPath = fullfile(pwd, 'Utilities', 'GetUserInputPath');
-    % fcn_DebugTools_addSubdirectoriesToPath(utility_folder_GetUserInputPath,{'Functions','Utilities'});
-
-    % Now can add all the other utilities automatically
-    folder_LapsClassLibrary = fullfile(pwd);
-    fcn_DebugTools_addSubdirectoriesToPath(folder_LapsClassLibrary,{'Functions'});
-
-    % set a flag so we do not have to do this again
-    flag_Laps_Folders_Initialized = 1;
-end
-```
+Note, the first time code is run, the location of this function is not going to be known. So the other IVSG repos do not call it directly: each repo's demo script ends with the IVSG BOOTSTRAP block, copied from the [Errata_MATLAB_Templates](https://github.com/ivsg-psu/Errata_MATLAB_Templates) repo, which installs DebugTools first and then the repo's other dependencies, using fcn_DebugTools_autoInstallRepos (see above). The VDCore repo is an up-to-date example of this usage.
 
 <!--img src=".\Images\fcn_Laps_plotLapsXY.png" alt="fcn_Laps_plotLapsXY picture" width="400" height="300"
 </li>
@@ -549,12 +494,12 @@ end
 
 ### Querying directory and subdirectory content
 
-fcn_DataClean_listDirectoryContents - Creates a list of specified root directories, including all subdirectories, of a given query. Allows specification whether to keep either files, directories, or both.
+fcn_DebugTools_listDirectoryContents - Creates a list of specified root directories, including all subdirectories, of a given query. Allows specification whether to keep either files, directories, or both.
 
 FORMAT:
 
 ```Matlab
-     directory_filelist = fcn_DataClean_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid))
+     directory_filelist = fcn_DebugTools_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid))
 ```
 
 Here is an example usage:
@@ -1633,6 +1578,457 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-11-17 release includes the following addition:
+
+* In fcn_DebugTools_isThisComputerOnline
+  * Added a multi-tier test to work across system OS installs including
+  * Webread with secure URL
+  * Webread with unsecure URL
+  * Ping to googles DNS
+* In script_test_fcn_DebugTools_isThisComputerOnline
+  * Added more test cases since the ping method works even with bad URLs
+* In fcn_DebugTools_autoInstallRepos
+  * Updated fcn_INTERNAL_isThisComputerOnline
+  * Same change as in external function
+
+The 2026-11-16 release includes the following addition:
+
+* In script_test_fcn_DebugTools_isThisComputerOnline
+  * Fixed bug where seed variable was used instead of isOnline
+* In fcn_DebugTools_isThisComputerOnline
+  * Changed default URL to Google's DNS to avoid issues with MacOS
+* In fcn_DebugTools_autoInstallRepos
+  * Changed default URL to Google's DNS to avoid issues with MacOS, within fcn_INTERNAL_isThisComputerOnline (same change as in external function)
+
+The 2026-11-16 release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Moved fcn_INTERNAL_addSubdirectoriesToPath internally to avoid issues with unrecognized function calls
+  * Fixed several other exposed DebugTool calls with INTERNAL copies
+
+The 2026-11-14c release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Moved fcn_INTERNAL_addSubdirectoriesToPath internally to avoid issues with unrecognized function calls
+  * Fixed several other exposed DebugTool calls with INTERNAL copies
+
+The 2026-11-14b release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Fixed bug where dependency_name was not updated correctly
+
+The 2026-11-14 release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Major restructuring and rewrite to avoid internet usage
+  * Automatically recovers previously installed packages if no internet
+  * Confirms current packages are up-to-date if there is internet
+  * If current package is up-to-date, does not install
+
+The 2026-11-03 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Fixed bug where answers were not initializing to defaults in menu
+  * Fixed issue where missing or blank answers were not counted as empty
+
+The 2026-10-19b release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Another bug fix to avoid situation where editor is included in path
+
+The 2026-10-19 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Fixed bug where calling path might be from Functions folder
+  * Do not want to shift into this subfolder
+* In script_test_fcn_DebugTools_copyStructureSelections
+  * First write of the script
+  * Used script_test_fcn_DebugTools_timeQueryNTPserver as starter
+* In fcn_DebugTools_copyStructureSelections
+  * First write of the script
+  * Used fcn_DebugTools_addStringToEnd as starter
+
+The 2026-10-13 release includes the following addition:
+
+* In fcn_DebugTools_gradeAnswers
+  * Cleaned up grading structure for clarity
+  * Added outputs for debugging
+
+The 2026-10-12 release includes the following addition:
+
+* In fcn_DebugTools_timeQueryNTPserver
+  * Added test to see if computer is connected to internet
+  * Avoids crashes if no connection
+* In script_test_fcn_DebugTools_timeQueryNTPserver
+  * Updated test case to check for internet off condition
+
+The 2026-10-09c release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Added answers and timelog as outputs
+
+The 2026-10-09b release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Added flag_initializeAnswers to check if starting correctly
+
+The 2026-10-09 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Improved the try-catch statements to increase verbosity
+
+The 2026-10-07 release includes the following addition:
+
+* In script_test_fcn_DebugTools_seedFromThisComputerAndUser
+  * Wrote the code originally
+  * Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
+* In fcn_DebugTools_seedFromThisComputerAndUser
+  * Wrote the code originally
+  * Used fcn_DebugTools_doStringsMatch as starter
+* In script_test_fcn_DebugTools_isThisComputerOnline
+  * Wrote the code originally
+  * Used script_test_fcn_DebugTools_isOnlineFromThisComputerAndUser as starter
+* In fcn_DebugTools_isThisComputerOnline
+  * Wrote the code originally
+  * Used fcn_DebugTools_isOnlineFromThisComputerAndUser as starter
+
+The 2026-10-02 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Added print of calling function to top
+
+The 2026-10-01 release includes the following addition:
+
+* In fcn_DebugTools_installDependencies
+  * Copied edits from autoInstall subfunction (installDependencies) back into this function - they were out of sync
+  * Updated flags to allow Linux/Unix usage
+* In fcn_DebugTools_autoInstallRepos
+  * Updated flags to allow Linux/Unix usage
+  * Updated default installer to current version
+* In script_test_fcn_DebugTools_installDependencies
+  * Updated URLs to match recent versions. Old versions no longer exist
+  * Updated global flag settings to more clearly enter/exit test cases
+* In script_test_fcn_DebugTools_autoInstallRepos
+  * Verified that the script still works with edits to function
+
+The 2026-09-25 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Fixed bug where command to eval being empty causes crashed code
+
+The 2026-09-24c release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Added ability to check which directory we are working out of, and switch to this
+
+The 2026-09-24b release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Minor bug fixes
+
+The 2026-09-24 release includes the following addition:
+
+* In script_test_fcn_DebugTools_currentSectionName
+  * First write of the function
+  * Used script_test_fcn_DebugTools_addStringToEnd as starter
+* In fcn_DebugTools_currentSectionName
+  * First write of the function
+  * Used fcn_DebugTools_addStringToEnd as starter
+* In fcn_DebugTools_menuManageSelections
+  * Added pre-menu options
+
+The 2026-09-04 release includes the following addition:
+
+* In script_test_fcn_DebugTools_gradeAnswers
+  * Added 'within range' grading option
+  * Added outputs to allow individual problem scores to be seen
+* In fcn_DebugTools_gradeAnswers
+  * Added 'within range' grading option
+  * Added outputs to allow individual problem scores to be seen
+
+The 2026-08-28 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Updated outputs, especially help, to allow selection grading via "help" option
+
+The 2026-08-25 release includes the following addition:
+
+* In script_test_fcn_DebugTools_hashStrings
+  * Wrote the code originally
+* In fcn_DebugTools_hashStrings
+  * Wrote the code originally
+* In script_test_fcn_DebugTools_md5ForStrings
+  * Wrote the code originally
+* In fcn_DebugTools_md5ForStrings
+  * Wrote the code originally
+* In script_test_fcn_DebugTools_gradeAnswers
+  * Wrote the code originally
+* In fcn_DebugTools_gradeAnswers
+  * Wrote the code originally
+
+The 2026-04-18 release includes the following addition:
+
+* In script_test_fcn_DebugTools_stackCellArrayIntoMatrix
+  * Wrote the code originally copying out of PennDOTSHP library
+* In fcn_DebugTools_stackCellArrayIntoMatrix
+  * Wrote the code originally copying out of PennDOTSHP library
+
+The 2026-04-11 release includes the following addition:
+
+* In script_test_fcn_DebugTools_printTimeStringFromSeconds
+  * wrote the code originally, using fcn_DebugTools_parseStringIntoCells as a starter
+* In fcn_DebugTools_printTimeStringFromSeconds
+  * wrote the code originally, using fcn_DebugTools_parseStringIntoCells as a starter
+
+The 2026-03-24 release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Updated version of DebugTools so it will auto-install correctly
+
+The 2026-02-02 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Fixed incorrect capitalization in fcn_DebugTools_wrapLongText
+
+The 2026-02-02 release includes the following addition:
+
+* In script_test_fcn_DebugTools_imagesAddLabelsInteractive
+  * Wrote the code originally, using breakDataIntoLaps as starter
+* In script_test_fcn_DebugTools_imagesConvertToJPG
+  * Wrote the code originally, using breakDataIntoLaps as starter
+* In fcn_DebugTools_imagesAddLabelsInteractive
+  * First write of the code. used Copilot as starter.
+* In fcn_DebugTools_imagesConvertToJPG
+  * First write of the code. used Copilot as starter.
+
+The 2026-02-01 release includes the following addition:
+
+* In script_test_fcn_DebugTools_timeQueryNTPserver
+  * Fixed wrong capitalization in function name
+* In fcn_DebugTools_timeQueryNTPserver
+  * Fixed wrong capitalization in function name
+* In script_test_fcn_DebugTools_wrapLongText
+  * Fixed wrong capitalization in function name
+* In fcn_DebugTools_wrapLongText
+  * Fixed wrong capitalization in function name
+* In script_test_all_functions and testRepoForRelease
+  * Removed fignum and clc explicit calls
+
+The 2026-01-27 release includes the following addition:
+
+* In fcn_DebugTools_menuManageSelections
+  * Updated the previous answers datafile naming to avoid prior assignments putting data into future assignments.
+
+The 2026-01-25 release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Fixed bug on line 343 where utilities_dir variable called but not defined. Now directoryPath variable used
+  * Added input checking
+
+The 2026-01-21 release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Modified a few lines to make Installer compatible for MAC
+  * Main difference: Macs require * as query instead of *.* because the finder keeps files that have only extensions but no name, like ".something". Similarly, all rmdir commands require 's' for sequential removes because MAC folders may contain subfolders
+* Created fcn_DebugTools_testRepoForRelease Automatically checks repos to determine if they are ready for release. This includes a number of tests including:
+  * Makes sure there is only one .m file in main folder
+  * Checks that "script_demo_(reponame).m" exists
+  * Checks that "README.md" exists
+  * Checks existence of key folders {'Functions', 'Data', 'Documents', 'Installer', 'Images'}
+  * Checks that main file contains required strings {'REVISION HISTORY', 'TO-DO','FLAG_CHECK_INPUTS','FLAG_DO_DEBUG'}
+  * Checks that function folder does not contain forbiddenStrings: 'cl'+'c') and 'clear'+' all'
+  * Warns if poorly named variables or comments used in funtions fig_num %-- type comments
+  * Makes sure all functions are matched to test scripts
+  * Checks that all functions contain required strings {'REVISION HISTORY', 'TO-DO','FLAG_CHECK_INPUTS','FLAG_DO_DEBUG'}
+  * Checks that all functions do not contain forbiddenStrings: 'cl'+'c') and 'clear'+' all'
+  * Loops through all the test scripts to make sure they run
+  * OPTIONAL: search/replaces for key strings in all functions
+
+The 2026-01-19 release includes the following addition:
+
+* In script_test_fcn_DebugTools_cprintf
+  * Made bold and underlined formats more clear in the examples
+* In fcn_DebugTools_menuManageSelections
+  * Now checks for empty entries prior to submitting
+  * Now allows cell array of eval commands instead of one string
+  * Now saves answers thus far into a holding "answers" data file
+  * Saves the timeLog now
+
+The 2026-01-19 release includes the following addition:
+
+* In main script, fixed missing figNum field that threw errors
+* First write of the code fcn_debugTools_timeQueryNTPserver
+  * given a server location, gets UTC time from NTP server
+  * allos specificaiton of the server name
+  * allos specificaiton of the port to use
+  * allos specificaiton of the timeout in seconds
+* In script_test_fcn_DebugTools_convertVariableToCellString
+  * Fixed bad calls to AutoExam
+* In script_test_fcn_DebugTools_wrapLongText
+  * Renamed to standard form
+  * From script_test_fcn_debugTools_wrapLongText
+  * Fixed fastMode tests that were not yet updated
+* In script_test_fcn_DebugTools_cprintf
+  * Fixed formatted print statements that were causing function to fail near end
+* In script_test_fcn_DebugTools_menuManageSelections
+  * Updated options so that the menu system works with recent edits
+* In fcn_DebugTools_printNumeredDirectoryList
+  * Updated cprintf formatting to be compatible with new version
+* Deleted Releases folder as it is not used any longer
+
+The 2026-01-18 release includes the following addition:
+
+* first write of the code fcn_debugTools_wrapLongText
+  * given an input character array, originalText, and an allowable wrapLength, saves the original text as wrapped characters
+  * insertsg the '\n' to break the text up at the first space before the wrapLength.
+  * If there is no space, the text has a '...\n' added instead of '\n'
+* In fcn_DebugTools_menuManageSelections
+  * Reset bad input counter if good input detected
+  * Allow multi-line questions if wrap-around needed for long text
+  * Fixed bug where only part of line is being highlighted bold
+
+The 2026-01-11 release includes the following addition:
+
+* In fcn_DebugTools_cprintf
+  * Updated to new version to retain color printing into MATLAB v2025b
+* In fcn_DebugTools_debugPrintTableToNCharacters
+  * Updated the N_chars input to be numChars for better readability
+  * Allow negative values for numChars to auto-calculate spacing needed
+  * Allow autoalign at decimal points for floats, e.g. '%10.2fa' format
+  * Allow cell array inputs to allow printing of strings alongside numeric
+  * Fixed bug where fcn_DebugTools_cprintf was missing sprintf within, causing it not to print when color specifiers given
+* Added fcn_DebugTools_menuManageSelections
+  * A powerful menu tool that allows user to define menu options that auto-execute code
+
+The 2026-01-09 release includes the following addition:
+
+* In script_test_all_functions
+  * Updated ignore flags to prevent processing of .p and .asv files
+* Added fcn_DebugTools_time2String
+  * Converts current time into a string format of YYYYMMDD_HHMMSS
+  * Useful for creating files based on current time
+
+The 2025-12-18 release includes the following addition:
+
+* Wrote script_test_fcn_DebugTools_filenameForTestCase and fcn_DebugTools_filenameForTestCase
+  * Auto-generates save file names that do not overlap with other files in given directory.
+* In fcn_DebugTools_checkInputsToFunctions
+  * Added char_string format checks
+  * Added squarematrix format checks
+  * Fixed bug in integer checking where not all elements were tested
+* In script_test_fcn_DebugTools_checkInputsToFunctions
+  * Added char_string format check cases
+* In fcn_DebugTools_fileTouch
+  * first write of the function used fcn_DebugTools_debugPrintStringToNCharacters as a starter
+
+The 2025-12-17 release includes the following addition:
+
+* In fcn_DebugTools_debugPrintTableToNCharacters
+  * Changed figNum input to FID, to allow prints to files
+  * Fixed issue where extra line feeds were being added above table
+  * Allow empty headers and table data, causing these prints to be skipped
+  * Allow multi-type formatting, specified by row memberships
+* In script_test_fcn_DebugTools_debugPrintStringToNCharacters
+  * Changed figNum input to FID, to allow prints to files
+  * Created many more test cases to demo new features
+
+The 2025-11-23 release includes the following addition:
+
+* In fcn_DebugTools_findLatestGitHubRelease
+  * Made error handling more verbose
+  * Added warnings with 'backtrace' option on
+* In fcn_DebugTools_replaceStringInDirectory
+  * Added flag option to specify skip or no-skip on lines for replacements
+* In script_test_all_functions
+  * Updated example call to fcn_DebugTools_replaceStringInDirectory to have correct directory and filename inputs
+  * added checks for required strings to functions
+
+The 2025-11-20 release includes the following addition:
+
+* Formatted revision lists to Markdown format
+* Formatted revision lists to Markdown format
+* In fcn_DebugTools_replaceStringInDirectory
+  * Added verification for changing input
+* In fcn_DebugTools_replaceStringInDirectory
+  * Checks for warning, forbidden, and required strings
+  * Added commented out section to allow rapid serch for strings and replacement.
+* Retested all scripts, updated confirmation checklist for this repo
+* Updated README.md
+
+The 2025-11-16 release includes the following addition:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Added even more output and formatting for error catching (for debugging)
+
+The 2025-11-14 release includes the following addition:
+
+* In fcn_DebugTools_replaceStringInDirectory
+  * Added a usage example
+* In fcn_DebugTools_autoInstallRepos
+  * Added more output and formatting for error catching (for debugging)
+  * Minor bug fix where the "which" command doesn't always work
+  * Fixed bug where dependencies that were previously installed not added to the path
+
+The 2025-11-13 release includes the following addition:
+
+* In script_test_all_functions
+  * Minor bug fix where filepath was not defined before first usage
+
+The 2025-11-13 release includes the following addition:
+
+* modified fcn_DebugTools_replaceStringInDirectory to allow separate file search parameters and replacement strings
+
+The 2025-11-13 release includes the following addition:
+
+* Added top-of-script command to make sure script starts in root dir
+  * Found that if calling main scripts repeatedly, sometimes this does not update correctly. This change should fix this.
+* Updated script_test_all_functions to perform nearly all repo tests.
+* Fixed global variables not being correctly used in many scripts
+
+The 2025-11-12 release includes the following addition:
+
+* Updated global flag checking and header docstrings in:
+  * fcn_DebugTools_findLatestGitHubRelease
+  * fcn_DebugTools_installDependencies
+* Fixed minor clc and related issues
+
+The 2025-11-11 release includes the following addition:
+
+* Added directory utilities
+* Added directory comparison and query tools, cleaned up README.md
+* Inside: checkInputsToFunctions
+* Added NorMorecolumn_of_numbers type and tests
+* Added structure comparison to see if bug with structure testing
+* commented out traversal and traversals type to deprecate Path library usage of these
+* Added numeric testing
+* Updated output options listing
+* Added positive and strictly positive variable checking to checkInputsToFunctions
+* In fcn_DebugTools_listDirectoryContents
+* Fixed bug where string hash being checked but queries may not be long enough to do hash check during a debug test
+* In fcn_DebugTools_breakArrayByNans
+* Added this function from the PlotRoad library
+* Added global variables for DEBUGTOOLS libary
+* Updated README.md
+* Fixed bug in this main script in fcn_DebugTools_queryNumberRange, where old output specification was used
+* Added function fcn_DebugTools_directoryStringQuery
+* Updated script_test_all_functions
+* In script_test_fcn_DebugTools_checkInputsToFunctions
+  * added 'column_of_mixed' example to demonstrate nan inputs on 2_column_of_numbers
+* In fcn_DebugTools_checkInputsToFunctions
+  * Updated header and input checking to current format
+  * Updated plotting flag name, for consistency
+    * from flag_do_plot
+    * to flag_do_plots
+  * changed input variable name for consistency
+    * from variable_type_string
+    * to variableTypeString
+* Added script_test_fcn_DebugTools_findLatestGitHubRelease
+  * checks for latest releases
+* In script_test_fcn_DebugTools_findLatestGitHubRelease
+  * Updated incorrect function calls, added fastmode testing
+* Added fcn_DebugTools_autoInstallRepos
+  * Automatically checks if repo installs are latest
+
 The 2023-01-25 release includes the following addition:
 
 * Updated README
