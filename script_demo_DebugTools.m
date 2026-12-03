@@ -561,6 +561,49 @@
 % - In fcn_DebugTools_autoInstallRepos
 %   % * Updated fcn_INTERNAL_isThisComputerOnline
 %   % * Same change as in external function
+%
+% (new release)
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
+% DebugTools: online check right on macOS; release check finds subfolders
+% 
+% New
+% - Functions/fcn_DebugTools_isOnlineByPing.m (+ its test script, 20
+%   sections): one ping with each system's own command. Windows
+%   "ping -n 1 -w <ms> 8.8.8.8", macOS "ping -c 1 -t <s> 8.8.8.8", Linux
+%   "ping -c 1 -W <s> 8.8.8.8". Online only for exit status 0, and on
+%   Windows only when the reply has "TTL=". FakeStatus/FakeOutput options
+%   let the tests judge each system's output on any computer.
+% Changed
+% - Functions/fcn_DebugTools_isThisComputerOnline.m: the ping probe uses
+%   fcn_DebugTools_isOnlineByPing. Fixes: every OFFLINE Mac was reported
+%   ONLINE (the Windows ping command ran on macOS, and only exit 1 or
+%   "Request timed out" counted as offline). Java isReachable is still run
+%   and printed but no longer decides (it can say reachable with no
+%   network, OpenJDK JDK-5067312). New 2nd output probeResults (each
+%   check, the ping command and output, DecidedBy); 1st output unchanged.
+%   Header: the default URL is google.com. (VDCore W068)
+% - Functions/script_test_fcn_DebugTools_isThisComputerOnline.m: TEST
+%   20003 and 20004 for probeResults (19 sections).
+% - Functions/fcn_DebugTools_testRepoForRelease.m: searches Functions and
+%   all its subfolders (was the top level only); skips reference copies of
+%   old code (DEPRECATED*/OLD*/ToAddFromOld folders, DEPRECATED_*, OLD_*,
+%   *_OLD.m files); forbidden- and warning-string checks read .m files only
+%   (binary .slx models gave false alarms). (VDCore W063)
+% Tests (2026-12-02, Windows, online, matlab -batch from this repo): both
+% online-check scripts pass top to bottom and each section alone (20 + 19).
+% Release check on DebugTools itself (fcn_DebugTools_testRepoForRelease
+% ('_DebugTools_'), batch, no keyboard), edited vs original function: both
+% run all 46 test scripts. Edited: 19 sections fail in 9 scripts; original
+% (same evening): 30 in 12 scripts, and every section failing with the
+% edited one also fails with the original. None of the 9 is a changed file.
+% Causes seen: input() with no keyboard (confirmTime..., gradeAnswers,
+% menuManageSelections, queryNumberRange), image data not on this computer,
+% sections that need earlier sections' variables; GitHub and NTP queries
+% failed in the original's run only. Offline cases on a Mac and on Windows
+% with OneDrive open still need a person (VDCore T009, T010). VDCore holds
+% temporary copies of the two online-check functions until this is released
+% (VDCore W072).
 
 % TO-DO:
 % 
