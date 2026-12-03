@@ -117,3 +117,7 @@ Affects: branch claude/2026-12-03-DebugTools-template-v1.2 (commit); W006.
 Git mode changed from branch mode to owner commits. 02:40: "Please make it a project rule to provide copy/paste box each time a commit needs to occur. Sean handles Git operations (see rules). Were rules vague?" 02:41: "Q021: A". Claude posts every commit message in a code block; Sean does every git operation that changes something. Claude's commit 6cac2a0 and push of claude/2026-12-03-DebugTools-template-v1.2 (02:35–02:36, under the old branch-mode line) stand; Sean merges or closes that pull request. ← Q021: A
 Why: Sean handles git; the rules as written said otherwise (kit review points in the 02:40 message).
 Affects: CLAUDE.md (Git), .claude/settings.json (owner-commits deny rules, branch-mode allows removed), .claude/settings.local.json (git add/commit allows removed).
+
+## D022 · 2026-12-03 02:51–02:55 ET · Sean Brennan
+Tonight's release: the migration merge, W007 (the installer's internet detection), W004 and W003. 02:51: "create a release, quickly, solving the issue with the internet detection, and polish up, quickly, items that are obvious errors ... This repos release is holding up other repos right now." 02:55: "Q022: (A)". W005, W006, W001 and Goals 2–4 wait for later releases. ← Q022: A
+Affects: Functions/fcn_DebugTools_autoInstallRepos.m, Functions/script_test_fcn_DebugTools_installDependencies.m, script_demo_DebugTools.m; VDCore (W072) and the repos waiting on this release.

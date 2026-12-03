@@ -149,6 +149,14 @@
 % - Fixed the call fcn_debugTools_timeQueryNTPserver (wrong case, so
 %   % MATLAB could not find it) and three comments naming functions
 %   % from other repos
+% - Renamed fig_num to figNum in the directoryStringQuery and
+%   % breakArrayByNans sections (IVSG naming; W003)
+% - fcn_DebugTools_autoInstallRepos: the internet check no longer
+%   % trusts Java's isReachable, which said "online" on networks that
+%   % block the web; a real ping decides when the web reads fail
+%   % (BUG FIX, VDCore W068; W007)
+% - script_test_fcn_DebugTools_installDependencies asks GitHub for the
+%   % newest release instead of naming DebugTools_2026_09_25 (W004)
 
 % TO-DO:
 %
@@ -634,7 +642,7 @@ assert(isequal(flags_wasMatched,[1 1 0]'));
 %
 % FORMAT:
 %
-%      fcn_DebugTools_directoryStringQuery(fileList, queryString,(fig_num));
+%      fcn_DebugTools_directoryStringQuery(fileList, queryString,(figNum));
 %
 % INPUTS:
 %
@@ -645,7 +653,7 @@ assert(isequal(flags_wasMatched,[1 1 0]'));
 %
 %      (OPTIONAL INPUTS)
 %
-%     fig_num: a figure number to plot results. If set to -1, skips any
+%     figNum: a figure number to plot results. If set to -1, skips any
 %     input checking or debugging, no figures will be generated, and sets
 %     up code to maximize speed. As well, if given, this forces the
 %     variable types to be displayed as output and as well makes the input
@@ -659,10 +667,10 @@ assert(isequal(flags_wasMatched,[1 1 0]'));
 
 % Basic test case looking for ''ghglglgh (only in this file)'''
 
-fig_num = 10001; 
+figNum = 10001; 
 titleString = sprintf('DEMO case: Basic test case looking for ''ghglglgh (only in this file)''');
-fprintf(1,'Figure %.0f: %s\n',fig_num, titleString);
-figure(fig_num); close(fig_num);
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
 
 % Get a list of all files in the directory
 fileList = dir(fullfile(pwd,'Functions', '*.*')); % Adjust file extension as needed
@@ -672,7 +680,7 @@ fileList = fileList(~[fileList.isdir]);
 
 queryString = 'ghglglgh (only in this file)';
 
-flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileList, queryString, (fig_num));
+flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileList, queryString, (figNum));
 
 % Check variable types
 assert(islogical(flagsStringWasFoundInFiles))
@@ -838,7 +846,7 @@ end
 %
 % FORMAT:
 %
-%       indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, (fig_num))
+%       indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, (figNum))
 %
 % INPUTS:
 %
@@ -846,7 +854,7 @@ end
 %
 %      (OPTIONAL INPUTS)
 %
-%      fig_num: a figure number to plot results. If set to -1, skips any
+%      figNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
 %      up code to maximize speed.
 %
@@ -856,7 +864,7 @@ end
 %       section of the matrix that is separated by NaN values
 
 test_data = [2; 3; 4; nan; 6; 7];
-indicies_cell_array = fcn_DebugTools_breakArrayByNans(test_data, (fig_num));
+indicies_cell_array = fcn_DebugTools_breakArrayByNans(test_data, (figNum));
 
 % Check variable types
 assert(iscell(indicies_cell_array))
