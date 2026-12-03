@@ -383,6 +383,15 @@ assert(probeResults.WebreadSecure==0);
 assert(probeResults.WebreadUnsecure==0);
 assert(elapsedSeconds < 15);
 
+% Each check's time is reported (B002), and the parts add up to about
+% the whole
+assert(isstruct(probeResults.Seconds));
+partSeconds = [probeResults.Seconds.JavaIsReachable, probeResults.Seconds.WebreadSecure, ...
+	probeResults.Seconds.WebreadUnsecure, probeResults.Seconds.Ping];
+fprintf(1,'\tJava %.1f s, https %.1f s, http %.1f s, ping %.1f s\n', partSeconds);
+assert(all(~isnan(partSeconds)));
+assert(sum(partSeconds) <= elapsedSeconds + 0.5);
+
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));

@@ -213,6 +213,9 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * BUG FIX (B001): the internal online check gave weboptions its
 %   %   % timeout in milliseconds, read as seconds, so an offline check
 %   %   % hung; now timeout/1000 (same fix as isThisComputerOnline)
+%   % * BUG FIX (B002): its web checks ask for a new connection each
+%   %   % time ("Connection: close"); a reused connection made the first
+%   %   % check after the network dropped wait ~20 s
 
 % TO-DO:
 % - Would like to have the following functionality:
@@ -1638,7 +1641,9 @@ if ~isOnline
 
 		% weboptions counts its Timeout in SECONDS; timeout is in
 		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
-		options = weboptions('Timeout', timeout/1000);
+		% "Connection: close": a new connection every time (B002: a reused
+		% connection, dead after the network dropped, waited ~20 s)
+		options = weboptions('Timeout', timeout/1000, 'HeaderFields', {'Connection','close'});
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'https://',url), options);
@@ -1665,7 +1670,9 @@ if ~isOnline
 
 		% weboptions counts its Timeout in SECONDS; timeout is in
 		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
-		options = weboptions('Timeout', timeout/1000);
+		% "Connection: close": a new connection every time (B002: a reused
+		% connection, dead after the network dropped, waited ~20 s)
+		options = weboptions('Timeout', timeout/1000, 'HeaderFields', {'Connection','close'});
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'http://',url), options);

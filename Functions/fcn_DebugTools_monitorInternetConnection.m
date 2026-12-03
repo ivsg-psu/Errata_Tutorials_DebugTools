@@ -83,6 +83,11 @@ function results = fcn_DebugTools_monitorInternetConnection(options)
 %   %   a STOP button, a click anywhere in the window also stops, the
 %   %   window opens in the middle of the screen, and a line is printed
 %   %   at once when a stop is asked for
+%   % * A slow check's line also says how long each part took (B002),
+%   %   and a call with no output no longer prints "ans ="
+%   % * A temporary DebugFlag option tried two fixes for B002 with Sean
+%   %   (15:18-15:24); 'freshConnection' won and is now built into
+%   %   fcn_DebugTools_isThisComputerOnline, so the option was removed
 
 % TO-DO:
 %
@@ -223,7 +228,8 @@ while checkNumber < options.MaxChecks && ~fcn_INTERNAL_stopWanted(stopWindow)
 	% A slow check is a clue in itself (a web check waiting for its
 	% timeout), so say how long it took
 	if checkSeconds > 3
-		lineText = cat(2, lineText, sprintf(' (took %.1f s)', checkSeconds));
+		lineText = cat(2, lineText, sprintf(' (took %.1f s%s)', checkSeconds, ...
+			fcn_INTERNAL_secondsText(probeResults)));
 	end
 	if ~isempty(previousIsOnline) && previousIsOnline~=isOnline
 		lineText = cat(2, lineText, '  <-- CHANGED');
@@ -260,6 +266,12 @@ end
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+% Called with no output variable: return nothing, so MATLAB does not
+% print the whole results array as "ans" after the lines
+if nargout == 0
+	clear results
 end
 
 end % Ends main function
@@ -344,6 +356,33 @@ else
 	textOut = sprintf('%d', double(value));
 end
 end % Ends fcn_INTERNAL_probeText
+
+%% fcn_INTERNAL_secondsText
+function textOut = fcn_INTERNAL_secondsText(probeResults)
+% How long each check took, as text (': Java 10.0, https 10.1, http -,
+% ping 0.2'), from probeResults.Seconds; '' if that is missing
+textOut = '';
+secondsStruct = fcn_INTERNAL_field(probeResults, 'Seconds', []);
+if ~isstruct(secondsStruct)
+	return
+end
+fieldNames = {'JavaIsReachable','WebreadSecure','WebreadUnsecure','Ping'};
+shortNames = {'Java','https','http','ping'};
+for ith_field = 1:length(fieldNames)
+	value = fcn_INTERNAL_field(secondsStruct, fieldNames{ith_field}, NaN);
+	if isnan(value)
+		valueText = '-';
+	else
+		valueText = sprintf('%.1f', value);
+	end
+	if ith_field == 1
+		textOut = cat(2, textOut, ': ');
+	else
+		textOut = cat(2, textOut, ', ');
+	end
+	textOut = cat(2, textOut, shortNames{ith_field}, ' ', valueText);
+end
+end % Ends fcn_INTERNAL_secondsText
 
 %% fcn_INTERNAL_word
 function word = fcn_INTERNAL_word(isOnline)
