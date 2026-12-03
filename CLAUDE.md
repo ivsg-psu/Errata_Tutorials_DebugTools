@@ -54,7 +54,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - Every `fcn_DebugTools_*` has a `script_test_fcn_DebugTools_*` beside it in `Functions/`.
 
 ## Related repos
-- **All IVSG MATLAB repos that use DebugTools:** listed in the usage file, by their path under the IVSG root folder (where that folder is on this computer, and that Claude may only read it: CLAUDE.local.md). Renaming a function or changing its inputs or outputs breaks them: list their callers first. Change requests come here.
+- **All IVSG MATLAB repos that use DebugTools:** listed in the usage file, by their path under the IVSG root folder (where that folder is on this computer, and that Claude may only read it: CLAUDE.local.md). Renaming a function or changing its inputs or outputs breaks them: list their callers first. Change requests come here, as files in `Documents/Claude/requests/` (KIT-D049): at session start, each without a `Taken:` line becomes a W-item of this repo.
 - **Errata/MATLAB/Templates:** the template that new repos start from (IVSG BOOTSTRAP v1.2, `Installer/` folder). DebugTools does not follow it yet.
 - **VDCore:** holds temporary copies of `fcn_DebugTools_isThisComputerOnline` and `fcn_DebugTools_isOnlineByPing` until this repo's next release (VDCore W072).
 
