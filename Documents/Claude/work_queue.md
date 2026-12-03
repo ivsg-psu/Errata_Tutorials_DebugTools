@@ -1,5 +1,5 @@
 # Work queue: DebugTools   (updated 2026-12-03 02:09)
-Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L002 · R001
+Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L003 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -42,6 +42,7 @@ Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L002 · R001
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L001 (Sean Brennan, 2026-12-03 ~02:08) "Q017 - no need to ask approval for minor doc fixes such as this" → proposed layer: global (Questions from Claude: minor doc fixes are done and reported, not asked) (D017)
+- L002 (Sean Brennan, 2026-12-03 02:37) "For commits, please poste the commit messages in a cut/paste box in the chat. Saves a LOT of time." → proposed layer: skill git-workflow §1 (every commit message, ready or committed, also posted in the chat in a code block). Made a project rule in CLAUDE.md (Git) at Sean's request, 02:40. Also from 02:40: "Sean handles Git operations (see rules). Were rules vague?" → kit review: the mode names and who commits (Q021, 02:40 message).
 
 ## Done (last two weeks)
 - 2026-12-02 Project set up from Claude_BrennanStarterKit (core, matlab) (D001).
