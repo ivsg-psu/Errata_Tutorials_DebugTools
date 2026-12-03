@@ -11,7 +11,9 @@
 - (none so far: no private files in the repo, 2026-12-02. `fcn_DebugTools_gradeAnswers` grades answers but holds no student data itself; any answer or roster file it is pointed at in this repo must be added here.)
 
 ## Git
-- **Git mode: branch mode**   <!-- Details: skill git-workflow. -->
+- **Git mode: owner commits**   <!-- Details: skill git-workflow. Changed from branch mode 2026-12-03 02:41 (Q021: A, D021). -->
+  In plain words: **Sean Brennan does every git operation that changes something** (branch, stage, commit, push, merge, tag), in GitHub Desktop. Claude never commits, pushes, stages or makes branches here; it prepares the commit message and reads git state (status, log, diff). Sean, 2026-12-03 02:40: "Sean handles Git operations". Enforced by deny rules in `.claude/settings.json`.
+- **Commit messages in the chat** (Sean Brennan, 2026-12-03 02:40: "make it a project rule to provide copy/paste box each time a commit needs to occur"): every time a commit is due, Claude posts the full commit message in the chat in one code block, ready to paste into GitHub Desktop (summary line first, then the description). The message file in `Project_DebugTools\commits\DebugTools\` stays as the backup (L002); once its commit is pushed, Claude moves it to `commits\DebugTools\pushed\` (a move, never a deletion; Sean Brennan, 2026-12-03 02:47, L003).
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). This repo has no large data.
 - `Utilities/` is git-ignored: packages installed by the installers, never edited here.
 - Release tags: the recent ones are named `DebugTools_YYYY_MM_DD`, with a letter suffix for a second release on the same day. Older tags use `DebugTools_vYYYY_MM_DD` or `vYYYY.MM.DD` (usage file, section 6). Which style is the rule has not been decided yet. Only the repo owner tags.

@@ -1,5 +1,5 @@
 # Work queue: DebugTools   (updated 2026-12-03 02:09)
-Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L003 · R001
+Next IDs: Q022 · S001 · W007 · D022 · T002 · B001 · L004 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -24,7 +24,6 @@ Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L003 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- Q011 (asked 2026-12-03 00:03, unnumbered then): may Claude move the pushed commit's message file to the Recycle Bin? File: `%USERPROFILE%\Desktop\Claude\Project_DebugTools\commits\DebugTools\commit_message_DebugTools_2026_12_03_0002_PASTE_THIS.txt` (commit 4241424, merged in PR #5). A: yes (the git rules' normal step after a push) · B: keep it.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -43,6 +42,8 @@ Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L003 · R001
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L001 (Sean Brennan, 2026-12-03 ~02:08) "Q017 - no need to ask approval for minor doc fixes such as this" → proposed layer: global (Questions from Claude: minor doc fixes are done and reported, not asked) (D017)
 - L002 (Sean Brennan, 2026-12-03 02:37) "For commits, please poste the commit messages in a cut/paste box in the chat. Saves a LOT of time." → proposed layer: skill git-workflow §1 (every commit message, ready or committed, also posted in the chat in a code block). Made a project rule in CLAUDE.md (Git) at Sean's request, 02:40. Also from 02:40: "Sean handles Git operations (see rules). Were rules vague?" → kit review: the mode names and who commits (Q021, 02:40 message).
+- L003 (Sean Brennan, 2026-12-03 02:47) "we'll be doing so many of these, that a suggestion is just to have a separate folder for completed pushes, and just move them there. It is not a good idea to blanket authorize deletions of any sort, so moves save verification steps and delay." → proposed layer: skill git-workflow §1 (after a push, the message file moves to `commits\<Repo>\pushed\`, not the Recycle Bin). Applied here from 02:47.
+- (kit review note, 02:43) Claude Code always prompts for changes to `.claude\settings*.json`, in every mode; batch permission changes into one edit. Sean, 02:45: "it's what we want."
 
 ## Done (last two weeks)
 - 2026-12-02 Project set up from Claude_BrennanStarterKit (core, matlab) (D001).
@@ -61,6 +62,8 @@ Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L003 · R001
 - 2026-12-03 Q015: A (01:55, D015): no Installer/ in DebugTools; the source, not a recipient.
 - 2026-12-03 Q016: A (02:07, D016): four read/write allow rules added to `.claude/settings.local.json`; active from the next session.
 - 2026-12-03 Q017 (~02:08, D017): README line 7 fixed to `-->` without asking (minor doc fix, L001). The title was never hidden; Claude's 02:03 reading was wrong.
+- 2026-12-03 Q011: yes (02:47), as a move, not a deletion (L003): `commit_message_DebugTools_2026_12_03_0234_PASTE_THIS.txt` (commit 6cac2a0) moved to `commits\DebugTools\pushed\`. The 0002 file it first asked about was already gone.
+- 2026-12-03 Q021: A (02:41, D021): git mode is now owner commits; Sean does every git operation that changes something.
 - 2026-12-03 T001c PASSED (02:32, Sean): "The script_demo runs end-to-end now. It's still slow, and requires user entry, but no need to test it further now." Closes T001. Q019: Yes, Q020: Yes (A, both in one) at 02:34 (D020).
 - 2026-12-03 Q018 (02:27): rate limit made W005 [P1], on its own branch after the migration.
 - 2026-12-03 W002 (02:17, D019): the demo's install section asks GitHub for the newest release instead of the dead `Releases/` zip link; Code Analyzer clean; to be confirmed by T001b.

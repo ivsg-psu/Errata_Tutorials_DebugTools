@@ -112,3 +112,8 @@ Affects: script_demo_DebugTools.m (W002); the test script (W004).
 ## D020 · 2026-12-03 02:32–02:34 ET · Sean Brennan
 T001 passed (02:32): "The script_demo runs end-to-end now. It's still slow, and requires user entry, but no need to test it further now." "Q019: Yes": commit the migration. "Q020: Yes": read by Claude as the recommended A: W006 builds one list that drives both the fcn_DebugTools_menuManageSelections menu and a no-prompt run of chosen or all demos. ← Q019, Q020
 Affects: branch claude/2026-12-03-DebugTools-template-v1.2 (commit); W006.
+
+## D021 · 2026-12-03 02:40–02:41 ET · Sean Brennan
+Git mode changed from branch mode to owner commits. 02:40: "Please make it a project rule to provide copy/paste box each time a commit needs to occur. Sean handles Git operations (see rules). Were rules vague?" 02:41: "Q021: A". Claude posts every commit message in a code block; Sean does every git operation that changes something. Claude's commit 6cac2a0 and push of claude/2026-12-03-DebugTools-template-v1.2 (02:35–02:36, under the old branch-mode line) stand; Sean merges or closes that pull request. ← Q021: A
+Why: Sean handles git; the rules as written said otherwise (kit review points in the 02:40 message).
+Affects: CLAUDE.md (Git), .claude/settings.json (owner-commits deny rules, branch-mode allows removed), .claude/settings.local.json (git add/commit allows removed).
