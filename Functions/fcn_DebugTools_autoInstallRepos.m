@@ -183,6 +183,36 @@ function fcn_DebugTools_autoInstallRepos(...
 %   %   % ping uses each system's own command (new
 %   %   % fcn_INTERNAL_isOnlineByPing), and Java isReachable no longer
 %   %   % decides (VDCore W068)
+%
+% 2026_12_03b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * BUG FIX: the newest installed DebugTools was picked by
+%   %   % alphabetical order, so an old DebugTools_v2023_... folder beat
+%   %   % DebugTools_2026_...; now picked by the date in the name (new
+%   %   % fcn_INTERNAL_findNewestReleaseFolder)
+%   % * BUG FIX: GitHub was asked for DebugTools' newest release twice per
+%   %   % run, using two of its 60 hourly requests; now once
+%   % * BUG FIX: removing old releases searched "<shortName>*", which
+%   %   % could match (and delete) another library starting with the same
+%   %   % letters, and "Utilities\*" (every library) for a release name
+%   %   % with no underscore; now "<shortName>_*", folders only, and
+%   %   % nothing when there is no short name
+%   % * BUG FIX: the search for a prior DebugTools install used
+%   %   % 'DebugTools*.', which likely matches nothing on Mac and Linux
+%   % * BUG FIX: run inside the DebugTools repo, it made an Installer
+%   %   % folder there, though its comment said it would not (W008)
+%   % * dependency_name(1:10) replaced by startsWith, which also works for
+%   %   % names shorter than 10 characters
+%   % * NEW: hand-off. thisInstallerRelease names the release this code
+%   %   % belongs to (EDIT HERE before each release). If a NEWER
+%   %   % DebugTools is installed during the run, this installer hands
+%   %   % the rest of the job to that newer installer at once, so its
+%   %   % fixes work on the first run, not the next one. Guarded against
+%   %   % loops (global FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING, only
+%   %   % to a strictly newer release, never inside DebugTools)
+%   % * BUG FIX (B001): the internal online check gave weboptions its
+%   %   % timeout in milliseconds, read as seconds, so an offline check
+%   %   % hung; now timeout/1000 (same fix as isThisComputerOnline)
 
 % TO-DO:
 % - Would like to have the following functionality:
@@ -348,6 +378,18 @@ end
 % useful that MATLAB made their own!
 root_directory_name = pwd;
 
+% Is this function running inside the DebugTools repo itself? There, the
+% file in Functions is the source of this installer, and no Installer
+% folder copy should be made (see the copy step near the end)
+flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions','fcn_DebugTools_autoInstallRepos.m'),'file');
+
+% EDIT HERE, before every DebugTools release: the release this installer
+% code belongs to (the GitHub tag the release will get). It lets an old
+% copy of this installer (for example, a repo's Installer folder) see that
+% a NEWER DebugTools has been installed, and hand the rest of the work to
+% that newer installer in the same run (see "Hand off" below).
+thisInstallerRelease = 'DebugTools_2026_12_03';
+
 %% Check to see if DebugTools is available
 % This section checks to see if DebugTools is installed and, if there's
 % internet, whether the installation is the latest version. There's 4
@@ -394,9 +436,9 @@ if ~flag_isOnline
 		warning(saved);
 		flag_debugInstallNeeded = false;
 
-		searchString = fullfile(pwd,'Utilities',cat(2,'DebugTools','*'));
-		tempPath = dir(searchString);
-		latestDebugReleaseName = tempPath(end).name;
+		% Pick the newest installed release by the date in its name (not
+		% by alphabetical order, which can pick an old release)
+		latestDebugReleaseName = fcn_INTERNAL_findNewestReleaseFolder(fullfile(pwd,'Utilities'),'DebugTools');
 	end
 else
 	% We we are online, so check latest release... Pull out owner and repoName of DebugTools
@@ -479,6 +521,60 @@ else
 	fprintf(1,'\tUsing previously installed library: %s\n',latestDebugReleaseName);
 end
 
+%% Hand off to a newer installer, if one is now installed
+% If the DebugTools release now in Utilities is NEWER than this installer
+% code (thisInstallerRelease), the newer installer finishes the job, in
+% this same run, so its fixes are used at once instead of on the next run.
+% Guards against handing off in a loop:
+%  * only to a strictly newer release;
+%  * never while a hand-off is already running (the global flag below;
+%    the newer installer sees it and does the work itself);
+%  * never inside the DebugTools repo, where this file is the code being
+%    worked on;
+%  * only if the function found really is the installed copy.
+% A global on purpose: it must reach the OTHER copy of this installer,
+% and old releases cannot take a new input for it
+global FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING %#ok<GVMIS>
+if ~flag_runningInsideDebugTools ...
+		&& isempty(FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING) ...
+		&& fcn_INTERNAL_isReleaseNewer(latestDebugReleaseName, thisInstallerRelease)
+
+	newerInstallerFolder = fullfile(root_directory_name,'Utilities',latestDebugReleaseName,'Functions');
+	newerInstallerFile   = fullfile(newerInstallerFolder,'fcn_DebugTools_autoInstallRepos.m');
+	if 2==exist(newerInstallerFile,'file')
+		% Make a function handle to the installed copy: inside its folder,
+		% that copy is the one MATLAB finds
+		cd(newerInstallerFolder);
+		handleNewerInstaller = @fcn_DebugTools_autoInstallRepos;
+		cd(root_directory_name);
+		handleInfo = functions(handleNewerInstaller);
+
+		if strcmpi(handleInfo.file, newerInstallerFile)
+			% This installer just installed the newer DebugTools, so it
+			% refreshes the repo's Installer copy now: the newer installer
+			% will find DebugTools already installed and would skip it
+			if flag_debugToolsWasInstalled
+				fcn_INTERNAL_copyInstallerIntoRepo(root_directory_name, ...
+					fullfile(root_directory_name,'Utilities',latestDebugReleaseName));
+			end
+			fprintf(1,'\tHanding off to the newer installer in %s (this installer is from %s)\n', ...
+				latestDebugReleaseName, thisInstallerRelease);
+			FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING = 1;
+			% Clear the flag again however the newer installer ends
+			% (even with an error)
+			handOffCleanup = onCleanup(@fcn_INTERNAL_clearHandOffFlag);
+			handleNewerInstaller(dependencyURLs, dependencySubfolders, varargin{:});
+			clear handOffCleanup
+			return
+		else
+			warning('backtrace','off');
+			warning('Did not hand off to the newer installer %s: MATLAB found %s instead. Continuing with this installer.', ...
+				newerInstallerFile, handleInfo.file);
+			warning('backtrace','on');
+		end
+	end
+end
+
 %% Other folders
 % Loop over installs of non-debug folders
 for ith_repo = 1:length(orderedListOfRequestedInstalls)
@@ -489,9 +585,15 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 	[owner, repoName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(thisURL);
 
 	% Check latest release
-	latestReleaseStruct = fcn_INTERNAL_findLatestGitHubRelease(owner, repoName, (-1));
-
-	dependency_name      = latestReleaseStruct.tag_name;
+	if ith_repo==1 && ~isempty(latestDebugReleaseName)
+		% DebugTools is always first on this list, and its release was
+		% already found above. Asking GitHub again would use up another of
+		% its limited hourly requests (60 per hour per network address)
+		dependency_name = latestDebugReleaseName;
+	else
+		latestReleaseStruct = fcn_INTERNAL_findLatestGitHubRelease(owner, repoName, (-1));
+		dependency_name     = latestReleaseStruct.tag_name;
+	end
 	dependency_subfolders = orderedListOfSubfolders{ith_repo,1};
 	dependency_url        = cat(2,'https://github.com/',...
 		owner,'/',...
@@ -499,9 +601,19 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 		dependency_name,'.zip');
 
 	% Check if prior releases exist in Utilities
+	% Only folders named <shortName>_..., so that, for example, a search
+	% for "Path" releases cannot match (and delete) "PathClass_..."
+	% folders. A release name with no underscore gives no short name, and
+	% then nothing is removed (before, the search became "Utilities\*",
+	% which would have removed every other installed library)
 	shortDependencyName = extractBefore(dependency_name,'_');
-	searchString = fullfile(pwd,'Utilities',cat(2,shortDependencyName,'*'));
-	tempPath = dir(searchString);
+	if isempty(shortDependencyName) || ismissing(string(shortDependencyName))
+		tempPath = struct('name',{}); % an empty list: nothing to remove
+	else
+		searchString = fullfile(pwd,'Utilities',cat(2,char(shortDependencyName),'_*'));
+		tempPath = dir(searchString);
+		tempPath = tempPath([tempPath.isdir]);
+	end
 	flagsReposToRemove = ~strcmp({tempPath.name},dependency_name);
 	thisFolder = fullfile(pwd,'Utilities');
 	for ith_flag = 1:length(flagsReposToRemove)
@@ -556,53 +668,8 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 
 	% If Debug install, copy this file into Installer folder UNLESS debugging within
 	% DebugTools (as this overwrites the changes!!)
-	if ith_repo==1 && flag_debugToolsWasInstalled
-
-		% Does the directory "Installer" exist?
-		installler_folder_name = fullfile(root_directory_name,'Installer');
-		if ~exist(installler_folder_name,'dir')
-			% If we are in here, the directory does not exist. So create it
-			% using mkdir
-			[success_flag,error_message,message_ID] = mkdir(root_directory_name,'Installer');
-
-			% Did it work?
-			if ~success_flag
-				warning('backtrace','on');
-				warning('Difficulty creating installer directory');
-				error('Unable to make the Installer directory. Reason: %s with message ID: %s\n',error_message,message_ID);
-			elseif ~isempty(error_message)
-				warning('backtrace','on');
-				warning('The Installer directory was created, but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
-			end
-
-		end
-
-		st = dbstack;
-		sourceFileName = st(1).file;
-		fullSourcePath = fullfile(expectedDirectory,'Functions',sourceFileName);
-		if exist(fullSourcePath,'file')~=2
-			warning('backtrace','on');
-			warning('Difficulty finding installer file.');
-			error('Unable to find Installer file: \n\t%s\nfor copy into the Install folder. Exiting.',fullSourcePath);
-		end
-
-		destionationToCopy = fullfile(pwd,'Installer');
-
-		fprintf(1,'\tCopying function %s to Installer folder...', st(1).file)
-
-		[success_flag,error_message,message_ID] = copyfile(fullSourcePath,destionationToCopy,'f');
-
-		% Did it work?
-		if ~success_flag
-			warning('backtrace','on');
-			warning('Error encountered in copying into Installer directory.');
-			error('Unable to copy source: \n\t%s\nTo the Installer directory: \n\t%s\n. Reason: \n\t%s\nWith message ID:\n\t %s\n',fullSourcePath, destionationToCopy, error_message, message_ID);
-		elseif ~isempty(error_message)
-			warning('backtrace','on');
-			warning('The copy succeeded but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
-		else
-			fprintf(1,'Done.\n');
-		end
+	if ith_repo==1 && flag_debugToolsWasInstalled && ~flag_runningInsideDebugTools
+		fcn_INTERNAL_copyInstallerIntoRepo(root_directory_name, expectedDirectory);
 	end
 end
 
@@ -1061,7 +1128,7 @@ if ~exist(flag_varname,'var') || isempty(eval(flag_varname))
 		fcn_INTERNAL_addSubdirectoriesToPath(dependency_folder_name,dependency_subfolders);
 	else
 		% BELOW IS OLD METHOD THAT USED TO USE DebugTools
-		if strcmp(dependency_name(1:10),'DebugTools')
+		if startsWith(dependency_name,'DebugTools')
 			debugTools_function_folder = fullfile(root_directory_name, 'Utilities', dependency_name,'Functions');
 
 			% Move into the folder, run the function, and move back
@@ -1229,17 +1296,130 @@ flag_previousInstallFound = false;
 % Navigate to the Utilities directory
 utilitiesFolderSearch = fullfile(pwd,'Utilities');
 if exist(utilitiesFolderSearch,'dir')
-	dirCommand = fullfile(utilitiesFolderSearch,'DebugTools*.');
-	debugsInstalled = dir(dirCommand);
-
-	% Were any DebugTools installs found?
-	if ~isempty(debugsInstalled)
+	% Were any DebugTools installs found? (The old search pattern,
+	% 'DebugTools*.', needs a name ending in '.' on Mac and Linux, so it
+	% likely found nothing there)
+	if ~isempty(fcn_INTERNAL_findNewestReleaseFolder(utilitiesFolderSearch,'DebugTools'))
 		flag_previousInstallFound = true; % Mark flag that it was found
 	end
 end
 
 
 end % Ends fcn_INTERNAL_checkForPriorDebugInstall
+
+%% fcn_INTERNAL_findNewestReleaseFolder
+function newestName = fcn_INTERNAL_findNewestReleaseFolder(searchFolder, shortName)
+% Returns the name of the newest installed release of shortName inside
+% searchFolder (for example DebugTools_2026_12_03 inside Utilities), or ''
+% if there is none. "Newest" is decided by the date in the folder name,
+% not by alphabetical order: alphabetically, an old DebugTools_v2023_01_18
+% sorts AFTER DebugTools_2026_12_03, because 'v' comes after '2'. A letter
+% right after the date (DebugTools_2026_12_03b) counts as a later release
+% on the same day. A name with no date counts as the oldest.
+newestName = '';
+listing = dir(fullfile(searchFolder, cat(2, shortName, '_*')));
+listing = listing([listing.isdir]);
+if isempty(listing)
+	return
+end
+folderNames = {listing.name};
+sortKeys = cell(size(folderNames));
+for ith_name = 1:length(folderNames)
+	dateParts = regexp(folderNames{ith_name}, '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+	if isempty(dateParts)
+		sortKeys{ith_name} = '';
+	else
+		sortKeys{ith_name} = cat(2, dateParts{:}); % e.g. '20261203b'
+	end
+end
+[~, sortOrder] = sort(sortKeys);
+newestName = folderNames{sortOrder(end)};
+end % Ends fcn_INTERNAL_findNewestReleaseFolder
+
+%% fcn_INTERNAL_copyInstallerIntoRepo
+function fcn_INTERNAL_copyInstallerIntoRepo(root_directory_name, debugToolsInstallFolder)
+% Copies the installer of the DebugTools release in debugToolsInstallFolder
+% into <root_directory_name>\Installer, so the repo can install DebugTools
+% next time even before DebugTools is on the path. Not used inside the
+% DebugTools repo itself (W008).
+
+% Does the directory "Installer" exist?
+installler_folder_name = fullfile(root_directory_name,'Installer');
+if ~exist(installler_folder_name,'dir')
+	% If we are in here, the directory does not exist. So create it
+	% using mkdir
+	[success_flag,error_message,message_ID] = mkdir(root_directory_name,'Installer');
+
+	% Did it work?
+	if ~success_flag
+		warning('backtrace','on');
+		warning('Difficulty creating installer directory');
+		error('Unable to make the Installer directory. Reason: %s with message ID: %s\n',error_message,message_ID);
+	elseif ~isempty(error_message)
+		warning('backtrace','on');
+		warning('The Installer directory was created, but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
+	end
+end
+
+sourceFileName = 'fcn_DebugTools_autoInstallRepos.m';
+fullSourcePath = fullfile(debugToolsInstallFolder,'Functions',sourceFileName);
+if exist(fullSourcePath,'file')~=2
+	warning('backtrace','on');
+	warning('Difficulty finding installer file.');
+	error('Unable to find Installer file: \n\t%s\nfor copy into the Install folder. Exiting.',fullSourcePath);
+end
+
+fprintf(1,'\tCopying function %s to Installer folder...', sourceFileName)
+
+[success_flag,error_message,message_ID] = copyfile(fullSourcePath,installler_folder_name,'f');
+
+% Did it work?
+if ~success_flag
+	warning('backtrace','on');
+	warning('Error encountered in copying into Installer directory.');
+	error('Unable to copy source: \n\t%s\nTo the Installer directory: \n\t%s\n. Reason: \n\t%s\nWith message ID:\n\t %s\n',fullSourcePath, installler_folder_name, error_message, message_ID);
+elseif ~isempty(error_message)
+	warning('backtrace','on');
+	warning('The copy succeeded but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID);
+else
+	fprintf(1,'Done.\n');
+end
+end % Ends fcn_INTERNAL_copyInstallerIntoRepo
+
+%% fcn_INTERNAL_isReleaseNewer
+function flagIsNewer = fcn_INTERNAL_isReleaseNewer(candidateName, referenceName)
+% True if release candidateName is strictly newer than referenceName, by
+% the date in their names (the same rule as
+% fcn_INTERNAL_findNewestReleaseFolder: YYYY_MM_DD, then an optional
+% letter for a later release the same day). A name with no date is never
+% newer.
+candidateKey = fcn_INTERNAL_releaseKey(candidateName);
+referenceKey = fcn_INTERNAL_releaseKey(referenceName);
+if isempty(candidateKey) || strcmp(candidateKey, referenceKey)
+	flagIsNewer = false;
+	return
+end
+[~, sortOrder] = sort({referenceKey, candidateKey});
+flagIsNewer = (sortOrder(end)==2);
+end % Ends fcn_INTERNAL_isReleaseNewer
+
+%% fcn_INTERNAL_releaseKey
+function releaseKey = fcn_INTERNAL_releaseKey(releaseName)
+% '20261203b' for 'DebugTools_2026_12_03b'; '' if the name has no date
+dateParts = regexp(char(releaseName), '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+if isempty(dateParts)
+	releaseKey = '';
+else
+	releaseKey = cat(2, dateParts{:});
+end
+end % Ends fcn_INTERNAL_releaseKey
+
+%% fcn_INTERNAL_clearHandOffFlag
+function fcn_INTERNAL_clearHandOffFlag
+% Ends a hand-off: lets later calls hand off again
+global FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING %#ok<GVMIS> (see "Hand off" in the main function)
+FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING = [];
+end % Ends fcn_INTERNAL_clearHandOffFlag
 
 
 %% fcn_INTERNAL_isThisComputerOnline
@@ -1456,7 +1636,9 @@ end
 if ~isOnline
 	try
 
-		options = weboptions('Timeout', timeout);
+		% weboptions counts its Timeout in SECONDS; timeout is in
+		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
+		options = weboptions('Timeout', timeout/1000);
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'https://',url), options);
@@ -1481,7 +1663,9 @@ end
 if ~isOnline
 	try
 
-		options = weboptions('Timeout', timeout);
+		% weboptions counts its Timeout in SECONDS; timeout is in
+		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
+		options = weboptions('Timeout', timeout/1000);
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'http://',url), options);

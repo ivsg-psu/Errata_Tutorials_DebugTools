@@ -25,6 +25,11 @@
 %   % OneDrive open need a person (VDCore T009, T010); the ping verdicts
 %   % for each system are tested in
 %   % script_test_fcn_DebugTools_isOnlineByPing with faked outputs.
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_isThisComputerOnline
+%   * Added TEST 20005: a site that never answers must give up quickly
+%   % (BUG B001: the timeout was read as seconds, so one check took 44 s)
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -343,6 +348,40 @@ assert(probeResults.WebreadUnsecure==0);
 assert(isOnline==true);
 assert(strcmp(probeResults.DecidedBy,'Ping'));
 assert(~isempty(probeResults.PingCommand));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+
+%% TEST case: a site that never answers gives up quickly (BUG B001)
+figNum = 20005;
+titleString = sprintf('TEST case: a site that never answers gives up quickly');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% 10.255.255.1 is a private address that normally never answers, like a
+% web site when the network is down. With a 1000 ms timeout, each web
+% check must give up after about 1 s. Before the B001 fix, weboptions got
+% 1000 (meant as ms, read as SECONDS), and one check took 44 s on Windows.
+url = '10.255.255.1';
+timeout = 1000;
+
+startTime = tic;
+[isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline((url), (timeout), ([]));
+elapsedSeconds = toc(startTime);
+fprintf(1,'\tOne check took %.1f s\n', elapsedSeconds);
+
+% Check variable types
+assert(islogical(isOnline));
+assert(isstruct(probeResults));
+
+% Check variable values: both web checks failed, and quickly. The limit
+% (15 s) leaves room for the Java check, the ping and a slow computer,
+% but is far below the 44 s of the bug.
+assert(probeResults.WebreadSecure==0);
+assert(probeResults.WebreadUnsecure==0);
+assert(elapsedSeconds < 15);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

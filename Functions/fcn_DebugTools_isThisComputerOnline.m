@@ -93,6 +93,12 @@ function [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline(varargin
 %   % decided, to trace false "online" results (OneDrive on Windows,
 %   % VDCore W068).
 %   * Header: the default URL is google.com (it said github.com).
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_isThisComputerOnline
+%   * BUG B001 fixed: weboptions counts Timeout in seconds, but timeout
+%   % is in milliseconds, so 1000 ms became 1000 s and an offline check
+%   % hung (44 s per check seen). Now passes timeout/1000.
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -226,7 +232,9 @@ end
 if ~isOnline
 	try
 
-		options = weboptions('Timeout', timeout);
+		% weboptions counts its Timeout in SECONDS; timeout is in
+		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
+		options = weboptions('Timeout', timeout/1000);
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'https://',url), options);
@@ -251,7 +259,9 @@ end
 if ~isOnline
 	try
 
-		options = weboptions('Timeout', timeout);
+		% weboptions counts its Timeout in SECONDS; timeout is in
+		% milliseconds (B001: 1000 ms became 1000 s, so an offline check hung)
+		options = weboptions('Timeout', timeout/1000);
 
 		%  webread('https://github.com', options);
 		webread(cat(2,'http://',url), options);

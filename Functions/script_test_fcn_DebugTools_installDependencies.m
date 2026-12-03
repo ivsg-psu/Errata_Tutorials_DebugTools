@@ -98,6 +98,9 @@ clear global FLAG_*
 % Set the install flag by hand. Its name is built from the release name
 % the same way fcn_DebugTools_installDependencies builds it, for example
 % FLAG_DEBUGTOOLS_2026_09_25_FOLDERS_INITIALIZED
+% NOTE: eval is used on purpose here (an eval pass-through): the flag's
+% name is only known at run time, and the function itself sets it the
+% same way. Use eval only for cases like this one.
 flag_varname = upper(cat(2,'flag_',dependency_name,'_Folders_Initialized'));
 eval(sprintf('global %s',flag_varname));
 eval(sprintf('%s = 1;',flag_varname));

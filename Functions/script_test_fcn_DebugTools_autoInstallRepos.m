@@ -14,6 +14,20 @@
 % 2026_10_01 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DebugTools_autoInstallRepos
 %   % * Verified that the script still works with edits to function
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_autoInstallRepos
+%   % * Runs in a temporary folder that stands for a user's repo, not
+%   %   % in the current folder: the installer no longer makes an
+%   %   % Installer folder inside DebugTools (W008), and the tests delete
+%   %   % <current folder>\Utilities
+%   % * New TEST cases for the 2026_12_03b fixes: newest installed
+%   %   % release picked by date (20005); GitHub asked once, look-alike
+%   %   % library kept, Installer copy made (20006); no Installer folder
+%   %   % inside DebugTools (20007); the installer's INTERNAL copies still
+%   %   % match their real functions (20008); an older installer hands
+%   %   % off to a newer one exactly once, refreshing the Installer copy
+%   %   % first, and a newer one never hands off to an older one (20009)
 
 % TO-DO:
 % 
@@ -25,6 +39,19 @@
 
 %% Set up the workspace
 close all
+
+% Run in a temporary folder that stands for a user's repo. Two reasons:
+% the installer makes an Installer folder in a user's repo but NOT inside
+% DebugTools itself (W008), and these tests delete <current folder>\Utilities.
+% This script is run from the DebugTools root folder, after the demo's
+% path setup, so the DebugTools functions are already on the path.
+debugToolsRootFolder = pwd;
+installerSourceFile  = fullfile(debugToolsRootFolder,'Functions','fcn_DebugTools_autoInstallRepos.m');
+assert(isfile(installerSourceFile), 'Run this script from the DebugTools root folder.');
+testRootFolder = tempname;
+mkdir(testRootFolder);
+cd(testRootFolder);
+fprintf(1,'Installer tests run in the temporary folder: %s\n', testRootFolder);
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -732,6 +759,244 @@ assert(isempty(tempPath));
 % 
 % % Make sure plot opened up
 % assert(isequal(get(gcf,'Number'),figNum));
+
+%% TEST case: the newest installed release is picked by date, not alphabet
+figNum = 20005;
+titleString = sprintf('TEST case: the newest installed release is picked by date, not alphabet');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% fcn_INTERNAL_findNewestReleaseFolder is a local function inside the
+% installer, so it cannot be called from here. Its text is copied into a
+% temporary function file and tested there (no internet needed).
+helperFolder = fullfile(testRootFolder,'helperCopy');
+mkdir(helperFolder);
+fcn_INTERNAL_copyLocalFunctionToFile(installerSourceFile, ...
+    'fcn_INTERNAL_findNewestReleaseFolder', 'testCopy_findNewestReleaseFolder', helperFolder);
+addpath(helperFolder);
+
+% Fake installed releases: alphabetically, DebugTools_v2023_01_18 comes
+% last (because 'v' sorts after '2'), but it is the oldest
+fakeUtilities = fullfile(testRootFolder,'fakeUtilities');
+mkdir(fakeUtilities);
+assert(isempty(testCopy_findNewestReleaseFolder(fakeUtilities,'DebugTools')));
+fakeNames = {'DebugTools_v2023_01_18','DebugTools_2026_11_17','DebugTools_2026_12_03', ...
+    'DebugTools_2026_12_03b','DebugTools_nodate','DebugToolsExtra_2028_01_01'};
+for ith_name = 1:length(fakeNames)
+    mkdir(fullfile(fakeUtilities, fakeNames{ith_name}));
+end
+fcn_INTERNAL_writeText(fullfile(fakeUtilities,'DebugTools_2027_01_01.txt'), 'a file, not a folder');
+
+% The letter after the date counts as a later release that day; a file
+% and a look-alike library (DebugToolsExtra_...) are not releases
+newestName = testCopy_findNewestReleaseFolder(fakeUtilities,'DebugTools');
+assert(strcmp(newestName,'DebugTools_2026_12_03b'));
+rmdir(fullfile(fakeUtilities,'DebugTools_2026_12_03b'));
+newestName = testCopy_findNewestReleaseFolder(fakeUtilities,'DebugTools');
+assert(strcmp(newestName,'DebugTools_2026_12_03'));
+
+% Clean up
+rmpath(helperFolder);
+rmdir(helperFolder,'s');
+rmdir(fakeUtilities,'s');
+
+%% TEST case: GitHub asked once; look-alike library kept; Installer copy made
+figNum = 20006;
+titleString = sprintf('TEST case: GitHub asked once; look-alike library kept; Installer copy made');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Start clean, then add a library whose name starts like DebugTools. The
+% clean-up of old DebugTools releases must not delete it.
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+fullPathToInstaller = fullfile(pwd,'Installer');
+if exist(fullPathToInstaller,'dir')
+    rmdir(fullPathToInstaller,'s');
+end
+lookAlikeFolder = fullfile(pwd,'Utilities','DebugToolsExtra_2020_01_01');
+mkdir(lookAlikeFolder);
+
+% GitHub's rate_limit reply is free: it does not use up a request. Read
+% it before and after, to count the requests the install used. (Another
+% program on the same network could use some in between; then rerun.)
+remainingBefore = fcn_INTERNAL_remainingGitHubRequests;
+assert(remainingBefore >= 5, 'Too few GitHub requests left this hour (%d) to run this test.', remainingBefore);
+
+clear global FLAG_*
+fcn_DebugTools_autoInstallRepos('https://github.com/ivsg-psu/Errata_Tutorials_DebugTools', {'Functions','Data'}, 1, -1);
+remainingAfter = fcn_INTERNAL_remainingGitHubRequests;
+fprintf(1,'\tGitHub requests used by the install: %d (expected 1)\n', remainingBefore - remainingAfter);
+
+% Asked GitHub only once for DebugTools' newest release
+assert(remainingBefore - remainingAfter <= 1);
+
+% Exactly one DebugTools release installed; the look-alike kept
+tempPath = dir(fullfile(pwd,'Utilities','DebugTools_*'));
+assert(isscalar(tempPath));
+assert(exist(lookAlikeFolder,'dir')==7);
+
+% In a user's repo, the Installer copy is made
+assert(exist(fullfile(fullPathToInstaller,'fcn_DebugTools_autoInstallRepos.m'),'file')==2);
+
+% Clean up
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+rmdir(fullPathToInstaller,'s');
+
+%% TEST case: inside the DebugTools repo, no Installer folder is made
+figNum = 20007;
+titleString = sprintf('TEST case: inside the DebugTools repo, no Installer folder is made');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A folder that looks like the DebugTools repo: it has
+% Functions\fcn_DebugTools_autoInstallRepos.m (a stand-in file here)
+fakeDebugToolsRepo = fullfile(testRootFolder,'fakeDebugToolsRepo');
+mkdir(fullfile(fakeDebugToolsRepo,'Functions'));
+fcn_INTERNAL_writeText(fullfile(fakeDebugToolsRepo,'Functions','fcn_DebugTools_autoInstallRepos.m'), ...
+    '% stand-in file: marks this folder as the DebugTools repo');
+cd(fakeDebugToolsRepo);
+
+clear global FLAG_*
+fcn_DebugTools_autoInstallRepos('https://github.com/ivsg-psu/Errata_Tutorials_DebugTools', {'Functions','Data'}, 1, -1);
+
+% DebugTools was installed, but no Installer folder was made (W008)
+tempPath = dir(fullfile(pwd,'Utilities','DebugTools_*'));
+assert(~isempty(tempPath));
+assert(exist(fullfile(pwd,'Installer'),'dir')~=7);
+
+% Clean up
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+cd(testRootFolder);
+rmdir(fakeDebugToolsRepo,'s');
+
+%% TEST case: the installer's INTERNAL copies still match their real functions
+figNum = 20008;
+titleString = sprintf('TEST case: the installer''s INTERNAL copies still match their real functions');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The installer carries INTERNAL copies of DebugTools functions, because
+% it must run before DebugTools is installed. A fix made to a real
+% function does not reach its copy by itself. This test compares their
+% code lines (comments, blank lines and the fcn_INTERNAL_/fcn_DebugTools_
+% prefixes are ignored) and fails when the COPY has a line the real
+% function does not. The real functions may have more lines (input
+% checks, test-only options); that is fine.
+%
+% The lists below are the differences that are on purpose. If this test
+% fails after a change, either copy the change into the installer, or,
+% if the difference is wanted, add the line to its list.
+% (No internet needed.)
+installerLines = splitlines(fileread(installerSourceFile));
+
+% EDIT HERE: {internal name, real function file, allowed lines only in the copy}
+copyChecks = {
+    'installDependencies', 'fcn_DebugTools_installDependencies.m', { ...
+        'function FCN_installDependencies(dependency_name, dependency_subfolders, dependency_url, varargin)', ...
+        'debug_figNum = 3443534;', 'debug_figNum = [];', 'figNum = temp;', ...
+        'fig_debug = 2343432;', 'fig_debug = []; %#ok<*NASGU>', ...
+        'if 1==1'}  % the copy always uses its own addSubdirectoriesToPath
+    'findLatestGitHubRelease', 'fcn_DebugTools_findLatestGitHubRelease.m', { ...
+        'end % Ends the function FCN_findLatestGitHubRelease'}
+    'addSubdirectoriesToPath', 'fcn_DebugTools_addSubdirectoriesToPath.m', { ...
+        'debug_figNum = 999978;', 'debug_figNum = [];', 'figNum = temp;', ...
+        'end % Ends the function FCN_addSubdirectoriesToPath'}
+    'isThisComputerOnline', 'fcn_DebugTools_isThisComputerOnline.m', { ...
+        'function [isOnline] = FCN_isThisComputerOnline(varargin)', ...  % no probeResults output
+        '[isOnline_ping, pingCommand] = FCN_isOnlineByPing(''8.8.8.8'', timeout);'}
+    'isOnlineByPing', 'fcn_DebugTools_isOnlineByPing.m', { ...  % positional inputs, no test-only options
+        'function [isOnline, pingCommand, pingOutput] = FCN_isOnlineByPing(address, timeoutMs)', ...
+        'timeoutSeconds = max(1, ceil(timeoutMs/1000));', ...
+        'pingCommand = sprintf(''ping -n 1 -w %d %s'', round(timeoutMs), address);', ...
+        'pingCommand = sprintf(''ping -c 1 -t %d %s'', timeoutSeconds, address);', ...
+        'pingCommand = sprintf(''ping -c 1 -W %d %s'', timeoutSeconds, address);', ...
+        'end % Ends FCN_isOnlineByPing (used in isThisComputerOnline)'}
+    };
+
+flagAllCopiesMatch = true;
+for ith_copy = 1:size(copyChecks,1)
+    internalCode = fcn_INTERNAL_codeOfLocalFunction(installerLines, ['fcn_INTERNAL_' copyChecks{ith_copy,1}]);
+    realCode = fcn_INTERNAL_normalizeCode(splitlines(fileread( ...
+        fullfile(debugToolsRootFolder,'Functions',copyChecks{ith_copy,2}))));
+    onlyInCopy = setdiff(internalCode, realCode, 'stable');
+    notAllowed = setdiff(onlyInCopy, copyChecks{ith_copy,3}, 'stable');
+    if isempty(notAllowed)
+        fprintf(1,'\tCopy of %s matches the real function\n', copyChecks{ith_copy,1});
+    else
+        flagAllCopiesMatch = false;
+        fprintf(1,'\tCopy of %s has lines the real function %s does not:\n', copyChecks{ith_copy,1}, copyChecks{ith_copy,2});
+        fprintf(1,'\t\t%s\n', notAllowed{:});
+    end
+end
+assert(flagAllCopiesMatch, 'An INTERNAL copy in fcn_DebugTools_autoInstallRepos differs from its real function (lines printed above).');
+
+%% TEST case: an older installer hands off to a newer one, once
+figNum = 20009;
+titleString = sprintf('TEST case: an older installer hands off to a newer one, once');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Make an "old" installer: this installer's code, but claiming to be from
+% DebugTools_2000_01_01. To it, GitHub's newest release is newer, so after
+% installing that release it must hand the job to the installed copy,
+% exactly once. The printed output is caught with diary (a text file).
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+fullPathToInstaller = fullfile(pwd,'Installer');
+if exist(fullPathToInstaller,'dir')
+    rmdir(fullPathToInstaller,'s');
+end
+fakeOldFolder = fullfile(testRootFolder,'fakeOldInstaller');
+mkdir(fakeOldFolder);
+installerText = fileread(installerSourceFile);
+oldInstallerText = regexprep(installerText, ...
+    'thisInstallerRelease = ''DebugTools_[^'']*'';', 'thisInstallerRelease = ''DebugTools_2000_01_01'';', 'once');
+assert(~strcmp(oldInstallerText, installerText), 'thisInstallerRelease line not found in the installer');
+fcn_INTERNAL_writeText(fullfile(fakeOldFolder,'fcn_DebugTools_autoInstallRepos.m'), oldInstallerText);
+
+% A handle to the "old" copy (inside its folder, it is the one MATLAB finds)
+cd(fakeOldFolder);
+handleOldInstaller = @fcn_DebugTools_autoInstallRepos;
+cd(testRootFolder);
+handleInfo = functions(handleOldInstaller);
+assert(strcmpi(handleInfo.file, fullfile(fakeOldFolder,'fcn_DebugTools_autoInstallRepos.m')));
+
+diaryFile = fullfile(testRootFolder,'handOffOutput.txt');
+clear global FLAG_*
+diary(diaryFile);
+handleOldInstaller('https://github.com/ivsg-psu/Errata_Tutorials_DebugTools', {'Functions','Data'}, 1, -1);
+diary off;
+printedText = fileread(diaryFile);
+
+% Handed off exactly once (no loop)
+assert(count(printedText, 'Handing off to the newer installer')==1);
+
+% The newest release is installed, and the repo's Installer copy is the
+% NEWER installer (refreshed before the hand-off), not the old one
+installedRelease = dir(fullfile(pwd,'Utilities','DebugTools_*'));
+assert(isscalar(installedRelease));
+installerCopyFile = fullfile(fullPathToInstaller,'fcn_DebugTools_autoInstallRepos.m');
+assert(exist(installerCopyFile,'file')==2);
+assert(strcmp(fileread(installerCopyFile), ...
+    fileread(fullfile(pwd,'Utilities',installedRelease.name,'Functions','fcn_DebugTools_autoInstallRepos.m'))));
+
+% The guard flag is cleared after the hand-off
+global FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING %#ok<GVMIS> % read here only to check it was cleared
+assert(isempty(FLAG_DEBUGTOOLS_AUTOINSTALL_HANDOFF_RUNNING));
+
+% This installer itself (newer than GitHub's newest release) does NOT
+% hand off: it never hands off to an older release
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+clear global FLAG_*
+delete(diaryFile); % diary adds to an existing file, so start a new one
+diary(diaryFile);
+fcn_DebugTools_autoInstallRepos('https://github.com/ivsg-psu/Errata_Tutorials_DebugTools', {'Functions','Data'}, 1, -1);
+diary off;
+printedText = fileread(diaryFile);
+assert(~contains(printedText, 'Handing off'));
+
+% Clean up
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+if exist(fullPathToInstaller,'dir')
+    rmdir(fullPathToInstaller,'s');
+end
+rmdir(fakeOldFolder,'s');
+delete(diaryFile);
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -962,6 +1227,11 @@ if 1==0
 
 end
 
+%% Return to the DebugTools folder and remove the temporary folder
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+cd(debugToolsRootFolder);
+rmdir(testRootFolder,'s');
+
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1012,3 +1282,61 @@ if  exist(utilities_dir,'dir')
 end
 
 end % Ends fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+
+%% fcn_INTERNAL_remainingGitHubRequests
+function remaining = fcn_INTERNAL_remainingGitHubRequests
+% How many GitHub requests this network address has left this hour. This
+% reply is free: reading it does not use up a request.
+reply = webread('https://api.github.com/rate_limit');
+remaining = reply.resources.core.remaining;
+end % Ends fcn_INTERNAL_remainingGitHubRequests
+
+%% fcn_INTERNAL_writeText
+function fcn_INTERNAL_writeText(fileName, textToWrite)
+% Writes text to a file (overwrites it)
+fid = fopen(fileName,'w');
+fwrite(fid, textToWrite);
+fclose(fid);
+end % Ends fcn_INTERNAL_writeText
+
+%% fcn_INTERNAL_copyLocalFunctionToFile
+function fcn_INTERNAL_copyLocalFunctionToFile(sourceFile, localName, newName, toFolder)
+% Copies one local function out of sourceFile into its own file, renamed
+% newName, so a test can call it. Its text runs from its "function" line
+% to its "end % Ends <localName>" line.
+sourceText = fileread(sourceFile);
+startIndex = regexp(sourceText, ['function [^\n]*\<' localName '\('], 'once');
+endMarker  = ['end % Ends ' localName];
+endIndex   = strfind(sourceText, endMarker);
+assert(~isempty(startIndex) && isscalar(endIndex) && endIndex>startIndex, ...
+    'Local function %s not found in %s', localName, sourceFile);
+functionText = sourceText(startIndex:endIndex+length(endMarker)-1);
+functionText = strrep(functionText, localName, newName);
+fcn_INTERNAL_writeText(fullfile(toFolder,[newName '.m']), functionText);
+end % Ends fcn_INTERNAL_copyLocalFunctionToFile
+
+%% fcn_INTERNAL_codeOfLocalFunction
+function codeLines = fcn_INTERNAL_codeOfLocalFunction(allLines, functionName)
+% The code lines of one local function: from its "function" line up to
+% the next line that starts with "function"
+startIndex = find(~cellfun(@isempty, regexp(allLines, ['^function\s.*\<' functionName '\s*\('], 'once')), 1);
+assert(~isempty(startIndex), 'Local function %s not found', functionName);
+nextFunction = find(startsWith(allLines(startIndex+1:end), 'function'), 1);
+if isempty(nextFunction)
+    endIndex = numel(allLines);
+else
+    endIndex = startIndex + nextFunction - 1;
+end
+codeLines = fcn_INTERNAL_normalizeCode(allLines(startIndex:endIndex));
+end % Ends fcn_INTERNAL_codeOfLocalFunction
+
+%% fcn_INTERNAL_normalizeCode
+function codeLines = fcn_INTERNAL_normalizeCode(rawLines)
+% Keeps only code lines, so that two copies of a function can be compared:
+% drops blank lines and whole-line comments, squeezes spaces, and makes the
+% name prefixes fcn_INTERNAL_ and fcn_DebugTools_ the same (FCN_)
+codeLines = strtrim(regexprep(rawLines, '\s+', ' '));
+codeLines = codeLines(~(cellfun(@isempty, codeLines) | startsWith(codeLines, '%')));
+codeLines = regexprep(codeLines, 'fcn_(INTERNAL|DebugTools)_', 'FCN_');
+codeLines = unique(codeLines, 'stable');
+end % Ends fcn_INTERNAL_normalizeCode
