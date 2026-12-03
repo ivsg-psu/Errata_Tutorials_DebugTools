@@ -1,13 +1,13 @@
-# Handoff — 2026-12-03 00:03
-Was doing: Sean's goals G1–G3 (decisions.md D002). G1 (scan + CLAUDE.md rewrite, Q007: A) and G2 (check of commit 2c47ef0) are done, committed as 4241424 and pushed on claude/2026-12-02-kit-setup. Paused before G3 (install skills and README template, staged in another session).
-Files touched (uncommitted): this handoff.md only (updated after the push).
+# Handoff — 2026-12-03 00:23 ET
+Was doing: Sean's goals G1–G3 (decisions.md D002). G1 (usage scan + CLAUDE.md rewrite) and G2 (check of commit 2c47ef0) are done and merged (PR #5, main = 19100a5). G3 (install the skills and the README-formatting template staged in Sean's other session) is next; Sean makes its branch himself (D011).
+Files touched (uncommitted): Documents/Claude/handoff.md, Documents/Claude/work_queue.md, Documents/Claude/decisions.md (this handoff; D004–D011 added). They sit on branch claude/2026-12-02-kit-setup, which is already merged; when Sean makes the G3 branch from main in GitHub Desktop, "Bring my changes" carries them over, and they go into the first G3 commit. Also changed, never committed: CLAUDE.local.md (git-ignored; IVSG root approved read-only, D003).
 Running now: nothing
-Branch: claude/2026-12-02-kit-setup, pushed; waiting for Sean to merge it into main (pull request).
-Next step: Sean merges; G3 on a new branch from the new origin/main; then the staged skill fixes (they include the installer's old online check, Q008: C).
-Open questions: none
-Waiting on the user: the merge, then G3
-Noted, NOT a task yet (Sean, 2026-12-03 00:02): fcn_DebugTools_isOnlineByPing was the first function with name-value arguments (needs R2021a+, README says R2020b), "and we'll need to update the versioning documentation also. (don't add this as a task yet)".
-Gotchas found this session: autoInstallRepos' INTERNAL online check still has the old Mac bug (Q008: C, staged fix). Scan counts include comments ("mentions"); installer copies' own calls are kept apart (usage file, section 2). Local paths stay out of shared files (KIT-D010): three were caught and removed before the commit.
-Scan tools: %USERPROFILE%\Desktop\Claude\Project_DebugTools\scratch\ (scan_debugtools_usage.py, make_usage_table.py); rerun after G3 to make work items (D002).
-Commit message ready: none (the pushed commit's message file is still in Project_DebugTools\commits\DebugTools\, for the Recycle Bin when Sean agrees).
-Context not carried over: none
+Next step: once Sean says the G3 branch exists, check it with `git branch --show-current`, `git status` and `git log --oneline -3` (it should start at 19100a5 and carry the three files above), then help bring in the skills and template from Sean's other session. After G3: the staged skill fixes (include the installer's old online check, D008), then the rescan (Goal 2 in work_queue.md "Next").
+Open questions: Q011 (Recycle Bin for the pushed commit's message file)
+Waiting on the user: G3 branch; Q011
+Progress labels used in this session: G1, G2, G3 = Sean's goals for the night (D002); "Goal 1–4" in work_queue.md "Next" = Sean's near-term goals, in order, deliberately not W-items yet (D002, D009). Chat answers used outline numbers (for example "4.b" = the note recorded as D009).
+Noted, not a task (D009): fcn_DebugTools_isOnlineByPing is the first name-value function (needs R2021a+; README says R2020b); versioning documentation to be updated later.
+Gotchas found this session (no L-items made): (1) autoInstallRepos' INTERNAL online check still has the old Mac bug (D008). (2) Scan counts are "mentions", comments included; installer copies are counted apart (usage file, section 2). (3) Computer-specific paths stay out of shared files (KIT-D010); three were caught before the 00:03 commit. (4) Read the clock before writing a date: three queue entries were first dated 12-03 while the clock said 12-02, and were corrected.
+Reference: Documents/Documentation_DebugTools_usageAcrossRepos.md (scan 1: 52 repos use DebugTools; section 7 = inconsistencies). Scan tools, outside the repo: %USERPROFILE%\Desktop\Claude\Project_DebugTools\scratch\ (scan_debugtools_usage.py, make_usage_table.py, scan_results.json, usage_table.md). Git log: %USERPROFILE%\Desktop\Claude\Project_DebugTools\commits\git_operations_log.txt (4 network operations in the 00:00 hour).
+Commit message ready: none. Sean asked for no other edits, so no pending commit-message file was started for the three uncommitted files.
+Context not carried over: none known. The MATLAB version and install path in CLAUDE.local.md are still placeholders; fill them in before the first MATLAB run.
