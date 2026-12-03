@@ -17,6 +17,14 @@
 % 2026_11_17 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DebugTools_isThisComputerOnline
 %   * Added more test cases since the ping method works even with bad URLs
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_isThisComputerOnline
+%   * Added TEST 20003 and 20004 for the new second output, probeResults
+%   % (VDCore W068). The offline cases on a Mac and on Windows with
+%   % OneDrive open need a person (VDCore T009, T010); the ping verdicts
+%   % for each system are tested in
+%   % script_test_fcn_DebugTools_isOnlineByPing with faked outputs.
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -273,6 +281,72 @@ if 1==0
 	figHandles = get(groot, 'Children');
 	assert(~any(figHandles==figNum));
 end
+
+
+%% TEST case: probeResults says which check decided (good URL)
+figNum = 20003;
+titleString = sprintf('TEST case: probeResults says which check decided (good URL)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Set the input arguments
+url = [];
+timeout = [];
+
+% Call the function
+[isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline((url), (timeout), ([]));
+
+% Check variable types
+assert(islogical(isOnline));
+assert(isstruct(probeResults));
+
+% Check variable sizes
+assert(isequal(size(probeResults),[1 1]));
+assert(all(isfield(probeResults, {'JavaIsReachable','WebreadSecure', ...
+	'WebreadUnsecure','Ping','PingCommand','PingOutput','DecidedBy'})));
+
+% Check variable values: this test computer is online, so some check
+% other than Java decided, and isOnline agrees with it
+assert(isOnline==true);
+assert(any(strcmp(probeResults.DecidedBy, {'WebreadSecure','WebreadUnsecure','Ping'})));
+assert(probeResults.(probeResults.DecidedBy)==1);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+
+%% TEST case: bad URL, so only the ping can decide
+figNum = 20004;
+titleString = sprintf('TEST case: bad URL, so only the ping can decide');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Set the input arguments
+url = 'afhfhfhfhfkdkdjfkjfjkdjfkj.com';
+timeout = [];
+
+% Call the function
+[isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline((url), (timeout), ([]));
+
+% Check variable types
+assert(islogical(isOnline));
+assert(isstruct(probeResults));
+
+% Check variable sizes
+assert(isequal(size(probeResults),[1 1]));
+
+% Check variable values: the web checks fail on a made-up name, so an
+% online test computer must have been found online by its own ping
+assert(probeResults.WebreadSecure==0);
+assert(probeResults.WebreadUnsecure==0);
+assert(isOnline==true);
+assert(strcmp(probeResults.DecidedBy,'Ping'));
+assert(~isempty(probeResults.PingCommand));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 
 %% Fast Mode Tests

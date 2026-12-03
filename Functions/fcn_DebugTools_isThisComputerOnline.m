@@ -1,20 +1,24 @@
-function [isOnline] = fcn_DebugTools_isThisComputerOnline(varargin)
+function [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline(varargin)
 
 % fcn_DebugTools_isThisComputerOnline
-% returns true if this computer is online, false if not. It does 3 layers of tests:
-%  * Checks using java "isreachable" command to the URL.
-%  * If this does not work, checks using the "webread" command with a
-%    secure "https:\\" prefix
-%  * If this does not work, checks using the "webread" command with a
-%    unsecure "http:\\" prefix
-%  * If this does not work, checks using a system-level "ping" command to
-%    '8.8.8.8', which is the Google Public DNS (Domain Name Server) 
-% If all these fail, it marks the computer as being offline. If any pass,
-% it markes the computer as being online.
+% returns true if this computer is online, false if not. It tries these
+% checks in order and stops at the first one that finds the internet:
+%  * the "webread" command with a secure "https://" prefix (a real web
+%    page came back);
+%  * the "webread" command with an unsecure "http://" prefix;
+%  * one system-level "ping" to '8.8.8.8', the Google Public DNS server,
+%    with this operating system's own ping command, counted only for a
+%    real reply (fcn_DebugTools_isOnlineByPing).
+% If all these fail, it marks the computer as being offline.
+% The Java "isReachable" check is also run and reported in probeResults,
+% but it does NOT decide: it can say "reachable" with no network (an
+% open OpenJDK bug report says so for an unplugged cable; without
+% administrator rights it falls back to a TCP connection on port 7, and a
+% refused connection counts as reachable).
 %
 % FORMAT:
 %
-%     [isOnline] = fcn_DebugTools_isThisComputerOnline((url), (timeout), (figNum))
+%     [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline((url), (timeout), (figNum))
 %
 % INPUTS:
 %
@@ -22,8 +26,8 @@ function [isOnline] = fcn_DebugTools_isThisComputerOnline(varargin)
 %
 %      (OPTIONAL INPUTS)
 %
-%      url: if given as a string, the URL to use for testing. Default is
-%      'https://github.com'.
+%      url: if given as a string, the URL to use for testing, without
+%      "https://". Default is 'google.com'.
 %
 %      timeout: the timeout in milliseconds to use. Default is 1000 ms.
 %
@@ -34,11 +38,18 @@ function [isOnline] = fcn_DebugTools_isThisComputerOnline(varargin)
 % OUTPUTS:
 %
 %      isOnline: a logical value that is true if the computer is online,
-%      false if not 
+%      false if not
+%
+%      probeResults: a structure saying what each check found, so a
+%      wrong answer can be traced to its check: fields JavaIsReachable,
+%      WebreadSecure, WebreadUnsecure, Ping (each 1 online, 0 offline,
+%      -1 not run), PingCommand, PingOutput, and DecidedBy (the name of
+%      the check that found the internet, or 'none').
 %
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_isOnlineByPing
 %
 % EXAMPLES:
 %
@@ -65,6 +76,23 @@ function [isOnline] = fcn_DebugTools_isThisComputerOnline(varargin)
 %   % - Webread with secure URL
 %   % - Webread with unsecure URL
 %   % - Ping to googles DNS
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_isThisComputerOnline
+%   * BUG FIX (VDCore W068): offline Macs were always called online.
+%   % The ping check ran the Windows command (ping -n 1 -w 1000) on
+%   % every system and called the computer offline only for exit status
+%   % 1 or the Windows text "Request timed out"; macOS has no -w, exits
+%   % 2 for no reply, and never prints that text. The ping check is now
+%   % fcn_DebugTools_isOnlineByPing: each system's own command, online
+%   % only for exit status 0 (and "TTL=" on Windows, where "Destination
+%   % host unreachable" can exit 0).
+%   * Java isReachable no longer decides (it can report reachable with
+%   % no network); it is still run and reported.
+%   * New second output probeResults, and the printout, say which check
+%   % decided, to trace false "online" results (OneDrive on Windows,
+%   % VDCore W068).
+%   * Header: the default URL is google.com (it said github.com).
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -175,22 +203,26 @@ end
 
 % Initialize variables
 isOnline = false;
-isOnline_JavaIsReachable = -1; %#ok<NASGU>
+isOnline_JavaIsReachable = -1;
 isOnline_webreadSecure = -1;
 isOnline_webreadUnsecure = -1;
 isOnline_ping = -1;
+pingCommand = '';
+pingOutput = '';
+decidedBy = 'none';
 
-
+% Java isReachable: run and REPORTED, but it does not decide. It can say
+% "reachable" with no network: without administrator rights it tries a
+% TCP connection on port 7, and a refused connection counts as reachable
+% (OpenJDK bug JDK-5067312). VDCore W068.
 try
 	addr = java.net.InetAddress.getByName(url);
-	isOnline_JavaIsReachable = addr.isReachable(timeout); % timeout ms
+	isOnline_JavaIsReachable = double(addr.isReachable(timeout)); % timeout ms
 catch
-	isOnline_JavaIsReachable = false;
+	isOnline_JavaIsReachable = 0;
 end
 
-isOnline = isOnline || isOnline_JavaIsReachable;
-
-% Check again, using webread secure
+% Check using webread secure: a real web page must come back
 if ~isOnline
 	try
 
@@ -208,6 +240,9 @@ if ~isOnline
 	end
 	
 	isOnline = isOnline || isOnline_webreadSecure;
+	if isOnline
+		decidedBy = 'WebreadSecure';
+	end
 
 end
 
@@ -230,28 +265,44 @@ if ~isOnline
 	end
 
 	isOnline = isOnline || isOnline_webreadUnsecure;
-
-end
-
-
-% Check again, using system-level ping - this could work if the browser is
-% not available
-if ~isOnline
-	try
-		systemCommand = sprintf('ping -n 1 -w %d %s', timeout, '8.8.8.8');
-		[pingStatus, pingOutput] = system(systemCommand);
-		if pingStatus==1
-			isOnline_ping = false;
-		else
-			isOnline_ping = ~contains(pingOutput,'Request timed out');
-		end
-	catch
-		isOnline_ping = false;
+	if isOnline
+		decidedBy = 'WebreadUnsecure';
 	end
 
-	isOnline = isOnline || isOnline_ping;
+end
+
+
+% Check again, using one system-level ping to Google's DNS server - this
+% could work if the web is blocked. Each operating system's own ping
+% command, counted only for a real reply (VDCore W068: the old Windows-only
+% command called every offline Mac "online").
+if ~isOnline
+	try
+		[isOnline_ping, pingCommand, pingOutput] = ...
+			fcn_DebugTools_isOnlineByPing(Address='8.8.8.8', TimeoutMs=timeout, FigNum=-1);
+		isOnline_ping = double(isOnline_ping);
+	catch
+		isOnline_ping = 0;
+	end
+
+	isOnline = isOnline || (isOnline_ping==1);
+	if isOnline
+		decidedBy = 'Ping';
+	end
 
 end
+
+isOnline = logical(isOnline);
+
+% What each check found, so a wrong answer can be traced to its check
+probeResults = struct( ...
+	'JavaIsReachable', isOnline_JavaIsReachable, ...
+	'WebreadSecure',   isOnline_webreadSecure, ...
+	'WebreadUnsecure', isOnline_webreadUnsecure, ...
+	'Ping',            isOnline_ping, ...
+	'PingCommand',     pingCommand, ...
+	'PingOutput',      pingOutput, ...
+	'DecidedBy',       decidedBy);
 
 
 %% Plot the results (for debugging)?
@@ -269,11 +320,15 @@ if flag_do_plots
 
     % Print results
 	fprintf(1,'Test results for online verification: \n');
-	fprintf(1,'\t isReachable method (Java) - online?: \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_JavaIsReachable));
+	fprintf(1,'\t isReachable method (Java, reported only) - online?: \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_JavaIsReachable));
 	fprintf(1,'\t webread secure method - online?:     \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_webreadSecure));
 	fprintf(1,'\t webread unsecure method - online?:   \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_webreadUnsecure));
 	fprintf(1,'\t ping method - online?:               \t%s\n', fcn_INTERNAL_printOnlineStatus(isOnline_ping));
-	fprintf(1,'Overall, is computer online?: \t\t\t%s\n',    fcn_INTERNAL_printOnlineStatus(isOnline));
+	if ~isempty(pingCommand)
+		fprintf(1,'\t ping command used: %s\n', pingCommand);
+	end
+	fprintf(1,'Overall, is computer online?: \t\t\t%s (decided by: %s)\n', ...
+		fcn_INTERNAL_printOnlineStatus(isOnline), decidedBy);
 
 end
 

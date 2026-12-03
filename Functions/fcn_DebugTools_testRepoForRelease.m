@@ -95,6 +95,17 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 % 2026_01_22 by Sean Brennan, sbrennan@psu.edu
 % - wrote the code originally by functionalizing script_test_all_functions
 % - updated the file logic for clarity and to avoid processing this script
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_testRepoForRelease
+%   % * Searches Functions and all its subfolders ('**'), not only the
+%   %   top level, so repos with topical subfolders are checked and tested
+%   %   (VDCore W063, Q087 B2)
+%   % * Skips reference copies of old code: DEPRECATED*/OLD*/ToAddFromOld
+%   %   folders, DEPRECATED_*, OLD_* and *_OLD.m files (new
+%   %   fcn_INTERNAL_isReferenceCopy)
+%   % * Forbidden- and warning-string checks read .m files only: binary
+%   %   Simulink models (.slx) gave false alarms (11 models in VDClass)
 
 % TO-DO:
 % - 2026_01_22 by Sean Brennan, sbrennan@psu.edu
@@ -301,14 +312,23 @@ end
 
 %% Now check the Functions folder
 
-functionsDirectoryQuery = fullfile(pwd,'Functions','*.*');
-% Use the following instead, if wish to do subdirectories
-% directoryQuery = fullfile(pwd,'Functions','**','*.*');
+% Search the Functions folder AND every subfolder in it (topical
+% subfolders are allowed, KIT-D025). Before 2026_12_02 only the top level
+% was searched ('Functions','*.*'), so repos with subfolders were mostly
+% not checked or tested.
+functionsDirectoryQuery = fullfile(pwd,'Functions','**','*.*');
 
 fileListFunctionsFolder = dir(functionsDirectoryQuery); %cat(2,'.',filesep,filesep,'script_test_fcn_*.m'));
 
 % Filter out directories from the list
 fileListFunctionsFolderNoDirectories = fileListFunctionsFolder(~[fileListFunctionsFolder.isdir]);
+
+% Filter out reference copies of old code (KIT-D025): files inside a
+% folder named DEPRECATED..., OLD... or ToAddFromOld, and files named
+% DEPRECATED_..., OLD_... or ..._OLD.m. They are kept for reference only, are not
+% on the path, and may hold strings the checks below forbid.
+flagsIsReferenceCopy = fcn_INTERNAL_isReferenceCopy(fileListFunctionsFolderNoDirectories, fullfile(pwd,'Functions'));
+fileListFunctionsFolderNoDirectories = fileListFunctionsFolderNoDirectories(~flagsIsReferenceCopy);
 
 % Filter out key files from the list
 flagsFilesToKeep = true(length(fileListFunctionsFolderNoDirectories),1);
@@ -320,6 +340,11 @@ flagsFilesToKeep = fcn_INTERNAL_removeFromList(flagsFilesToKeep, fileListFunctio
 
 fileListFunctionsFolderCleaned = fileListFunctionsFolderNoDirectories(flagsFilesToKeep);
 
+% The text checks below read MATLAB code only (.m files). Binary files
+% such as Simulink models (.slx), images and data files can contain the
+% same bytes by chance, which would stop the check with a false alarm.
+flagsIsMFile = endsWith({fileListFunctionsFolderCleaned.name}', '.m', 'IgnoreCase', true);
+fileListMFilesOnly = fileListFunctionsFolderCleaned(flagsIsMFile);
 
 %% Make sure there's no forbidden strings
 forbiddenStrings = {
@@ -329,9 +354,9 @@ forbiddenStrings = {
 
 for ith_forbidden = 1:length(forbiddenStrings)
     queryString = forbiddenStrings{ith_forbidden};
-    flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderCleaned, queryString, (-1));
+    flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileListMFilesOnly, queryString, (-1));
     if sum(flagsStringWasFoundInFiles)>0
-        fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderCleaned, queryString, 1);
+        fcn_DebugTools_directoryStringQuery(fileListMFilesOnly, queryString, 1);
         error('A "%s" forbidden string was found in one of the functions or scripts - see listing above. This needs to be fixed before continuing the testing.',queryString);
     end
 end
@@ -344,9 +369,9 @@ warningStrings = {
 
 for ith_forbidden = 1:length(warningStrings)
     queryString = warningStrings{ith_forbidden};
-    flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderCleaned, queryString, (-1));
+    flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileListMFilesOnly, queryString, (-1));
     if sum(flagsStringWasFoundInFiles)>0
-        fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderCleaned, queryString, 1);
+        fcn_DebugTools_directoryStringQuery(fileListMFilesOnly, queryString, 1);
         warning('A "%s" string was found in one of the functions or scripts - see listing above. This should be fixed to maintain compatibilty.',queryString);
     end
 end
@@ -573,6 +598,28 @@ for ith_file = 1:length(fileList)
     end
 end
 end % Ends fcn_INTERNAL_removeFromList
+
+%% fcn_INTERNAL_isReferenceCopy
+function flagsIsReferenceCopy = fcn_INTERNAL_isReferenceCopy(fileList, functionsFolder)
+% True for each file that is a reference copy of old code: inside a
+% subfolder (below functionsFolder) whose name starts with DEPRECATED or
+% OLD, or is ToAddFromOld; or a file named DEPRECATED_..., OLD_... or
+% ..._OLD.m.
+% Folder names are matched as whole path parts, so a name that only
+% contains the letters "old" (for example "Threshold") is not caught.
+flagsIsReferenceCopy = false(length(fileList),1);
+for ith_file = 1:length(fileList)
+    relativeFolder = erase(fileList(ith_file).folder, functionsFolder);
+    folderParts = split(string(relativeFolder), filesep);
+    folderParts = folderParts(strlength(folderParts) > 0);
+    isOldFolder = any(startsWith(folderParts, ["DEPRECATED","OLD"], 'IgnoreCase', true)) ...
+        || any(strcmpi(folderParts, "ToAddFromOld"));
+    thisName = string(fileList(ith_file).name);
+    isOldFile = startsWith(thisName, ["DEPRECATED_","OLD_"], 'IgnoreCase', true) ...
+        || endsWith(thisName, "_OLD.m", 'IgnoreCase', true);
+    flagsIsReferenceCopy(ith_file) = isOldFolder || isOldFile;
+end
+end % Ends fcn_INTERNAL_isReferenceCopy
 
 %% fcn_INTERNAL_flagFiles
 function [...
