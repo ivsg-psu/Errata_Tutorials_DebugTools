@@ -45,3 +45,4 @@ Next IDs: Q009 · S001 · W001 · D004 · T001 · B001 · L001 · R001
 - 2026-12-02 G2 (D002): commit 2c47ef0 checked by reading: all 5 files present and as described; tests not re-run tonight. Finding → Q008.
 - 2026-12-03 Q007: A (Sean, 00:02): rewritten CLAUDE.md approved; commit and push claude/2026-12-02-kit-setup.
 - 2026-12-03 Q008: C (Sean, 00:02): leave the installer's old online check: "The fixes with the skills catch this and fix. It's staged for fix next."
+- 2026-12-03 Q009: A (Sean, 00:06): merge claude/2026-12-02-kit-setup (commit 4241424) by pull request, Squash and merge, Delete branch. Not yet merged at 00:06.
