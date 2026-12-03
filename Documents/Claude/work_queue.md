@@ -1,19 +1,24 @@
-# Work queue: DebugTools   (updated 2026-12-03 00:23)
-Next IDs: Q012 · S001 · W001 · D012 · T001 · B001 · L001 · R001
+# Work queue: DebugTools   (updated 2026-12-03 02:09)
+Next IDs: Q021 · S001 · W007 · D021 · T002 · B001 · L002 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
 *What Claude is actively doing; at most two items, each with what "done" looks like.*
-- (nothing for Claude) G3 (D002, D011): Sean makes the G3 branch in GitHub Desktop from `main` (19100a5) and brings in the skills and the README-formatting template staged in his other session. Done when: the skills and template are in the repo on that branch. Suggested branch name: `claude/2026-12-03-skills-readme-template`.
+- G3, redefined by Sean 2026-12-03 00:41: "start the template v1.2 migration (skill repo-migration), README included, using C:\Users\snb10\Desktop\GitHubRepos\IVSG\Errata\MATLAB\Templates as the pattern. Plan first; I'll make the branch." README: keep DebugTools' layout, Templates README as a content checklist only (D012). Claude: survey + change list MC1–MC12 (plan only, posted in the 01:02 message; no writes to code). Approved 01:18 (D013); Q014: B at 01:20 (D014); Q015: A at 01:55 (D015). Branch `claude/2026-12-03-DebugTools-template-v1.2` (from 52a7bc4). Written 02:03, uncommitted: MC1, MC2, MC5 (demo), MC8, MC9 (README), MC10 (style_exceptions.md), MC11 (CLAUDE.md), MC12 (demo revision entry). Dropped: MC3, MC4, MC6, MC7. Code Analyzer: no issues in the demo. Added 02:17–02:28: W002 (newest-release lookup, D019), the timeQueryNTPserver name fix and three comment fixes. T001 passed 02:32. Committed and pushed 02:35 on the branch (Q019: Yes); next: Sean merges the pull request and makes a release.
 
 ## Next
 *Ordered. Format: `W### [P1|P2|P3] Title — done when: … — links: Q/D/B IDs`*
-*No W-items yet, by Sean's instruction (D002: "Do not yet make any tasking items from the scan"; D009). Sean's goals, in his order:*
+- W005 [P1] GitHub rate limit: find the newest release without using up the API's 60 requests/hour per network address (a classroom of ~40 laptops shares one budget; students who start late get the error after 2–3 tries; once in an exam on 2026-12-03). Sean, 02:27: items 1 and 4 (cache, fall back to installed) "basically are the same thing, given how the autoInstaller works"; "Items 2 and 5 look promising"; "the hard part with that test: not tripping the limit by doing the test in incorrect ways." Try: (5) read the tag from the redirect of `https://github.com/<owner>/<repo>/releases/latest` (a web page, not the API; guess: not under the 60/hour limit), then (2) ETag conditional requests to the API (a 304 reply should not count). Test plan, to keep from tripping the limit: read `https://api.github.com/rate_limit` (free) before and after every test that touches GitHub and print `remaining`; set a budget (e.g. at most 5 API calls per test run) and stop the run if `remaining` < 20; test (5) first, since it should leave `remaining` unchanged; for (2), one priming request, then conditional requests must leave `remaining` unchanged; parsing tested offline on saved replies; never loop requests; tests run in a separate hidden MATLAB (matlab -batch), one at a time. Also to confirm (Claude's reading 02:23): in the installer, the fallback to an installed release is in the offline branch (~lines 380–390), while in the online branch a refused request errors (~line 1738). Where the fix goes: `fcn_DebugTools_findLatestGitHubRelease`, its INTERNAL copy in `fcn_DebugTools_autoInstallRepos`, the release check, the demo; reaches students only after a release and each repo's Installer/ copy is replaced. Own branch, after the migration is committed — done when: (5) and/or (2) work, tested with `remaining` printed before and after, and copied into the installer — links: D019, W004, Q018
+- W006 [P2, priority to confirm; design A, D020] Demo as a menu (Sean, 02:31: "the debugTools demo list is very long. Let's hold off on trying to get through that entire thing now. See the menu system approach for doing demos used by CarMesh3D's script_demo file ... lets us select functions on change ... Or, we can build out a simple, quick switch case menu system - this allows Claude to bypass the user input UI and run automatically."). Pattern read 02:31: CarMesh3D's `script_demo_CarMesh3D.m` lines 156–217 build a struct array (MenuChar, Text, FunctionSubmission) for `fcn_DebugTools_menuManageSelections`. Proposal: each demo section becomes a local function; one EDIT HERE list (key, title, function, needsUserInput); a setting `demosToRun` = [] opens the menu, a list or 'all' runs those with no prompts (sections needing input() skipped), so `matlab -batch` can run it — done when: Sean picks demos from a menu, and Claude can run every non-interactive demo hidden — links: Q020, T001
+ for the ~17 functions that have none (e.g. isOnlineByPing, isThisComputerOnline, testRepoForRelease, menuManageSelections), in the README's own style (KIT-D050) — done when: every fcn_DebugTools_* has a section — links: D012
+- W004 [P3] `Functions/script_test_fcn_DebugTools_installDependencies.m` names `DebugTools_2026_09_25` three times (lines 30, 44, 55–57 and 75–139); it will break like W002 once that release goes. Use `fcn_DebugTools_findLatestGitHubRelease`, as the demo now does (D019) — done when: no release name is hard-coded there — links: W002, D019
+- W003 [P3] Pre-existing, not touched: the demo still uses `fig_num` (a warning string) in the directoryStringQuery and breakArrayByNans sections; `Classes` is not in ProjectFolders (as before) — done when: decided and fixed
+*Scan findings are not W-items yet, by Sean's instruction (D002: "Do not yet make any tasking items from the scan"; D009). Sean's goals, in his order:*
 - Goal 1 (after G3): the staged skill fixes, which include the installer's old online check (D008).
 - Goal 2: rescan the IVSG repos with the same scripts, "this time to identify work items" (D002); then make W-items from `Documents/Documentation_DebugTools_usageAcrossRepos.md` section 7 and the rescan.
 - Goal 3: "bring the repo into consistent usage with the rulesets ... creating test cases, formatting, etc." (D002).
 - Goal 4: "redo argument handling in all functions to allow either positional arguments ... or name-value arguments", to be discussed function by function (D002); with it, the MATLAB-version (versioning) documentation (D009).
-- Later: README rewrite (D002: "Do not update the README yet").
+- Later: README content (W001); its layout stays (D012, KIT-D050).
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
@@ -23,7 +28,6 @@ Next IDs: Q012 · S001 · W001 · D012 · T001 · B001 · L001 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- 
 
 ## Blocked
 - 
@@ -33,11 +37,11 @@ Next IDs: Q012 · S001 · W001 · D012 · T001 · B001 · L001 · R001
 - (not a B-item, by D008) `fcn_DebugTools_autoInstallRepos`, fcn_INTERNAL_isThisComputerOnline (~lines 1412–1489): Java decides and the ping is Windows-only, so offline Macs count as online in the installer. Fixed in the external function by 2c47ef0, not in this copy. Staged for the skill fixes.
 
 ## Parked / Someday
-- 
+- (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- L001 (Sean Brennan, 2026-12-03 ~02:08) "Q017 - no need to ask approval for minor doc fixes such as this" → proposed layer: global (Questions from Claude: minor doc fixes are done and reported, not asked) (D017)
 
 ## Done (last two weeks)
 - 2026-12-02 Project set up from Claude_BrennanStarterKit (core, matlab) (D001).
@@ -50,3 +54,12 @@ Next IDs: Q012 · S001 · W001 · D012 · T001 · B001 · L001 · R001
 - 2026-12-03 Q008: C (00:02, D008): installer's old online check left for the staged skill fixes.
 - 2026-12-03 Q009: A (00:06, D010): merged at 00:21 as PR #5 (merge commit 19100a5, with Sean's follow-up commit ffe0a45).
 - 2026-12-03 Q010: B (00:23, D011): Sean makes the G3 branch.
+- 2026-12-03 Q012 (00:45): kit folder named; it holds no README template. Superseded by Q013.
+- 2026-12-03 Q013 (00:59, D012): keep DebugTools' README layout; Templates README as content checklist; missing required sections become style exceptions.
+- 2026-12-03 Q014: A (01:18, D013), then B (01:20, D014): no bootstrap in DebugTools, recorded MUST 6 exception; rest of MC1–MC12 approved.
+- 2026-12-03 Q015: A (01:55, D015): no Installer/ in DebugTools; the source, not a recipient.
+- 2026-12-03 Q016: A (02:07, D016): four read/write allow rules added to `.claude/settings.local.json`; active from the next session.
+- 2026-12-03 Q017 (~02:08, D017): README line 7 fixed to `-->` without asking (minor doc fix, L001). The title was never hidden; Claude's 02:03 reading was wrong.
+- 2026-12-03 T001c PASSED (02:32, Sean): "The script_demo runs end-to-end now. It's still slow, and requires user entry, but no need to test it further now." Closes T001. Q019: Yes, Q020: Yes (A, both in one) at 02:34 (D020).
+- 2026-12-03 Q018 (02:27): rate limit made W005 [P1], on its own branch after the migration.
+- 2026-12-03 W002 (02:17, D019): the demo's install section asks GitHub for the newest release instead of the dead `Releases/` zip link; Code Analyzer clean; to be confirmed by T001b.

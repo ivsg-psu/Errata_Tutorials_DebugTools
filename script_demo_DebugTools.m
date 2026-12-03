@@ -3,566 +3,91 @@
 % library. The repo is typically located at:
 %   https://github.com/ivsg-psu/Errata_Tutorials_DebugTools
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: main demo v1.2 (2026-11-29)
+%
+% DebugTools is the source of the IVSG BOOTSTRAP block and of
+% fcn_DebugTools_autoInstallRepos, which every other IVSG repo copies. It
+% is not a user of them: this demo has no bootstrap block and installs
+% nothing into a Utilities folder. It puts its own folders on the path
+% directly (the only such exception; see
+% Documents/Claude/style_exceptions.md).
 
 
 % REVISION HISTORY:
-% 
-% 2021_12_12 by Sean Brennan, sbrennan@psu.edu
-% - First write of the code by Steve Harnett
-% 
-% 2022_03_27 by Sean Brennan, sbrennan@psu.edu
-% - Created a demo script of core debug utilities
-% 
-% 2023_01_16 by Sean Brennan, sbrennan@psu.edu
-% - Vastly improved README file
-% 
-% 2023_01_25 by Sean Brennan, sbrennan@psu.edu
-% - Added install from URL
-% 
-% 2024_10_14 by Sean Brennan, sbrennan@psu.edu
-% - Added directory utilities
-% 
-% 2024_10_25 by Sean Brennan, sbrennan@psu.edu
-% - Added directory comparison and query tools, cleaned up README.md
-% 
-% 2025_07_10 by Sean Brennan, sbrennan@psu.edu
-% Inside: checkInputsToFunctions
-% - Added NorMorecolumn_of_numbers type and tests
-% - Added structure comparison to see if bug with structure testing
-% - commented out traversal and traversals type to deprecate Path library
-%   % usage of these
-% - Added numeric testing
-% - Updated output options listing
-% 
-% 2025_07_18 by Sean Brennan, sbrennan@psu.edu
-% - Added positive and strictly positive variable checking to
-%   % checkInputsToFunctions
-% 
-% 2025_09_18 by Sean Brennan, sbrennan@psu.edu
-% * In fcn_DebugTools_listDirectoryContents
-% - Fixed bug where string hash being checked but queries may not be long
-%   % enough to do hash check during a debug test
-% 
-% 2025_11_04 by Sean Brennan, sbrennan@psu.edu
-% * In fcn_DebugTools_breakArrayByNans
-% - Added this function from the PlotRoad library
-% - Added global variables for DEBUGTOOLS libary
-% - Updated README.md
-% - Fixed bug in this main script in fcn_DebugTools_queryNumberRange,
-%   % where old output specification was used
-% - Added function fcn_DebugTools_directoryStringQuery
-% - Updated script_test_all_functions
-% 
-% 2025_11_06 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_checkInputsToFunctions
-%   % * added 'column_of_mixed' example to demonstrate nan inputs on
-%   %   % 2_column_of_numbers
-% - In fcn_DebugTools_checkInputsToFunctions
-%   % * Updated header and input checking to current format
-%   % * Updated plotting flag name, for consistency
-%   %   % - from flag_do_plot
-%   %   % - to flag_do_plots
-%   % * changed input variable name for consistency
-%   %   % - from variable_type_string
-%   %   % - to variableTypeString
-% - Added script_test_fcn_DebugTools_findLatestGitHubRelease
-%   % * checks for latest releases
-% 
-% 2025_11_11 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_findLatestGitHubRelease
-%   % * Updated incorrect function calls, added fastmode testing
-% - Added fcn_DebugTools_autoInstallRepos
-%   % * Automatically checks if repo installs are latest
-% (new release)
-% 
-% 2025_11_12 by Sean Brennan, sbrennan@psu.edu
-% - Updated global flag checking and header docstrings in:
-%   % * fcn_DebugTools_findLatestGitHubRelease
-%   % * fcn_DebugTools_installDependencies
-% - Fixed minor clc and related issues
-% (new release)
 %
-% 2025_11_13 by Sean Brennan, sbrennan@psu.edu
-% - Added top-of-script command to make sure script starts in root dir
-%   % * Found that if calling main scripts repeatedly, sometimes this does
-%   %   % not update correctly. This change should fix this.
-% - Updated script_test_all_functions to perform nearly all repo tests.
-% - Fixed global variables not being correctly used in many scripts
-% (new release)
+% Releases before the one in progress are one line each; their full notes
+% are in README.md, "Major release versions". The release in progress is
+% written in full below. At release time, CUT its entry (not copy) into
+% README.md, "Major release versions", and leave one line here in its place.
 %
-% 2025_11_13 by Sean Brennan, sbrennan@psu.edu
-% - modified fcn_DebugTools_replaceStringInDirectory to allow separate file
-%   % search parameters and replacement strings
-% (new release)
-% 
-% 2025_11_13 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_all_functions
-%   % * Minor bug fix where filepath was not defined before first usage
-% (new release)
-% 
-% 2025_11_13 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_replaceStringInDirectory 
-%   % * Added a usage example
+% 2021_12_12 by Sean Brennan: first write of the code by Steve Harnett
+% 2022_03_27 by Sean Brennan: demo script of core debug utilities
+% 2023_01_16 by Sean Brennan: vastly improved README file
+% 2023_01_25 by Sean Brennan: install from URL (installDependencies)
+% 2025_11_11 by Sean Brennan: directory tools, more input-check types,
+%   breakArrayByNans, directoryStringQuery, autoInstallRepos
+% 2025_11_12 by Sean Brennan: global flag checks and headers
+%   (findLatestGitHubRelease, installDependencies)
+% 2025_11_13 by Sean Brennan: demo starts in its root folder; one script
+%   runs nearly all tests
+% 2025_11_13 by Sean Brennan: replaceStringInDirectory takes separate
+%   search and replacement strings
+% 2025_11_13 by Sean Brennan: script_test_all_functions path fix
+% 2025_11_14 by Sean Brennan: autoInstallRepos error output and path fixes
+% 2025_11_16 by Sean Brennan: autoInstallRepos error output
+% 2025_11_20 by Sean Brennan: replaceStringInDirectory string checks;
+%   revision lists in Markdown
+% 2025_11_23 by Sean Brennan: findLatestGitHubRelease errors;
+%   replaceStringInDirectory skip option
+% 2025_12_17 by Sean Brennan: debugPrintTableToNCharacters prints to files
+% 2025_12_18 by Sean Brennan: filenameForTestCase, fileTouch; new
+%   checkInputsToFunctions types
+% 2026_01_09 by Sean Brennan: time2String
+% 2026_01_11 by Sean Brennan: menuManageSelections; cprintf for R2025b;
+%   table printing options
+% 2026_01_18 by Sean Brennan: wrapLongText; menuManageSelections fixes
+% 2026_01_19 by Sean Brennan: timeQueryNTPserver; test fixes; Releases
+%   folder deleted
+% 2026_01_19 by Sean Brennan: menuManageSelections saves answers and log
+% 2026_01_21 by Aneesh Batcu and Sean Brennan: autoInstallRepos on Mac;
+%   testRepoForRelease
+% 2026_01_25 by Sean Brennan: autoInstallRepos variable fix, input checks
+% 2026_01_27 by Sean Brennan: menuManageSelections answers file naming
+% 2026_02_01 by Sean Brennan: function name capitalization fixes
+% 2026_02_02 by Sean Brennan: imagesAddLabelsInteractive, imagesConvertToJPG
+% 2026_02_02 by Sean Brennan: menuManageSelections capitalization fix
+% 2026_03_24 by Sean Brennan: autoInstallRepos installs current DebugTools
+% 2026_04_11 by Sean Brennan: printTimeStringFromSeconds
+% 2026_04_18 by Sean Brennan: stackCellArrayIntoMatrix
+% 2026_08_25 by Sean Brennan: hashStrings, md5ForStrings, gradeAnswers
+% 2026_08_28 by Sean Brennan: menuManageSelections grading via help
+% 2026_09_04 by Sean Brennan: gradeAnswers range option, problem scores
+% 2026_09_24 by Sean Brennan: currentSectionName; menu pre-menu options
+% 2026_09_24b by Sean Brennan: menuManageSelections minor fixes
+% 2026_09_24c by Sean Brennan: menuManageSelections checks working folder
+% 2026_09_25 by Sean Brennan: menuManageSelections empty command fix
+% 2026_10_01 by Sean Brennan: installers work on Linux/Unix
+% 2026_10_02 by Sean Brennan: menuManageSelections prints its caller
+% 2026_10_07 by Sean Brennan: seedFromThisComputerAndUser,
+%   isThisComputerOnline
+% 2026_10_09 by Sean Brennan: menuManageSelections error messages
+% 2026_10_09b by Sean Brennan: menuManageSelections answer start check
+% 2026_10_09c by Sean Brennan: menuManageSelections returns answers, log
+% 2026_10_12 by Sean Brennan: timeQueryNTPserver works offline
+% 2026_10_13 by Sean Brennan: gradeAnswers clearer grading
+% 2026_10_19 by Sean Brennan: copyStructureSelections; menu path fix
+% 2026_10_19b by Sean Brennan: menuManageSelections editor path fix
+% 2026_11_03 by Sean Brennan: menuManageSelections default answers fix
+% 2026_11_14 by Sean Brennan: autoInstallRepos rewrite: works offline,
+%   skips installs that are up to date
+% 2026_11_14b by Sean Brennan: autoInstallRepos dependency name fix
+% 2026_11_14c by Sean Brennan: autoInstallRepos internal copies of calls
+% 2026_11_16 by Sean Brennan: autoInstallRepos internal copies of calls
+% 2026_11_16 by Sean Brennan: online check uses Google's DNS
+% 2026_11_17 by Sean Brennan: multi-tier online check
 %
-% 2025_11_14 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos 
-%   % * Added more output and formatting for error catching (for debugging)
-%   % * Minor bug fix where the "which" command doesn't always work
-%   % * Fixed bug where dependencies that were previously installed not
-%   %   % added to the path
-% (new release)
-%
-% 2025_11_16 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos 
-%   % * Added even more output and formatting for error catching (for debugging)
-% (new release)
-%
-% 2025_11_17 by Sean Brennan, sbrennan@psu.edu
-% - Formatted revision lists to Markdown format
-%
-% 2025_11_20 by Sean Brennan, sbrennan@psu.edu
-% - Formatted revision lists to Markdown format
-% - In fcn_DebugTools_replaceStringInDirectory
-%   % * Added verification for changing input
-% - In fcn_DebugTools_replaceStringInDirectory
-%   % * Checks for warning, forbidden, and required strings
-%   % * Added commented out section to allow rapid serch for strings
-%   %   % and replacement.
-% - Retested all scripts, updated confirmation checklist for this repo
-% - Updated README.md
-% (new release)
-%
-% 2025_11_22 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_findLatestGitHubRelease
-%   % * Made error handling more verbose
-%   % * Added warn+ings with 'backtrace' option on
-%
-% 2025_11_23 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_replaceStringInDirectory
-%   % * Added flag option to specify skip or no-skip on lines for
-%   %   % replacements
-% - In script_test_all_functions
-%   % * Updated example call to fcn_DebugTools_replaceStringInDirectory
-%   %   % to have correct directory and filename inputs
-%   % * added checks for required strings to functions
-% (new release)
-%
-% 2025_12_17 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_debugPrintTableToNCharacters
-%   % * Changed figNum input to FID, to allow prints to files
-%   % * Fixed issue where extra line feeds were being added above table
-%   % * Allow empty headers and table data, causing these prints to be skipped
-%   % * Allow multi-type formatting, specified by row memberships
-% - In script_test_fcn_DebugTools_debugPrintStringToNCharacters
-%   % * Changed figNum input to FID, to allow prints to files
-%   % * Created many more test cases to demo new features
-% (new release)
-%
-% 2025_12_18 by Sean Brennan, sbrennan@psu.edu
-% - Wrote script_test_fcn_DebugTools_filenameForTestCase and
-%   fcn_DebugTools_filenameForTestCase
-%   % * Auto-generates save file names that do not overlap with other files
-%   %   % in given directory.
-% - In fcn_DebugTools_checkInputsToFunctions
-%   % * Added char_string format checks
-%   % * Added squarematrix format checks
-%   % * Fixed bug in integer checking where not all elements were tested
-% - In script_test_fcn_DebugTools_checkInputsToFunctions
-%   % * Added char_string format check cases
-% - In fcn_DebugTools_fileTouch
-%   % * first write of the function
-%   %   % used fcn_DebugTools_debug+PrintStringToNCharacters as a starter
-% (new release)
-%
-% 2026_01_09 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_all_functions
-%   % * Updated ignore flags to prevent processing of .p and .asv files
-% - Added fcn_DebugTools_time2String
-%   % * Converts current time into a string format of YYYYMMDD_HHMMSS
-%   % * Useful for creating files based on current time
-% (new release)
-%
-% 2026_01_11 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_cprintf
-%   % * Updated to new version to retain color printing into MATLAB v2025b 
-% - In fcn_DebugTools_debugPrintTableToNCharacters
-%   % * Updated the N_chars input to be numChars for better readability
-%   % * Allow negative values for numChars to auto-calculate spacing needed
-%   % * Allow autoalign at decimal points for floats, e.g. '%10.2fa' format
-%   % * Allow cell array inputs to allow printing of strings alongside numeric
-%   % * Fixed bug where fcn_DebugTools_cprintf was missing sprintf within,
-%   %   % causing it not to print when color specifiers given
-% - Added fcn_DebugTools_menuManageSelections
-%   % * A powerful menu tool that allows user to define menu options that
-%   %   % auto-execute code
-% (new release)
-%
-% 2026_01_18 by Sean Brennan, sbrennan@psu.edu
-% - first write of the code fcn_debugTools_wrapLongText
-%   % * given an input character array, originalText, and an allowable
-%   %   wrapLength, saves the original text as wrapped characters
-%   % * insertsg the '\n' to break the text up at the first space before 
-%   %   the wrapLength. 
-%   % * If there is no space, the text has a '...\n' added instead of '\n'
-% - In fcn_DebugTools_menuManageSelections
-%   % * Reset bad input counter if good input detected
-%   % * Allow multi-line questions if wrap-around needed for long text
-%   % * Fixed bug where only part of line is being highlighted bold
-% (new release)
-%
-% 2026_01_19 by Sean Brennan, sbrennan@psu.edu
-% - In main script, fixed missing figNum field that threw errors
-% - First write of the code fcn_debugTools_timeQueryNTPserver
-%   % * given a server location, gets UTC time from NTP server
-%   % * allos specificaiton of the server name
-%   % * allos specificaiton of the port to use
-%   % * allos specificaiton of the timeout in seconds
-% - In script_test_fcn_DebugTools_convertVariableToCellString
-%   % * Fixed bad calls to AutoExam
-% - In script_test_fcn_DebugTools_wrapLongText
-%   % * Renamed to standard form
-%   % * From script_test_fcn_debugTools_wrapLongText
-%   % * Fixed fastMode tests that were not yet updated
-% - In script_test_fcn_DebugTools_cprintf
-%   % * Fixed formatted print statements that were causing function to fail
-%   %   % near end
-% - In script_test_fcn_DebugTools_menuManageSelections
-%   % - Updated options so that the menu system works with recent edits
-% - In fcn_DebugTools_printNumeredDirectoryList
-%   % * Updated cprintf formatting to be compatible with new version
-% - Deleted Releases folder as it is not used any longer
-% (new release)
-%
-% 2026_01_19 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_cprintf
-%   % * Made bold and underlined formats more clear in the examples
-% - In fcn_DebugTools_menuManageSelections
-%   % * Now checks for empty entries prior to submitting
-%   % * Now allows cell array of eval commands instead of one string
-%   % * Now saves answers thus far into a holding "answers" data file
-%   % * Saves the timeLog now
-% (new release)
-%
-% 2026_01_21 by Aneesh Batcu, abb6486@psu.edu
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Modified a few lines to make Installer compatible for MAC
-%   % * Main difference: Macs require * as query instead of *.* because the
-%   %   % finder keeps files that have only extensions but no name, like
-%   %   % ".something". Similarly, all rmdir commands require 's' for
-%   %   % sequential removes because MAC folders may contain subfolders
-%
-% 2026_01_21 by Sean Brennan, sbrennan@psu.edu
-% - Created fcn_DebugTools_testRepoForRelease 
-%   % Automatically checks repos to determine if they are ready for release. 
-%   % This includes a number of tests including:
-%   % * Makes sure there is only one .m file in main folder
-%   % * Checks that "script_demo_(reponame).m" exists
-%   % * Checks that "README.md" exists
-%   % * Checks existence of key folders 
-%   %   % {'Functions', 'Data', 'Documents', 'Installer', 'Images'}
-%   % * Checks that main file contains required strings 
-%   %   % {'REVISION HISTORY', 'TO-DO','FLAG_CHECK_INPUTS','FLAG_DO_DEBUG'}
-%   % * Checks that function folder does not contain forbiddenStrings: 
-%   %   % 'cl'+'c') and 'clear'+' all'
-%   % * Warns if poorly named variables or comments used in funtions
-%   %   % fig_+num
-%   %   % %-+- type comments
-%   % * Makes sure all functions are matched to test scripts
-%   % * Checks that all functions contain required strings 
-%   %   % {'REVISION HISTORY', 'TO-DO','FLAG_CHECK_INPUTS','FLAG_DO_DEBUG'}
-%   % * Checks that all functions do not contain forbiddenStrings: 
-%   %   % 'cl'+'c') and 'clear'+' all'
-%   % * Loops through all the test scripts to make sure they run
-%   % * OPTIONAL: search/replaces for key strings in all functions
-% (new release)
-%
-% 2026_01_25 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Fixed bug on line 343 where utilities_dir variable called but not
-%   %   % defined. Now directoryPath variable used
-%   % * Added input checking
-% (new release)
-%
-% 2026_01_27 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Updated the previous answers datafile naming to avoid prior
-%   %   % assignments putting data into future assignments.
-% (new release)
-%
-% 2026_02_01 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_timeQueryNTPserver
-%   % * Fixed wrong capitalization in function name
-% - In fcn_DebugTools_timeQueryNTPserver
-%   % * Fixed wrong capitalization in function name
-% - In script_test_fcn_DebugTools_wrapLongText
-%   % * Fixed wrong capitalization in function name
-% - In fcn_DebugTools_wrapLongText
-%   % * Fixed wrong capitalization in function name
-% - In script_test_all_functions and testRepoForRelease
-%   % * Removed fig+num and cl+c explicit calls
-% (new release)
-%
-% 2026_02_02 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_imagesAddLabelsInteractive
-%   % * Wrote the code originally, using breakDataIntoLaps as starter
-% - In script_test_fcn_DebugTools_imagesConvertToJPG
-%   % * Wrote the code originally, using breakDataIntoLaps as starter
-% - In fcn_DebugTools_imagesAddLabelsInteractive
-%   % * First write of the code. used Copilot as starter.
-% - In fcn_DebugTools_imagesConvertToJPG
-%   % * First write of the code. used Copilot as starter.
-% (new release)
-%
-% 2026_02_02 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Fixed incorrect capitalization in fcn_DebugTools_wrapLongText
-%
-% (new release)
-%
-% 2026_03_24 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Updated version of DebugTools so it will auto-install correctly
-% (new release)
-%
-% 2026_04_11 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_printTimeStringFromSeconds
-%   % * wrote the code originally, using fcn_DebugTools_parseStringIntoCells as
-%   %   % a starter
-% - In fcn_DebugTools_printTimeStringFromSeconds
-%   % * wrote the code originally, using fcn_DebugTools_parseStringIntoCells as
-%   %   % a starter
-%
-% (new release)
-%
-% 2026_04_18 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_stackCellArrayIntoMatrix
-%   % * Wrote the code originally copying out of PennDOTSHP library
-% - In fcn_DebugTools_stackCellArrayIntoMatrix
-%   % * Wrote the code originally copying out of PennDOTSHP library
-%
-% (new release)
-%
-% 2026_08_25 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_hashStrings
-%   % * Wrote the code originally 
-% - In fcn_DebugTools_hashStrings
-%   % * Wrote the code originally 
-% - In script_test_fcn_DebugTools_md5ForStrings
-%   % * Wrote the code originally 
-% - In fcn_DebugTools_md5ForStrings
-%   % * Wrote the code originally 
-% - In script_test_fcn_DebugTools_gradeAnswers
-%   % * Wrote the code originally 
-% - In fcn_DebugTools_gradeAnswers
-%   % * Wrote the code originally 
-%
-% (new release)
-%
-% 2026_08_28 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Updated outputs, especially help, to allow selection grading via "help"
-%   %   % option
-%
-% (new release)
-%
-% 2026_09_04 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_gradeAnswers
-%   % * Added 'within range' grading option
-%   % * Added outputs to allow individual problem scores to be seen
-% - In fcn_DebugTools_gradeAnswers
-%   % * Added 'within range' grading option
-%   % * Added outputs to allow individual problem scores to be seen
-%
-% (new release)
-%
-% 2026_09_17 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_currentSectionName
-%   % * First write of the function
-%   % * Used script_test_fcn_DebugTools_addStringToEnd as starter
-% - In fcn_DebugTools_currentSectionName
-%   % * First write of the function
-%   % * Used fcn_DebugTools_addStringToEnd as starter
-%
-% 2026_09_24 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Added pre-menu options
-%
-% (new release)
-%
-% 2026_09_24b by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Minor bug fixes
-%
-% (new release)
-%
-% 2026_09_24c by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Added ability to check which directory we are working out of, and
-%   %   % switch to this
-%
-% (new release)
-% 
-% 2026_09_25 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Fixed bug where command to eval being empty causes crashed code
-% 
-% (new release)
-%
-% 2026_10_01 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_installDependencies
-%   % * Copied edits from autoInstall subfunction (installDependencies)
-%   %   % back into this function - they were out of sync
-%   % * Updated flags to allow Linux/Unix usage
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Updated flags to allow Linux/Unix usage
-%   % * Updated default installer to current version
-% - In script_test_fcn_DebugTools_installDependencies
-%   % * Updated URLs to match recent versions. Old versions no longer exist
-%   % * Updated global flag settings to more clearly enter/exit test cases
-% - In script_test_fcn_DebugTools_autoInstallRepos
-%   % * Verified that the script still works with edits to function
-%
-% (new release)
-%
-% 2026_10_02 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Added print of calling function to top
-%
-% (new release)
-% 
-% 2026_10_07 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_seedFromThisComputerAndUser
-%   * Wrote the code originally
-%   * Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
-% - In fcn_DebugTools_seedFromThisComputerAndUser
-%   * Wrote the code originally
-%   * Used fcn_DebugTools_doStringsMatch as starter
-% - In script_test_fcn_DebugTools_isThisComputerOnline
-%   * Wrote the code originally
-%   * Used script_test_fcn_DebugTools_is+OnlineFromThisComputerAndUser as starter
-% - In fcn_DebugTools_isThisComputerOnline
-%   * Wrote the code originally
-%   * Used fcn_DebugTools_is+OnlineFromThisComputerAndUser as starter
-% 
-% (new release)
-%
-% 2026_10_09 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Improved the try-catch statements to increase verbosity
-% 
-% (new release)
-%
-% 2026_10_09b by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Added flag_initializeAnswers to check if starting correctly
-% 
-% (new release)
-%
-% 2026_10_09c by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Added answers and timelog as outputs
-% 
-% (new release)
-%
-% 2026_10_12 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_timeQueryNTPserver
-%   % * Added test to see if computer is connected to internet
-%   % * Avoids crashes if no connection
-% - In script_test_fcn_DebugTools_timeQueryNTPserver
-%   % * Updated test case to check for internet off condition
-% 
-% (new release)
-%
-% 2026_10_13 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_gradeAnswers
-%   % * Cleaned up grading structure for clarity
-%   % * Added outputs for debugging
-% 
-% (new release)
-%
-% 2026_10_19 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Fixed bug where calling path might be from Functions folder 
-%   % * Do not want to shift into this subfolder
-% - In script_test_fcn_DebugTools_copyStructureSelections
-%   % * First write of the script
-%   % * Used script_test_fcn_DebugTools_timeQu+eryNTPserver as starter
-% - In fcn_DebugTools_copyStructureSelections
-%   % * First write of the script
-%   % * Used fcn_DebugTools_addStringToEnd as starter
-% 
-% (new release)
-%
-% 2026_10_19b by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Another bug fix to avoid situation where editor is included in path
-% 
-% (new release)
-%
-% 2026_11_03 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_menuManageSelections
-%   % * Fixed bug where answers were not initializing to defaults in menu
-%   % * Fixed issue where missing or blank answers were not counted as
-%   %   % empty
-% 
-% (new release)
-%
-% 2026_11_14 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Major restructuring and rewrite to avoid internet usage
-%   % * Automatically recovers previously installed packages if no internet
-%   % * Confirms current packages are up-to-date if there is internet
-%   % * If current package is up-to-date, does not install
-% 
-% (new release)
-%
-% 2026_11_14b by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Fixed bug where dependency_name was not updated correctly
-% 
-% (new release)
-%
-% 2026_11_14c by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Moved fcn_INTERNAL_addSubdirectoriesToPath internally to avoid
-%   %   % issues with unrecognized function calls
-%   % * Fixed several other exposed DebugTool calls with INTERNAL copies
-% 
-% (new release)
-%
-% 2026_11_16 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Moved fcn_INTERNAL_addSubdirectoriesToPath internally to avoid
-%   %   % issues with unrecognized function calls
-%   % * Fixed several other exposed DebugTool calls with INTERNAL copies
-% 
-% (new release)
-% 
-% 2026_11_16 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DebugTools_isThisComputerOnline
-%   % * Fixed bug where seed variable was used instead of isOnline 
-% - In fcn_DebugTools_isThisComputerOnline
-%   % * Changed default URL to Google's DNS to avoid issues with MacOS
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Changed default URL to Google's DNS to avoid issues with MacOS,
-%   %   % within fcn_INTERNAL_isThisComputerOnline (same change as in external
-%   %   % function)
-%
-% (new release)
-%
-% 2026_11_17 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DebugTools_isThisComputerOnline
-%   * Added a multi-tier test to work across system OS installs including
-%   % - Webread with secure URL
-%   % - Webread with unsecure URL
-%   % - Ping to googles DNS
-% - In script_test_fcn_DebugTools_isThisComputerOnline
-%   * Added more test cases since the ping method works even with bad URLs
-% - In fcn_DebugTools_autoInstallRepos
-%   % * Updated fcn_INTERNAL_isThisComputerOnline
-%   % * Same change as in external function
-%
-% (new release)
+% (release in progress)
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
 % DebugTools: online check right on macOS; release check finds subfolders
@@ -604,9 +129,29 @@
 % with OneDrive open still need a person (VDCore T009, T010). VDCore holds
 % temporary copies of the two online-check functions until this is released
 % (VDCore W072).
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Moved this demo script to the IVSG template v1.2 layout
+%   % * Settings this repo changes are in "Settings for this repo (EDIT
+%   %   % HERE)"
+%   % * A short setup of its own in place of the IVSG BOOTSTRAP block:
+%   %   % DebugTools is the source of the bootstrap, not a user of it
+%   %   % (style exception, Documents/Claude/style_exceptions.md)
+%   % * Past releases one line each in this history; their full notes
+%   %   % moved to README.md, "Major release versions"
+%   % * The demo of fcn_DebugTools_addSubdirectoriesToPath always runs
+%   %   % (it was skipped once the setup had run)
+% - README.md: install steps, folder list and file names corrected;
+%   % release notes since 2023 added
+% - "Package installs from GitHub URLs" now asks GitHub for the newest
+%   % release (fcn_DebugTools_findLatestGitHubRelease) instead of a
+%   % fixed zip link, which had stopped working (404)
+% - Fixed the call fcn_debugTools_timeQueryNTPserver (wrong case, so
+%   % MATLAB could not find it) and three comments naming functions
+%   % from other repos
 
 % TO-DO:
-% 
+%
 % 2025_11_17 by Sean Brennan, sbrennan@psu.edu
 % - Need way to check for square matrices
 %
@@ -616,44 +161,77 @@
 
 
 %% Make sure we are running out of root directory
-st = dbstack; 
+st = dbstack;
 thisFile = which(st(1).file);
 [filepath,name,ext] = fileparts(thisFile);
 cd(filepath);
 
-%% Set up workspace
-if 1==1 && ~exist('flag_DebugTools_Was_Initialized','var')
-    addpath(pwd)
 
-    % add necessary directories for functions recursively
-    if(exist([pwd, filesep,  'Functions'],'dir'))
-        addpath(genpath([pwd, filesep, 'Functions']))
-    else % Throw an error?
-        error('No Functions directory exists to be added to the path. Please create one (see README.md) and run again.');
-    end
-    
-    % % add necessary directories for data?
-    if(exist([pwd, filesep,  'Data'],'dir'))
-        addpath(genpath([pwd, filesep, 'Data']))
-    else % Throw an error?
-        % error('No Data directory exists to be added to the path. Please create one (see README.md) and run again.');
-    end
-    
-    % add necessary directories for Utilities to the path?
-    if(exist([pwd, filesep,  'Utilities'],'dir'))
-        addpath(genpath([pwd, filesep, 'Utilities']))  % This is where GPS utilities are stored
-    else % Throw an error?
-        % error('No Utilities directory exists to be added to the path. Please create one (see README.md) and run again.');
-    end
-    
-    % set a flag so we do not have to do this again
-    flag_DebugTools_Was_Initialized = 1;
+%% Settings for this repo (EDIT HERE)
+% Everything this repo changes is in this section. DebugTools has no IVSG
+% BOOTSTRAP block (it is the source of that block), so the short setup
+% below reads these settings instead.
+
+% Short name of this repo, as used in function names (fcn_DebugTools_...)
+% and in its environment flags (MATLABFLAG_DEBUGTOOLS_...)
+repoSettings.RepoShortName = 'DebugTools';
+
+% The MATLAB release this code is tested on
+repoSettings.ExpectedRelease = '2025b';
+
+% Folders of this repo to add to the MATLAB path
+repoSettings.ProjectFolders = {'Functions','Data'};
+
+% Class repos only (not used by DebugTools)
+repoSettings.FlagClassRepo = false;
+
+% Dependencies: none. DebugTools installs nothing into a Utilities folder.
+repoSettings.DependencyURLs = {};
+repoSettings.DependencySubfolders = {};
+repoSettings.DependencyInstallRootNames = {};
+repoSettings.DependencySubdependencyRootNames = {};
+
+
+%% Settings for installed libraries (EDIT HERE)
+% None: DebugTools uses no other library.
+
+
+%% START OF STANDARD INSTALLER CODE %%%%%%%%%
+% DebugTools only (style exception): in place of the IVSG BOOTSTRAP
+% block, put this repo's own folders on the path with its own
+% fcn_DebugTools_addSubdirectoriesToPath, and set its environment flags.
+
+%%% Clear the setup flag, so that the setup always runs
+if 1==1
+    clear flag_DebugTools_Folders_Initialized
 end
 
-%% Set environment flags for input checking
-% These are values to set if we want to check inputs or do debugging
-setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS','1');
-setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG','0');
+% Do we need to set up the work space?
+if ~exist('flag_DebugTools_Folders_Initialized','var') || 0==flag_DebugTools_Folders_Initialized
+    % fcn_DebugTools_addSubdirectoriesToPath is itself in Functions, so
+    % that folder goes on the path first
+    addpath(fullfile(pwd,'Functions'));
+    fcn_DebugTools_addSubdirectoriesToPath(pwd, repoSettings.ProjectFolders);
+
+    % Environment flags for input checking and debugging in this library
+    setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS','1');
+    setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG','0');
+
+    flag_DebugTools_Folders_Initialized = 1;
+else
+    fprintf(1,'Skipping setup as it appears this was completed previously in this session.\n');
+end
+
+%%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
+
+
+%% Check if repo is ready for release
+% Slow: runs every test script in the repo. Use before a release only.
+if 1==0
+    figNum = 999999;
+    repoShortName = ['_' repoSettings.RepoShortName '_'];
+    fcn_DebugTools_testRepoForRelease(repoShortName, (figNum));
+end
 
 
 %% Workspace Management
@@ -700,9 +278,16 @@ end
 flag_show_warnings = 0;
 
 % NOTE: this installs under the Utilities directory
-dependency_name = 'DebugTools_v2023_01_25';
+% Ask GitHub for the newest release, so the demo never names a release
+% that might later be removed (the same approach as autoInstallRepos)
+owner    = 'ivsg-psu';
+repoName = 'Errata_Tutorials_DebugTools';
+latestReleaseStruct = fcn_DebugTools_findLatestGitHubRelease(owner, repoName, (-1));
+
+dependency_name       = latestReleaseStruct.tag_name;
 dependency_subfolders = {'Functions','Data'};
-dependency_url = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools/blob/main/Releases/DebugTools_v2023_01_25.zip?raw=true';
+dependency_url        = cat(2,'https://github.com/',owner,'/',repoName, ...
+    '/archive/refs/tags/',dependency_name,'.zip');
 fcn_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url);
 
 
@@ -711,9 +296,9 @@ disp('Paused. Hit any key to continue...');
 pause;
 
 % Remove the folders from path, to avoid deletion warnings
-temp_path = fullfile(pwd,'Utilities','DebugTools_v2023_01_25','Functions');
+temp_path = fullfile(pwd,'Utilities',dependency_name,'Functions');
 rmpath(temp_path);
-temp_path = fullfile(pwd,'Utilities','DebugTools_v2023_01_25','Data');
+temp_path = fullfile(pwd,'Utilities',dependency_name,'Data');
 rmpath(temp_path);
 
 % Remove the example Utilities folder and all subfolders
@@ -729,21 +314,19 @@ elseif ~isempty(error_message)
 end
 
 %% Demonstrate how to add subdirectories to the path
-if ~exist('flag_DebugTools_Folders_Initialized','var')
-    fcn_DebugTools_addSubdirectoriesToPath(pwd,{'Functions','Data'});
+% Adds each listed folder of the root folder, and all of its subfolders,
+% to the MATLAB path. (The setup above already did this for this repo;
+% running it again is harmless.)
+fcn_DebugTools_addSubdirectoriesToPath(pwd,{'Functions','Data'});
 
-    % set a flag so we do not have to do this again
-    flag_DebugTools_Folders_Initialized = 1;
-end
-
-%% fcn_DataClean_listDirectoryContents
+%% fcn_DebugTools_listDirectoryContents
 % Creates a list of specified root directories, including all
 % subdirectories, of a given query. Allows specification whether to keep
 % either files, directories, or both.
 %
 % FORMAT:
 %
-%      directory_filelist = fcn_DataClean_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid))
+%      directory_filelist = fcn_DebugTools_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid))
 
 % List which directory/directories need to be loaded
 clear rootdirs
@@ -815,7 +398,7 @@ fcn_DebugTools_printDirectoryListing(directory_filelist, (titleString), (rootDir
 %
 % FORMAT:
 %
-%      [totalBytes, Nfolders, Nfiles] = fcn_INTERNAL_countBytesInDirectoryListing(directory_listing, (indicies),(fid))
+%      [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryListing(directory_listing, (indicies),(fid))
 %
 % INPUTS:
 %
@@ -1286,7 +869,7 @@ assert(size(indicies_cell_array,2)==2);
 assert(isequal(indicies_cell_array{1},[1; 2; 3]));
 assert(isequal(indicies_cell_array{2},[5; 6]));
 
-%% Querying UTC time using fcn_debugTools_timeQueryNTPserver
+%% Querying UTC time using fcn_DebugTools_timeQueryNTPserver
 
 % Set input arguments
 server = 'time.nist.gov';
@@ -1295,7 +878,7 @@ timeoutSecs = [];
 
 %%%%%%%%%%
 % Call the function
-UTCdatetime = fcn_debugTools_timeQueryNTPserver(server, (port), (timeoutSecs), (1));
+UTCdatetime = fcn_DebugTools_timeQueryNTPserver(server, (port), (timeoutSecs), (1));
 
 % sgtitle(titleString, 'Interpreter','none');
 

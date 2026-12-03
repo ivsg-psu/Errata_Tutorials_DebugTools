@@ -25,12 +25,13 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
 - **Who uses what:** `Documents/Documentation_DebugTools_usageAcrossRepos.md`: every repo that uses DebugTools, its setup style, installed version and the functions it calls. Check it before changing any function's name, inputs or outputs.
 - Paths on this computer (this repo, Claude's work folder `Project_DebugTools`, approved folders): `CLAUDE.local.md`, not committed.
-- User-facing docs: `README.md`, one section per function. It is out of date in places (it still describes the 2023 zip-file install); rewriting it is a later task, so leave it alone until then.
-- Release history: the REVISION HISTORY block at the top of `script_demo_DebugTools.m` (newest last).
+- User-facing docs: `README.md`, one section per function, read by students on GitHub. Keep its layout and voice; change its content only (D012, KIT-D050). Some functions have no section yet.
+- Release history: past releases one line each in the REVISION HISTORY of `script_demo_DebugTools.m`, full notes in `README.md`, "Major release versions"; the release in progress is written in full in the demo (newest last).
+- Approved exceptions to the IVSG style rules: `Documents/Claude/style_exceptions.md`.
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands   (MATLAB runs: skill matlab-from-claude first)
-- Demo: `script_demo_DebugTools` from the repo root. It `cd`s to its own folder, adds `Functions`, `Data`, `Utilities` to the path (old `addpath(genpath(...))` setup, not the IVSG BOOTSTRAP block), and sets the environment flags below.
+- Demo: `script_demo_DebugTools` from the repo root. It `cd`s to its own folder, then follows the template's main demo v1.2 layout (EDIT HERE settings) but with a short setup of its own in place of the IVSG BOOTSTRAP block: it puts `Functions` and `Data` on the path with its own `fcn_DebugTools_addSubdirectoriesToPath` and sets the environment flags below. DebugTools is the source of the bootstrap, not a user of it: the one recorded exception (D014).
 - One function's tests: `script_test_fcn_DebugTools_<name>`, from the root, after the demo's path setup.
 - Full suite and release check: `fcn_DebugTools_testRepoForRelease('_DebugTools_')` from the root. It checks the layout, required and forbidden strings, and the function↔test pairing, then runs every test script. `Functions/script_test_all_functions.m` is an older script version of the same check; it pauses after each script.
 - Environment flags (set in the demo): `MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS` (1 = check inputs) and `MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG` (1 = debug prints).
@@ -40,7 +41,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - `Example Code Snippets/`: teaching examples (classes, env vars, unit tests, logging) copied from other repos; not part of the toolbox.
 - `Documents/`: release checklists (.xlsx), IVSG teaching slides (.pptx), and the usage file.
 - `Functions/script_DebugTools_changeNames.m`: a one-off utility script with no matching function.
-- No `Installer/` folder, though the release check expects one; DebugTools' own `fcn_DebugTools_autoInstallRepos.m` sits in `Functions/`, and every other repo carries a copy in its `Installer/`.
+- No `Installer/` folder, though the release check expects one (recorded exception, D015): DebugTools' own `fcn_DebugTools_autoInstallRepos.m` sits in `Functions/` and is the source; every other repo carries a copy in its `Installer/`.
 
 ## Single sources ("one list in one place")
 - Input-check types: `fcn_DebugTools_checkInputsToFunctions`; called with no inputs, it returns the list. The README listing is a copy.
@@ -55,7 +56,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 
 ## Related repos
 - **All IVSG MATLAB repos that use DebugTools:** listed in the usage file, by their path under the IVSG root folder (where that folder is on this computer, and that Claude may only read it: CLAUDE.local.md). Renaming a function or changing its inputs or outputs breaks them: list their callers first. Change requests come here, as files in `Documents/Claude/requests/` (KIT-D049): at session start, each without a `Taken:` line becomes a W-item of this repo.
-- **Errata/MATLAB/Templates:** the template that new repos start from (IVSG BOOTSTRAP v1.2, `Installer/` folder). DebugTools does not follow it yet.
+- **Errata/MATLAB/Templates:** the template that new repos start from (IVSG BOOTSTRAP v1.2, `Installer/` folder). DebugTools follows its demo layout without the bootstrap block or `Installer/` (D014, D015). VDCore is an up-to-date example of a repo that uses the bootstrap (Sean, 2026-12-03).
 - **VDCore:** holds temporary copies of `fcn_DebugTools_isThisComputerOnline` and `fcn_DebugTools_isOnlineByPing` until this repo's next release (VDCore W072).
 
 ## Glossary
