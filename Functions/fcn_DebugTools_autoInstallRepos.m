@@ -241,6 +241,11 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * BUG FIX (B003): offline, every library after DebugTools still
 %   %   % asked GitHub for its release, so the install stopped; now the
 %   %   % newest installed release is found by installedFrom.txt
+%
+% 2026_12_04b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+%   % * BUG FIX (Mac and Linux, W011, from VDCore): the path was split on
+%   %   % ';' only, so nothing was removed there; now pathsep
 
 % TO-DO:
 % - Would like to have the following functionality:
@@ -1305,8 +1310,10 @@ clear global flag* FLAG*
 clear flag*
 clear path
 
-% Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+% Clear out any path directories under Utilities. The path's folders are
+% separated by pathsep: ';' on Windows but ':' on Mac and Linux, where
+% splitting on ';' found nothing to remove (W011, from VDCore)
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
 	utility_flag = strfind(path_dirs{ith_dir},utilities_dir);

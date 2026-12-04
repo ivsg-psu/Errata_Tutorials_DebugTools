@@ -492,6 +492,27 @@ end
 
 ***
 
+### Cleaning the path of other repos' copies
+
+fcn_DebugTools_cleanPath.m : This function takes off the MATLAB path any folder that could hide one of the repo's own functions, so the repo always runs its own code. MATLAB keeps every folder that any project put on the path until MATLAB is closed, and when two folders hold a function with the same name, MATLAB quietly uses whichever it finds first. The function removes:
+
+* installed library folders (`...\Utilities\<Name>_<release>\...`) that belong to another repo, and older releases of the repo's own libraries (only the newest of each stays)
+* any other folder holding a function with the same name as one of the repo's
+
+MATLAB's own folders and the repo's own folders are never removed. Each folder removed is printed with its reason. The path is changed for this MATLAB session only (savepath is never called), so restarting MATLAB gives back the usual path. It is meant to be called in a demo script right after the repo's folders are added to the path:
+
+```Matlab
+%% Take off the path anything that could hide this repo's functions
+fcn_DebugTools_cleanPath;                   % RepoRoot defaults to pwd
+
+% Only list what would be removed, without changing the path
+[removedFolders, reasonList] = fcn_DebugTools_cleanPath(FlagApply=false);
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
 ### Querying directory and subdirectory content
 
 fcn_DebugTools_listDirectoryContents - Creates a list of specified root directories, including all subdirectories, of a given query. Allows specification whether to keep either files, directories, or both.

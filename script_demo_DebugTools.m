@@ -95,7 +95,17 @@
 %
 % (release in progress)
 %
-% (none yet)
+% 2026_12_04 by Claude (Anthropic's AI assistant), with Sean Brennan
+% (W011, VDCore's change request of 2026-12-03)
+% - New: fcn_DebugTools_cleanPath (moved from VDCore's fcn_VDCore_cleanPath)
+%   % * Takes off the path, for this session only, other repos' library
+%   %   copies, older releases, and folders holding a function named
+%   %   like one of the repo's; prints each folder and why
+%   % * Test script: script_test_fcn_DebugTools_cleanPath
+% - Fixed (Mac and Linux): the path was split on ';' only, so on those
+%   systems no Utilities folder was taken off the path. Now pathsep, in
+%   fcn_DebugTools_autoInstallRepos (fcn_INTERNAL_clearUtilitiesFromPathAndFolders),
+%   its test script, and this demo
 
 % TO-DO:
 %
@@ -198,8 +208,9 @@ if 1==1
     % Clear out the variables
     clear global flag* FLAG*
 
-    % Clear out any path directories under Utilities
-    path_dirs = regexp(path,'[;]','split');
+    % Clear out any path directories under Utilities (pathsep: ';' on
+    % Windows, ':' on Mac and Linux)
+    path_dirs = regexp(path,pathsep,'split');
     utilities_dir = fullfile(pwd,filesep,'Utilities');
     for ith_dir = 1:length(path_dirs)
         utility_flag = strfind(path_dirs{ith_dir},utilities_dir);

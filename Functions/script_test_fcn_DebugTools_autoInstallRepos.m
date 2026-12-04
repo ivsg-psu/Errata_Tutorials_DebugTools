@@ -40,6 +40,10 @@
 %   installed: the error explains and says when to come back), 20012 (a
 %   forced run contacts GitHub, then the force is cleared; marker written);
 %   the drift check covers the copy of queryGitHubRateLimit
+%
+% 2026_12_04b by Sean Brennan (drafted with Claude)
+% - W011: the path is split with pathsep (';' on Windows, ':' on Mac and
+%   Linux) in all 4 places, not ';' only
 
 % TO-DO:
 % 
@@ -574,7 +578,7 @@ assert(~isempty(tempPath));
 % Remove the folder from the path
 % Clear out any path directories under Utilities
 % Otherwise, test that follows will call subdirectory 
-path_dirs = regexp(path,'[;]','split');
+path_dirs = regexp(path,pathsep,'split');
 for ith_dir = 1:length(path_dirs)
     utility_flag = strfind(path_dirs{ith_dir},pathName);
     if ~isempty(utility_flag)
@@ -700,7 +704,7 @@ assert(~isempty(tempPath));
 % Remove the folder from the path
 % Clear out any path directories under Utilities
 % Otherwise, test that follows will call subdirectory 
-path_dirs = regexp(path,'[;]','split');
+path_dirs = regexp(path,pathsep,'split');
 for ith_dir = 1:length(path_dirs)
     utility_flag = strfind(path_dirs{ith_dir},pathName);
     if ~isempty(utility_flag)
@@ -1394,7 +1398,7 @@ clear flag*
 clear path
 
 % Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
     utility_flag = strfind(path_dirs{ith_dir},utilities_dir);
@@ -1405,7 +1409,7 @@ end
 
 if 1==0
     % Clear out any path directories containing the word 'Users"
-    path_dirs = regexp(path,'[;]','split');
+    path_dirs = regexp(path,pathsep,'split');
     for ith_dir = 1:length(path_dirs)
         utility_flag = strfind(path_dirs{ith_dir},'Users');
         if ~isempty(utility_flag)
