@@ -1578,6 +1578,19 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-04 release includes the following changes, all about GitHub's limit of 60 requests per hour per network address (shared by every computer on the same network, for example a whole classroom). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan testing it:
+
+* In fcn_DebugTools_findLatestGitHubRelease
+  * The newest release is read from the releases web page (github.com/owner/repo/releases/latest), which does not count against the limit; GitHub's API is asked only if that fails. New output field Source ('redirect' or 'api')
+* In fcn_DebugTools_autoInstallRepos
+  * A normal install now uses none of the 60 requests (the same change, in its internal copy)
+  * New guard: when fewer than 20 requests are left (rateLimitThreshold, an EDIT HERE value), the installer does not contact GitHub and uses the libraries already installed. Its message says what happened, when to try again, and that it is not the user's fault. With nothing installed it stops with that message. To contact GitHub anyway for one run (experts only), set the environment variable MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT to 1; it is cleared when read
+  * Each installed library folder gets an installedFrom.txt file naming its repo, so offline runs can find it (also added to older installs at their next online run)
+  * Fixed: offline, every library after DebugTools still asked GitHub for its release, so the install stopped
+* New: fcn_DebugTools_queryGitHubRateLimit
+  * How many requests are left this hour and when the count starts again (asking uses none)
+* For repos that use DebugTools: these fixes reach a repo once its Installer folder holds this release's installer (an older installer copy hands off to this release after installing it)
+
 The 2026-12-03 release includes the following changes. Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan testing it by hand:
 
 * New: fcn_DebugTools_monitorInternetConnection

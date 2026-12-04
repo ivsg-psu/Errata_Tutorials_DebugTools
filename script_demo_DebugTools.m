@@ -89,6 +89,9 @@
 % 2026_12_03 by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   monitorInternetConnection, isOnlineByPing; online check right on
 %   macOS and quick offline; installer hand-off and fixes; template v1.2
+% 2026_12_04 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   newest release found with no GitHub API request; installer guard
+%   near GitHub's rate limit; installedFrom.txt markers; offline fix
 %
 % (release in progress)
 %
