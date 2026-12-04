@@ -216,6 +216,15 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * BUG FIX (B002): its web checks ask for a new connection each
 %   %   % time ("Connection: close"); a reused connection made the first
 %   %   % check after the network dropped wait ~20 s
+%
+% 2026_12_03c by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W005: the newest release of each repo is read from the redirect
+%   %   % of github.com/<owner>/<repo>/releases/latest (a web page, not
+%   %   % the API), so a normal install uses none of the API's 60
+%   %   % requests per hour per network address; the API is asked only
+%   %   % if the page gives no tag (new fcn_INTERNAL_tagFromReleasesPage,
+%   %   % a copy of the one in fcn_DebugTools_findLatestGitHubRelease)
 
 % TO-DO:
 % - Would like to have the following functionality:
@@ -2000,17 +2009,25 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
 
-% Construct the API URL for the latest release
-apiUrl = sprintf('https://api.github.com/repos/%s/%s/releases/latest', owner, repo);
+% W005: first read the tag from the releases web page, which uses no API
+% request. Only if that gives nothing, ask GitHub's REST API, which allows
+% just 60 requests per hour per network address (a classroom shares one).
+latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo);
 
-% Make the web request
-try
-    latestReleaseStruct = webread(apiUrl);
-catch ME
-    warning('backtrace','on');
-    warning('Unable to find API url link - throwing error')
-    error('Error fetching release information for: \n\tOwner: %s\n\tRepo: %s\n\t Error message: %s\n', owner, repo, ME.message);
-    return;
+if isempty(latestReleaseStruct)
+    % Construct the API URL for the latest release
+    apiUrl = sprintf('https://api.github.com/repos/%s/%s/releases/latest', owner, repo);
+
+    % Make the web request
+    try
+        latestReleaseStruct = webread(apiUrl);
+    catch ME
+        warning('backtrace','on');
+        warning('Unable to find API url link - throwing error')
+        error('Error fetching release information for: \n\tOwner: %s\n\tRepo: %s\n\t Error message: %s\n', owner, repo, ME.message);
+        return;
+    end
+    latestReleaseStruct.Source = 'api';
 end
 
 
@@ -2047,6 +2064,10 @@ if flag_do_plots
         disp('Release Notes:');
         disp(latestReleaseStruct.body);
     end
+
+    if isfield(latestReleaseStruct, 'Source')
+        disp(['Found by: ', latestReleaseStruct.Source]);
+    end
 end % Ends the flag_do_plot if statement
 
 if flag_do_debug
@@ -2055,6 +2076,46 @@ end
 
 
 end % Ends the function fcn_INTERNAL_findLatestGitHubRelease
+
+%% fcn_INTERNAL_tagFromReleasesPage
+function latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo)
+% Reads the newest release's tag from the web page
+% https://github.com/<owner>/<repo>/releases/latest, which redirects to
+% .../releases/tag/<tag>. The redirect is asked for but not followed: only
+% its Location header is read. This is a web page, not GitHub's REST API,
+% so it does not count against the API's 60 requests per hour per network
+% address (W005; tested 2026-12-03: 4 lookups, count unchanged).
+% Returns [] when the page gives no tag (no release yet, no such repo, no
+% network, or GitHub changes the page), so the caller can ask the API.
+% (Copied from fcn_DebugTools_findLatestGitHubRelease; keep them the same.)
+latestReleaseStruct = [];
+pageURL = sprintf('https://github.com/%s/%s/releases/latest', owner, repo);
+% "Connection: close" asks for a new connection every time (see B002 in
+% fcn_DebugTools_isThisComputerOnline: a reused dead one can wait ~20 s)
+request = matlab.net.http.RequestMessage('GET', ...
+    matlab.net.http.HeaderField('Connection','close'));
+options = matlab.net.http.HTTPOptions('MaxRedirects', 0, 'ConnectTimeout', 10);
+try
+    response = send(request, matlab.net.URI(pageURL), options);
+catch
+    return
+end
+locationField = getFields(response, 'Location');
+if isempty(locationField)
+    return
+end
+location = char(locationField(1).Value);
+marker = '/releases/tag/';
+markerIndex = strfind(location, marker);
+if isempty(markerIndex)
+    return
+end
+tagName = location(markerIndex(end)+length(marker):end);
+if isempty(tagName)
+    return
+end
+latestReleaseStruct = struct('tag_name', tagName, 'html_url', location, 'Source', 'redirect');
+end % Ends fcn_INTERNAL_tagFromReleasesPage
 
 
 %% fcn_INTERNAL_addSubdirectoriesToPath

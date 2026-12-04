@@ -12,6 +12,12 @@
 % 
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - Formatted revision lists to Markdown format
+%
+% 2026_12_03 by Sean Brennan (drafted with Claude)
+% - W005: TEST 20001 checks the tag comes from the releases web page
+%   (Source 'redirect'), printing GitHub's API count before and after;
+%   fail case for a repo that does not exist
+% - Section 20001's old commented-out placeholder replaced
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -102,11 +108,29 @@ assert(isequal(get(gcf,'Number'),figNum));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% %% TEST case: zero gap between polytopes
-% figNum = 20001;
-% titleString = sprintf('TEST case: zero gap between polytopes');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
+%% TEST case: the tag comes from the releases web page, not the API (W005)
+figNum = 20001;
+titleString = sprintf('TEST case: the tag comes from the releases web page, not the API (W005)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% GitHub's API allows 60 requests per hour per network address, shared by
+% every computer behind the same router (a whole classroom). The function
+% should read the tag from the redirect of the web page
+% github.com/<owner>/<repo>/releases/latest instead, which is not counted.
+% GitHub's count is printed before and after (reading it is free), but
+% not asserted: other programs on this network may use requests meanwhile.
+owner = 'ivsg-psu';
+repo = 'FieldDataCollection_VisualizingFieldData_PlotRoad';
+remainingBefore = fcn_INTERNAL_apiRequestsRemaining();
+latestRelease = fcn_DebugTools_findLatestGitHubRelease(owner, repo, ([]));
+remainingAfter = fcn_INTERNAL_apiRequestsRemaining();
+fprintf(1,'\tGitHub API requests remaining (all users on this network): %d before, %d after\n', remainingBefore, remainingAfter);
+
+% Check the redirect path was used, and its result
+assert(isstruct(latestRelease));
+assert(strcmp(latestRelease.Source, 'redirect'));
+assert(startsWith(latestRelease.tag_name, 'PlotRoad_'));
+assert(contains(latestRelease.html_url, ['/releases/tag/' latestRelease.tag_name]));
 
 
 %% Fast Mode Tests
@@ -237,7 +261,10 @@ assert(~any(figHandles==figNum));
 
 %% Fail conditions
 if 1==0
-
+    %% FAIL case: a repo that does not exist
+    % The web page gives no tag, so the API is asked (uses 1 of the 60
+    % hourly requests), and the API's "Not Found" becomes an error.
+    latestRelease = fcn_DebugTools_findLatestGitHubRelease('ivsg-psu', 'This_Repo_Does_Not_Exist', ([]));
 end
 
 
@@ -252,3 +279,16 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_apiRequestsRemaining
+function remaining = fcn_INTERNAL_apiRequestsRemaining()
+% GitHub's count of API requests left this hour for this network address.
+% Reading it does not use up a request (GitHub's documentation). NaN if
+% it cannot be read.
+try
+    rateStruct = webread('https://api.github.com/rate_limit', weboptions('Timeout', 10));
+    remaining = rateStruct.resources.core.remaining;
+catch
+    remaining = NaN;
+end
+end % Ends fcn_INTERNAL_apiRequestsRemaining

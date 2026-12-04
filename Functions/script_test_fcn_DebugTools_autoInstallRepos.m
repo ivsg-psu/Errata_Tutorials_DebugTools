@@ -28,6 +28,11 @@
 %   %   % match their real functions (20008); an older installer hands
 %   %   % off to a newer one exactly once, refreshing the Installer copy
 %   %   % first, and a newer one never hands off to an older one (20009)
+%
+% 2026_12_03c by Sean Brennan (drafted with Claude)
+% - W005: TEST 20008's list also checks the installer's copy of
+%   tagFromReleasesPage (the redirect lookup) against the real one;
+%   TEST 20006 now expects 0 API requests (1 still allowed)
 
 % TO-DO:
 % 
@@ -823,9 +828,11 @@ assert(remainingBefore >= 5, 'Too few GitHub requests left this hour (%d) to run
 clear global FLAG_*
 fcn_DebugTools_autoInstallRepos('https://github.com/ivsg-psu/Errata_Tutorials_DebugTools', {'Functions','Data'}, 1, -1);
 remainingAfter = fcn_INTERNAL_remainingGitHubRequests;
-fprintf(1,'\tGitHub requests used by the install: %d (expected 1)\n', remainingBefore - remainingAfter);
+fprintf(1,'\tGitHub API requests used by the install: %d (expected 0 since W005)\n', remainingBefore - remainingAfter);
 
-% Asked GitHub only once for DebugTools' newest release
+% Since W005 the newest release is read from the releases web page, which
+% uses no API request. One is still allowed here, in case another program
+% on the same network used one meanwhile.
 assert(remainingBefore - remainingAfter <= 1);
 
 % Exactly one DebugTools release installed; the look-alike kept
@@ -894,6 +901,7 @@ copyChecks = {
         'if 1==1'}  % the copy always uses its own addSubdirectoriesToPath
     'findLatestGitHubRelease', 'fcn_DebugTools_findLatestGitHubRelease.m', { ...
         'end % Ends the function FCN_findLatestGitHubRelease'}
+    'tagFromReleasesPage', 'fcn_DebugTools_findLatestGitHubRelease.m', {}  % W005 helper, same in both
     'addSubdirectoriesToPath', 'fcn_DebugTools_addSubdirectoriesToPath.m', { ...
         'debug_figNum = 999978;', 'debug_figNum = [];', 'figNum = temp;', ...
         'end % Ends the function FCN_addSubdirectoriesToPath'}
