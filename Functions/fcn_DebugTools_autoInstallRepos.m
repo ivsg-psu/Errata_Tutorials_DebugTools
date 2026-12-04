@@ -225,6 +225,22 @@ function fcn_DebugTools_autoInstallRepos(...
 %   %   % requests per hour per network address; the API is asked only
 %   %   % if the page gives no tag (new fcn_INTERNAL_tagFromReleasesPage,
 %   %   % a copy of the one in fcn_DebugTools_findLatestGitHubRelease)
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W010: before contacting GitHub, asks how many API requests are
+%   %   % left (free; INTERNAL copy of fcn_DebugTools_queryGitHubRateLimit).
+%   %   % Under rateLimitThreshold (EDIT HERE, 20): GitHub is not contacted;
+%   %   % installed libraries are used, with a message saying what
+%   %   % happened, when to come back, and that it is not the user's
+%   %   % fault; with nothing installed, it stops with that message. The
+%   %   % environment variable MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT
+%   %   % forces one run (cleared when read). Count unknown: continues.
+%   % * W010: each installed library folder gets installedFrom.txt (its
+%   %   % repo URL), also added to older installs at the next online run
+%   % * BUG FIX (B003): offline, every library after DebugTools still
+%   %   % asked GitHub for its release, so the install stopped; now the
+%   %   % newest installed release is found by installedFrom.txt
 
 % TO-DO:
 % - Would like to have the following functionality:
@@ -400,7 +416,14 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_03';
+thisInstallerRelease = 'DebugTools_2026_12_04';
+
+% EDIT HERE: when GitHub says fewer than this many API requests are left
+% this hour (for this network address, shared by everyone on it), the
+% installer does not contact GitHub at all and uses the libraries already
+% installed (W010, D024). This keeps a reserve, so a fix can still be
+% downloaded after something on the network has used up most of them.
+rateLimitThreshold = 20;
 
 %% Check to see if DebugTools is available
 % This section checks to see if DebugTools is installed and, if there's
@@ -427,14 +450,29 @@ flag_previousDebugFound = fcn_INTERNAL_checkForPriorDebugInstall;
 % Check if online using internal tool
 flag_isOnline = fcn_INTERNAL_isThisComputerOnline;
 
-% Eliminate the bad case first - the computer is offline and no previous
-% install found
+% W010: when online, first ask GitHub how many requests are left (asking
+% is free). Too few: treat this run like an offline one, using only what
+% is already installed, and say so. Offline: the same, without asking.
+rateLimitMessage = '';
+if flag_isOnline
+	[flag_useInstalledOnly, rateLimitMessage] = fcn_INTERNAL_checkRateLimitGuard(rateLimitThreshold);
+else
+	flag_useInstalledOnly = true;
+end
+
+% Eliminate the bad case first - the computer is offline (or must not
+% contact GitHub) and no previous install found
 flag_debugInstallNeeded = []; % Set equal to blank to create a fail case
-if ~flag_isOnline
-	% We are offline
+if flag_useInstalledOnly
+	% We are offline, or near GitHub's limit
 	if ~flag_previousDebugFound
 		% This is CASE1
-		error('An install is needed of DebugTools, but the computer is offline and no previous installations could be found. Must exit.')
+		if isempty(rateLimitMessage)
+			error('An install is needed of DebugTools, but the computer is offline and no previous installations could be found. Must exit.')
+		else
+			error('%s\nDebugTools is not installed yet, so there is nothing to fall back on. Please run this again after the time above.\n%s', ...
+				rateLimitMessage, fcn_INTERNAL_forceHelpText);
+		end
 
 	else
 		% This is CASE2
@@ -444,7 +482,11 @@ if ~flag_isOnline
 		% online. Assume using latest release if prior install, but warn user
 		saved = warning("query","backtrace");
 		warning("off","backtrace");
-		warning('Computer is offline, but prior version of DebugTools was found. Using this prior version');
+		if ~flag_isOnline
+			warning('Computer is offline, but prior version of DebugTools was found. Using this prior version');
+		else
+			warning('%s\nUsing the libraries already installed in the Utilities folder.', rateLimitMessage);
+		end
 		warning(saved);
 		flag_debugInstallNeeded = false;
 
@@ -529,7 +571,8 @@ if flag_debugInstallNeeded
 		fcn_INTERNAL_addSubdirectoriesToPath(debugDirectory,{'Functions','Data'});
 
 	end %
-else
+elseif ~flag_useInstalledOnly
+	% (When using installed libraries only, the loop below prints this)
 	fprintf(1,'\tUsing previously installed library: %s\n',latestDebugReleaseName);
 end
 
@@ -595,6 +638,32 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 
 	% Pull out owner and repoName
 	[owner, repoName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(thisURL);
+
+	% Offline, or near GitHub's limit (W010): do not contact GitHub; use
+	% the newest installed release of this repo, found by the
+	% installedFrom.txt file each install leaves in its folder (B003:
+	% before, every repo after DebugTools asked GitHub even offline).
+	% Nothing is removed or downloaded.
+	if flag_useInstalledOnly
+		if ith_repo==1
+			dependency_name = latestDebugReleaseName; % DebugTools, found above
+		else
+			dependency_name = fcn_INTERNAL_findInstalledReleaseByMarker(fullfile(pwd,'Utilities'), thisURL);
+		end
+		if isempty(dependency_name)
+			if isempty(rateLimitMessage)
+				error(['The computer is offline, and no installed copy of %s was found in the Utilities folder ' ...
+					'(installed copies are recognized by the installedFrom.txt file that newer installers leave in them). ' ...
+					'Connect to the internet and run this again.'], thisURL);
+			else
+				error('%s\nNo installed copy of %s was found, so there is nothing to fall back on. Please run this again after the time above.\n%s', ...
+					rateLimitMessage, thisURL, fcn_INTERNAL_forceHelpText);
+			end
+		end
+		fprintf(1,'\tUsing previously installed library: %s (GitHub not contacted)\n', dependency_name);
+		fcn_INTERNAL_addSubdirectoriesToPath(fullfile(pwd,'Utilities',dependency_name), orderedListOfSubfolders{ith_repo,1});
+		continue
+	end
 
 	% Check latest release
 	if ith_repo==1 && ~isempty(latestDebugReleaseName)
@@ -677,6 +746,10 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 		fprintf(1,'\tSkipping already installed library: %s\n',dependency_name);
 		fcn_INTERNAL_addSubdirectoriesToPath(expectedDirectory,dependency_subfolders);
 	end
+
+	% Record which repo this folder came from, so a later offline run can
+	% find it (W010). Also added to folders installed before this existed.
+	fcn_INTERNAL_writeInstallMarker(expectedDirectory, thisURL);
 
 	% If Debug install, copy this file into Installer folder UNLESS debugging within
 	% DebugTools (as this overwrites the changes!!)
@@ -1425,6 +1498,149 @@ else
 	releaseKey = cat(2, dateParts{:});
 end
 end % Ends fcn_INTERNAL_releaseKey
+
+%% fcn_INTERNAL_checkRateLimitGuard
+function [flag_useInstalledOnly, rateLimitMessage] = fcn_INTERNAL_checkRateLimitGuard(rateLimitThreshold)
+% W010 (D024, D025): asks GitHub how many API requests are left this hour
+% (asking is free). Fewer than rateLimitThreshold: returns true, so this
+% run uses only what is already installed, and a message saying what
+% happened, when to come back, and that it is not the user's fault.
+% A "force" lasts one run: the environment variable is cleared as soon as
+% it is read, so the next run is guarded again.
+flag_useInstalledOnly = false;
+rateLimitMessage = '';
+
+[remaining, resetTime, limit] = fcn_INTERNAL_queryGitHubRateLimit();
+
+forceText = getenv('MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT');
+setenv('MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT','');
+flag_force = ~isempty(forceText) && ~strcmp(strtrim(forceText),'0');
+
+if isnan(remaining)
+	% Q031: A. The count is unknown, which says nothing about the limit
+	fprintf(1,'\tNote: could not ask GitHub how many requests are left this hour; continuing as usual.\n');
+	return
+end
+if remaining >= rateLimitThreshold
+	return
+end
+
+minutesToReset = max(1, ceil(minutes(resetTime - datetime('now','TimeZone','local'))));
+rateLimitMessage = sprintf(['GitHub allows only %d requests per hour from each network address, and everyone ' ...
+	'on the same network shares them (a whole classroom, for example). Only %d are left right now. ' ...
+	'This is not caused by your code or by anything you did. To keep from using up the rest, ' ...
+	'this installer will not contact GitHub until %s (about %d minutes from now).'], ...
+	limit, remaining, char(resetTime,'HH:mm'), minutesToReset);
+
+saved = warning("query","backtrace");
+warning("off","backtrace");
+if flag_force
+	warning(['Only %d GitHub requests are left this hour, but MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT was set, ' ...
+		'so this run contacts GitHub anyway. The flag has now been cleared: the next run is guarded again.'], remaining);
+else
+	% The warning itself is given by the caller, which knows whether
+	% anything is installed to fall back on
+	flag_useInstalledOnly = true;
+end
+warning(saved);
+end % Ends fcn_INTERNAL_checkRateLimitGuard
+
+%% fcn_INTERNAL_forceHelpText
+function helpText = fcn_INTERNAL_forceHelpText
+% How an expert can contact GitHub anyway, for one run (D024, D025)
+helpText = sprintf(['(Only if you are sure, since it can use up the rest for everyone on this network: ' ...
+	'run  setenv(''MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT'',''1'')  and then run this again. ' ...
+	'It works for one run only.)']);
+end % Ends fcn_INTERNAL_forceHelpText
+
+%% fcn_INTERNAL_writeInstallMarker
+function fcn_INTERNAL_writeInstallMarker(releaseFolder, repoURL)
+% Writes installedFrom.txt into an installed release folder: one line, the
+% URL of the repo it came from. Offline (or near GitHub's limit) the
+% installer finds a repo's installed release by this file (W010, D026),
+% since a folder name such as PlotRoad_v2026_02_23 does not say which repo
+% URL it belongs to. Not rewritten when it already holds this URL.
+markerFile = fullfile(releaseFolder, 'installedFrom.txt');
+if isfile(markerFile) && strcmp(fcn_INTERNAL_normalizeRepoURL(fileread(markerFile)), fcn_INTERNAL_normalizeRepoURL(repoURL))
+	return
+end
+fileID = fopen(markerFile, 'w');
+if fileID < 0
+	% Not fatal: only offline runs need the file
+	fprintf(1,'\tNote: could not write %s\n', markerFile);
+	return
+end
+fprintf(fileID, '%s\n', strtrim(repoURL));
+fclose(fileID);
+end % Ends fcn_INTERNAL_writeInstallMarker
+
+%% fcn_INTERNAL_findInstalledReleaseByMarker
+function releaseName = fcn_INTERNAL_findInstalledReleaseByMarker(utilitiesFolder, repoURL)
+% The newest installed release (folder name) in utilitiesFolder whose
+% installedFrom.txt names repoURL; '' if none. Newest by the date in the
+% folder name (fcn_INTERNAL_releaseKey), not by alphabetical order.
+releaseName = '';
+listing = dir(utilitiesFolder);
+listing = listing([listing.isdir] & ~ismember({listing.name},{'.','..'}));
+wantedURL = fcn_INTERNAL_normalizeRepoURL(repoURL);
+matchNames = {};
+for ith_folder = 1:length(listing)
+	markerFile = fullfile(utilitiesFolder, listing(ith_folder).name, 'installedFrom.txt');
+	if isfile(markerFile) && strcmp(fcn_INTERNAL_normalizeRepoURL(fileread(markerFile)), wantedURL)
+		matchNames{end+1} = listing(ith_folder).name; %#ok<AGROW>
+	end
+end
+if isempty(matchNames)
+	return
+end
+sortKeys = cellfun(@fcn_INTERNAL_releaseKey, matchNames, 'UniformOutput', false);
+[~, sortOrder] = sort(sortKeys);
+releaseName = matchNames{sortOrder(end)};
+end % Ends fcn_INTERNAL_findInstalledReleaseByMarker
+
+%% fcn_INTERNAL_normalizeRepoURL
+function normalURL = fcn_INTERNAL_normalizeRepoURL(repoURL)
+% The same repo can be written several ways: http or https, a trailing
+% "/" or ".git", upper or lower case. This makes them compare equal.
+normalURL = lower(strtrim(char(repoURL)));
+normalURL = regexprep(normalURL, '^https?://(www\.)?', '');
+normalURL = regexprep(normalURL, '(\.git)?/*$', '');
+end % Ends fcn_INTERNAL_normalizeRepoURL
+
+%% fcn_INTERNAL_queryGitHubRateLimit
+function [remaining, resetTime, limit] = fcn_INTERNAL_queryGitHubRateLimit()
+% A copy of the main code of fcn_DebugTools_queryGitHubRateLimit (keep
+% them the same; TEST 20008 of the installer's test script checks). How
+% many GitHub API requests are left this hour for this network address;
+% asking does not use one up. NaN/NaT when GitHub cannot be asked.
+
+% Unknown until GitHub answers
+remaining = NaN;
+resetTime = NaT;
+limit = NaN;
+
+% Tests can fake the count, so that the near-the-limit cases can be
+% checked without using up real requests
+fakeRemaining = getenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING');
+if ~isempty(fakeRemaining)
+	remaining = str2double(fakeRemaining);
+	limit = 60;
+	resetTime = datetime('now','TimeZone','local') + minutes(30);
+else
+	try
+		% "Connection: close": a new connection every time (B002)
+		options = weboptions('Timeout', 10, 'HeaderFields', {'Connection','close'});
+		rateStruct = webread('https://api.github.com/rate_limit', options);
+		remaining = double(rateStruct.resources.core.remaining);
+		limit = double(rateStruct.resources.core.limit);
+		% GitHub gives the reset time in seconds since 1970 (UTC)
+		resetTime = datetime(double(rateStruct.resources.core.reset), 'ConvertFrom', 'posixtime', 'TimeZone', 'UTC');
+		resetTime.TimeZone = 'local';
+	catch
+		% No answer: the outputs stay unknown (NaN, NaT)
+	end
+end
+end % Ends fcn_INTERNAL_queryGitHubRateLimit
 
 %% fcn_INTERNAL_clearHandOffFlag
 function fcn_INTERNAL_clearHandOffFlag

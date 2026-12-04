@@ -33,6 +33,13 @@
 % - W005: TEST 20008's list also checks the installer's copy of
 %   tagFromReleasesPage (the redirect lookup) against the real one;
 %   TEST 20006 now expects 0 API requests (1 still allowed)
+%
+% 2026_12_04 by Sean Brennan (drafted with Claude)
+% - W010: TESTs 20010 (near the limit: installed libraries used, newest
+%   by marker file, nothing downloaded), 20011 (near the limit, nothing
+%   installed: the error explains and says when to come back), 20012 (a
+%   forced run contacts GitHub, then the force is cleared; marker written);
+%   the drift check covers the copy of queryGitHubRateLimit
 
 % TO-DO:
 % 
@@ -902,6 +909,9 @@ copyChecks = {
     'findLatestGitHubRelease', 'fcn_DebugTools_findLatestGitHubRelease.m', { ...
         'end % Ends the function FCN_findLatestGitHubRelease'}
     'tagFromReleasesPage', 'fcn_DebugTools_findLatestGitHubRelease.m', {}  % W005 helper, same in both
+    'queryGitHubRateLimit', 'fcn_DebugTools_queryGitHubRateLimit.m', { ...  % W010: main code only
+        'function [remaining, resetTime, limit] = FCN_queryGitHubRateLimit()', ...
+        'end % Ends FCN_queryGitHubRateLimit'}
     'addSubdirectoriesToPath', 'fcn_DebugTools_addSubdirectoriesToPath.m', { ...
         'debug_figNum = 999978;', 'debug_figNum = [];', 'figNum = temp;', ...
         'end % Ends the function FCN_addSubdirectoriesToPath'}
@@ -1004,6 +1014,129 @@ if exist(fullPathToInstaller,'dir')
 end
 rmdir(fakeOldFolder,'s');
 delete(diaryFile);
+
+%% TEST case: near GitHub's limit, installed libraries are used and GitHub is not contacted
+figNum = 20010;
+titleString = sprintf('TEST case: near GitHub''s limit, installed libraries are used and GitHub is not contacted');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W010. The count is faked (MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING),
+% so no real requests are used, and the "installed" libraries are empty
+% stand-in folders, so nothing is downloaded. The fake library has two
+% releases, each with an installedFrom.txt naming its repo URL: the newer
+% one must be used (B003: before, every library after DebugTools asked
+% GitHub even when it should not).
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+clear global FLAG_*
+debugURL = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools';
+fakeURL  = 'https://github.com/ivsg-psu/Claude_Test_FakeLibrary';
+mkdir(fullfile(pwd,'Utilities','DebugTools_2026_12_03','Functions'));
+mkdir(fullfile(pwd,'Utilities','DebugTools_2026_12_03','Data'));
+fcn_INTERNAL_writeText(fullfile(pwd,'Utilities','DebugTools_2026_12_03','installedFrom.txt'), debugURL);
+mkdir(fullfile(pwd,'Utilities','FakeLib_2025_01_01','Functions'));
+fcn_INTERNAL_writeText(fullfile(pwd,'Utilities','FakeLib_2025_01_01','installedFrom.txt'), fakeURL);
+mkdir(fullfile(pwd,'Utilities','FakeLib_2026_01_01','Functions'));
+fcn_INTERNAL_writeText(fullfile(pwd,'Utilities','FakeLib_2026_01_01','installedFrom.txt'), [fakeURL '/']); % trailing "/" on purpose
+
+diaryFile = fullfile(pwd,'claudeTest20010_diary.txt');
+if isfile(diaryFile)
+    delete(diaryFile);
+end
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','5');
+remainingBefore = fcn_INTERNAL_remainingGitHubRequests;
+diary(diaryFile);
+fcn_DebugTools_autoInstallRepos({debugURL, fakeURL}, {{'Functions','Data'}, {'Functions'}}, 1, -1);
+diary off;
+remainingAfter = fcn_INTERNAL_remainingGitHubRequests;
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','');
+fprintf(1,'\tGitHub API requests used (all users on this network): %d (expected 0)\n', remainingBefore - remainingAfter);
+printedText = fileread(diaryFile);
+
+% Said what happened, when to come back, and that it is not the user's fault
+assert(contains(printedText, 'Only 5 are left'));
+assert(contains(printedText, 'not caused by your code'));
+assert(contains(printedText, 'will not contact GitHub until'));
+% Used the installed copies, the newest fake release, and downloaded nothing
+assert(contains(printedText, 'Using previously installed library: FakeLib_2026_01_01 (GitHub not contacted)'));
+assert(~contains(printedText, 'Adding library'));
+assert(~contains(printedText, 'Removing deprecated library'));
+assert(contains(path, fullfile(pwd,'Utilities','FakeLib_2026_01_01','Functions')));
+assert(isfolder(fullfile(pwd,'Utilities','FakeLib_2025_01_01'))); % nothing removed
+delete(diaryFile);
+
+%% TEST case: near GitHub's limit with nothing installed, the error says when to come back
+figNum = 20011;
+titleString = sprintf('TEST case: near GitHub''s limit with nothing installed, the error says when to come back');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W010, D024: below the threshold the installer never contacts GitHub,
+% even with nothing installed; it stops with a message that explains
+% itself (D025) and says how an expert can force one run.
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+clear global FLAG_*
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','5');
+errorMessage = '';
+try
+    fcn_DebugTools_autoInstallRepos({debugURL}, {{'Functions','Data'}}, 1, -1);
+catch ME
+    errorMessage = ME.message;
+end
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','');
+assert(~isempty(errorMessage), 'The installer should have stopped.');
+assert(contains(errorMessage, 'not caused by your code'));
+assert(contains(errorMessage, 'run this again after'));
+assert(contains(errorMessage, 'MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT'));
+assert(~isfolder(fullfile(pwd,'Utilities')) || isempty(dir(fullfile(pwd,'Utilities','DebugTools_*'))));
+
+%% TEST case: a forced run contacts GitHub once, then the force is cleared
+figNum = 20012;
+titleString = sprintf('TEST case: a forced run contacts GitHub once, then the force is cleared');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W010, D025 (Q030: A): the force flag lasts one run. DebugTools is
+% "installed" as an empty stand-in named like GitHub's newest release, so
+% the forced run finds it up to date and downloads nothing; finding the
+% newest release uses the web page, not the API (W005). The marker file
+% is written to the installed folder even when nothing is downloaded, so
+% folders installed before W010 get one at the next online run.
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+clear global FLAG_*
+latestDebugRelease = fcn_DebugTools_findLatestGitHubRelease('ivsg-psu', 'Errata_Tutorials_DebugTools', (-1));
+mkdir(fullfile(pwd,'Utilities',latestDebugRelease.tag_name,'Functions'));
+mkdir(fullfile(pwd,'Utilities',latestDebugRelease.tag_name,'Data'));
+markerFile = fullfile(pwd,'Utilities',latestDebugRelease.tag_name,'installedFrom.txt');
+assert(~isfile(markerFile));
+
+diaryFile = fullfile(pwd,'claudeTest20012_diary.txt');
+if isfile(diaryFile)
+    delete(diaryFile);
+end
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','5');
+setenv('MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT','1');
+remainingBefore = fcn_INTERNAL_remainingGitHubRequests;
+diary(diaryFile);
+fcn_DebugTools_autoInstallRepos({debugURL}, {{'Functions','Data'}}, 1, -1);
+diary off;
+remainingAfter = fcn_INTERNAL_remainingGitHubRequests;
+fprintf(1,'\tGitHub API requests used (all users on this network): %d (expected 0)\n', remainingBefore - remainingAfter);
+forceAfterRun = getenv('MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT');
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','');
+setenv('MATLABFLAG_DEBUGTOOLS_FORCE_GITHUB_UNDER_LIMIT','');
+printedText = fileread(diaryFile);
+
+assert(isempty(forceAfterRun), 'The force flag must be cleared by the run that used it.');
+assert(contains(printedText, 'contacts GitHub anyway'));
+assert(~contains(printedText, 'GitHub not contacted'));
+assert(~contains(printedText, 'Adding library')); % already up to date
+assert(isfile(markerFile));
+assert(contains(fileread(markerFile), debugURL));
+delete(diaryFile);
+
+% Clean up
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+if isfolder(fullfile(pwd,'Installer'))
+    rmdir(fullfile(pwd,'Installer'),'s');
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
