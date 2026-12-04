@@ -1578,6 +1578,43 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-03 release includes the following changes. Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan testing it by hand:
+
+* New: fcn_DebugTools_monitorInternetConnection
+  * Checks again and again whether this computer is online and prints one line per check: the time, ONLINE or OFFLINE (in red), which check decided, and what each check found
+  * Runs until STOP is clicked in its small window in the middle of the screen (a click anywhere in that window, a key press, closing it, or Ctrl+C also stop it)
+  * For finding which settings (Wi-Fi, VPN, OneDrive) fool the online check: leave it running and change one setting at a time
+* New: fcn_DebugTools_isOnlineByPing
+  * One ping with each system's own command (Windows, macOS, Linux); counts as online only for a real reply
+* In fcn_DebugTools_isThisComputerOnline
+  * Fixed: every offline Mac was reported online (the Windows ping command was used on macOS)
+  * Java's isReachable no longer decides: it could say "online" with no network
+  * Fixed: long waits when offline. The web-check timeout was read as seconds instead of milliseconds (up to 44 s per check), and a connection kept open from the check before made the first check after the network dropped wait about 20 s. An offline check now takes about 3 s
+  * New second output, probeResults: what each check found, which check decided, and how long each check took
+* In fcn_DebugTools_autoInstallRepos
+  * New hand-off: when it installs a DebugTools release newer than itself, it hands the rest of the install to that newer installer at once, so the newer fixes work on the first run (and it refreshes the repo's Installer folder first)
+  * The same online-check fixes as in fcn_DebugTools_isThisComputerOnline
+  * Fixed: the newest installed DebugTools is picked by the date in its name; an old DebugTools_v2023_... folder used to win
+  * Asks GitHub for the newest DebugTools release once per run instead of twice (GitHub allows 60 requests per hour per network address)
+  * Fixed: removing old releases could also delete another library whose name starts with the same letters
+  * Fixed: finding an earlier install likely failed on Mac and Linux
+  * Fixed: run inside the DebugTools repo, it made an Installer folder there
+  * Fixed: release names shorter than 10 characters caused an error
+* In fcn_DebugTools_installDependencies
+  * Fixed: release names shorter than 10 characters caused an error
+* In fcn_DebugTools_testRepoForRelease
+  * Searches all subfolders of Functions, not just the top level
+  * Skips reference copies of old code (DEPRECATED, OLD and ToAddFromOld folders and files)
+  * Forbidden and warning strings are checked in .m files only (Simulink models gave false alarms)
+* In script_demo_DebugTools
+  * Moved to the IVSG template v1.2 layout (settings in "EDIT HERE" sections)
+  * "Package installs from GitHub URLs" asks GitHub for the newest release; the old fixed zip link no longer worked
+  * Fixed a call to fcn_DebugTools_timeQueryNTPserver (wrong capitalization)
+* README.md: install steps, folder list and file names corrected; release notes since 2023 added
+* Tests: new and extended test scripts for every function changed above
+* For repos that use DebugTools: installer copies from before this release do not hand off. The first run after this release may still run the old installer; the new one runs once the repo's Installer folder holds this release's copy
+* Known limits: not tested by hand on Mac or Linux this release (the macOS and Linux ping results are tested with recorded outputs). GitHub's limit of 60 requests per hour still applies
+
 The 2026-11-17 release includes the following addition:
 
 * In fcn_DebugTools_isThisComputerOnline

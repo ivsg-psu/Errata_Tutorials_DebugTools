@@ -86,77 +86,13 @@
 % 2026_11_16 by Sean Brennan: autoInstallRepos internal copies of calls
 % 2026_11_16 by Sean Brennan: online check uses Google's DNS
 % 2026_11_17 by Sean Brennan: multi-tier online check
+% 2026_12_03 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   monitorInternetConnection, isOnlineByPing; online check right on
+%   macOS and quick offline; installer hand-off and fixes; template v1.2
 %
 % (release in progress)
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% DebugTools: online check right on macOS; release check finds subfolders
-% 
-% New
-% - Functions/fcn_DebugTools_isOnlineByPing.m (+ its test script, 20
-%   sections): one ping with each system's own command. Windows
-%   "ping -n 1 -w <ms> 8.8.8.8", macOS "ping -c 1 -t <s> 8.8.8.8", Linux
-%   "ping -c 1 -W <s> 8.8.8.8". Online only for exit status 0, and on
-%   Windows only when the reply has "TTL=". FakeStatus/FakeOutput options
-%   let the tests judge each system's output on any computer.
-% Changed
-% - Functions/fcn_DebugTools_isThisComputerOnline.m: the ping probe uses
-%   fcn_DebugTools_isOnlineByPing. Fixes: every OFFLINE Mac was reported
-%   ONLINE (the Windows ping command ran on macOS, and only exit 1 or
-%   "Request timed out" counted as offline). Java isReachable is still run
-%   and printed but no longer decides (it can say reachable with no
-%   network, OpenJDK JDK-5067312). New 2nd output probeResults (each
-%   check, the ping command and output, DecidedBy); 1st output unchanged.
-%   Header: the default URL is google.com. (VDCore W068)
-% - Functions/script_test_fcn_DebugTools_isThisComputerOnline.m: TEST
-%   20003 and 20004 for probeResults (19 sections).
-% - Functions/fcn_DebugTools_testRepoForRelease.m: searches Functions and
-%   all its subfolders (was the top level only); skips reference copies of
-%   old code (DEPRECATED*/OLD*/ToAddFromOld folders, DEPRECATED_*, OLD_*,
-%   *_OLD.m files); forbidden- and warning-string checks read .m files only
-%   (binary .slx models gave false alarms). (VDCore W063)
-% Tests (2026-12-02, Windows, online, matlab -batch from this repo): both
-% online-check scripts pass top to bottom and each section alone (20 + 19).
-% Release check on DebugTools itself (fcn_DebugTools_testRepoForRelease
-% ('_DebugTools_'), batch, no keyboard), edited vs original function: both
-% run all 46 test scripts. Edited: 19 sections fail in 9 scripts; original
-% (same evening): 30 in 12 scripts, and every section failing with the
-% edited one also fails with the original. None of the 9 is a changed file.
-% Causes seen: input() with no keyboard (confirmTime..., gradeAnswers,
-% menuManageSelections, queryNumberRange), image data not on this computer,
-% sections that need earlier sections' variables; GitHub and NTP queries
-% failed in the original's run only. Offline cases on a Mac and on Windows
-% with OneDrive open still need a person (VDCore T009, T010). VDCore holds
-% temporary copies of the two online-check functions until this is released
-% (VDCore W072).
-%
-% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - Moved this demo script to the IVSG template v1.2 layout
-%   % * Settings this repo changes are in "Settings for this repo (EDIT
-%   %   % HERE)"
-%   % * A short setup of its own in place of the IVSG BOOTSTRAP block:
-%   %   % DebugTools is the source of the bootstrap, not a user of it
-%   %   % (style exception, Documents/Claude/style_exceptions.md)
-%   % * Past releases one line each in this history; their full notes
-%   %   % moved to README.md, "Major release versions"
-%   % * The demo of fcn_DebugTools_addSubdirectoriesToPath always runs
-%   %   % (it was skipped once the setup had run)
-% - README.md: install steps, folder list and file names corrected;
-%   % release notes since 2023 added
-% - "Package installs from GitHub URLs" now asks GitHub for the newest
-%   % release (fcn_DebugTools_findLatestGitHubRelease) instead of a
-%   % fixed zip link, which had stopped working (404)
-% - Fixed the call fcn_debugTools_timeQueryNTPserver (wrong case, so
-%   % MATLAB could not find it) and three comments naming functions
-%   % from other repos
-% - Renamed fig_num to figNum in the directoryStringQuery and
-%   % breakArrayByNans sections (IVSG naming; W003)
-% - fcn_DebugTools_autoInstallRepos: the internet check no longer
-%   % trusts Java's isReachable, which said "online" on networks that
-%   % block the web; a real ping decides when the web reads fail
-%   % (BUG FIX, VDCore W068; W007)
-% - script_test_fcn_DebugTools_installDependencies asks GitHub for the
-%   % newest release instead of naming DebugTools_2026_09_25 (W004)
+% (none yet)
 
 % TO-DO:
 %
