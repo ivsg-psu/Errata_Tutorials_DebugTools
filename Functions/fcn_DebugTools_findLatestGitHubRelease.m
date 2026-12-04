@@ -26,7 +26,17 @@ function latestReleaseStruct = fcn_DebugTools_findLatestGitHubRelease(owner, rep
 %     (optional outputs)
 %
 %     latestReleaseStruct: a structure containing the details on the latest
-%     release of the repo, including: 
+%     release of the repo. Every caller should use only tag_name.
+%
+%     Usually (no API request used) it has just three fields:
+%
+%             tag_name: 'PlotRoad_v2025_11_06'
+%             html_url: 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad/releases/tag/PlotRoad_v2025_11_06'
+%               Source: 'redirect'
+%
+%     If the releases web page gives no tag, GitHub's API is asked (one of
+%     its 60 requests per hour), and the structure has Source: 'api' and
+%     the API's fields, including:
 %
 %                  url: 'https://api.github.com/repos/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad/releases/260467643'
 %           assets_url: 'https://api.github.com/repos/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad/releases/260467643/assets'
@@ -79,6 +89,14 @@ function latestReleaseStruct = fcn_DebugTools_findLatestGitHubRelease(owner, rep
 % - In fcn_DebugTools_findLatestGitHubRelease
 %   % * Made error handling more verbose
 %   % * Added warn+ings with 'backtrace' option on
+%
+% 2026_12_03 by Sean Brennan (drafted with Claude)
+% - W005: the tag is read first from the redirect of the web page
+%   github.com/<owner>/<repo>/releases/latest, which uses none of the
+%   API's 60 requests per hour (new fcn_INTERNAL_tagFromReleasesPage);
+%   the API is asked only if that fails. New output field Source
+%   ('redirect' or 'api'); on the redirect path the structure has only
+%   tag_name, html_url and Source.
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -174,17 +192,25 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
 
-% Construct the API URL for the latest release
-apiUrl = sprintf('https://api.github.com/repos/%s/%s/releases/latest', owner, repo);
+% W005: first read the tag from the releases web page, which uses no API
+% request. Only if that gives nothing, ask GitHub's REST API, which allows
+% just 60 requests per hour per network address (a classroom shares one).
+latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo);
 
-% Make the web request
-try
-    latestReleaseStruct = webread(apiUrl);
-catch ME
-    warning('backtrace','on');
-    warning('Unable to find API url link - throwing error')
-    error('Error fetching release information for: \n\tOwner: %s\n\tRepo: %s\n\t Error message: %s\n', owner, repo, ME.message);
-    return;
+if isempty(latestReleaseStruct)
+    % Construct the API URL for the latest release
+    apiUrl = sprintf('https://api.github.com/repos/%s/%s/releases/latest', owner, repo);
+
+    % Make the web request
+    try
+        latestReleaseStruct = webread(apiUrl);
+    catch ME
+        warning('backtrace','on');
+        warning('Unable to find API url link - throwing error')
+        error('Error fetching release information for: \n\tOwner: %s\n\tRepo: %s\n\t Error message: %s\n', owner, repo, ME.message);
+        return;
+    end
+    latestReleaseStruct.Source = 'api';
 end
 
 
@@ -221,6 +247,10 @@ if flag_do_plots
         disp('Release Notes:');
         disp(latestReleaseStruct.body);
     end
+
+    if isfield(latestReleaseStruct, 'Source')
+        disp(['Found by: ', latestReleaseStruct.Source]);
+    end
 end % Ends the flag_do_plot if statement
 
 if flag_do_debug
@@ -242,4 +272,43 @@ end % Ends the function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_tagFromReleasesPage
+function latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo)
+% Reads the newest release's tag from the web page
+% https://github.com/<owner>/<repo>/releases/latest, which redirects to
+% .../releases/tag/<tag>. The redirect is asked for but not followed: only
+% its Location header is read. This is a web page, not GitHub's REST API,
+% so it does not count against the API's 60 requests per hour per network
+% address (W005; tested 2026-12-03: 4 lookups, count unchanged).
+% Returns [] when the page gives no tag (no release yet, no such repo, no
+% network, or GitHub changes the page), so the caller can ask the API.
+% (A copy of this function is in fcn_DebugTools_autoInstallRepos.)
+latestReleaseStruct = [];
+pageURL = sprintf('https://github.com/%s/%s/releases/latest', owner, repo);
+% "Connection: close" asks for a new connection every time (see B002 in
+% fcn_DebugTools_isThisComputerOnline: a reused dead one can wait ~20 s)
+request = matlab.net.http.RequestMessage('GET', ...
+    matlab.net.http.HeaderField('Connection','close'));
+options = matlab.net.http.HTTPOptions('MaxRedirects', 0, 'ConnectTimeout', 10);
+try
+    response = send(request, matlab.net.URI(pageURL), options);
+catch
+    return
+end
+locationField = getFields(response, 'Location');
+if isempty(locationField)
+    return
+end
+location = char(locationField(1).Value);
+marker = '/releases/tag/';
+markerIndex = strfind(location, marker);
+if isempty(markerIndex)
+    return
+end
+tagName = location(markerIndex(end)+length(marker):end);
+if isempty(tagName)
+    return
+end
+latestReleaseStruct = struct('tag_name', tagName, 'html_url', location, 'Source', 'redirect');
+end % Ends fcn_INTERNAL_tagFromReleasesPage
 
