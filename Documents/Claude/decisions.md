@@ -141,3 +141,7 @@ Affects: W010, W012, B003; Functions/fcn_DebugTools_autoInstallRepos.m.
 ## D027 · 2026-12-04 00:54 ET · Sean Brennan
 W012 design: each repo lists only its direct dependencies, shipped with its releases; the installer reads the list from each installed folder and recurses locally; the release check compares the list with the code's calls (Claude's Q035 option A). Sean: "Yes, with the latest fix, recursion is now completely cheap. That wasn't the case even an hour ago, which is why this is a perfect time to bring this up." Then, 00:54: "Q035 (A)". ← Q035: A
 Affects: W012, W009 (Templates bootstrap), every IVSG repo's settings.
+
+## D028 · 2026-12-04 02:31 ET · Sean Brennan
+`Classes/` stays off the demo's path: "W003 (no) Classes is a tutorial on how to use classes in MATLAB. The tutorial focused on debugging toolsets, which is why it is sitting there. Unsure of where to put it and how to tag it in terms of rules." Where it lives and how the rules treat teaching material: Q037. 02:32: "Q037 (A)": it stays in `Classes/`, labelled as teaching material in CLAUDE.md (Layout) and README.md (directories); a kit-wide rule for teaching-material folders goes to the weekly kit review. ← W003, Q037: A
+Affects: script_demo_DebugTools.m (unchanged), CLAUDE.md (Layout), Q037.

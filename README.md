@@ -160,7 +160,7 @@ For more examples, please refer to the [Documentation](https://github.com/ivsg-p
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Classes folder: The class class_DebugFlags and its test script.</li>
+ <li>/Classes folder: A tutorial on how to use classes in MATLAB, using debugging tools as its example: the class class_DebugFlags and its test script. It is teaching material, not part of the toolbox, so it is not added to the MATLAB path.</li>
  <li>/Data folder: Contains example data used for demonstrating the debugging tools.</li>
  <li>/Documents folder: Presentations of best practices for debugging - many of which were made by prior students.</li>
      <li>/Example Code Snippets folder: Example codes demonstrating some very powerful capabilities in MATLAB including how to set up a class, how to set environmental variables, how to perform unit testing, and how to run multiple test scripts with logging.</li>

@@ -39,7 +39,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - Environment flags (set in the demo): `MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS` (1 = check inputs) and `MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG` (1 = debug prints).
 
 ## Layout (only what differs from the profile's standard)
-- `Classes/`: `class_DebugFlags` and its test script.
+- `Classes/`: a tutorial on MATLAB classes, using debugging tools as its example (`class_DebugFlags` and its test script). Teaching material: not part of the toolbox, not on the path, not checked by the release check (D028, Q037: A).
 - `Example Code Snippets/`: teaching examples (classes, env vars, unit tests, logging) copied from other repos; not part of the toolbox.
 - `Documents/`: release checklists (.xlsx), IVSG teaching slides (.pptx), and the usage file.
 - `Functions/script_DebugTools_changeNames.m`: a one-off utility script with no matching function.
