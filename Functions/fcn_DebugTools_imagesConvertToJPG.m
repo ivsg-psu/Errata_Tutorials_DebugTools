@@ -29,7 +29,7 @@ function fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory
 %
 % EXAMPLES:
 %
-%     convert_images_to_jpg('C:\images_src','C:\images_jpg',[256 256])
+%     fcn_DebugTools_imagesConvertToJPG('C:\images_src','C:\images_jpg',[256 256])
 %
 % See the script: script_test_fcn_DebugTools_imagesConvertToJPG
 % for a full test suite.
@@ -42,6 +42,15 @@ function fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory
 % 2026_01_26 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DebugTools_imagesConvertToJPG
 %   % * First write of the code. used Copilot as starter.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_imagesConvertToJPG
+%   % * Fixed B005: with input checks on, a destination folder that did
+%   %   not exist yet was refused, though the help says it is created.
+%   %   The destination is now only checked to be text
+%   % * The half-second pause after each image now happens only when
+%   %   plotting (it slowed every call, e.g. 50 images took 25 s more)
+%   % * The example in the header used an old function name
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -104,10 +113,9 @@ if 0 == flag_max_speed
 		fcn_DebugTools_checkInputsToFunctions(sourceDirectory, 'DoesDirectoryExist');
 
 
-		% Check the destinationDirectory input, that it is string/char and a
-		% folder
+		% Check the destinationDirectory input, that it is string/char.
+		% It need not exist yet: the main code creates it (B005)
 		fcn_DebugTools_checkInputsToFunctions(destinationDirectory, '_of_char_strings')
-		fcn_DebugTools_checkInputsToFunctions(destinationDirectory, 'DoesDirectoryExist');
 
 	end
 end
@@ -227,8 +235,9 @@ for k = 1:numel(files)
 		imshow(J);
 		title('Image 2');
 
+		% Pause so each pair of images can be seen before the next one
+		pause(0.5);
 	end % Ends the flag_do_plot if statement
-	pause(0.5);
 end
 
 %% Plot the results (for debugging)?

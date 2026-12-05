@@ -1,0 +1,182 @@
+function dependencyList = fcn_DebugTools_readDependencyList(repoFolder, options)
+%% fcn_DebugTools_readDependencyList
+% Reads the list of repos that a repo needs directly, from the file
+% dependencies.json in the repo's root folder.
+%
+% Why: a repo's libraries may need other libraries in turn. Each repo
+% lists only the repos IT calls; the installer reads the list from every
+% repo it installs and adds whatever is not installed yet, so a repo never
+% has to know the whole tree below it (W012, D027). Because the file sits
+% in the repo, every release carries it, so an installed library brings
+% its own list, and the installer can read it with no internet.
+%
+% The file is a JSON list, one entry per repo needed (D031):
+%
+%      [
+%        {"Name": "PathClass",
+%         "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
+%         "Subfolders": ["Functions", "Data"]}
+%      ]
+%
+%   Name: the start of the repo's release names (PathClass_v2026_06_01).
+%   URL: the repo's GitHub address.
+%   Subfolders: the folders of that repo to put on the path.
+%   Prefix (optional): the repo's function prefix, when it is not the Name
+%   (for example "VD" for VDClass, whose functions are fcn_VD_...).
+%   A repo that needs nothing (but DebugTools, which every repo gets) ships
+%   the file with just: []
+%
+% FORMAT:
+%
+%      dependencyList = fcn_DebugTools_readDependencyList(repoFolder, (FigNum=...))
+%
+% INPUTS:
+%
+%      repoFolder: the repo's root folder, or an installed release folder
+%      such as ...\Utilities\PathClass_v2026_06_01.
+%
+%      (OPTIONAL INPUTS, as Name=Value)
+%
+%      FigNum: -1 skips the input checks (fast mode). No plots are made.
+%      Default: [].
+%
+% OUTPUTS:
+%
+%      dependencyList: a struct array (one row per repo needed) with the
+%      fields Name, URL, Subfolders (a cell array of folder names) and
+%      Prefix (the Name, when the file gives none). Empty (0 rows) when
+%      the file lists nothing, and when there is no file: releases made
+%      before W012 have none.
+%
+% DEPENDENCIES:
+%
+%      (none; MATLAB built-in functions only. The installer,
+%      fcn_DebugTools_autoInstallRepos, carries a copy of the main code,
+%      fcn_INTERNAL_readDependencyList below, since it runs before
+%      DebugTools is on the path. A test checks that the copy matches.)
+%
+% EXAMPLES:
+%
+%      dependencyList = fcn_DebugTools_readDependencyList(pwd);
+%
+%      See the script: script_test_fcn_DebugTools_readDependencyList
+%      for a full test suite.
+%
+% This function was written on 2026_12_04 by S. Brennan, drafted with
+% Claude (W012, D027, D031).
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - First write (W012): reads dependencies.json; no file gives an empty
+%   list; a file that cannot be read stops with the file's name
+
+% TO-DO:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu
+% - (none yet)
+
+arguments
+	repoFolder (1,:) char
+	options.FigNum = []
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+flag_check_inputs = 1;
+flag_do_debug = 0;
+if ~flag_max_speed
+	MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
+	MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
+	end
+else
+	flag_check_inputs = 0;
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+if flag_check_inputs
+	if ~isfolder(repoFolder)
+		error('fcn_DebugTools_readDependencyList:badFolder','No such folder: %s', repoFolder);
+	end
+end
+
+%% Main code starts here
+% The work is done in fcn_INTERNAL_readDependencyList, so that the
+% installer's copy of it can be checked line by line against this file
+dependencyList = fcn_INTERNAL_readDependencyList(repoFolder);
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+
+%% fcn_INTERNAL_readDependencyList
+function dependencyList = fcn_INTERNAL_readDependencyList(repoFolder)
+% Reads <repoFolder>/dependencies.json (W012, D031). Returns a struct array
+% (one row per repo needed) with fields Name, URL, Subfolders and Prefix.
+% No file: an empty list (releases made before W012 have none).
+% fcn_DebugTools_autoInstallRepos has a copy of this function: change both.
+dependencyList = reshape(struct('Name',{},'URL',{},'Subfolders',{},'Prefix',{}), 0, 1);
+listFile = fullfile(repoFolder, 'dependencies.json');
+if ~isfile(listFile)
+	return
+end
+try
+	rawList = jsondecode(fileread(listFile));
+catch ME
+	error('fcn_DebugTools_readDependencyList:badFile', 'Could not read the dependency list %s: %s', listFile, ME.message);
+end
+if isempty(rawList)
+	return
+end
+% Entries with the same fields come back as a struct array, entries with
+% different fields (for example, only some with "Prefix") as a cell array
+if isstruct(rawList)
+	rawList = num2cell(rawList);
+elseif ~iscell(rawList)
+	error('fcn_DebugTools_readDependencyList:badFile', ...
+		'The dependency list %s must be a list, [...], of entries like {"Name": ..., "URL": ..., "Subfolders": [...]}.', listFile);
+end
+for ith_entry = 1:numel(rawList)
+	thisEntry = rawList{ith_entry};
+	if ~isstruct(thisEntry) || ~all(isfield(thisEntry, {'Name','URL','Subfolders'}))
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s needs the fields "Name", "URL" and "Subfolders".', ith_entry, listFile);
+	end
+	subfolders = thisEntry.Subfolders;
+	if ischar(subfolders)
+		subfolders = {subfolders};
+	elseif isempty(subfolders)
+		subfolders = {};
+	end
+	if ~ischar(thisEntry.Name) || ~ischar(thisEntry.URL) || ~iscellstr(subfolders)
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s: "Name" and "URL" must be text, and "Subfolders" a list of folder names.', ith_entry, listFile);
+	end
+	prefix = thisEntry.Name;
+	if isfield(thisEntry, 'Prefix') && ischar(thisEntry.Prefix) && ~isempty(thisEntry.Prefix)
+		prefix = thisEntry.Prefix;
+	end
+	dependencyList(ith_entry,1) = struct('Name', thisEntry.Name, 'URL', thisEntry.URL, ...
+		'Subfolders', {reshape(subfolders, 1, [])}, 'Prefix', prefix);
+end
+end % Ends fcn_INTERNAL_readDependencyList

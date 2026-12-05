@@ -1,6 +1,10 @@
 function outputString = fcn_DebugTools_currentSectionName(varargin)
 %% fcn_DebugTools_currentSectionName
 % Return the section title for the active editor location (empty if none).
+% The title is the text after "%%" on the nearest section line at or
+% above the cursor in the file open in MATLAB's Editor. Without an Editor
+% (matlab -batch, -nodesktop, a compiled app) it returns '' (empty), and
+% never errors.
 %
 % FORMAT:
 %
@@ -39,6 +43,12 @@ function outputString = fcn_DebugTools_currentSectionName(varargin)
 % - In fcn_DebugTools_currentSectionName
 %   % * First write of the function
 %   % * Used fcn_DebugTools_addStringToEnd as starter
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_currentSectionName
+%   % * Without an Editor (no desktop), or if the Editor cannot be read,
+%   %   returns '' instead of risking an error (W014)
+%   % * Header says what is returned when there is no Editor
 
 % TO-DO:
 % 
@@ -136,12 +146,26 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-doc = matlab.desktop.editor.getActive;
-if isempty(doc); outputString = ''; return; end
+outputString = '';
 
-% get full text and current line number
-txt = doc.Text;
-curLine = doc.Selection(1);
+% Without a desktop there is no Editor to ask (matlab -batch, -nodesktop)
+if ~usejava('desktop')
+    return;
+end
+
+% Ask the Editor for the active file. If the Editor cannot be read (no
+% file open, or an Editor that does not answer), return empty
+try
+    doc = matlab.desktop.editor.getActive;
+    if isempty(doc)
+        return;
+    end
+    % get full text and current line number
+    txt = doc.Text;
+    curLine = doc.Selection(1);
+catch
+    return;
+end
 
 % split into lines
 lines = regexp(txt, '\n', 'split');

@@ -1,4 +1,5 @@
 Taken: W011 (2026-12-03 23:25)
+Done: release DebugTools_2026_12_04b (2026-12-04 21:29; merge 8fb9ebc, PR #10): fcn_DebugTools_cleanPath, and the installer splits the path with pathsep. VDCore can move to this release and drop its own copies of cleanPath, isThisComputerOnline and isOnlineByPing.
 
 # Change request from VDCore, 2026-12-03
 

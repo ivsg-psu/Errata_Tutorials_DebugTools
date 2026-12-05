@@ -161,3 +161,11 @@ Affects: W012 plan 3; new fcn_DebugTools_readDependencyList; every repo (by chan
 ## D032 · 2026-12-04 19:09 ET · Sean Brennan
 W012, where a repo's own list lives. Sean, 19:09: "Q043 (A)": only in `dependencies.json`. Bootstrap v1.3 reads it into `repoSettings`, and the demo's EDIT HERE dependency lines (and `DependencySubdependencyRootNames`) are removed, so the list exists in one place. ← Q043: A
 Affects: W012 plan 4.2.2; Templates change request (bootstrap v1.3, with W009 and W013).
+
+## D033 · 2026-12-04 21:43 ET · Sean Brennan
+Overnight work and one larger release. Sean, 21:42: "You can continue if you'd like ... Feel free to stage and fix W items. I'd really like DebugTools to be issue-free, as much of the work in the coming days is to bring other repos into the new DebugTools usage." 21:43: "For staging, I'm fine to make a "large" release that mixes topics as needed. The remaining fixes, to my knowledge, aren't as foundational as the ones we just did." So: Claude fixes W/B items unattended, each staged and tested outside the repo (`Project_DebugTools\staged\<item>\`, with fingerprints); they go into the W012 branch together, as one release with W012, when Sean says so (L007: one hand on the folder at a time).
+Affects: work queue; the W012 release (Q047).
+
+## D034 · 2026-12-05 10:48 ET · Sean Brennan
+Release name and go-ahead (Q047: B; Q048: A). Sean, 10:48: "Let's get the changes you made into commits, and it looks like from your suggestions, into a merge and release. Agree? (release name: DebugTools_2026_12_05)". So: the W012 release plus the overnight fixes (B004, B005, W014, W015) go out as DebugTools_2026_12_05; Claude copied the staged fixes into the W012 branch at 10:5x after the fingerprint check.
+Affects: thisInstallerRelease, README release notes, demo history; W012, W014, W015, B004, B005.

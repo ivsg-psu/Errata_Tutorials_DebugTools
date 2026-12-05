@@ -94,6 +94,10 @@
 %   near GitHub's rate limit; installedFrom.txt markers; offline fix
 % 2026_12_04b by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   cleanPath (from VDCore); path split with pathsep on Mac and Linux
+% 2026_12_05 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   dependencies.json: the installer installs what libraries need (W012);
+%   cprintf prints its values (B004); tests that run without a person
+%   (currentSectionName, imagesConvertToJPG; B005)
 %
 % (release in progress)
 %
