@@ -241,6 +241,12 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * BUG FIX (B003): offline, every library after DebugTools still
 %   %   % asked GitHub for its release, so the install stopped; now the
 %   %   % newest installed release is found by installedFrom.txt
+%
+% 2026_12_04b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+%   % * BUG FIX (Mac and Linux, W011, from VDCore): the path was split on
+%   %   % ';' only, so nothing was removed there; now pathsep
+%   % * thisInstallerRelease set to DebugTools_2026_12_04b for the release
 
 % TO-DO:
 % - Would like to have the following functionality:
@@ -416,7 +422,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_04';
+thisInstallerRelease = 'DebugTools_2026_12_04b';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the
@@ -1305,8 +1311,10 @@ clear global flag* FLAG*
 clear flag*
 clear path
 
-% Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+% Clear out any path directories under Utilities. The path's folders are
+% separated by pathsep: ';' on Windows but ':' on Mac and Linux, where
+% splitting on ';' found nothing to remove (W011, from VDCore)
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
 	utility_flag = strfind(path_dirs{ith_dir},utilities_dir);

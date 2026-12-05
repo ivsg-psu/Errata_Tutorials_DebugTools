@@ -141,3 +141,23 @@ Affects: W010, W012, B003; Functions/fcn_DebugTools_autoInstallRepos.m.
 ## D027 · 2026-12-04 00:54 ET · Sean Brennan
 W012 design: each repo lists only its direct dependencies, shipped with its releases; the installer reads the list from each installed folder and recurses locally; the release check compares the list with the code's calls (Claude's Q035 option A). Sean: "Yes, with the latest fix, recursion is now completely cheap. That wasn't the case even an hour ago, which is why this is a perfect time to bring this up." Then, 00:54: "Q035 (A)". ← Q035: A
 Affects: W012, W009 (Templates bootstrap), every IVSG repo's settings.
+
+## D028 · 2026-12-04 02:31 ET · Sean Brennan
+`Classes/` stays off the demo's path: "W003 (no) Classes is a tutorial on how to use classes in MATLAB. The tutorial focused on debugging toolsets, which is why it is sitting there. Unsure of where to put it and how to tag it in terms of rules." Where it lives and how the rules treat teaching material: Q037. 02:32: "Q037 (A)": it stays in `Classes/`, labelled as teaching material in CLAUDE.md (Layout) and README.md (directories); a kit-wide rule for teaching-material folders goes to the weekly kit review. ← W003, Q037: A
+Affects: script_demo_DebugTools.m (unchanged), CLAUDE.md (Layout), Q037.
+
+## D029 · 2026-12-04 11:29 ET · Sean Brennan
+Owner-commits mode stays (D021). Sean asked at 11:25: "Can I give you a one-time approval to Handle the git commit? I'll do the review on the merge step". Claude answered that the deny rules in `.claude/settings.json` block `git commit`/`git push` whatever the chat says, and that Claude does not loosen its own permission rules. Sean, 11:29: "Question 040, A": Claude prepares each commit (files, message, what to tick) and Sean commits in GitHub Desktop. ← Q040: A
+Affects: nothing changed; CLAUDE.md (Git) and the deny rules stand.
+
+## D030 · 2026-12-04 19:08 ET · Sean Brennan
+W012, offline with libraries missing. Sean asked at 19:06: "In 1.2, what to do if offline, and on a computer that does not have other repos downloaded?" Claude answered that nothing can be installed then, and proposed a clearer stop. Sean, 19:08: "Q044(A)": offline, the installer checks the whole dependency list first and adds nothing to the path until all of it is found. If any repo is missing, it ends with one error that lists every missing repo and which repo needs it, and gives both ways out: connect and run again, or copy a whole `Utilities` folder from a computer that has run the demo (the `installedFrom.txt` markers travel with it). ← Q044: A
+Affects: W012 plan 2.3 and test 5.2.4; fcn_DebugTools_autoInstallRepos (when W012 is built).
+
+## D031 · 2026-12-04 19:09 ET · Sean Brennan
+W012 file format. Sean, 19:09: "Q042 (A)": each repo lists its direct dependencies in `dependencies.json` at its root (an array of {"Name","URL","Subfolders"}, optional "Prefix"; `[]` when there are none), read with MATLAB's built-in `jsondecode`. ← Q042: A
+Affects: W012 plan 3; new fcn_DebugTools_readDependencyList; every repo (by change request).
+
+## D032 · 2026-12-04 19:09 ET · Sean Brennan
+W012, where a repo's own list lives. Sean, 19:09: "Q043 (A)": only in `dependencies.json`. Bootstrap v1.3 reads it into `repoSettings`, and the demo's EDIT HERE dependency lines (and `DependencySubdependencyRootNames`) are removed, so the list exists in one place. ← Q043: A
+Affects: W012 plan 4.2.2; Templates change request (bootstrap v1.3, with W009 and W013).

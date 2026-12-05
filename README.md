@@ -160,7 +160,7 @@ For more examples, please refer to the [Documentation](https://github.com/ivsg-p
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Classes folder: The class class_DebugFlags and its test script.</li>
+ <li>/Classes folder: A tutorial on how to use classes in MATLAB, using debugging tools as its example: the class class_DebugFlags and its test script. It is teaching material, not part of the toolbox, so it is not added to the MATLAB path.</li>
  <li>/Data folder: Contains example data used for demonstrating the debugging tools.</li>
  <li>/Documents folder: Presentations of best practices for debugging - many of which were made by prior students.</li>
      <li>/Example Code Snippets folder: Example codes demonstrating some very powerful capabilities in MATLAB including how to set up a class, how to set environmental variables, how to perform unit testing, and how to run multiple test scripts with logging.</li>
@@ -486,6 +486,27 @@ if ~exist('flag_DebugTools_Folders_Initialized','var')
     % set a flag so we do not have to do this again
     flag_DebugTools_Folders_Initialized = 1;
 end
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Cleaning the path of other repos' copies
+
+fcn_DebugTools_cleanPath.m : This function takes off the MATLAB path any folder that could hide one of the repo's own functions, so the repo always runs its own code. MATLAB keeps every folder that any project put on the path until MATLAB is closed, and when two folders hold a function with the same name, MATLAB quietly uses whichever it finds first. The function removes:
+
+* installed library folders (`...\Utilities\<Name>_<release>\...`) that belong to another repo, and older releases of the repo's own libraries (only the newest of each stays)
+* any other folder holding a function with the same name as one of the repo's
+
+MATLAB's own folders and the repo's own folders are never removed. Each folder removed is printed with its reason. The path is changed for this MATLAB session only (savepath is never called), so restarting MATLAB gives back the usual path. It is meant to be called in a demo script right after the repo's folders are added to the path:
+
+```Matlab
+%% Take off the path anything that could hide this repo's functions
+fcn_DebugTools_cleanPath;                   % RepoRoot defaults to pwd
+
+% Only list what would be removed, without changing the path
+[removedFolders, reasonList] = fcn_DebugTools_cleanPath(FlagApply=false);
 ```
 
 <a href="#debugtools">Back to top</a>
@@ -1578,6 +1599,14 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-04b release includes the following changes, asked for by VDCore (2026-12-03). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* New: fcn_DebugTools_cleanPath
+  * Takes off the MATLAB path, for this session only, the folders that could hide a repo's own functions: other repos' copies of installed libraries, older releases, and any folder holding a function with the same name as one of the repo's. Prints each folder removed and why; never calls savepath, so restarting MATLAB gives back the usual path
+  * Meant to be called by each repo's demo right after its folders are added to the path (a change to the IVSG template's bootstrap has been requested)
+* In fcn_DebugTools_autoInstallRepos
+  * Fixed (Mac and Linux): when clearing old installs, the path was split on ';' only, so on those systems no Utilities folder was taken off the path. The same fix is in this repo's demo and the installer's test script
+
 The 2026-12-04 release includes the following changes, all about GitHub's limit of 60 requests per hour per network address (shared by every computer on the same network, for example a whole classroom). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan testing it:
 
 * In fcn_DebugTools_findLatestGitHubRelease

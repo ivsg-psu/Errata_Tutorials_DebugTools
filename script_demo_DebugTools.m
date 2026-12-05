@@ -92,6 +92,8 @@
 % 2026_12_04 by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   newest release found with no GitHub API request; installer guard
 %   near GitHub's rate limit; installedFrom.txt markers; offline fix
+% 2026_12_04b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   cleanPath (from VDCore); path split with pathsep on Mac and Linux
 %
 % (release in progress)
 %
@@ -198,8 +200,9 @@ if 1==1
     % Clear out the variables
     clear global flag* FLAG*
 
-    % Clear out any path directories under Utilities
-    path_dirs = regexp(path,'[;]','split');
+    % Clear out any path directories under Utilities (pathsep: ';' on
+    % Windows, ':' on Mac and Linux)
+    path_dirs = regexp(path,pathsep,'split');
     utilities_dir = fullfile(pwd,filesep,'Utilities');
     for ith_dir = 1:length(path_dirs)
         utility_flag = strfind(path_dirs{ith_dir},utilities_dir);
