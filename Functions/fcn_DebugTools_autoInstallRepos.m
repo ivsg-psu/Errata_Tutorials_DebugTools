@@ -246,6 +246,7 @@ function fcn_DebugTools_autoInstallRepos(...
 % - In fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 %   % * BUG FIX (Mac and Linux, W011, from VDCore): the path was split on
 %   %   % ';' only, so nothing was removed there; now pathsep
+%   % * thisInstallerRelease set to DebugTools_2026_12_04b for the release
 
 % TO-DO:
 % - Would like to have the following functionality:
@@ -421,7 +422,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_04';
+thisInstallerRelease = 'DebugTools_2026_12_04b';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the

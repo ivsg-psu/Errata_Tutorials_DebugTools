@@ -92,20 +92,12 @@
 % 2026_12_04 by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   newest release found with no GitHub API request; installer guard
 %   near GitHub's rate limit; installedFrom.txt markers; offline fix
+% 2026_12_04b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   cleanPath (from VDCore); path split with pathsep on Mac and Linux
 %
 % (release in progress)
 %
-% 2026_12_04 by Claude (Anthropic's AI assistant), with Sean Brennan
-% (W011, VDCore's change request of 2026-12-03)
-% - New: fcn_DebugTools_cleanPath (moved from VDCore's fcn_VDCore_cleanPath)
-%   % * Takes off the path, for this session only, other repos' library
-%   %   copies, older releases, and folders holding a function named
-%   %   like one of the repo's; prints each folder and why
-%   % * Test script: script_test_fcn_DebugTools_cleanPath
-% - Fixed (Mac and Linux): the path was split on ';' only, so on those
-%   systems no Utilities folder was taken off the path. Now pathsep, in
-%   fcn_DebugTools_autoInstallRepos (fcn_INTERNAL_clearUtilitiesFromPathAndFolders),
-%   its test script, and this demo
+% (none yet)
 
 % TO-DO:
 %

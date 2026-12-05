@@ -1599,6 +1599,14 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-04b release includes the following changes, asked for by VDCore (2026-12-03). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* New: fcn_DebugTools_cleanPath
+  * Takes off the MATLAB path, for this session only, the folders that could hide a repo's own functions: other repos' copies of installed libraries, older releases, and any folder holding a function with the same name as one of the repo's. Prints each folder removed and why; never calls savepath, so restarting MATLAB gives back the usual path
+  * Meant to be called by each repo's demo right after its folders are added to the path (a change to the IVSG template's bootstrap has been requested)
+* In fcn_DebugTools_autoInstallRepos
+  * Fixed (Mac and Linux): when clearing old installs, the path was split on ';' only, so on those systems no Utilities folder was taken off the path. The same fix is in this repo's demo and the installer's test script
+
 The 2026-12-04 release includes the following changes, all about GitHub's limit of 60 requests per hour per network address (shared by every computer on the same network, for example a whole classroom). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan testing it:
 
 * In fcn_DebugTools_findLatestGitHubRelease
