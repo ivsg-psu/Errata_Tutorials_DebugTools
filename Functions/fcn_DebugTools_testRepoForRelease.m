@@ -106,6 +106,15 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %   %   fcn_INTERNAL_isReferenceCopy)
 %   % * Forbidden- and warning-string checks read .m files only: binary
 %   %   Simulink models (.slx) gave false alarms (11 models in VDClass)
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude; for
+% the release after DebugTools_2026_12_04b)
+% - In fcn_DebugTools_testRepoForRelease
+%   % * W012: checks the repo's dependencies.json (new
+%   %   % fcn_INTERNAL_checkDependencyList): the file exists and can be
+%   %   % read, every fcn_<Prefix>_ function the code calls from another
+%   %   % repo comes from a listed repo, and every listed repo is used.
+%   %   % Warnings only for now, until most repos have the file
 
 % TO-DO:
 % - 2026_01_22 by Sean Brennan, sbrennan@psu.edu
@@ -376,6 +385,23 @@ for ith_forbidden = 1:length(warningStrings)
     end
 end
 
+%% Check the dependency list, dependencies.json (W012)
+% Each repo lists the repos it calls directly in dependencies.json, in its
+% root folder; the installer reads it to install what libraries need in
+% turn (D027, D031). These are warnings for now: they become errors once
+% most repos have the file (the repo owner decides when).
+fcn_DebugTools_cprintf('*blue',sprintf('\tChecking the dependency list, dependencies.json: '));
+dependencyWarnings = fcn_INTERNAL_checkDependencyList(rootFilePath, ...
+	[fileListMFilesOnly; dir(fullfile(rootFilePath, repoDemoNameString))]);
+if isempty(dependencyWarnings)
+	fcn_DebugTools_cprintf('*Green',sprintf('PASSED.\n'));
+else
+	fcn_DebugTools_cprintf('*Red',sprintf('WARNING.\n'));
+	for ith_warning = 1:length(dependencyWarnings)
+		fcn_DebugTools_cprintf('*Red',sprintf('\t\t%s\n', dependencyWarnings{ith_warning}));
+	end
+end
+
 %% Match functions to scripts
 [...
     flags_isFile,...
@@ -620,6 +646,51 @@ for ith_file = 1:length(fileList)
     flagsIsReferenceCopy(ith_file) = isOldFolder || isOldFile;
 end
 end % Ends fcn_INTERNAL_isReferenceCopy
+
+%% fcn_INTERNAL_checkDependencyList
+function warningList = fcn_INTERNAL_checkDependencyList(rootFolder, codeFiles)
+% W012: compares the repo's dependencies.json with the code. Returns one
+% line of text per problem ({} if none):
+%  * no file, or a file that cannot be read;
+%  * the code calls fcn_<Prefix>_ functions of a repo the file does not
+%    list (DebugTools is never listed: every repo gets it);
+%  * the file lists a repo whose functions the code never calls.
+% A prefix counts as the repo's own when a file in its Functions folder is
+% named with it (VDClass's own functions are fcn_VD_..., for example).
+warningList = {};
+if ~isfile(fullfile(rootFolder,'dependencies.json'))
+	warningList{end+1} = 'No dependencies.json in the root folder. A repo with no dependencies but DebugTools ships one holding just: []';
+	return
+end
+try
+	dependencyList = fcn_DebugTools_readDependencyList(rootFolder);
+catch ME
+	warningList{end+1} = ME.message;
+	return
+end
+listedPrefixes = {dependencyList.Prefix};
+
+% Prefixes the code calls, and the repo's own (from its file names)
+calledPrefixes = {};
+ownPrefixes = {'INTERNAL','DebugTools'};
+for ith_file = 1:length(codeFiles)
+	fileText = fileread(fullfile(codeFiles(ith_file).folder, codeFiles(ith_file).name));
+	prefixTokens = regexp(fileText, '\<fcn_([A-Za-z0-9]+)_\w', 'tokens');
+	calledPrefixes = [calledPrefixes, cellfun(@(x) x{1}, prefixTokens, 'UniformOutput', false)]; %#ok<AGROW>
+	ownToken = regexp(codeFiles(ith_file).name, '^fcn_([A-Za-z0-9]+)_', 'tokens', 'once');
+	if ~isempty(ownToken)
+		ownPrefixes{end+1} = ownToken{1}; %#ok<AGROW>
+	end
+end
+calledPrefixes = setdiff(unique(calledPrefixes), ownPrefixes);
+
+for thisPrefix = setdiff(calledPrefixes, listedPrefixes)
+	warningList{end+1} = sprintf('The code calls fcn_%s_ functions, but dependencies.json lists no repo with that Name or Prefix.', thisPrefix{1}); %#ok<AGROW>
+end
+for thisPrefix = setdiff(listedPrefixes, [calledPrefixes, ownPrefixes])
+	warningList{end+1} = sprintf('dependencies.json lists %s, but the code never calls a fcn_%s_ function.', thisPrefix{1}, thisPrefix{1}); %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_checkDependencyList
 
 %% fcn_INTERNAL_flagFiles
 function [...

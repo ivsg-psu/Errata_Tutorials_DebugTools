@@ -405,6 +405,71 @@ assert(isempty(tempPath));
 
 ***
 
+### Libraries that need other libraries: dependencies.json
+
+A library may need other libraries in turn. Each repo lists only the repos
+its own code calls, in a file named dependencies.json in its root folder.
+The installer, fcn_DebugTools_autoInstallRepos, reads this file from every
+repo it installs (or finds installed) and adds any repo not yet on its
+list, so installing one library also installs what it needs, and what
+those need. The file is part of each release, so the installer can read it
+even with no internet.
+
+The function,
+fcn_DebugTools_readDependencyList
+reads the file and returns one row per repo needed (Name, URL, Subfolders,
+Prefix). With no file, it returns an empty list (releases made before
+this existed have none).
+
+```Matlab
+[
+  {"Name": "PathClass",
+   "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
+   "Subfolders": ["Functions", "Data"]},
+  {"Name": "VDClass",
+   "URL": "https://github.com/ivsg-psu/VehicleDynamics_VDClass",
+   "Subfolders": ["Functions"],
+   "Prefix": "VD"}
+]
+```
+
+* Name: the start of the repo's release names (PathClass_v2026_06_01).
+* URL: the repo's GitHub address.
+* Subfolders: the folders of that repo to put on the MATLAB path.
+* Prefix (optional): the repo's function prefix, when it is not the Name
+  (VDClass's functions are named fcn_VD_...).
+* DebugTools is never listed: every repo gets it. A repo that needs nothing
+  else ships the file with just `[]` (as DebugTools does).
+
+What the installer does with the lists:
+
+* Each library added from another repo's list is printed with "(needed by
+  ...)", so it is clear why it was installed.
+* A repo is never added twice: a library used by two others is installed
+  once, and a loop (A needs B, B needs A) stops.
+* The repo being set up is never installed into its own Utilities folder,
+  even if a library lists it (its address is read from its git settings).
+* A chain deeper than 10 libraries stops with the chain printed: it most
+  likely means a mistake in one of the files.
+* With no internet (or when GitHub's hourly limit is nearly used up), the
+  whole list is checked against the Utilities folder first. If libraries
+  are missing, one error names all of them and which repo needs each, and
+  nothing is added to the path. Two ways out: connect and run again, or
+  copy the whole Utilities folder from a computer that has already run the
+  repo's demo.
+
+The release check, fcn_DebugTools_testRepoForRelease, warns when the file
+is missing or cannot be read, when the code calls fcn_Prefix_ functions of
+a repo the file does not list, and when a listed repo is never called.
+
+```Matlab
+dependencyList = fcn_DebugTools_readDependencyList(pwd);
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
 
 ### Package installs from GitHub URLs
 

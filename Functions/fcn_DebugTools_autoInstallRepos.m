@@ -247,17 +247,26 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * BUG FIX (Mac and Linux, W011, from VDCore): the path was split on
 %   %   % ';' only, so nothing was removed there; now pathsep
 %   % * thisInstallerRelease set to DebugTools_2026_12_04b for the release
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude; for
+% the release after DebugTools_2026_12_04b)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W012 (D027, D031): the list of repos grows as it is installed: each
+%   %   % installed repo's dependencies.json is read (INTERNAL copy of
+%   %   % fcn_DebugTools_readDependencyList) and the repos it names are
+%   %   % added, each printed with "(needed by ...)". A repo is never added
+%   %   % twice (cycles, shared libraries), nor the repo being set up (read
+%   %   % from its .git/config); a chain deeper than maxDependencyDepth
+%   %   % (EDIT HERE, 10) stops with the chain printed
+%   % * Offline or near GitHub's limit (D030, Q044: A): the whole list is
+%   %   % checked first; if libraries are missing, one error names all of
+%   %   % them and who needs each, says nothing was added to the path, and
+%   %   % gives both ways out (connect, or copy a Utilities folder)
 
 % TO-DO:
-% - Would like to have the following functionality:
-% During the install, the packages needed for each dependency are also
-% checked and added to the dependency list. Thus, if a dependency that is
-% listed contains unlisted dependencies, then the unlisted dependencies are
-% also added. The only exception to this is if a dependency is listed that
-% is the same as the target code set: for example, if install of the
-% PathTools library depends on MapTools, and MapTools depends on PathTools,
-% then PathTools is NOT installed as a Utility under PathTools alongside
-% MapTools.
+% - (Done in W012, 2026_12_04: the libraries each dependency needs are
+%   added to the list, and the repo being set up is never installed into
+%   its own Utilities folder.)
 
 %% Debugging and Input checks
 
@@ -637,38 +646,92 @@ if ~flag_runningInsideDebugTools ...
 end
 
 %% Other folders
-% Loop over installs of non-debug folders
-for ith_repo = 1:length(orderedListOfRequestedInstalls)
+% The list of repos to install grows as it is worked through (W012, D027):
+% after each repo is installed (or found installed), its dependencies.json
+% is read, and every repo it names that is not on the list yet is added to
+% the end. So a library brings the libraries it needs, and they bring
+% theirs. Releases made before W012 have no such file and add nothing.
+% Guards: a repo already on the list is never added again (this stops
+% cycles, A needs B needs A, and installs a shared library once), and a
+% chain deeper than maxDependencyDepth stops with the chain printed, so a
+% wrong file cannot run on forever.
 
-	thisURL = orderedListOfRequestedInstalls{ith_repo};
+% EDIT HERE: how deep a chain of libraries needing libraries may go
+maxDependencyDepth = 10;
 
-	% Pull out owner and repoName
-	[owner, repoName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(thisURL);
+parentOfRepo = zeros(length(orderedListOfRequestedInstalls),1); % 0: asked for by this repo itself
+depthOfRepo  = ones(length(orderedListOfRequestedInstalls),1);
+visitedRepoKeys = cellfun(@fcn_INTERNAL_normalizeRepoURL, orderedListOfRequestedInstalls, 'UniformOutput', false);
+% This repo itself is never installed into its own Utilities folder, even
+% if a library lists it (its address is read from git, when it has one)
+thisRepoURL = fcn_INTERNAL_findThisRepoURL(root_directory_name);
+if ~isempty(thisRepoURL)
+	visitedRepoKeys{end+1,1} = fcn_INTERNAL_normalizeRepoURL(thisRepoURL);
+end
 
-	% Offline, or near GitHub's limit (W010): do not contact GitHub; use
-	% the newest installed release of this repo, found by the
-	% installedFrom.txt file each install leaves in its folder (B003:
-	% before, every repo after DebugTools asked GitHub even offline).
-	% Nothing is removed or downloaded.
-	if flag_useInstalledOnly
+% Offline, or near GitHub's limit (W010): do not contact GitHub; use the
+% newest installed release of each repo, found by the installedFrom.txt
+% file each install leaves in its folder (B003). Nothing is removed or
+% downloaded. The whole list is checked first (D030, Q044: A): if any
+% library is missing, one error names all of them and who needs each, and
+% nothing is added to the path.
+if flag_useInstalledOnly
+	installedNames = {};
+	missingText = {};
+	ith_repo = 0;
+	while ith_repo < length(orderedListOfRequestedInstalls)
+		ith_repo = ith_repo + 1;
+		thisURL = orderedListOfRequestedInstalls{ith_repo};
 		if ith_repo==1
 			dependency_name = latestDebugReleaseName; % DebugTools, found above
 		else
 			dependency_name = fcn_INTERNAL_findInstalledReleaseByMarker(fullfile(pwd,'Utilities'), thisURL);
 		end
+		installedNames{ith_repo,1} = dependency_name; %#ok<AGROW>
 		if isempty(dependency_name)
-			if isempty(rateLimitMessage)
-				error(['The computer is offline, and no installed copy of %s was found in the Utilities folder ' ...
-					'(installed copies are recognized by the installedFrom.txt file that newer installers leave in them). ' ...
-					'Connect to the internet and run this again.'], thisURL);
-			else
-				error('%s\nNo installed copy of %s was found, so there is nothing to fall back on. Please run this again after the time above.\n%s', ...
-					rateLimitMessage, thisURL, fcn_INTERNAL_forceHelpText);
-			end
+			% Not installed: its own list cannot be read either
+			missingText{end+1,1} = sprintf('    %s%s', thisURL, fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo)); %#ok<AGROW>
+			continue
 		end
-		fprintf(1,'\tUsing previously installed library: %s (GitHub not contacted)\n', dependency_name);
-		fcn_INTERNAL_addSubdirectoriesToPath(fullfile(pwd,'Utilities',dependency_name), orderedListOfSubfolders{ith_repo,1});
-		continue
+		[orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys] = ...
+			fcn_INTERNAL_addListedDependencies(fullfile(pwd,'Utilities',dependency_name), ith_repo, ...
+			orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys, maxDependencyDepth);
+	end
+
+	if ~isempty(missingText)
+		missingMessage = sprintf(['%d of the libraries this repo needs are not installed in the Utilities folder, ' ...
+			'and they cannot be downloaded now:\n%s\nNothing was added to the path. Two ways to fix this:\n' ...
+			'  1. Connect to the internet and run this again.\n' ...
+			'  2. Copy the whole Utilities folder from a computer that has already run this repo''s demo into %s, ' ...
+			'then run this again (installed copies are recognized by the installedFrom.txt file in each).'], ...
+			length(missingText), strjoin(missingText', newline), root_directory_name);
+		if isempty(rateLimitMessage)
+			error('fcn_DebugTools_autoInstallRepos:missingOffline', 'The computer is offline. %s', missingMessage);
+		else
+			error('fcn_DebugTools_autoInstallRepos:missingOffline', '%s\n%s\n%s', ...
+				rateLimitMessage, missingMessage, fcn_INTERNAL_forceHelpText);
+		end
+	end
+
+	for ith_repo = 1:length(installedNames)
+		fprintf(1,'\tUsing previously installed library: %s (GitHub not contacted)%s\n', installedNames{ith_repo}, ...
+			fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo));
+		fcn_INTERNAL_addSubdirectoriesToPath(fullfile(pwd,'Utilities',installedNames{ith_repo}), orderedListOfSubfolders{ith_repo,1});
+	end
+end
+
+% Online: install each repo on the list, newest release
+ith_repo = 0;
+while ~flag_useInstalledOnly && ith_repo < length(orderedListOfRequestedInstalls)
+	ith_repo = ith_repo + 1;
+
+	thisURL = orderedListOfRequestedInstalls{ith_repo};
+
+	% Pull out owner and repoName
+	[owner, repoName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(thisURL);
+	if parentOfRepo(ith_repo) > 0
+		fprintf(1,'\tLibrary %s is added to the list%s\n', repoName, ...
+			fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo));
 	end
 
 	% Check latest release
@@ -756,6 +819,11 @@ for ith_repo = 1:length(orderedListOfRequestedInstalls)
 	% Record which repo this folder came from, so a later offline run can
 	% find it (W010). Also added to folders installed before this existed.
 	fcn_INTERNAL_writeInstallMarker(expectedDirectory, thisURL);
+
+	% Add the repos this one needs, from its dependencies.json (W012)
+	[orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys] = ...
+		fcn_INTERNAL_addListedDependencies(expectedDirectory, ith_repo, ...
+		orderedListOfRequestedInstalls, orderedListOfSubfolders, parentOfRepo, depthOfRepo, visitedRepoKeys, maxDependencyDepth);
 
 	% If Debug install, copy this file into Installer folder UNLESS debugging within
 	% DebugTools (as this overwrites the changes!!)
@@ -1614,6 +1682,121 @@ normalURL = lower(strtrim(char(repoURL)));
 normalURL = regexprep(normalURL, '^https?://(www\.)?', '');
 normalURL = regexprep(normalURL, '(\.git)?/*$', '');
 end % Ends fcn_INTERNAL_normalizeRepoURL
+
+%% fcn_INTERNAL_addListedDependencies
+function [urlList, subfolderList, parentOfRepo, depthOfRepo, visitedRepoKeys] = ...
+	fcn_INTERNAL_addListedDependencies(releaseFolder, ith_parent, urlList, subfolderList, parentOfRepo, depthOfRepo, visitedRepoKeys, maxDepth)
+% W012: reads the dependencies.json of the repo installed in releaseFolder
+% (item ith_parent of the list) and adds to the end of the list each repo
+% it names that is not on the list yet. DebugTools is never added: it is
+% always first. A chain deeper than maxDepth stops with the chain printed.
+dependencyList = fcn_INTERNAL_readDependencyList(releaseFolder);
+for ith_dependency = 1:length(dependencyList)
+	thisKey = fcn_INTERNAL_normalizeRepoURL(dependencyList(ith_dependency).URL);
+	if any(strcmp(visitedRepoKeys, thisKey)) || contains(thisKey, 'debugtools')
+		continue
+	end
+	newDepth = depthOfRepo(ith_parent) + 1;
+	if newDepth > maxDepth
+		% Name every repo in the chain, from the top down
+		[~, chainNames] = fcn_INTERNAL_extractOwnerAndRepoFromURL(dependencyList(ith_dependency).URL);
+		chainNames = {chainNames};
+		ith_link = ith_parent;
+		while ith_link > 0
+			[~, linkName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(urlList{ith_link});
+			chainNames = [{linkName}, chainNames]; %#ok<AGROW>
+			ith_link = parentOfRepo(ith_link);
+		end
+		error('fcn_DebugTools_autoInstallRepos:tooDeep', ...
+			['Libraries needing other libraries go more than %d deep, which most likely means a mistake in a ' ...
+			'dependencies.json file. The chain:\n    %s'], maxDepth, strjoin(chainNames, ' -> '));
+	end
+	urlList{end+1,1}       = dependencyList(ith_dependency).URL; %#ok<AGROW>
+	subfolderList{end+1,1} = dependencyList(ith_dependency).Subfolders; %#ok<AGROW>
+	parentOfRepo(end+1,1)  = ith_parent; %#ok<AGROW>
+	depthOfRepo(end+1,1)   = newDepth; %#ok<AGROW>
+	visitedRepoKeys{end+1,1} = thisKey; %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_addListedDependencies
+
+%% fcn_INTERNAL_neededByText
+function neededByText = fcn_INTERNAL_neededByText(urlList, parentOfRepo, ith_repo)
+% ' (needed by <repo>)' for a repo added from another repo's
+% dependencies.json; '' for a repo this repo asked for itself (W012)
+neededByText = '';
+if parentOfRepo(ith_repo) > 0
+	[~, parentName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(urlList{parentOfRepo(ith_repo)});
+	neededByText = sprintf(' (needed by %s)', parentName);
+end
+end % Ends fcn_INTERNAL_neededByText
+
+%% fcn_INTERNAL_findThisRepoURL
+function repoURL = fcn_INTERNAL_findThisRepoURL(rootFolder)
+% The GitHub address of the repo in rootFolder, read from its git settings
+% (.git/config, remote "origin"); '' when there is none, for example in a
+% folder unzipped from a release (W012)
+repoURL = '';
+configFile = fullfile(rootFolder, '.git', 'config');
+if ~isfile(configFile)
+	return
+end
+urlTokens = regexp(fileread(configFile), '\[remote "origin"\][^\[]*?url\s*=\s*(\S+)', 'tokens', 'once');
+if ~isempty(urlTokens)
+	repoURL = urlTokens{1};
+end
+end % Ends fcn_INTERNAL_findThisRepoURL
+
+%% fcn_INTERNAL_readDependencyList
+function dependencyList = fcn_INTERNAL_readDependencyList(repoFolder)
+% Reads <repoFolder>/dependencies.json (W012, D031). Returns a struct array
+% (one row per repo needed) with fields Name, URL, Subfolders and Prefix.
+% No file: an empty list (releases made before W012 have none).
+% fcn_DebugTools_autoInstallRepos has a copy of this function: change both.
+dependencyList = reshape(struct('Name',{},'URL',{},'Subfolders',{},'Prefix',{}), 0, 1);
+listFile = fullfile(repoFolder, 'dependencies.json');
+if ~isfile(listFile)
+	return
+end
+try
+	rawList = jsondecode(fileread(listFile));
+catch ME
+	error('fcn_DebugTools_readDependencyList:badFile', 'Could not read the dependency list %s: %s', listFile, ME.message);
+end
+if isempty(rawList)
+	return
+end
+% Entries with the same fields come back as a struct array, entries with
+% different fields (for example, only some with "Prefix") as a cell array
+if isstruct(rawList)
+	rawList = num2cell(rawList);
+elseif ~iscell(rawList)
+	error('fcn_DebugTools_readDependencyList:badFile', ...
+		'The dependency list %s must be a list, [...], of entries like {"Name": ..., "URL": ..., "Subfolders": [...]}.', listFile);
+end
+for ith_entry = 1:numel(rawList)
+	thisEntry = rawList{ith_entry};
+	if ~isstruct(thisEntry) || ~all(isfield(thisEntry, {'Name','URL','Subfolders'}))
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s needs the fields "Name", "URL" and "Subfolders".', ith_entry, listFile);
+	end
+	subfolders = thisEntry.Subfolders;
+	if ischar(subfolders)
+		subfolders = {subfolders};
+	elseif isempty(subfolders)
+		subfolders = {};
+	end
+	if ~ischar(thisEntry.Name) || ~ischar(thisEntry.URL) || ~iscellstr(subfolders)
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s: "Name" and "URL" must be text, and "Subfolders" a list of folder names.', ith_entry, listFile);
+	end
+	prefix = thisEntry.Name;
+	if isfield(thisEntry, 'Prefix') && ischar(thisEntry.Prefix) && ~isempty(thisEntry.Prefix)
+		prefix = thisEntry.Prefix;
+	end
+	dependencyList(ith_entry,1) = struct('Name', thisEntry.Name, 'URL', thisEntry.URL, ...
+		'Subfolders', {reshape(subfolders, 1, [])}, 'Prefix', prefix);
+end
+end % Ends fcn_INTERNAL_readDependencyList
 
 %% fcn_INTERNAL_queryGitHubRateLimit
 function [remaining, resetTime, limit] = fcn_INTERNAL_queryGitHubRateLimit()

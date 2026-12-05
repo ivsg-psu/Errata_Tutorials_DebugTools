@@ -44,6 +44,16 @@
 % 2026_12_04b by Sean Brennan (drafted with Claude)
 % - W011: the path is split with pathsep (';' on Windows, ':' on Mac and
 %   Linux) in all 4 places, not ';' only
+%
+% 2026_12_04 by Sean Brennan (drafted with Claude; for the release after
+% DebugTools_2026_12_04b)
+% - W012: TESTs 20013 (a chain A -> B -> C), 20014 (a diamond: D used
+%   once), 20015 (a cycle stops), 20016 (two libraries missing: one error
+%   names both, nothing added to the path; D030), 20017 (a chain deeper
+%   than 10 stops, the chain printed), 20018 (old and new releases mixed:
+%   some with dependencies.json, some without); all in installed-only mode with
+%   stand-in folders, so no GitHub request is used. The drift check
+%   covers the copy of readDependencyList
 
 % TO-DO:
 % 
@@ -913,6 +923,7 @@ copyChecks = {
     'findLatestGitHubRelease', 'fcn_DebugTools_findLatestGitHubRelease.m', { ...
         'end % Ends the function FCN_findLatestGitHubRelease'}
     'tagFromReleasesPage', 'fcn_DebugTools_findLatestGitHubRelease.m', {}  % W005 helper, same in both
+    'readDependencyList', 'fcn_DebugTools_readDependencyList.m', {}  % W012: the real file holds the same local function
     'queryGitHubRateLimit', 'fcn_DebugTools_queryGitHubRateLimit.m', { ...  % W010: main code only
         'function [remaining, resetTime, limit] = FCN_queryGitHubRateLimit()', ...
         'end % Ends FCN_queryGitHubRateLimit'}
@@ -1141,6 +1152,127 @@ fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
 if isfolder(fullfile(pwd,'Installer'))
     rmdir(fullfile(pwd,'Installer'),'s');
 end
+
+%% TEST case: libraries needing libraries, a chain A -> B -> C
+figNum = 20013;
+titleString = sprintf('TEST case: libraries needing libraries, a chain A -> B -> C');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W012. The repo asks only for FakeA; FakeA's dependencies.json lists
+% FakeB, whose list names FakeC. All three must go on the path. These
+% W012 cases run in installed-only mode (a faked count of GitHub requests
+% left, as in TEST 20010), with empty stand-in folders carrying their
+% installedFrom.txt and dependencies.json, so nothing is downloaded and
+% no GitHub request is used.
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), fcn_INTERNAL_dependencyJSON({'FakeB'}));
+fcn_INTERNAL_makeStandIn('FakeB_2026_01_01', fcn_INTERNAL_fakeURL('FakeB'), fcn_INTERNAL_dependencyJSON({'FakeC'}));
+fcn_INTERNAL_makeStandIn('FakeC_2026_01_01', fcn_INTERNAL_fakeURL('FakeC'), '[]');
+[printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+assert(isempty(errorFound), 'The installer should not have stopped.');
+for thisName = {'FakeA','FakeB','FakeC'}
+    assert(contains(path, fullfile(pwd,'Utilities',[thisName{1} '_2026_01_01'],'Functions')));
+end
+assert(contains(printedText, 'FakeB_2026_01_01 (GitHub not contacted) (needed by Claude_Test_FakeA)'));
+assert(contains(printedText, 'FakeC_2026_01_01 (GitHub not contacted) (needed by Claude_Test_FakeB)'));
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: a diamond, A -> B, A -> C, B -> D, C -> D: D is used once
+figNum = 20014;
+titleString = sprintf('TEST case: a diamond, A -> B, A -> C, B -> D, C -> D: D is used once');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), fcn_INTERNAL_dependencyJSON({'FakeB','FakeC'}));
+fcn_INTERNAL_makeStandIn('FakeB_2026_01_01', fcn_INTERNAL_fakeURL('FakeB'), fcn_INTERNAL_dependencyJSON({'FakeD'}));
+fcn_INTERNAL_makeStandIn('FakeC_2026_01_01', fcn_INTERNAL_fakeURL('FakeC'), fcn_INTERNAL_dependencyJSON({'FakeD'}));
+fcn_INTERNAL_makeStandIn('FakeD_2026_01_01', fcn_INTERNAL_fakeURL('FakeD'), '[]');
+[printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+assert(isempty(errorFound), 'The installer should not have stopped.');
+assert(count(printedText, 'Using previously installed library: FakeD_2026_01_01')==1);
+assert(contains(printedText, 'FakeD_2026_01_01 (GitHub not contacted) (needed by Claude_Test_FakeB)')); % the first to list it
+assert(contains(path, fullfile(pwd,'Utilities','FakeD_2026_01_01','Functions')));
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: a cycle, A -> B -> A, stops: each is used once
+figNum = 20015;
+titleString = sprintf('TEST case: a cycle, A -> B -> A, stops: each is used once');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), fcn_INTERNAL_dependencyJSON({'FakeB'}));
+fcn_INTERNAL_makeStandIn('FakeB_2026_01_01', fcn_INTERNAL_fakeURL('FakeB'), fcn_INTERNAL_dependencyJSON({'FakeA'}));
+[printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+assert(isempty(errorFound), 'The installer should not have stopped.');
+assert(count(printedText, 'Using previously installed library: FakeA_2026_01_01')==1);
+assert(count(printedText, 'Using previously installed library: FakeB_2026_01_01')==1);
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: two needed libraries not installed: one error names both, nothing added to the path
+figNum = 20016;
+titleString = sprintf('TEST case: two needed libraries not installed: one error names both, nothing added to the path');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% D030 (Q044: A): the whole list is checked before anything goes on the
+% path, and the error gives both ways out
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), fcn_INTERNAL_dependencyJSON({'FakeB','FakeC'}));
+[~, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+assert(~isempty(errorFound), 'The installer should have stopped.');
+assert(strcmp(errorFound.identifier, 'fcn_DebugTools_autoInstallRepos:missingOffline'));
+assert(contains(errorFound.message, '2 of the libraries'));
+assert(contains(errorFound.message, [fcn_INTERNAL_fakeURL('FakeB') ' (needed by Claude_Test_FakeA)']));
+assert(contains(errorFound.message, [fcn_INTERNAL_fakeURL('FakeC') ' (needed by Claude_Test_FakeA)']));
+assert(contains(errorFound.message, 'Nothing was added to the path'));
+assert(contains(errorFound.message, 'Copy the whole Utilities folder'));
+assert(contains(errorFound.message, 'not caused by your code')); % the rate-limit form of the message
+assert(~contains(path, fullfile(pwd,'Utilities','FakeA_2026_01_01')));
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: a chain deeper than 10 stops, with the chain printed
+figNum = 20017;
+titleString = sprintf('TEST case: a chain deeper than 10 stops, with the chain printed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Fake01 needs Fake02, ... Fake10 needs Fake11: Fake11 would be the 11th
+% level, one past maxDependencyDepth (10)
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+for ith_level = 1:10
+    fcn_INTERNAL_makeStandIn(sprintf('Fake%02d_2026_01_01',ith_level), fcn_INTERNAL_fakeURL(sprintf('Fake%02d',ith_level)), ...
+        fcn_INTERNAL_dependencyJSON({sprintf('Fake%02d',ith_level+1)}));
+end
+[~, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('Fake01')});
+assert(~isempty(errorFound), 'The installer should have stopped.');
+assert(strcmp(errorFound.identifier, 'fcn_DebugTools_autoInstallRepos:tooDeep'));
+assert(contains(errorFound.message, 'Claude_Test_Fake01 -> Claude_Test_Fake02'));
+assert(contains(errorFound.message, 'Claude_Test_Fake10 -> Claude_Test_Fake11'));
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: a mix of new and old releases (some with dependencies.json, some without)
+figNum = 20018;
+titleString = sprintf('TEST case: a mix of new and old releases (some with dependencies.json, some without)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Sean, 2026-12-04 20:23: libraries will move to dependencies.json one at
+% a time. The repo still lists FakeA and FakeC itself (an older demo's
+% EDIT HERE list); FakeA is a new release whose file lists FakeB and
+% FakeC; FakeB and FakeC are old releases with no file, and DebugTools'
+% stand-in has none either. Expected: each used once; FakeB added because
+% FakeA needs it; FakeC not added twice and not marked "needed by", since
+% the repo asked for it itself.
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), fcn_INTERNAL_dependencyJSON({'FakeB','FakeC'}));
+fcn_INTERNAL_makeStandIn('FakeB_2026_01_01', fcn_INTERNAL_fakeURL('FakeB'), '');
+fcn_INTERNAL_makeStandIn('FakeC_2026_01_01', fcn_INTERNAL_fakeURL('FakeC'), '');
+[printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA'), [fcn_INTERNAL_fakeURL('FakeC') '/']}); % "/": written another way
+assert(isempty(errorFound), 'The installer should not have stopped.');
+for thisName = {'FakeA','FakeB','FakeC'}
+    assert(count(printedText, ['Using previously installed library: ' thisName{1} '_2026_01_01'])==1);
+    assert(contains(path, fullfile(pwd,'Utilities',[thisName{1} '_2026_01_01'],'Functions')));
+end
+assert(contains(printedText, 'FakeB_2026_01_01 (GitHub not contacted) (needed by Claude_Test_FakeA)'));
+assert(~contains(printedText, 'FakeC_2026_01_01 (GitHub not contacted) (needed by'));
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1443,6 +1575,62 @@ fid = fopen(fileName,'w');
 fwrite(fid, textToWrite);
 fclose(fid);
 end % Ends fcn_INTERNAL_writeText
+
+%% fcn_INTERNAL_fakeURL
+function repoURL = fcn_INTERNAL_fakeURL(shortName)
+% A made-up repo address for the W012 tests (never contacted)
+repoURL = ['https://github.com/ivsg-psu/Claude_Test_' shortName];
+end % Ends fcn_INTERNAL_fakeURL
+
+%% fcn_INTERNAL_dependencyJSON
+function jsonText = fcn_INTERNAL_dependencyJSON(shortNames)
+% The text of a dependencies.json listing the made-up repos shortNames
+entries = cellfun(@(name) sprintf('{"Name": "%s", "URL": "%s", "Subfolders": ["Functions"]}', ...
+    name, fcn_INTERNAL_fakeURL(name)), shortNames, 'UniformOutput', false);
+jsonText = ['[' strjoin(entries, ', ') ']'];
+end % Ends fcn_INTERNAL_dependencyJSON
+
+%% fcn_INTERNAL_makeStandIn
+function fcn_INTERNAL_makeStandIn(folderName, repoURL, dependencyText)
+% An "installed" library in <pwd>\Utilities: an empty Functions folder (and
+% Data, for DebugTools), its installedFrom.txt marker, and, if given, its
+% dependencies.json (W012)
+releaseFolder = fullfile(pwd,'Utilities',folderName);
+mkdir(fullfile(releaseFolder,'Functions'));
+if startsWith(folderName,'DebugTools')
+    mkdir(fullfile(releaseFolder,'Data'));
+end
+fcn_INTERNAL_writeText(fullfile(releaseFolder,'installedFrom.txt'), repoURL);
+if ~isempty(dependencyText)
+    fcn_INTERNAL_writeText(fullfile(releaseFolder,'dependencies.json'), dependencyText);
+end
+end % Ends fcn_INTERNAL_makeStandIn
+
+%% fcn_INTERNAL_runInstalledOnly
+function [printedText, errorFound] = fcn_INTERNAL_runInstalledOnly(repoURLs)
+% Runs the installer for repoURLs (each with subfolder Functions; Functions
+% and Data for DebugTools) in installed-only mode, with a faked count of 5
+% GitHub requests left, so GitHub is not contacted (W010, W012). Returns
+% what it printed and the error it stopped with ([] if none).
+clear global FLAG_*
+subfolders = repmat({{'Functions'}}, size(repoURLs));
+subfolders{1} = {'Functions','Data'};
+diaryFile = fullfile(pwd,'claudeTestW012_diary.txt');
+if isfile(diaryFile)
+    delete(diaryFile);
+end
+errorFound = [];
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','5');
+diary(diaryFile);
+try
+    fcn_DebugTools_autoInstallRepos(repoURLs, subfolders, 1, -1);
+catch errorFound
+end
+diary off;
+setenv('MATLABFLAG_DEBUGTOOLS_TEST_RATELIMIT_REMAINING','');
+printedText = fileread(diaryFile);
+delete(diaryFile);
+end % Ends fcn_INTERNAL_runInstalledOnly
 
 %% fcn_INTERNAL_copyLocalFunctionToFile
 function fcn_INTERNAL_copyLocalFunctionToFile(sourceFile, localName, newName, toFolder)
