@@ -169,3 +169,11 @@ Affects: work queue; the W012 release (Q047).
 ## D034 · 2026-12-05 10:48 ET · Sean Brennan
 Release name and go-ahead (Q047: B; Q048: A). Sean, 10:48: "Let's get the changes you made into commits, and it looks like from your suggestions, into a merge and release. Agree? (release name: DebugTools_2026_12_05)". So: the W012 release plus the overnight fixes (B004, B005, W014, W015) go out as DebugTools_2026_12_05; Claude copied the staged fixes into the W012 branch at 10:5x after the fingerprint check.
 Affects: thisInstallerRelease, README release notes, demo history; W012, W014, W015, B004, B005.
+
+## D035 · 2026-12-05 13:21 ET · Sean Brennan
+"Q049 (A)": the records of release DebugTools_2026_12_05 (items done, T004 passed) go on the next job's branch, `claude/2026-12-05-DebugTools-W016-cleanPath-in-demo`, not a branch of their own. ← Q049: A
+Affects: work_queue.md, handoff.md.
+
+## D036 · 2026-12-05 13:21 ET · Sean Brennan
+"Q050 (A). Agree, and good explanation on your thinking - very helpful." DebugTools' demo setup calls `fcn_DebugTools_cleanPath` right after putting its own folders on the path, as other repos are asked to (W016). D014 kept the bootstrap's install code out of DebugTools; it did not decide against cleaning the path. `cleanPath` keeps its present scope (library copies and folders that could hide a repo function); other repos' plain folders stay on the path. Raised by Sean, 13:18, after `path` showed many other repos' folders while testing T004. ← Q050: A
+Affects: script_demo_DebugTools.m; the Templates bootstrap v1.3 request (W009, W013).

@@ -101,7 +101,11 @@
 %
 % (release in progress)
 %
-% (none yet)
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_DebugTools
+%   % * The setup now calls fcn_DebugTools_cleanPath after putting this
+%   %   repo's folders on the path, as other repos are asked to (W016,
+%   %   Q050: A)
 
 % TO-DO:
 %
@@ -152,7 +156,8 @@ repoSettings.DependencySubdependencyRootNames = {};
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
 % DebugTools only (style exception): in place of the IVSG BOOTSTRAP
 % block, put this repo's own folders on the path with its own
-% fcn_DebugTools_addSubdirectoriesToPath, and set its environment flags.
+% fcn_DebugTools_addSubdirectoriesToPath, clean the path with
+% fcn_DebugTools_cleanPath, and set its environment flags.
 
 %%% Clear the setup flag, so that the setup always runs
 if 1==1
@@ -165,6 +170,11 @@ if ~exist('flag_DebugTools_Folders_Initialized','var') || 0==flag_DebugTools_Fol
     % that folder goes on the path first
     addpath(fullfile(pwd,'Functions'));
     fcn_DebugTools_addSubdirectoriesToPath(pwd, repoSettings.ProjectFolders);
+
+    % Take off the path any folder that could hide one of this repo's
+    % functions (other repos' copies of DebugTools, for example), so this
+    % demo always runs this repo's own code. Each folder removed is printed.
+    fcn_DebugTools_cleanPath();
 
     % Environment flags for input checking and debugging in this library
     setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS','1');
