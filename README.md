@@ -1664,6 +1664,30 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-05 release includes the following changes, asked for by Sean Brennan (2026-12-04): libraries that need other libraries, and fixes found by running every test script on its own. Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* New: dependencies.json, in each repo's root folder
+  * Lists only the repos the repo's own code calls (Name, URL, Subfolders, and an optional Prefix when the repo's functions are not named fcn_Name_...). A repo that needs nothing but DebugTools ships just []. DebugTools ships [] itself
+* New: fcn_DebugTools_readDependencyList
+  * Reads a repo's dependencies.json. No file gives an empty list (releases made before this have none); a broken file stops with the file's name
+* In fcn_DebugTools_autoInstallRepos
+  * After installing (or finding) each repo, it reads that repo's dependencies.json and adds the repos named there, so installing a library also installs what it needs. Each one added is printed with "(needed by ...)"
+  * A repo is never added twice (a shared library installs once; a loop stops), the repo being set up is never installed into its own Utilities folder, and a chain deeper than 10 stops with the chain printed
+  * With no internet (or near GitHub's hourly limit), the whole list is checked first; if libraries are missing, one error names all of them and which repo needs each, nothing is added to the path, and it gives both ways out: connect and run again, or copy the whole Utilities folder from a computer that has run the demo
+  * Works with a mix of old and new releases: a library without the file simply adds nothing
+* In fcn_DebugTools_testRepoForRelease
+  * Warns when dependencies.json is missing or cannot be read, when the code calls fcn_Prefix_ functions of a repo the file does not list, and when a listed repo is never called (warnings for now)
+* For repos that use DebugTools: the walk works once a repo's installer is this release's (an older Installer copy hands off to it after installing it); libraries gain their own dependencies.json one at a time, by change request
+* In fcn_DebugTools_cprintf
+  * Fixed: the values after the format were dropped, so a call like fcn_DebugTools_cprintf('*blue','Checking %s\n',folder) printed "%s" instead of the folder (seen in other repos' release scripts). Every input now reaches cprintf, as fprintf would use it. With no inputs it shows cprintf's demo, and it returns the count when asked
+  * A last input of -1 is now printed like any value; it is no longer read as "fast mode" (which only turned off debug prints)
+* In fcn_DebugTools_currentSectionName
+  * Returns empty, never an error, when there is no Editor (matlab -batch, -nodesktop). Its test now opens a small temporary Editor document of its own, so it passes when run as a whole script
+* In fcn_DebugTools_imagesConvertToJPG
+  * Fixed: with input checks on, a destination folder that did not exist yet was refused, though the help says it is created
+  * The half-second pause after each image now happens only when plotting
+  * Its test makes its own small images, so it runs on any computer
+
 The 2026-12-04b release includes the following changes, asked for by VDCore (2026-12-03). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * New: fcn_DebugTools_cleanPath
