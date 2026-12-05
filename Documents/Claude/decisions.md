@@ -177,3 +177,7 @@ Affects: work_queue.md, handoff.md.
 ## D036 · 2026-12-05 13:21 ET · Sean Brennan
 "Q050 (A). Agree, and good explanation on your thinking - very helpful." DebugTools' demo setup calls `fcn_DebugTools_cleanPath` right after putting its own folders on the path, as other repos are asked to (W016). D014 kept the bootstrap's install code out of DebugTools; it did not decide against cleaning the path. `cleanPath` keeps its present scope (library copies and folders that could hide a repo function); other repos' plain folders stay on the path. Raised by Sean, 13:18, after `path` showed many other repos' folders while testing T004. ← Q050: A
 Affects: script_demo_DebugTools.m; the Templates bootstrap v1.3 request (W009, W013).
+
+## D037 · 2026-12-05 13:57 ET · Sean Brennan
+"Q051 (A)": Claude writes the second Templates change request, `Templates/Documents/Claude/requests/from_DebugTools_2026-12-05.md`, as drafted at 13:56: (1) W009, find the newest installed DebugTools by the date in its folder name; (2) W012 plan 4.2, the repo's dependency list lives only in `dependencies.json`, read by the bootstrap with `jsondecode`, and the EDIT HERE dependency lines go; (3) the bootstrap's own offline branch is removed and the installer handles offline. A one-line pointer to it was added to the 12-04 request. ← Q051: A
+Affects: W009, W012 (plan 4.2), W013; Templates bootstrap v1.3.
