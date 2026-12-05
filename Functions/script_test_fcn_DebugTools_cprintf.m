@@ -14,6 +14,11 @@
 % 2026_01_19 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DebugTools_cprintf
 %   % * Made bold and underlined formats more clear in the examples
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_cprintf
+%   % * Added TEST cases 20001-20004 with asserts, guarding B004 (values
+%   %   after the format were dropped) and the count output
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -107,6 +112,39 @@ for ith_R = 0:0.25:1
     fprintf(1,'\n');
 end
 
+
+%% TEST cases: the values after the format are printed (B004)
+% In the Command Window cprintf colors text through the desktop, and evalc
+% may not capture it; without a desktop (matlab -batch) cprintf falls back
+% to plain fprintf, which evalc captures. So the printed text is checked
+% only without a desktop. The 'Keywords' style is used because cprintf
+% sends red styles to the error stream, which evalc never captures.
+flag_canCaptureText = ~usejava('desktop');
+
+% TEST 20001: one number fills %d
+printedText = evalc('fcn_DebugTools_cprintf(''Keywords'',''%d colored\n'',4)');
+if flag_canCaptureText
+    assert(contains(printedText,'4 colored'));
+    assert(~contains(printedText,'%d'));
+end
+
+% TEST 20002: a string fills %s (as in the release scripts of other repos)
+printedText = evalc('fcn_DebugTools_cprintf(''Keywords'',''Checking folder: %s\n'',''C:\Temp'')');
+if flag_canCaptureText
+    assert(contains(printedText,'Checking folder: C:\Temp'));
+end
+
+% TEST 20003: several values, including a last value of -1 (printed, not
+% taken as a "fast mode" flag)
+printedText = evalc('fcn_DebugTools_cprintf(''Keywords'',''%d of %d, then %d\n'',3,7,-1)');
+if flag_canCaptureText
+    assert(contains(printedText,'3 of 7, then -1'));
+end
+
+% TEST 20004: the count output is returned when asked for
+countPrinted = 0;
+evalc('countPrinted = fcn_DebugTools_cprintf(''Keywords'',''abc\n'');');
+assert(isnumeric(countPrinted) && isscalar(countPrinted));
 
 %% Fail conditions
 if 1==0

@@ -1,39 +1,56 @@
-function fcn_DebugTools_cprintf(style,format,varargin) %#ok<*JAPIMATHWORKS>
-
-%% Debugging and Input checks
-
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
-flag_max_speed = 0; %#ok<*NASGU>
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
-    flag_do_debug = 0; %     % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
-    flag_max_speed = 1;
-else
-    % Check to see if we are externally setting debug mode to be "on"
-    flag_do_debug = 0; %     % Flag to plot the results for debugging
-    flag_check_inputs = 1; % Flag to perform input checking
-    MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
-    MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
-    if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
-        flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG); 
-        flag_check_inputs  = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
-    end
-end
-
-% flag_do_debug = 1;
-
-if flag_do_debug
-    st = dbstack; %#ok<*UNRCH>
-    fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
-    debug_figNum = 999978; 
-else
-    debug_figNum = []; 
-end
-
-
+function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
+%% fcn_DebugTools_cprintf
+% Prints formatted text in color (or bold, or underlined) in the Command
+% Window. A wrapper for Yair Altman's classic cprintf (in the cprintf
+% subfolder), so IVSG code can call it by a DebugTools name.
+%
+% FORMAT:
+%
+%      fcn_DebugTools_cprintf(style, format, value1, value2, ...)
+%      count = fcn_DebugTools_cprintf(style, format, ...)
+%      fcn_DebugTools_cprintf                 % no inputs: shows a demo
+%
+% INPUTS:
+%
+%      style: the color or style name, e.g. 'Keywords', 'Red', '*Blue'
+%      (bold), '-Green' (underlined), or an RGB color like [1 0.5 0]. The
+%      full list is below, in the original cprintf help.
+%
+%      format: the text to print, with the same % codes as fprintf and
+%      sprintf (e.g. '%d', '%s', '\n').
+%
+%      (OPTIONAL INPUTS)
+%
+%      value1, value2, ...: the values that fill the % codes in format,
+%      exactly as in fprintf. Every value given is used.
+%
+%      NOTE: this function has no "fast mode" -1 input, unlike most
+%      DebugTools functions: a last input of -1 is a value to print (as
+%      in fprintf(' %d', -1)), not a speed flag.
+%
+% OUTPUTS:
+%
+%      count (optional): the number of characters printed, as cprintf
+%      returns it.
+%
+% DEPENDENCIES:
+%
+%      cprintf (Yair Altman; Functions\cprintf\cprintf.p, with its help
+%      in cprintf.m)
+%
+% EXAMPLES:
+%
+%     fcn_DebugTools_cprintf('key', '%d colored\n', 4);
+%     fcn_DebugTools_cprintf('*blue', 'Checking folder: %s\n', pwd);
+%
+%     See the script: script_test_fcn_DebugTools_cprintf
+%     for a full test suite.
+%
+% This function was written on 2023_01_29 by S. Brennan
+% Questions or comments? sbrennan@psu.edu
+%
+% ----- The original cprintf help follows -----
+%
 % FCN_DEBUGTOOLS_CPRINTF displays styled formatted text in the Command
 % Window. NOTE: this is a wrapper function for the classic cprintf
 % function. Where appropriate, the readme below has been modified and/or
@@ -48,7 +65,7 @@ end
 %
 %    FCN_DEBUGTOOLS_CPRINTF then displays the text in the Command Window using the
 %    specified STYLE argument. The accepted styles are those used for
-%    Matlab's syntax highlighting (see: File / Preferences / Colors / 
+%    Matlab's syntax highlighting (see: File / Preferences / Colors /
 %    M-file Syntax Highlighting Colors), and also user-defined colors.
 %
 %    The possible pre-defined STYLE names are:
@@ -125,7 +142,7 @@ end
 %
 %    3. Sometimes, non newline ('\n')-terminated segments display unstyled
 %       (black) when the command prompt chevron ('>>') regains focus on the
-%       continuation of that line (I can't pinpoint when this happens). 
+%       continuation of that line (I can't pinpoint when this happens).
 %       To fix this, simply newline-terminate all command-prompt messages.
 %
 %    4. In R2011b and later, the above errors appear to be fixed. However,
@@ -157,7 +174,7 @@ end
 %
 % See also:
 %    sprintf, fprintf
-% 
+%
 % Copyright (c) 2015, Yair Altman. License to use and modify this code is
 % granted freely to all interested, as long as the original author is
 % referenced and attributed as such. The original author maintains the
@@ -169,21 +186,21 @@ end
 %
 % Copyright (c) 2015, 2026 Yair Altman
 % All rights reserved.
-% 
+%
 % Redistribution and use in source and binary forms, with or without
 % modification, are permitted provided that the following conditions are met:
-% 
+%
 % * Redistributions of source code must retain the above copyright notice, this
 %   list of conditions and the following disclaimer.
-% 
+%
 % * Redistributions in binary form must reproduce the above copyright notice,
 %   this list of conditions and the following disclaimer in the documentation
 %   and/or other materials provided with the distribution
-% 
+%
 % * Neither the name of Consultant nor the names of its
 %   contributors may be used to endorse or promote products derived from this
 %   software without specific prior written permission.
-% 
+%
 % THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
 % AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
 % IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
@@ -196,14 +213,54 @@ end
 % OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 % REVISION HISTORY:
-% 
+%
 % 2025_11_23 by Sean Brennan, sbrennan@psu.edu
 % - Added this revision history area
 % 2026_01_11 by Sean Brennan, sbrennan@psu.edu
 % - Updated to latest version
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_cprintf
+%   % * Fixed B004: the values after the format were dropped, so a call
+%   %   like ('*blue','Checking %s\n',folder) printed "%s" instead of the
+%   %   folder. All inputs now go to cprintf, as fprintf would use them
+%   % * No inputs now shows cprintf's demo, as this help always said
+%   % * The count output is returned when asked for
+%   % * Removed the "-1 = fast mode" test on the 4th input: a -1 there
+%   %   is a value to print. It only switched debug prints off
+%   % * Header moved above the code, in the IVSG function layout
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
-cprintf(style,format)
+%% Debugging and Input checks
+
+% Check to see if we are externally setting debug mode to be "on"
+flag_do_debug = 0; % Flag to print debugging messages
+MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
+MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG);
+end
+
+% flag_do_debug = 1;
+
+if flag_do_debug
+    st = dbstack; %#ok<*UNRCH>
+    fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+%% Main code starts here
+% Every input goes to cprintf unchanged, so the % codes in the format are
+% filled exactly as fprintf would fill them (B004)
+if nargout > 0
+    varargout{1} = cprintf(varargin{:});
+else
+    cprintf(varargin{:});
+end
+
+if flag_do_debug
+    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function

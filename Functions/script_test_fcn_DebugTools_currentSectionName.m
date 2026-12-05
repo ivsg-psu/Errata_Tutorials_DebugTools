@@ -10,36 +10,145 @@
 % - In script_test_fcn_DebugTools_currentSectionName
 %   % * First write of the function
 %   % * Used script_test_fcn_DebugTools_addStringToEnd as starter
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_currentSectionName
+%   % * The old asserts passed only when each section was run by hand
+%   %   with the cursor inside it, so the script failed whenever it ran
+%   %   as a whole (the release check, matlab -batch). Rewritten (W014):
+%   %   with an Editor, the test opens a small temporary document of its
+%   %   own, moves its cursor and checks the names, then closes it; with
+%   %   no Editor, it checks that '' comes back without an error
+%   % * Put into the standard DEMO / TEST / FAST sections
 
 % TO-DO:
-% 
+%
 % 2026_09_17 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
 
 close all;
 
+%% Code demos start here
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+% Figures start with 1
 
-
-%% Basic case - numeric (adds a space)
-
+%% DEMO case: the section name where the Editor's cursor is now
+% Run this section by itself (Ctrl+Enter) with the cursor inside it, and
+% it prints this section's title. Run as part of the whole script, it
+% prints the title of the section where the cursor happens to be.
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 outputString = fcn_DebugTools_currentSectionName;
-assert(isequal(outputString,'Basic case - numeric (adds a space)'));
+fprintf(1,'\tCurrent section name: "%s"\n', outputString);
+assert(ischar(outputString));
 
-%% Basic case - test 2
+%% Test cases start here. These are very simple, usually trivial
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+% Figures start with 2
 
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-outputString = fcn_DebugTools_currentSectionName;
-assert(isequal(outputString,'Basic case - test 2'));
+%% TEST case 20001: with no Editor, returns '' without an error
+if ~usejava('desktop')
+    fprintf(1,'Figure 20001: TEST case: no Editor (no desktop): returns empty\n');
+    outputString = fcn_DebugTools_currentSectionName;
+    assert(ischar(outputString));
+    assert(isempty(outputString));
+else
+    fprintf(1,'Figure 20001: TEST case: skipped (a desktop is running; see 20002)\n');
+end
 
-%% Basic case - test 3
+%% TEST case 20002: with an Editor, names the section at the cursor
+% Opens a small temporary document in the Editor, moves its cursor to
+% known lines, checks the section names, then closes it without saving
+if usejava('desktop')
+    fprintf(1,'Figure 20002: TEST case: in the Editor, the section at the cursor is named\n');
+    testText = sprintf([...
+        'x = 1;\n' ...                         % line 1: above every section
+        '%%%% First section\n' ...             % line 2
+        'y = 2;\n' ...                         % line 3
+        '   %%%%   Second section, indented  \n' ... % line 4
+        'z = 3;\n' ...                         % line 5
+        '%%%%\n' ...                           % line 6: a section with no title
+        'w = 4;\n']);                          % line 7
+    tempDoc = matlab.desktop.editor.newDocument(testText);
+    closeTempDoc = onCleanup(@() tempDoc.closeNoPrompt);
 
-outputString = fcn_DebugTools_currentSectionName;
-assert(isequal(outputString,'Basic case - test 3'));
+    % Lines to put the cursor on, and the name expected there
+    cursorLines   = [1, 2, 3, 4, 5, 7];
+    expectedNames = {'', 'First section', 'First section', ...
+        'Second section, indented', 'Second section, indented', ''};
+    for ith_case = 1:length(cursorLines)
+        tempDoc.Selection = [cursorLines(ith_case) 1 cursorLines(ith_case) 1];
+        outputString = fcn_DebugTools_currentSectionName;
+        % (an empty name is checked with isempty: '' and a 1x0 char are
+        % both empty, but isequal says they differ)
+        flag_matches = isequal(outputString, expectedNames{ith_case}) || ...
+            (isempty(outputString) && isempty(expectedNames{ith_case}));
+        assert(ischar(outputString) && flag_matches, ...
+            'Line %d: expected "%s", got "%s"', cursorLines(ith_case), ...
+            expectedNames{ith_case}, outputString);
+    end
+    clear closeTempDoc   % closes the temporary document now
+else
+    fprintf(1,'Figure 20002: TEST case: skipped (no desktop, so no Editor)\n');
+end
+
+%% Fast Mode Tests
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+% Figures start with 8
+
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - NO FIGURE
+outputString = fcn_DebugTools_currentSectionName([]);
+assert(ischar(outputString));
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+outputString = fcn_DebugTools_currentSectionName(-1);
+assert(ischar(outputString));
+
+%% BUG cases
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%
+% All bug case figures start with the number 9
+
+% (none)
 
 %% Fail conditions
 if 1==0
-    %% Bad input
-    outputString = fcn_DebugTools_currentSectionName;
+    %% Too many inputs
+    outputString = fcn_DebugTools_currentSectionName([],[]);
 end
-    
