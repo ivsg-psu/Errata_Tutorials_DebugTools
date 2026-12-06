@@ -54,6 +54,16 @@
 %   some with dependencies.json, some without); all in installed-only mode with
 %   stand-in folders, so no GitHub request is used. The drift check
 %   covers the copy of readDependencyList
+%
+% 2026_12_06 by Sean Brennan (drafted with Claude)
+% - W017: TESTs 20019 (one repo listed three ways: used once), 20020 (a
+%   library listing the repo being set up: not installed into itself),
+%   20021 (a library outside ivsg-psu: used, with a note), 20022 (no
+%   dependencies.json: named only with the debug flag on, D043), 20023
+%   (the error for a repo GitHub cannot find; message only, no request)
+% - The drift check (20008) now reads the files MATLAB actually runs
+%   (which), not always those in Functions, so a copy being tested
+%   elsewhere is the one checked
 
 % TO-DO:
 % 
@@ -74,6 +84,10 @@ close all
 debugToolsRootFolder = pwd;
 installerSourceFile  = fullfile(debugToolsRootFolder,'Functions','fcn_DebugTools_autoInstallRepos.m');
 assert(isfile(installerSourceFile), 'Run this script from the DebugTools root folder.');
+% The copy checks below read the installer that MATLAB will actually run,
+% which is not always the one in Functions (a copy being tested elsewhere
+% may come first on the path; W017)
+installerSourceFile  = which('fcn_DebugTools_autoInstallRepos');
 testRootFolder = tempname;
 mkdir(testRootFolder);
 cd(testRootFolder);
@@ -912,6 +926,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % if the difference is wanted, add the line to its list.
 % (No internet needed.)
 installerLines = splitlines(fileread(installerSourceFile));
+fprintf(1,'\tInstaller read from: %s\n', installerSourceFile);
 
 % EDIT HERE: {internal name, real function file, allowed lines only in the copy}
 copyChecks = {
@@ -946,7 +961,7 @@ flagAllCopiesMatch = true;
 for ith_copy = 1:size(copyChecks,1)
     internalCode = fcn_INTERNAL_codeOfLocalFunction(installerLines, ['fcn_INTERNAL_' copyChecks{ith_copy,1}]);
     realCode = fcn_INTERNAL_normalizeCode(splitlines(fileread( ...
-        fullfile(debugToolsRootFolder,'Functions',copyChecks{ith_copy,2}))));
+        which(copyChecks{ith_copy,2}))));  % the file MATLAB runs (W017)
     onlyInCopy = setdiff(internalCode, realCode, 'stable');
     notAllowed = setdiff(onlyInCopy, copyChecks{ith_copy,3}, 'stable');
     if isempty(notAllowed)
@@ -1273,6 +1288,107 @@ end
 assert(contains(printedText, 'FakeB_2026_01_01 (GitHub not contacted) (needed by Claude_Test_FakeA)'));
 assert(~contains(printedText, 'FakeC_2026_01_01 (GitHub not contacted) (needed by'));
 fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: one repo listed three ways in one file is used once
+figNum = 20019;
+titleString = sprintf('TEST case: one repo listed three ways in one file is used once');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W017, cases C6 and C7: http or https, "www.", a trailing "/" or ".git",
+% and upper case all name the same repo
+fakeB = fcn_INTERNAL_fakeURL('FakeB');
+threeWays = sprintf(['[ {"Name": "FakeB", "URL": "%s", "Subfolders": ["Functions"]},' ...
+    '  {"Name": "FakeB", "URL": "%s", "Subfolders": ["Functions"]},' ...
+    '  {"Name": "FakeB", "URL": "%s", "Subfolders": ["Functions"]} ]'], ...
+    fakeB, strrep(upper(fakeB),'HTTPS://GITHUB.COM','http://www.github.com'), [fakeB '.git/']);
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), threeWays);
+fcn_INTERNAL_makeStandIn('FakeB_2026_01_01', fakeB, '[]');
+[printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+assert(isempty(errorFound), 'The installer should not have stopped.');
+assert(count(printedText, 'Using previously installed library: FakeB_2026_01_01')==1);
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: a library that lists the repo being set up does not install it into itself
+figNum = 20020;
+titleString = sprintf('TEST case: a library that lists the repo being set up does not install it into itself');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W017, case C9: the repo being set up is known from its .git/config. Here
+% the test folder pretends to be the repo Claude_Test_FakeSelf; FakeA lists
+% it. If the installer tried to use it, it would stop: it is not installed.
+gitFolder = fullfile(pwd,'.git');
+assert(~isfolder(gitFolder), 'The test folder should not be a git repo yet.');
+mkdir(gitFolder);
+fcn_INTERNAL_writeText(fullfile(gitFolder,'config'), sprintf('[remote "origin"]\n\turl = %s.git\n', fcn_INTERNAL_fakeURL('FakeSelf')));
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), fcn_INTERNAL_dependencyJSON({'FakeSelf'}));
+[printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+rmdir(gitFolder,'s');
+assert(isempty(errorFound), 'The installer should not have stopped.');
+assert(~contains(printedText, 'FakeSelf'));
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: a library from outside ivsg-psu is used, with a note
+figNum = 20021;
+titleString = sprintf('TEST case: a library from outside ivsg-psu is used, with a note');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W017, case C11
+outsideURL = 'https://github.com/someone-else/Claude_Test_FakeX';
+fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), ...
+    sprintf('[ {"Name": "FakeX", "URL": "%s", "Subfolders": ["Functions"]} ]', outsideURL));
+fcn_INTERNAL_makeStandIn('FakeX_2026_01_01', outsideURL, '[]');
+[printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+assert(isempty(errorFound), 'The installer should not have stopped.');
+assert(contains(printedText, 'Claude_Test_FakeX (needed by Claude_Test_FakeA) is not an IVSG repo'));
+assert(contains(printedText, 'Use it with caution'));
+assert(contains(path, fullfile(pwd,'Utilities','FakeX_2026_01_01','Functions')));
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+
+%% TEST case: a library with no dependencies.json is named only when debugging is on
+figNum = 20022;
+titleString = sprintf('TEST case: a library with no dependencies.json is named only when debugging is on');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W017, case C13 (D043, Q060: A). FakeB has no file; FakeA and DebugTools
+% are not named (FakeA has a file; DebugTools needs nothing).
+oldDebugFlag = getenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG');
+for debugSetting = {'0','1'}
+    fcn_INTERNAL_makeStandIn('DebugTools_2026_12_03', debugURL, '');
+    fcn_INTERNAL_makeStandIn('FakeA_2026_01_01', fcn_INTERNAL_fakeURL('FakeA'), fcn_INTERNAL_dependencyJSON({'FakeB'}));
+    fcn_INTERNAL_makeStandIn('FakeB_2026_01_01', fcn_INTERNAL_fakeURL('FakeB'), '');
+    setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG', debugSetting{1});
+    [printedText, errorFound] = fcn_INTERNAL_runInstalledOnly({debugURL, fcn_INTERNAL_fakeURL('FakeA')});
+    setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG', oldDebugFlag);
+    assert(isempty(errorFound), 'The installer should not have stopped.');
+    noteShown = contains(printedText, 'Debug note: FakeB_2026_01_01 has no dependencies.json');
+    assert(noteShown == strcmp(debugSetting{1},'1'), 'Debug note shown: %d, with the debug flag %s', noteShown, debugSetting{1});
+    assert(~contains(printedText, 'Debug note: FakeA_2026_01_01') && ~contains(printedText, 'Debug note: DebugTools'));
+    fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+end
+
+%% TEST case: the error for a repo GitHub cannot find names it, who needs it, and the public-repo rule
+figNum = 20023;
+titleString = sprintf('TEST case: the error for a repo GitHub cannot find names it, who needs it, and the public-repo rule');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W017, case C12. Asking GitHub about a missing repo would use up one of
+% its 60 hourly requests, so only the message is tested here: the local
+% function that writes it is copied out and called (no internet needed).
+helperFolder = fullfile(testRootFolder,'helperCopy');
+mkdir(helperFolder);
+fcn_INTERNAL_copyLocalFunctionToFile(installerSourceFile, ...
+    'fcn_INTERNAL_repoNotFoundText', 'testCopy_repoNotFoundText', helperFolder);
+addpath(helperFolder);
+messageText = testCopy_repoNotFoundText(fcn_INTERNAL_fakeURL('FakeGone'), ' (needed by Claude_Test_FakeA)', 'The server returned the status 404 ');
+rmpath(helperFolder);
+rmdir(helperFolder,'s');
+assert(contains(messageText, [fcn_INTERNAL_fakeURL('FakeGone') ' (needed by Claude_Test_FakeA)']));
+assert(contains(messageText, 'misspelled') && contains(messageText, 'no release yet') && contains(messageText, 'private'));
+assert(contains(messageText, 'must be a public repo'));
+assert(contains(messageText, 'What GitHub said: The server returned the status 404'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

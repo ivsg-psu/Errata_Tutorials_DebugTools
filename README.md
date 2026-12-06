@@ -426,10 +426,10 @@ this existed have none).
   {"Name": "PathClass",
    "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
    "Subfolders": ["Functions", "Data"]},
-  {"Name": "VDClass",
-   "URL": "https://github.com/ivsg-psu/VehicleDynamics_VDClass",
-   "Subfolders": ["Functions"],
-   "Prefix": "VD"}
+  {"Name": "PlotRoad",
+   "URL": "https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad",
+   "Subfolders": ["Functions", "Data"],
+   "Prefix": "plotRoad"}
 ]
 ```
 
@@ -437,9 +437,31 @@ this existed have none).
 * URL: the repo's GitHub address.
 * Subfolders: the folders of that repo to put on the MATLAB path.
 * Prefix (optional): the repo's function prefix, when it is not the Name
-  (VDClass's functions are named fcn_VD_...).
+  (PlotRoad's functions are named fcn_plotRoad_...; VDClass's, fcn_VD_...).
 * DebugTools is never listed: every repo gets it. A repo that needs nothing
   else ships the file with just `[]` (as DebugTools does).
+
+A file to copy and edit: Data/dependencies_example.json, in this repo.
+
+Rules for the file (the reader checks them; a test checks each one):
+
+* Only public repos. Students install libraries without a GitHub login, so
+  a private repo looks missing to them.
+* An empty file, or one of only spaces, lists nothing, the same as `[]`. A
+  file saved with a byte-order mark (Windows Notepad may add one) is read
+  normally.
+* Name and URL are text. Subfolders are plain folder names inside the
+  repo: no slashes, drive letters, "." or "..". One folder may be given as
+  text instead of a list.
+* One Name means one repo: the same Name with two different URLs stops,
+  naming both. The same repo written two ways (http or https, "www.", a
+  trailing "/" or ".git", upper or lower case) is the same repo, and is
+  installed once.
+* Fields the reader does not know are ignored. A field never changes its
+  meaning; new fields may be added. So the file has no version number, and
+  an older installer reads a newer file safely.
+* A file that cannot be read, or an entry that breaks a rule, stops the
+  install with the file's name and the entry's number.
 
 What the installer does with the lists:
 
@@ -457,6 +479,14 @@ What the installer does with the lists:
   nothing is added to the path. Two ways out: connect and run again, or
   copy the whole Utilities folder from a computer that has already run the
   repo's demo.
+* A library from outside github.com/ivsg-psu is installed, with a note to
+  use it with caution.
+* When GitHub gives no release for a listed repo, the error names the repo
+  and who needs it, and gives the likely causes: a misspelled address, no
+  release yet, or a private repo.
+* A library with no dependencies.json adds nothing. With debugging on
+  (MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG set to 1) the installer names each
+  such library, for the repo's maintainer; students do not see this.
 
 The release check, fcn_DebugTools_testRepoForRelease, warns when the file
 is missing or cannot be read, when the code calls fcn_Prefix_ functions of

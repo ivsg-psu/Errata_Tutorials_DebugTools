@@ -26,6 +26,11 @@ function dependencyList = fcn_DebugTools_readDependencyList(repoFolder, options)
 %   A repo that needs nothing (but DebugTools, which every repo gets) ships
 %   the file with just: []
 %
+%   Rules (W017): an empty file lists nothing; Subfolders are plain folder
+%   names (no slashes, drive letters, "." or ".."); one Name means one
+%   repo; fields the reader does not know are ignored, and no field ever
+%   changes its meaning (D044), so the file has no version number.
+%
 % FORMAT:
 %
 %      dependencyList = fcn_DebugTools_readDependencyList(repoFolder, (FigNum=...))
@@ -71,6 +76,13 @@ function dependencyList = fcn_DebugTools_readDependencyList(repoFolder, options)
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write (W012): reads dependencies.json; no file gives an empty
 %   list; a file that cannot be read stops with the file's name
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - W017: an empty file, or one of only spaces, lists nothing; a
+%   byte-order mark is skipped; Subfolders must be plain folder names;
+%   one Name given to two different repos stops, naming both. Fields the
+%   reader does not know are ignored, and no field ever changes its
+%   meaning, so older installers read newer files safely (D044)
 
 % TO-DO:
 %
@@ -140,8 +152,19 @@ listFile = fullfile(repoFolder, 'dependencies.json');
 if ~isfile(listFile)
 	return
 end
+listText = fileread(listFile);
+% A byte-order mark (Windows Notepad may add one) is not part of the list
+if startsWith(listText, char(65279))
+	listText = listText(2:end);
+elseif startsWith(listText, char([239 187 191]))
+	listText = listText(4:end);
+end
+% An empty file, or one of only spaces, lists nothing (W017, case C2)
+if all(isspace(listText))
+	return
+end
 try
-	rawList = jsondecode(fileread(listFile));
+	rawList = jsondecode(listText);
 catch ME
 	error('fcn_DebugTools_readDependencyList:badFile', 'Could not read the dependency list %s: %s', listFile, ME.message);
 end
@@ -172,11 +195,35 @@ for ith_entry = 1:numel(rawList)
 		error('fcn_DebugTools_readDependencyList:badEntry', ...
 			'Entry %d of the dependency list %s: "Name" and "URL" must be text, and "Subfolders" a list of folder names.', ith_entry, listFile);
 	end
+	% Each subfolder must be a plain folder name inside the library, so a
+	% list can never put a folder outside it on the path (W017, case C5)
+	isNotPlain = cellfun(@(name) isempty(name) || any(ismember(name, '/\:')) || ...
+		strcmp(name, '.') || strcmp(name, '..'), subfolders);
+	if any(isNotPlain)
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s: "Subfolders" must be plain folder names, with no slashes, drive letters, "." or "..": %s', ...
+			ith_entry, listFile, strjoin(subfolders(isNotPlain), ', '));
+	end
 	prefix = thisEntry.Name;
 	if isfield(thisEntry, 'Prefix') && ischar(thisEntry.Prefix) && ~isempty(thisEntry.Prefix)
 		prefix = thisEntry.Prefix;
 	end
 	dependencyList(ith_entry,1) = struct('Name', thisEntry.Name, 'URL', thisEntry.URL, ...
 		'Subfolders', {reshape(subfolders, 1, [])}, 'Prefix', prefix);
+end
+% One Name must mean one repo: the same Name with two different URLs stops,
+% naming both (W017, case C8). The same repo listed twice is left for the
+% installer, which uses it once. URLs are compared as the installer does:
+% http or https, "www.", a trailing "/" or ".git" and case do not matter.
+simpleURLs = regexprep(lower(strtrim({dependencyList.URL})), '^https?://(www\.)?', '');
+simpleURLs = regexprep(simpleURLs, '(\.git)?/*$', '');
+for ith_entry = 1:numel(dependencyList)
+	sameName = strcmp({dependencyList.Name}, dependencyList(ith_entry).Name);
+	otherURL = find(sameName & ~strcmp(simpleURLs, simpleURLs{ith_entry}), 1);
+	if ~isempty(otherURL)
+		error('fcn_DebugTools_readDependencyList:nameConflict', ...
+			'The dependency list %s gives the Name "%s" to two different repos: %s and %s', ...
+			listFile, dependencyList(ith_entry).Name, dependencyList(ith_entry).URL, dependencyList(otherURL).URL);
+	end
 end
 end % Ends fcn_INTERNAL_readDependencyList

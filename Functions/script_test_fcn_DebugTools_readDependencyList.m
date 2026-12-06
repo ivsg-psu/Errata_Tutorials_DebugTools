@@ -11,6 +11,12 @@
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write (W012)
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - W017: TESTs 20007-20014 settle the file's rules: empty file, byte-order
+%   mark, wrong kinds of value, Subfolders as plain folder names only, one
+%   Name with two URLs, and unknown fields ignored (D044); DEMO 10002 reads
+%   the example file Data/dependencies_example.json
 
 % TO-DO:
 %
@@ -53,6 +59,24 @@ assert(strcmp(dependencyList(1).Name,'PathClass') && strcmp(dependencyList(1).UR
 assert(isequal(dependencyList(1).Subfolders, {'Functions','Data'}));
 assert(isequal(dependencyList(2).Subfolders, {'Functions'})); % one folder is still a list
 assert(strcmp(dependencyList(2).Prefix,'VDClass')); % no Prefix given: the Name
+
+%% DEMO case: the example file a student copies, Data/dependencies_example.json
+figNum = 10002;
+fprintf(1,'\n\nDEMO %d: the example file in Data (W017)\n', figNum);
+% The README points students to this file; reading it here means it can
+% never drift away from the rules the reader checks
+% Test scripts run from the repo root; the path is the fallback
+exampleFile = fullfile(pwd,'Data','dependencies_example.json');
+if ~isfile(exampleFile)
+	exampleFile = which('dependencies_example.json');
+end
+assert(~isempty(exampleFile) && isfile(exampleFile), 'Data/dependencies_example.json was not found.');
+copyfile(exampleFile, listFile);
+dependencyList = fcn_DebugTools_readDependencyList(testFolder);
+disp(struct2table(dependencyList, 'AsArray', true));
+assert(numel(dependencyList)==2);
+assert(strcmp(dependencyList(1).Name,'PathClass') && strcmp(dependencyList(1).Prefix,'PathClass'));
+assert(strcmp(dependencyList(2).Name,'PlotRoad') && strcmp(dependencyList(2).Prefix,'plotRoad'));
 
 %% Code tests start here
 %   _______          _          _____  _             _
@@ -130,6 +154,85 @@ fcn_INTERNAL_writeText(listFile, sprintf('{"Name": "PathClass", "URL": "%s", "Su
 dependencyList = fcn_DebugTools_readDependencyList(testFolder);
 assert(isscalar(dependencyList) && strcmp(dependencyList.Name,'PathClass'));
 
+%% TEST case: an empty file (0 bytes) reads as [], quietly
+figNum = 20007;
+fprintf(1,'\n\nTEST %d: an empty file (W017, case C2)\n', figNum);
+fcn_INTERNAL_writeText(listFile, '');
+dependencyList = fcn_DebugTools_readDependencyList(testFolder);
+assert(isstruct(dependencyList) && isempty(dependencyList));
+
+%% TEST case: a file holding only spaces and line breaks reads as [], quietly
+figNum = 20008;
+fprintf(1,'\n\nTEST %d: a file of spaces and line breaks (W017, case C2)\n', figNum);
+fcn_INTERNAL_writeText(listFile, sprintf('  \r\n\t\n  '));
+dependencyList = fcn_DebugTools_readDependencyList(testFolder);
+assert(isstruct(dependencyList) && isempty(dependencyList));
+
+%% TEST case: a file saved with a byte-order mark (as Windows Notepad may) is read normally
+figNum = 20009;
+fprintf(1,'\n\nTEST %d: a file starting with a UTF-8 byte-order mark (W017, case C3)\n', figNum);
+fcn_INTERNAL_writeBytes(listFile, [uint8([239 187 191]), ...
+	uint8(sprintf('[ {"Name": "PathClass", "URL": "%s", "Subfolders": ["Functions"]} ]', pathClassURL))]);
+dependencyList = fcn_DebugTools_readDependencyList(testFolder);
+assert(isscalar(dependencyList) && strcmp(dependencyList.Name,'PathClass'));
+
+%% TEST case: Subfolders given as a number stops, naming the entry
+figNum = 20010;
+fprintf(1,'\n\nTEST %d: Subfolders is a number (W017, case C4)\n', figNum);
+fcn_INTERNAL_writeText(listFile, sprintf('[ {"Name": "PathClass", "URL": "%s", "Subfolders": 3} ]', pathClassURL));
+[errorID, errorText] = fcn_INTERNAL_errorOf(testFolder);
+assert(strcmp(errorID,'fcn_DebugTools_readDependencyList:badEntry'));
+assert(contains(errorText,'Entry 1') && contains(errorText, listFile));
+
+%% TEST case: a Name of null stops, naming the entry
+figNum = 20011;
+fprintf(1,'\n\nTEST %d: Name is null (W017, case C4)\n', figNum);
+fcn_INTERNAL_writeText(listFile, sprintf('[ {"Name": null, "URL": "%s", "Subfolders": []} ]', pathClassURL));
+[errorID, errorText] = fcn_INTERNAL_errorOf(testFolder);
+assert(strcmp(errorID,'fcn_DebugTools_readDependencyList:badEntry'));
+assert(contains(errorText,'Entry 1'));
+
+%% TEST case: Subfolders must be plain folder names: '..', slashes and drive letters stop
+figNum = 20012;
+fprintf(1,'\n\nTEST %d: Subfolders that point outside the library (W017, case C5)\n', figNum);
+badNames = {'..', '../Other', 'Functions/Sub', 'Functions\\Sub', 'C:', '.'};
+for ith_name = 1:numel(badNames)
+	fcn_INTERNAL_writeText(listFile, sprintf('[ {"Name": "PathClass", "URL": "%s", "Subfolders": ["Functions", "%s"]} ]', pathClassURL, badNames{ith_name}));
+	[errorID, errorText] = fcn_INTERNAL_errorOf(testFolder);
+	assert(strcmp(errorID,'fcn_DebugTools_readDependencyList:badEntry'), 'Not stopped: %s', badNames{ith_name});
+	assert(contains(errorText,'plain folder names') && contains(errorText,'Entry 1'));
+end
+
+%% TEST case: two entries with the same Name but different URLs stop, naming both
+figNum = 20013;
+fprintf(1,'\n\nTEST %d: one Name, two URLs (W017, case C8)\n', figNum);
+otherURL = 'https://github.com/someone/PathClassCopy';
+fcn_INTERNAL_writeText(listFile, sprintf([ ...
+	'[ {"Name": "PathClass", "URL": "%s", "Subfolders": ["Functions"]},' ...
+	'  {"Name": "PathClass", "URL": "%s", "Subfolders": ["Functions"]} ]'], pathClassURL, otherURL));
+[errorID, errorText] = fcn_INTERNAL_errorOf(testFolder);
+assert(strcmp(errorID,'fcn_DebugTools_readDependencyList:nameConflict'));
+assert(contains(errorText, pathClassURL) && contains(errorText, otherURL) && contains(errorText, listFile));
+
+% The same repo written two ways is not a conflict: both entries are
+% returned, and the installer uses the repo once (W017, case C7)
+fcn_INTERNAL_writeText(listFile, sprintf([ ...
+	'[ {"Name": "PathClass", "URL": "%s", "Subfolders": ["Functions"]},' ...
+	'  {"Name": "PathClass", "URL": "http://www.GitHub.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary.git/", "Subfolders": ["Functions"]} ]'], pathClassURL));
+dependencyList = fcn_DebugTools_readDependencyList(testFolder);
+assert(numel(dependencyList)==2);
+
+%% TEST case: fields from a later format, even lists and objects, are ignored (D044)
+figNum = 20014;
+fprintf(1,'\n\nTEST %d: unknown fields holding lists and objects (W017, case C14, D044)\n', figNum);
+fcn_INTERNAL_writeText(listFile, sprintf([ ...
+	'[ {"Name": "PathClass", "URL": "%s", "Subfolders": ["Functions"], ' ...
+	'   "MinRelease": {"Year": 2026, "Tag": "PathClass_v2026_06_01"}, "Tags": ["a", "b"]},' ...
+	'  {"Name": "VDClass", "URL": "%s", "Subfolders": ["Functions"]} ]'], pathClassURL, vdClassURL));
+dependencyList = fcn_DebugTools_readDependencyList(testFolder);
+assert(numel(dependencyList)==2);
+assert(isequal(fieldnames(dependencyList), {'Name';'URL';'Subfolders';'Prefix'}));
+
 %% Fast Mode Tests
 %  ______        _     __  __           _        _______        _
 % |  ____|      | |   |  \/  |         | |      |__   __|      | |
@@ -186,3 +289,25 @@ fid = fopen(fileName,'w');
 fprintf(fid,'%s',textToWrite);
 fclose(fid);
 end % Ends fcn_INTERNAL_writeText
+
+%% fcn_INTERNAL_writeBytes
+function fcn_INTERNAL_writeBytes(fileName, bytesToWrite)
+% Writes the bytes exactly as given into fileName (replacing it)
+fid = fopen(fileName,'w');
+fwrite(fid, bytesToWrite, 'uint8');
+fclose(fid);
+end % Ends fcn_INTERNAL_writeBytes
+
+%% fcn_INTERNAL_errorOf
+function [errorID, errorText] = fcn_INTERNAL_errorOf(testFolder)
+% Reads the list in testFolder and returns the error it stops with
+% ('' and '' when it does not stop)
+errorID = '';
+errorText = '';
+try
+	fcn_DebugTools_readDependencyList(testFolder);
+catch ME
+	errorID = ME.identifier;
+	errorText = ME.message;
+end
+end % Ends fcn_INTERNAL_errorOf
