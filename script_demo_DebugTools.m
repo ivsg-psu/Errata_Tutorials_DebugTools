@@ -105,61 +105,12 @@
 %   dependencies.json: the installer installs what libraries need (W012);
 %   cprintf prints its values (B004); tests that run without a person
 %   (currentSectionName, imagesConvertToJPG; B005)
+% 2026_12_06 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   demo as a menu with a demo for every function; README section for
+%   every function; menu IsSubmit and scripted answers for tests;
+%   dependencies.json rules; release check accepts []; cleanPath in demo
 %
 % (release in progress)
-%
-% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_DebugTools
-%   % * The setup now calls fcn_DebugTools_cleanPath after putting this
-%   %   repo's folders on the path, as other repos are asked to (W016,
-%   %   Q050: A)
-%
-% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - The rules of dependencies.json settled by test files (W017, D043, D044)
-%   % * fcn_DebugTools_readDependencyList (and its copy in the installer):
-%   %   % an empty file lists nothing; a byte-order mark is skipped;
-%   %   % Subfolders must be plain folder names; one Name given to two
-%   %   % different repos stops, naming both; URLs compared as the
-%   %   % installer does; unknown fields ignored, no version number
-%   % * fcn_DebugTools_autoInstallRepos: a library from outside ivsg-psu
-%   %   % gets a "use it with caution" note; with the debug flag on, each
-%   %   % library with no dependencies.json is named; when GitHub gives no
-%   %   % release for a repo, the error names it, who needs it, and the
-%   %   % likely causes (libraries must be public repos)
-%   % * New: Data/dependencies_example.json, a file to copy; README
-%   %   % "dependencies.json" section gives the rules
-%   % * Tests: reader TESTs 20007-20014 and DEMO 10002; installer TESTs
-%   %   % 20019-20023; the installer's copy check now reads the files
-%   %   % MATLAB runs
-%
-% 2026_12_06b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_DebugTools: the demo is a menu (W006, D020)
-%   % * Each demonstration is now a local function, listed once in
-%   %   % fcn_INTERNAL_demoList (key, title, function, needs a person,
-%   %   % slow). The same list builds the menu and the no-prompt runs.
-%   % * demosToRun (EDIT HERE): [] opens the menu
-%   %   % (fcn_DebugTools_menuManageSelections); 'all' runs every demo
-%   %   % that needs no typing and is not slow, with no prompts, and ends
-%   %   % with a count of passed and failed demos; a list of keys runs
-%   %   % those. A value set before the script is called is used once.
-%   % * Variables one section used to borrow from an earlier one (fid,
-%   %   % figNum) are now set in each demo
-%   % * The menu remembers which demos were shown in
-%   %   % Data/answersSoFar_DebugTools_demo.mat (git-ignored)
-%   % * Every fcn_DebugTools_ function now has a demo (W020): 21 new,
-%   %   % from the README examples, each working in a temporary folder of
-%   %   % its own. The release-check demo runs the check on a tiny made-up
-%   %   % repo (seconds) instead of on DebugTools (every test script)
-%   % * The menu marks no line as submit, so "s" (start over) no longer
-%   %   % asks "really submit?", and Enter picks "q" once every demo has
-%   %   % been shown (W022). A test can drive the menu with scripted
-%   %   % answers (MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES).
-% - fcn_DebugTools_menuManageSelections: optional fields IsSubmit and
-%   % IsDefaultWhenDone, and scripted answers for tests (W022, from
-%   % Templates' request C)
-% - README: every function has a section (W001)
-% - fcn_DebugTools_testRepoForRelease: a dependencies.json of [] no longer
-%   % stops the check (B007)
 
 % TO-DO:
 %

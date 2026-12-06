@@ -1,5 +1,5 @@
-# Work queue: DebugTools   (updated 2026-12-06 15:17)
-Next IDs: Q067 · S001 · W023 · D051 · T006 · B008 · L010 · R001
+# Work queue: DebugTools   (updated 2026-12-06 15:28)
+Next IDs: Q069 · S001 · W023 · D053 · T006 · B008 · L010 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -37,7 +37,7 @@ Next IDs: Q067 · S001 · W023 · D051 · T006 · B008 · L010 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- (none open)
+- (none open. Q067: A, 15:25, D051; Q068: A, Sean 15:26: "Q068: A, release now", D052.)
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
