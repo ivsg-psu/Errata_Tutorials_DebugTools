@@ -277,6 +277,7 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * W017: when GitHub gives no release for a repo, the error names it,
 %   %   % who needs it, and the likely causes (misspelled, no release yet,
 %   %   % or private: IVSG libraries must be public repos)
+%   % * thisInstallerRelease set to DebugTools_2026_12_06 for the release
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -446,7 +447,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_05';
+thisInstallerRelease = 'DebugTools_2026_12_06';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the

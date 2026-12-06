@@ -2518,6 +2518,25 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-06 release includes the following changes, asked for by Sean Brennan (2026-12-05 and 2026-12-06) and by the Templates repo (its request C, 2026-12-06). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* In script_demo_DebugTools
+  * The demo is now a menu: type a demo's number to run it, a to run every demo that needs no typing, s to start over, q to quit. Every fcn_DebugTools_ function has a demo (52 in all), each working in a temporary folder of its own
+  * demosToRun (EDIT HERE): [] opens the menu, 'all' runs every demo that needs no typing and is not slow, with no prompts, ending with a count of passed and failed demos, and a list of keys, e.g. {'time2String','cprintf'}, runs just those
+  * The setup now calls fcn_DebugTools_cleanPath after putting this repo's folders on the path, as other repos are asked to
+* README: every function now has a section, and every example in them was run and its printed output pasted from that run
+* In fcn_DebugTools_menuManageSelections
+  * New optional fields: IsSubmit marks the line that asks "Do you really want to submit this?" when a question has no answer, and IsDefaultWhenDone marks the line Enter picks once every question has an answer. A menu without them works as before, with 's' as the submit line. A menu of demos, whose 's' means "start over", no longer asks about submitting
+  * Scripted answers for tests: setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','1|7|q') gives the menu its answers in advance, also for menus it opens. While set, the screen is not cleared, pause does not wait, and no answers file is read or written. Running out of answers, or matlab -batch with none given, stops with a clear error instead of waiting
+  * Its test script now runs with no person
+* In fcn_DebugTools_readDependencyList (and its copy in the installer)
+  * The rules of dependencies.json, settled by test files: an empty file lists nothing; a byte-order mark is skipped; Subfolders must be plain folder names; one Name given to two different repos stops, naming both; URLs are compared as the installer does; unknown fields are ignored. Data/dependencies_example.json is a file to copy
+* In fcn_DebugTools_autoInstallRepos
+  * A library from outside github.com/ivsg-psu is installed with a "use it with caution" note
+  * When GitHub gives no release for a repo, the error names it, who needs it, and the likely causes (misspelled, no release yet, or private: IVSG libraries must be public repos)
+* In fcn_DebugTools_testRepoForRelease
+  * Fixed: a dependencies.json of [] (the file a repo with no dependencies ships) stopped the whole check with "Index exceeds array bounds"
+
 The 2026-12-05 release includes the following changes, asked for by Sean Brennan (2026-12-04): libraries that need other libraries, and fixes found by running every test script on its own. Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * New: dependencies.json, in each repo's root folder

@@ -233,3 +233,11 @@ Affects: W020, W022, script_demo_DebugTools.m, fcn_DebugTools_menuManageSelectio
 ## D050 · 2026-12-06 15:11 ET · Sean Brennan
 "Q066 (A)": the menu's caller marks lines with two optional fields, `IsSubmit` and `IsDefaultWhenDone` (no field: the old `s` behavior), and a test gives scripted answers in the environment variable `MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES` (separated by `|`, shared by nested menus). The function's inputs and outputs are unchanged, so no caller changes. ← Q066: A
 Affects: W022, fcn_DebugTools_menuManageSelections, its test, script_demo_DebugTools.m, README.
+
+## D051 · 2026-12-06 15:25 ET · Sean Brennan
+"Q067 (A). Doing this now.": the branch `claude/2026-12-06-DebugTools-W001-W006-readme-demo-menu` (commit 697f54e, W001, W006, W020, W022, B007) goes into main by Squash and merge, as #12 and #13 did, with the full commit message pasted into the squash dialog. Done 15:25: main 1ab4b42 (PR #14); Claude checked 15:28 that its files equal 697f54e's (`git diff --stat 697f54e 1ab4b42`: no difference). ← Q067: A
+Affects: W001, W006, W020, W022, B007.
+
+## D052 · 2026-12-06 15:26 ET · Sean Brennan
+"Q068: A, release now": release DebugTools_2026_12_06 with W016, W017, W001, W006, W020, W022, B007. Claude prepares it (installer release name, README release notes, demo history to one line, installer test hidden) on a new branch Sean makes (`claude/2026-12-06-DebugTools-release-2026_12_06`, from main 1ab4b42, 15:28); Sean commits, merges and creates the release. ← Q068: A
+Affects: fcn_DebugTools_autoInstallRepos, README, script_demo_DebugTools.m.
