@@ -209,3 +209,7 @@ Affects: W012 part 2 (case C13), fcn_DebugTools_autoInstallRepos.
 ## D044 · 2026-12-05 23:47 ET · Sean Brennan
 "Q061 (A)": dependencies.json has no version number and stays a plain list. Rule for every later change: unknown fields are ignored, and a field never changes its meaning, so old installers read new files safely. ← Q061: A
 Affects: W012 part 2 (case C14), fcn_DebugTools_readDependencyList, the README spec RepoCensus is built to.
+
+## D045 · 2026-12-05 23:52 ET · Sean Brennan
+"Going with (A) on Q062": the W016 branch (W016 and the records of 2026-12-05) went into `main` before W017 started, so W017's branch starts from `main`. Squashed and merged 23:54 as c5a1e0b (PR #12); W017 branch `claude/2026-12-06-DebugTools-W017-format-cases` made by Sean 23:56. The W016 branch was deleted both locally and on GitHub ("Q063: (A) This is what I did", 23:57). ← Q062: A, Q063: A
+Affects: W016 (in main, not yet released), W017.

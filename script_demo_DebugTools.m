@@ -106,6 +106,24 @@
 %   % * The setup now calls fcn_DebugTools_cleanPath after putting this
 %   %   repo's folders on the path, as other repos are asked to (W016,
 %   %   Q050: A)
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The rules of dependencies.json settled by test files (W017, D043, D044)
+%   % * fcn_DebugTools_readDependencyList (and its copy in the installer):
+%   %   % an empty file lists nothing; a byte-order mark is skipped;
+%   %   % Subfolders must be plain folder names; one Name given to two
+%   %   % different repos stops, naming both; URLs compared as the
+%   %   % installer does; unknown fields ignored, no version number
+%   % * fcn_DebugTools_autoInstallRepos: a library from outside ivsg-psu
+%   %   % gets a "use it with caution" note; with the debug flag on, each
+%   %   % library with no dependencies.json is named; when GitHub gives no
+%   %   % release for a repo, the error names it, who needs it, and the
+%   %   % likely causes (libraries must be public repos)
+%   % * New: Data/dependencies_example.json, a file to copy; README
+%   %   % "dependencies.json" section gives the rules
+%   % * Tests: reader TESTs 20007-20014 and DEMO 10002; installer TESTs
+%   %   % 20019-20023; the installer's copy check now reads the files
+%   %   % MATLAB runs
 
 % TO-DO:
 %
