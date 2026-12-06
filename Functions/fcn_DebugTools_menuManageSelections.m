@@ -18,9 +18,41 @@ function [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, va
 %      input checking or debugging, no prints will be generated, and sets
 %      up code to maximize speed.
 %
+%      OPTIONAL FIELDS of selections (W022, from Templates' request C):
+%
+%      IsSubmit: true on the line that submits. Picking that line while a
+%      numbered question has no answer asks "Do you really want to submit
+%      this?". If selections has no IsSubmit field, the line typed as 's'
+%      is the submit line, as before. A menu with the field but no line
+%      marked true (a menu of demos) never asks.
+%
+%      IsDefaultWhenDone: true on the line that pressing Enter picks once
+%      every numbered question has an answer (for a menu of demos, 'q').
+%      If no line is marked, the IsSubmit line is used, or else 's', as
+%      before.
+%
+%      SCRIPTED ANSWERS, so a test can run the menu with no person:
+%
+%      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','1|7|q')
+%
+%      Each prompt (the menu choice, "really submit?", a question's
+%      answer) takes the next answer from the list, separated by '|'; an
+%      empty answer ('1||q') is the same as pressing Enter. Menus opened
+%      from a menu's own lines take their answers from the same list.
+%      While the list is set: the screen is not cleared, pause does not
+%      wait, and answers are neither loaded from nor saved to the Data
+%      folder. Running out of answers stops with an error. Clear it after
+%      the test with setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','').
+%      Under matlab -batch with no list set, the menu stops with an error
+%      at once instead of waiting for a person.
+%
 % OUTPUTS:
 %
-%      (none)
+%      answers: a cell array, one entry per line of selections, holding
+%      each line's answer (empty where none was given).
+%
+%      timelog: a cell array of datetimes: when the answers were started,
+%      then one after each menu choice.
 %
 % DEPENDENCIES:
 %
@@ -112,6 +144,18 @@ function [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, va
 %   % * Fixed bug where answers were not initializing to defaults in menu
 %   % * Fixed issue where missing or blank answers were not counted as
 %   %   % empty
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_menuManageSelections (W022, Templates' request C)
+%   % * Optional fields IsSubmit and IsDefaultWhenDone: the "really
+%   %   % submit?" check and the all-answered default no longer have to be
+%   %   % the letter 's' (a demo menu's 's' is "start over")
+%   % * Scripted answers from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES, so a
+%   %   % test can run the menu (and menus it opens) with no person: no
+%   %   % clc, no pause, no Data file; a clear error when answers run out,
+%   %   % or under matlab -batch with none given
+%   % * Every prompt goes through fcn_INTERNAL_getInput
+%   % * OUTPUTS in the header now name answers and timelog
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -209,6 +253,25 @@ end
 callStack = dbstack;
 callingFunctionName = callStack(2).name;
 
+% Are the answers scripted (a test), or typed by a person? (W022)
+flag_scriptedAnswers = ~isempty(getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'));
+if ~flag_scriptedAnswers && fcn_INTERNAL_isBatchMATLAB()
+	% Under matlab -batch nobody can type, and input() would fail with a
+	% message that does not say why
+	error('DebugTools:menuManageSelections:needsPerson', ...
+		['The menu in %s needs a person to type answers, and this MATLAB was started with -batch. ' ...
+		'For a test, list the answers first, for example: setenv(''MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'',''1|7|q'')'], ...
+		callingFunctionName);
+end
+if flag_scriptedAnswers
+	% pause must not wait for a key while a test runs the menu, including
+	% the pauses in the menu lines' own commands. The old setting comes
+	% back when this function ends, even after an error.
+	pauseStateBefore = pause('query');
+	pause('off');
+	pauseCleanup = onCleanup(@() pause(pauseStateBefore));
+end
+
 
 numQuestions = length(selections);
 
@@ -249,7 +312,9 @@ if contains(callingPath,{'Assignments','Functions'})
 else
 	actualPath = callingPath;
 end
-if ~strcmp(actualPath,pwd)
+if ~flag_scriptedAnswers && ~strcmp(actualPath,pwd)
+	% (Not when scripted: a test's calling function lives in the test's
+	% own folder, and a scripted menu uses no files in the repo.)
 	warning('It appears that the code is not working out of the root folder. Changing automatically into folder: \n%s.', actualPath);
 	fprintf('Hit any key to perform directory change.');
 	pause;
@@ -267,7 +332,8 @@ else
 end
 
 flag_initializeAnswers = true;
-if exist(answersFileName,'file')
+if ~flag_scriptedAnswers && exist(answersFileName,'file')
+	% (A scripted run always starts from the default answers.)
 	load(answersFileName,'answers', 'timelog');    
     flag_initializeAnswers = false;
     if length(answers)~=numQuestions
@@ -348,7 +414,9 @@ while 0==flag_exitMain
 	if ~isempty(answerIndex) && (answerIndex<=numIntegerQuestions)
 		defaultMenuChoice = sprintf('%.0f',answerIndex);
 	else
-		defaultMenuChoice = 's';
+		% Every numbered question has an answer (W022: the caller may
+		% name this default; 's' if not, as before)
+		defaultMenuChoice = fcn_INTERNAL_defaultWhenDone(selections);
 	end
 	matchedIndices = strcmpi(defaultMenuChoice,allowableOptions);
 	firstMatch = find(matchedIndices,1);
@@ -359,7 +427,10 @@ while 0==flag_exitMain
 
 	%%%%%
 	% Show user choices
-	eval(cat(2,'cl','c')); % Make cl+c command hidden so will not throw warnings
+	if ~flag_scriptedAnswers
+		% (Not when scripted, so a test's printed output is kept.)
+		eval(cat(2,'cl','c')); % Make cl+c command hidden so will not throw warnings
+	end
 	fcn_DebugTools_cprintf('*blue',sprintf('%s \n',callingFunctionName));
 	
 	[cellArray, printStyle] = fcn_INTERNAL_buildCellArray(selections, answers, selectedOptionCharacters);
@@ -368,7 +439,7 @@ while 0==flag_exitMain
 
 	%%%%
 	% Get user choice
-	mainMenuChoice = input(sprintf('What option do you want to choose? [default = %s]:',defaultMenuChoice),'s');
+	mainMenuChoice = fcn_INTERNAL_getInput(sprintf('What option do you want to choose? [default = %s]:',defaultMenuChoice));
 	if isempty(mainMenuChoice)
 		mainMenuChoice = defaultMenuChoice;
 	end
@@ -391,13 +462,13 @@ while 0==flag_exitMain
 		% Check if user is submitting. If so, make sure all answers are
 		% filled in OR that user accepts this.
 		flagKeepGoing = true;
-		if strcmpi(mainMenuChoice,'s')
+		if fcn_INTERNAL_isSubmitChoice(selections, mainMenuChoice, allowableOptions, associatedIndices)
 			% Check that all entries are filled in
 			answerIndex = find(cellfun(@isempty, answers), 1);
 			if ~isempty(answerIndex) && (answerIndex<=numIntegerQuestions)
 				flagKeepGoing = false;
 				fcn_DebugTools_cprintf('*Red',sprintf('WARNING: not all answers have been filled out (see, for example, question %.0f)!',answerIndex));
-				reallySureSubmitChoice = input(sprintf('Do you really want to submit this? [default = ''n'']:'),'s');
+				reallySureSubmitChoice = fcn_INTERNAL_getInput(sprintf('Do you really want to submit this? [default = ''n'']:'));
 				if isempty(reallySureSubmitChoice)
 					reallySureSubmitChoice = 'n';
 				end
@@ -452,7 +523,11 @@ while 0==flag_exitMain
 
 	% Save the answers
 	timelog{end+1,1} = datetime('now'); %#ok<AGROW>
-	save(answersFileName,'answers', 'timelog');
+	if ~flag_scriptedAnswers
+		% (Not when scripted: a test must not change a person's saved
+		% answers.)
+		save(answersFileName,'answers', 'timelog');
+	end
 
 end % Ends while loop for menu
 
@@ -689,7 +764,7 @@ if isempty(selectedRow)
 	error('Unable to match selection: %s to list of selections', selectedOptionCharacters);
 end
 
-optionChoice = input(sprintf('What answer do you wish to give to this question? [default = (h) which opens help]:'),'s');
+optionChoice = fcn_INTERNAL_getInput(sprintf('What answer do you wish to give to this question? [default = (h) which opens help]:'));
 if isempty(optionChoice) || strcmpi(optionChoice,'h')
 
 	if ~isempty(selections(selectedRow).FunctionMore)
@@ -763,7 +838,7 @@ end
 
 numBadOptionInputs = 0;
 
-optionChoice = input(sprintf('What answer do you wish to give to this question? [default = (h) which opens help]:'),'s');
+optionChoice = fcn_INTERNAL_getInput(sprintf('What answer do you wish to give to this question? [default = (h) which opens help]:'));
 if isempty(optionChoice) || strcmpi(optionChoice,'h')
 
 	if ~isempty(selections(selectedRow).FunctionMore)
@@ -832,3 +907,99 @@ fprintf(1,'Hit any key to continue.\n');
 pause;
 answers{end-1} = 'SUBMITTED';
 end
+
+%% fcn_INTERNAL_getInput
+function userText = fcn_INTERNAL_getInput(promptText)
+% Every prompt of the menu comes here (W022). With scripted answers set in
+% MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (separated by '|'), the next answer
+% is taken from that list, printed, and removed from the list, so the
+% next prompt (in this menu, or in a menu opened by one of its lines)
+% gets the one after it. Otherwise a person types the answer.
+%
+% Two markers stand in for list states that an empty text cannot show
+% (an empty environment variable means "no list"):
+markerNoneLeft  = '<no scripted answers left>';
+markerOneEnter  = '<one scripted Enter left>';
+
+responsesText = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+if isempty(responsesText)
+	% A person answers
+	if fcn_INTERNAL_isBatchMATLAB()
+		error('DebugTools:menuManageSelections:needsPerson', ...
+			['This menu needs a person to type answers, and this MATLAB was started with -batch. ' ...
+			'For a test, list the answers first, for example: setenv(''MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'',''1|7|q'')']);
+	end
+	userText = input(promptText,'s');
+else
+	% A scripted answer
+	if strcmp(responsesText, markerNoneLeft)
+		error('DebugTools:menuManageSelections:outOfResponses', ...
+			['The scripted answers in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES ran out at the prompt: %s\n' ...
+			'(Clear the list with setenv(''MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'','''') to answer by hand.)'], promptText);
+	end
+	if strcmp(responsesText, markerOneEnter)
+		responses = {''};
+	else
+		responses = strsplit(responsesText, '|', 'CollapseDelimiters', false);
+	end
+	userText = responses{1};
+
+	% Store what is left
+	remainingResponses = responses(2:end);
+	if isempty(remainingResponses)
+		remainingText = markerNoneLeft;
+	elseif isscalar(remainingResponses) && isempty(remainingResponses{1})
+		remainingText = markerOneEnter;
+	else
+		remainingText = strjoin(remainingResponses, '|');
+	end
+	setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', remainingText);
+
+	% Show the prompt and its answer, as a person would see them
+	fprintf(1,'%s%s   (scripted answer)\n', promptText, userText);
+end
+end % Ends fcn_INTERNAL_getInput
+
+%% fcn_INTERNAL_isBatchMATLAB
+function flagIsBatch = fcn_INTERNAL_isBatchMATLAB()
+% True when MATLAB was started with -batch, where nobody can type
+try
+	flagIsBatch = batchStartupOptionUsed;
+catch
+	% (batchStartupOptionUsed is in MATLAB R2019a and later)
+	flagIsBatch = false;
+end
+end % Ends fcn_INTERNAL_isBatchMATLAB
+
+%% fcn_INTERNAL_defaultWhenDone
+function defaultChoice = fcn_INTERNAL_defaultWhenDone(selections)
+% The menu character Enter picks once every numbered question has an
+% answer: the line marked IsDefaultWhenDone, else the line marked
+% IsSubmit, else 's' (the behavior before W022)
+defaultChoice = 's';
+markedRow = [];
+if isfield(selections, 'IsDefaultWhenDone')
+	markedRow = find(arrayfun(@(thisRow) isequal(thisRow.IsDefaultWhenDone, true), selections), 1);
+end
+if isempty(markedRow) && isfield(selections, 'IsSubmit')
+	markedRow = find(arrayfun(@(thisRow) isequal(thisRow.IsSubmit, true), selections), 1);
+end
+if ~isempty(markedRow)
+	defaultChoice = selections(markedRow).MenuChar;
+end
+end % Ends fcn_INTERNAL_defaultWhenDone
+
+%% fcn_INTERNAL_isSubmitChoice
+function flagIsSubmit = fcn_INTERNAL_isSubmitChoice(selections, menuChoice, allowableOptions, associatedIndices)
+% Is the chosen line the submit line? If selections has an IsSubmit
+% field, only lines marked true are; if not, the line typed as 's' is
+% (the behavior before W022). menuChoice is already known to be one of
+% allowableOptions.
+if isfield(selections, 'IsSubmit')
+	firstMatch = find(strcmpi(menuChoice, allowableOptions), 1);
+	chosenRow = associatedIndices(firstMatch, 1);
+	flagIsSubmit = isequal(selections(chosenRow).IsSubmit, true);
+else
+	flagIsSubmit = strcmpi(menuChoice, 's');
+end
+end % Ends fcn_INTERNAL_isSubmitChoice

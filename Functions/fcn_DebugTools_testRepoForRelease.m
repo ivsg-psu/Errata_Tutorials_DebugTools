@@ -115,6 +115,12 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %   %   % read, every fcn_<Prefix>_ function the code calls from another
 %   %   % repo comes from a listed repo, and every listed repo is used.
 %   %   % Warnings only for now, until most repos have the file
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_INTERNAL_checkDependencyList
+%   % * B007: a dependencies.json of [] stopped the whole check with
+%   %   % "Index exceeds array bounds" (a for loop over an empty 0x1 list
+%   %   % still runs once). The two warning loops now go by position.
 
 % TO-DO:
 % - 2026_01_22 by Sean Brennan, sbrennan@psu.edu
@@ -684,11 +690,16 @@ for ith_file = 1:length(codeFiles)
 end
 calledPrefixes = setdiff(unique(calledPrefixes), ownPrefixes);
 
-for thisPrefix = setdiff(calledPrefixes, listedPrefixes)
-	warningList{end+1} = sprintf('The code calls fcn_%s_ functions, but dependencies.json lists no repo with that Name or Prefix.', thisPrefix{1}); %#ok<AGROW>
+% B007: loop by position, not "for thisPrefix = list". An empty list (a
+% dependencies.json of []) can come out of setdiff as a 0x1 cell, and a
+% for loop over a 0x1 array still runs once, with an empty value.
+unlistedPrefixes = setdiff(calledPrefixes, listedPrefixes);
+for ith_prefix = 1:numel(unlistedPrefixes)
+	warningList{end+1} = sprintf('The code calls fcn_%s_ functions, but dependencies.json lists no repo with that Name or Prefix.', unlistedPrefixes{ith_prefix}); %#ok<AGROW>
 end
-for thisPrefix = setdiff(listedPrefixes, [calledPrefixes, ownPrefixes])
-	warningList{end+1} = sprintf('dependencies.json lists %s, but the code never calls a fcn_%s_ function.', thisPrefix{1}, thisPrefix{1}); %#ok<AGROW>
+unusedPrefixes = setdiff(listedPrefixes, [calledPrefixes, ownPrefixes]);
+for ith_prefix = 1:numel(unusedPrefixes)
+	warningList{end+1} = sprintf('dependencies.json lists %s, but the code never calls a fcn_%s_ function.', unusedPrefixes{ith_prefix}, unusedPrefixes{ith_prefix}); %#ok<AGROW>
 end
 end % Ends fcn_INTERNAL_checkDependencyList
 

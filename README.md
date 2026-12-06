@@ -57,8 +57,10 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
          <ul>
              <li><a href="#clearing-package-installs">Clearing package installs and path linkages to packages</li>
              <li><a href="#fcn_debugtools_autoinstallrepos">fcn_DebugTools_autoInstallRepos performs automatic installation of GitHub repos into a Utilities folder and updates the MATLAB path to point to selected folders within the install.</li>
+             <li><a href="#libraries-that-need-other-libraries-dependenciesjson">Libraries that need other libraries: dependencies.json</li>
              <li><a href="#package-installs-from-github-urls">Package installs from GitHub URLs</li>
              <li><a href="#adding-subdirectories-to-the-path">Adding subdirectories to the path</li>
+             <li><a href="#cleaning-the-path-of-other-repos-copies">Cleaning the path of other repos' copies</li>
              <li><a href="#querying-directory-and-subdirectory-content">Listing directory and subdirectory content</li>
              <li><a href="#printing-a-directory-listing">Printing a directory listing</li>
              <li><a href="#counting-the-bytes-folders-and-files-in-a-directory-listing">Counting the bytes, folders, and files in a directory listing</li>
@@ -67,6 +69,9 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
              <li><a href="#estimating-directory-processing-time">Calculating and confirming directory processing time</li>
              <li><a href="#comparing-directory-listings">Comparing directory listings</li>
              <li><a href="#search-a-filelist-for-a-querystring">Search a fileList for a queryStrings</li>
+             <li><a href="#touching-a-file">Touching a file</li>
+             <li><a href="#replacing-a-string-in-every-file-of-a-folder">Replacing a string in every file of a folder</li>
+             <li><a href="#finding-an-unused-file-name-for-a-test-case">Finding an unused file name for a test case</li>
          </ul>
     </li>
     <li><a href="#functions-for-input-checking">Functions for Input Checking</a>
@@ -87,6 +92,44 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
         <li><a href="#printing-results-to-fixed-length-strings">Printing results to fixed length strings</li>  
         <li><a href="#printing-matrices-to-fixed-length-columns">Printing matrices to fixed length columns</li>
         <li><a href="#printing-directory-listings-alongside-flags-and-data">Printing directory listings alongside flags and data</li>
+        <li><a href="#printing-in-color">Printing in color</li>
+        <li><a href="#wrapping-long-text">Wrapping long text</li>
+        <li><a href="#printing-a-time-in-seconds-as-a-readable-string">Printing a time in seconds as a readable string</li>
+        <li><a href="#converting-a-time-into-a-file-name-string">Converting a time into a file-name string</li>
+        <li><a href="#reading-a-plot-format-string">Reading a plot format string</li>
+        <li><a href="#stacking-a-cell-array-of-matrices-into-one-matrix">Stacking a cell array of matrices into one matrix</li>
+     </ul>
+    </li>
+    <li><a href="#functions-for-internet-and-github">Functions for Internet and GitHub</a>
+     <ul>
+        <li><a href="#checking-for-a-ping-reply">Checking for a ping reply</li>
+        <li><a href="#checking-whether-this-computer-is-online">Checking whether this computer is online</li>
+        <li><a href="#watching-the-internet-connection">Watching the internet connection</li>
+        <li><a href="#finding-the-newest-release-of-a-github-repo">Finding the newest release of a GitHub repo</li>
+        <li><a href="#counting-the-github-requests-left-this-hour">Counting the GitHub requests left this hour</li>
+        <li><a href="#asking-a-time-server-for-the-time">Asking a time server for the time</li>
+     </ul>
+    </li>
+    <li><a href="#functions-for-menus-grading-and-hashing">Functions for Menus, Grading and Hashing</a>
+     <ul>
+        <li><a href="#running-a-menu-of-questions">Running a menu of questions</li>
+        <li><a href="#copying-selected-items-between-structure-arrays">Copying selected items between structure arrays</li>
+        <li><a href="#grading-answers">Grading answers</li>
+        <li><a href="#scrambling-strings-with-a-seed">Scrambling strings with a seed</li>
+        <li><a href="#md5-hashes-of-strings">MD5 hashes of strings</li>
+        <li><a href="#a-random-seed-for-this-computer-and-user">A random seed for this computer and user</li>
+     </ul>
+    </li>
+    <li><a href="#functions-for-images">Functions for Images</a>
+     <ul>
+        <li><a href="#converting-images-to-jpg">Converting images to JPG</li>
+        <li><a href="#labeling-images-by-hand">Labeling images by hand</li>
+     </ul>
+    </li>
+    <li><a href="#functions-for-testing-and-releases">Functions for Testing and Releases</a>
+     <ul>
+        <li><a href="#checking-a-repo-before-a-release">Checking a repo before a release</li>
+        <li><a href="#naming-the-current-code-section">Naming the current code section</li>
      </ul>
     </li>
     <li><a href="#usage">Usage</a></li>
@@ -130,7 +173,7 @@ To get a local copy up and running follow these simple steps.
      git clone https://github.com/ivsg-psu/Errata_Tutorials_DebugTools
      ```
 
-3. Confirm it works! Run script_demo_DebugTools.m from the root directory root location. If the code works, the script should run without errors. This script produces numerous example cases, many of them shown in this README file.
+3. Confirm it works! Run script_demo_DebugTools.m from the root directory root location, and choose option a in its menu (or set demosToRun = 'all' first, see below). If the code works, every demo passes and the count at the end shows no failures. This script produces numerous example cases, many of them shown in this README file.
 
 <a href="#debugtools">Back to top</a>
 
@@ -139,6 +182,17 @@ To get a local copy up and running follow these simple steps.
 1. Run the main script to set up the workspace and demonstrate main outputs, including the figures included in this README:
 
    ```sh
+   script_demo_DebugTools
+   ```
+
+   It opens a menu in the Command Window, with a demo for every function in the library. Type a demo's number and press Enter to run it; press any key to come back to the menu. Option a runs every demo that needs no typing, one after another; q leaves the menu. The menu remembers which demos were shown (in Data/answersSoFar_DebugTools_demo.mat, which is not committed); option s clears those marks.
+
+   To run demos with no menu and no typing, set demosToRun before calling the script. It is used for that one run:
+
+   ```sh
+   demosToRun = 'all';                          % every demo that needs no typing and is not slow
+   script_demo_DebugTools
+   demosToRun = {'time2String','cprintf'};      % just these (the keys are in fcn_INTERNAL_demoList, at the end of the script)
    script_demo_DebugTools
    ```
 
@@ -1065,6 +1119,111 @@ assert(sum(flagsStringWasFoundInFiles)>=1 || (flagsStringWasFoundInFiles)<=2);
 
 ***
 
+### Touching a file
+
+The function: fcn_DebugTools_fileTouch works like the "touch" command in
+UNIX: if the file does not exist, it is created (empty); if it exists, its
+date is set to now and its contents are left alone. The first output is
+true when this worked.
+
+```Matlab
+fileName = fullfile(tempdir,'DebugTools_touchExample.txt');
+flagSuccessful = fcn_DebugTools_fileTouch(fileName);
+fprintf(1,'Exit flag: %d, file exists now: %d\n', flagSuccessful, isfile(fileName));
+```
+
+Produces the following result:
+
+```Matlab
+Exit flag: 1, file exists now: 1
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Replacing a string in every file of a folder
+
+The function: fcn_DebugTools_replaceStringInDirectory replaces oldString
+with newString in the files of one folder (not its subfolders). Only files
+whose names contain a given text are changed: by default newString itself,
+or the 4th input. With a 5th input of 1, lines that start with % are left
+alone. With a figNum of 1, it asks before changing each file.
+
+```Matlab
+FORMAT:
+
+     fcn_DebugTools_replaceStringInDirectory(directoryPath, oldString, newString, (filenameNewString), (flagSkipCommentedLines), (figNum))
+```
+
+An example: a test script whose function was renamed.
+
+```Matlab
+exampleFolder = fullfile(tempdir,'DebugTools_replaceExample');
+if ~isfolder(exampleFolder)
+    mkdir(exampleFolder);
+end
+exampleFile = fullfile(exampleFolder,'script_test_fcn_newName.m');
+writelines(["x = fcn_oldName(3);"; "% fcn_oldName in a comment"], exampleFile);
+
+% Change fcn_oldName to fcn_newName in files whose names contain
+% 'newName', leaving commented lines alone (5th input = 1)
+fcn_DebugTools_replaceStringInDirectory(exampleFolder, 'fcn_oldName', 'fcn_newName', 'newName', 1);
+fprintf(1,'%s\n', readlines(exampleFile));
+```
+
+Produces the following result:
+
+```Matlab
+Changed 1 instances, skipped 1 comments in script_test_fcn_newName.m
+x = fcn_newName(3);
+% fcn_oldName in a comment
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Finding an unused file name for a test case
+
+The function: fcn_DebugTools_filenameForTestCase gives the next file name,
+in a folder, that does not overwrite an existing file: the prefix, a count
+(4 digits by default) and an extension ('.mat' by default). Useful to save
+the data of a failing case for debugging. The output is the full path.
+
+```Matlab
+FORMAT:
+
+     [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, (NdigitsInCount), (fileExtensionString), (fid))
+```
+
+```Matlab
+directoryToCheck = fullfile(tempdir,'DebugTools_testCaseExample');
+if ~isfolder(directoryToCheck)
+    mkdir(directoryToCheck);
+end
+fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', 4, '.mat', -1);
+[~, nameOnly, extension] = fileparts(fileName);
+fprintf(1,'First free name: %s%s\n', nameOnly, extension);
+
+% Save something under that name, then ask again
+save(fileName, 'directoryToCheck');
+fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', 4, '.mat', -1);
+[~, nameOnly, extension] = fileparts(fileName);
+fprintf(1,'Next free name:  %s%s\n', nameOnly, extension);
+```
+
+Produces the following result (in an empty folder):
+
+```Matlab
+First free name: ExampleData_Case90001.mat
+Next free name:  ExampleData_Case90002.mat
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
 ## Functions for Input Checking
 
 ### Checking inputs to functions
@@ -1671,6 +1830,671 @@ Folder: D:\GitHubRepos\IVSG\Errata\Tutorials\DebugTools\Functions:
  42 script_test_fcn_DebugTools_printNumeredDirectoryList.m              2664      1            yes              8.3490e-07    
  43 script_test_fcn_DebugTools_sortDirectoryListingByTime.m             786       0            no               3.6398e+15    
 ```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Printing in color
+
+The function: fcn_DebugTools_cprintf prints text in color, bold or
+underlined in the Command Window. It works like fprintf, with a style
+first: a color name ('Red', 'Blue', 'Keywords', ...), '*' in front for
+bold, '-' in front for underlined, or an RGB color. It wraps Yair Altman's
+cprintf. Unlike most DebugTools functions, it has no -1 fast mode: a last
+input of -1 is printed as a value.
+
+```Matlab
+fcn_DebugTools_cprintf('Red', 'This line is red.\n');
+fcn_DebugTools_cprintf('*Blue', 'Bold blue, with a value: %d\n', 42);
+fcn_DebugTools_cprintf('-Green', 'Underlined green.\n');
+fcn_DebugTools_cprintf([1 0.5 0], 'Orange, given as an RGB color.\n');
+```
+
+Produces the four lines, each in its own style (the colors show in the
+MATLAB desktop, not in plain text):
+
+```Matlab
+This line is red.
+Bold blue, with a value: 42
+Underlined green.
+Orange, given as an RGB color.
+```
+
+Called with no inputs, fcn_DebugTools_cprintf shows a demo of its styles.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Wrapping long text
+
+The function: fcn_DebugTools_wrapLongText breaks text into lines no longer
+than wrapLength, at the last space before that length. A word longer than
+the line is cut, with '...' at the break.
+
+```Matlab
+originalText = 'This sentence is far too long to fit in a narrow column, so it gets wrapped.';
+wrappedText = fcn_DebugTools_wrapLongText(originalText, 20);
+fprintf(1, wrappedText);
+fprintf(1, '\n');
+```
+
+Produces the following result:
+
+```Matlab
+This sentence is 
+far too long to fit 
+in a narrow column, 
+so it gets wrapped.
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Printing a time in seconds as a readable string
+
+The function: fcn_DebugTools_printTimeStringFromSeconds turns a number of
+seconds into seconds, minutes, hours or days, whichever reads best, with
+one decimal place.
+
+```Matlab
+for totalTimeInSeconds = [12.34, 754, 9000, 300000]
+    timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSeconds);
+    fprintf(1,'%9.2f seconds is: %s\n', totalTimeInSeconds, timeString);
+end
+```
+
+Produces the following result:
+
+```Matlab
+    12.34 seconds is: 12.3 seconds
+   754.00 seconds is: 12.6 minutes
+  9000.00 seconds is: 2.5 hours
+300000.00 seconds is: 3.5 days
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Converting a time into a file-name string
+
+The function: fcn_DebugTools_time2String turns a datetime (by default, now)
+into the form YYYYMMDD_HHmmSS, which sorts by time and is safe in file
+names.
+
+```Matlab
+timeString = fcn_DebugTools_time2String(datetime(2026,12,6,1,45,30));
+fprintf(1,'%s\n', timeString);
+```
+
+Produces the following result:
+
+```Matlab
+20261206_014530
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Reading a plot format string
+
+The function: fcn_DebugTools_extractPlotFormatFromString reads a MATLAB
+plot format string such as 'r--' and returns a structure with its
+LineStyle, Color (as RGB) and Marker, ready for set() or plot().
+
+```Matlab
+plotFormat = fcn_DebugTools_extractPlotFormatFromString('r--');
+disp(plotFormat);
+```
+
+Produces the following result:
+
+```Matlab
+    LineStyle: '--'
+        Color: [1 0 0]
+```
+
+Known problem (found 2026-12-06, not yet fixed): the marker part of the
+string is not read correctly. Any marker ('r--x', 'o', ...) comes back as
+Marker '.'.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Stacking a cell array of matrices into one matrix
+
+The function: fcn_DebugTools_stackCellArrayIntoMatrix stacks a column of
+cells, each a matrix with the same number of columns, into one matrix, with
+a row of NaN after each. The NaN rows let plot() draw each piece as a
+separate line, and the result can be stacked onto other matrices the same
+way.
+
+```Matlab
+cellArrayToStack = {[1 2; 3 4]; [5 6]};   % a column of cells
+stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack);
+disp(stackedMatrix);
+```
+
+Produces the following result:
+
+```Matlab
+     1     2
+     3     4
+   NaN   NaN
+     5     6
+   NaN   NaN
+```
+
+fcn_DebugTools_breakArrayByNans does the reverse.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+## Functions for Internet and GitHub
+
+### Checking for a ping reply
+
+The function: fcn_DebugTools_isOnlineByPing sends one ping with the
+operating system's own ping command and says whether a real reply came
+back. It uses the right command on Windows, macOS and Linux, and on Windows
+counts only a reply with "TTL=" (Windows ping can report success for
+"Destination host unreachable"). Its inputs are Name=Value.
+
+```Matlab
+FORMAT:
+
+     [isOnline, pingCommand, pingOutput] = fcn_DebugTools_isOnlineByPing(Address=..., TimeoutMs=..., FigNum=...)
+```
+
+```Matlab
+[isOnline, pingCommand] = fcn_DebugTools_isOnlineByPing();
+fprintf(1,'Online: %d   (command used: %s)\n', isOnline, pingCommand);
+
+% Any address, and a shorter wait:
+isOnline = fcn_DebugTools_isOnlineByPing(Address='1.1.1.1', TimeoutMs=500);
+fprintf(1,'1.1.1.1 answers: %d\n', isOnline);
+```
+
+Produces the following result (on Windows, when online):
+
+```Matlab
+Online: 1   (command used: ping -n 1 -w 1000 8.8.8.8)
+1.1.1.1 answers: 1
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Checking whether this computer is online
+
+The function: fcn_DebugTools_isThisComputerOnline returns true if this
+computer can reach the internet. It tries a secure web read, then a plain
+(http) web read, then one ping (fcn_DebugTools_isOnlineByPing), and stops
+at the first that works. The second output says what each check found and
+how long it took, so a wrong answer can be traced. The installer uses the
+same checks to decide whether to go to GitHub.
+
+```Matlab
+FORMAT:
+
+     [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline((url), (timeout), (figNum))
+```
+
+```Matlab
+[isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline();
+fprintf(1,'Online: %d, decided by: %s\n', isOnline, probeResults.DecidedBy);
+```
+
+Produces the following result (when online):
+
+```Matlab
+Online: 1, decided by: WebreadSecure
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Watching the internet connection
+
+The function: fcn_DebugTools_monitorInternetConnection runs the online
+check again and again and prints one line per check, with OFFLINE lines in
+red. Left running while settings are changed one at a time (Wi-Fi, cable,
+VPN, OneDrive), it shows which change fools the online check. With no
+inputs it runs until STOP is clicked in its small window (or a key is
+pressed in it, or Ctrl+C). Its inputs are Name=Value: URL, TimeoutMs,
+PauseSeconds, MaxChecks, FigNum (a plot of the results).
+
+```Matlab
+% Three checks, one second apart, then stop by itself
+results = fcn_DebugTools_monitorInternetConnection(MaxChecks=3, PauseSeconds=1);
+```
+
+Produces the following result (when online; the times will differ):
+
+```Matlab
+Checking the internet connection 3 times, every 1.0 s.
+Each line: time, result, the check that decided, then what each check found
+(1 online, 0 offline, - not run). Java is shown but never decides.
+[01:47:26] check    1: ONLINE  (decided by WebreadSecure; Java 1, https 1, http -, ping -)
+[01:47:27] check    2: ONLINE  (decided by WebreadSecure; Java 1, https 1, http -, ping -)
+[01:47:28] check    3: ONLINE  (decided by WebreadSecure; Java 1, https 1, http -, ping -)
+Stopped after 3 checks: 3 online, 0 offline.
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Finding the newest release of a GitHub repo
+
+The function: fcn_DebugTools_findLatestGitHubRelease returns the newest
+release of a GitHub repo. It reads the tag from the repo's releases web
+page, which does not use up GitHub's limit of 60 API requests per hour;
+only if that fails does it ask the API. Callers should use only the
+tag_name field.
+
+```Matlab
+latestRelease = fcn_DebugTools_findLatestGitHubRelease('ivsg-psu', 'Errata_Tutorials_DebugTools');
+fprintf(1,'Newest DebugTools release: %s (found by: %s)\n', latestRelease.tag_name, latestRelease.Source);
+```
+
+Produces the following result (on 2026-12-06):
+
+```Matlab
+Newest DebugTools release: DebugTools_2026_12_05 (found by: redirect)
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Counting the GitHub requests left this hour
+
+The function: fcn_DebugTools_queryGitHubRateLimit asks GitHub how many API
+requests are left this hour for this network address, and when the count
+starts again. Every computer behind the same router (a whole classroom)
+shares 60 per hour. Asking does not use one up. With no network it returns
+NaN and never errors. The installer checks this before going to GitHub.
+
+```Matlab
+[remaining, resetTime, limit] = fcn_DebugTools_queryGitHubRateLimit();
+fprintf(1,'%d of %d GitHub API requests left; the count starts again at %s\n', ...
+    remaining, limit, string(resetTime));
+```
+
+Produces a result like:
+
+```Matlab
+60 of 60 GitHub API requests left; the count starts again at 06-Dec-2026 02:47:30
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Asking a time server for the time
+
+The function: fcn_DebugTools_timeQueryNTPserver asks an internet time
+server (NTP) for the time, in UTC. This does not depend on the computer's
+own clock. Offline, it returns NaN.
+
+```Matlab
+FORMAT:
+
+     UTCdatetime = fcn_DebugTools_timeQueryNTPserver(server, (port), (timeoutSecs), (figNum))
+```
+
+```Matlab
+UTCdatetime = fcn_DebugTools_timeQueryNTPserver('pool.ntp.org');
+fprintf(1,'Time from the NTP server (UTC): %s\n', string(UTCdatetime));
+```
+
+Produces a result like:
+
+```Matlab
+Time from the NTP server (UTC): 06-Dec-2026 06:47:30
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+## Functions for Menus, Grading and Hashing
+
+### Running a menu of questions
+
+The function: fcn_DebugTools_menuManageSelections runs a text menu in the
+Command Window. Each element of the structure array "selections" is one
+menu line; the user types its menu character to answer it or run it. It
+waits for typed input, unless a test gives it its answers in advance (see
+"Scripted answers" below).
+
+```Matlab
+FORMAT:
+
+     [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, (fid))
+```
+
+The fields of each element of selections, as used in the test script:
+
+* MenuChar: the character typed to pick this line ('1', '2', ... for
+  questions; letters such as 's' or 'q' for actions).
+* Name, Text: a short name, and the text shown in the menu.
+* AnswerDefault: what is shown before an answer is given.
+* AnswerType, AnswerTypeOptions, AnswerConversionFunction,
+  AnswerPrintFormat: how a typed answer is checked, converted (for example
+  with 'str2double') and printed.
+* FunctionMore, FunctionMoreInputs: what runs when the user asks for more
+  about a line.
+* FunctionSubmission, FunctionSubmissionOptions: the code run when the line
+  is picked (text, or a cell array of lines of code).
+* isAllowableMenuOption: false shows the line as inactive, and it cannot
+  be picked. Once the first question has an answer, every line is allowed.
+* FunctionPreMenu (optional): code run before the menu is shown.
+* The first element may also hold AssignmentString, the name under which
+  answers are saved.
+* IsSubmit (optional): true on the line that submits. Picking it while a
+  numbered question has no answer asks "Do you really want to submit
+  this?". If selections has no IsSubmit field, the line typed as 's' is the
+  submit line. A menu with the field but no line marked true, such as a
+  menu of demos whose 's' means "start over", never asks.
+* IsDefaultWhenDone (optional): true on the line that pressing Enter picks
+  once every numbered question has an answer (for a menu of demos, 'q').
+  If no line is marked, the IsSubmit line is used, or else 's'.
+
+Scripted answers: to run a menu with no person (a test, or matlab -batch),
+list its answers first, separated by '|', and clear the list afterwards:
+
+```Matlab
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','1|7|q');  % pick 1, answer 7, quit
+answers = fcn_DebugTools_menuManageSelections(selections);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+```
+
+Each prompt takes the next answer, including the prompts of a menu opened
+by one of the menu's own lines; an empty answer ('1||q') is the same as
+pressing Enter. While the list is set, the screen is not cleared, pause
+does not wait, and answers are neither loaded from nor saved to the Data
+folder. Running out of answers stops with an error, and so does matlab
+-batch with no list set, instead of waiting.
+
+A full working example, with questions, a submit line and a quit line, is
+in script_test_fcn_DebugTools_menuManageSelections; every case there runs
+with scripted answers.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Copying selected items between structure arrays
+
+The function: fcn_DebugTools_copyStructureSelections appends chosen
+elements of one structure array to the end of another. The elements may be
+a range, a number picked from that range, and in random order.
+
+```Matlab
+FORMAT:
+
+     toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, (rangeToPickFrom), (numToPick), (flagRandomizeSelections), (figNum))
+```
+
+```Matlab
+fromStructure = struct('Name', {'a','b','c','d'});
+toStructure = struct('Name', {'start'});
+
+% Copy items 2 to 4, in order
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4);
+fprintf(1,'In order:   %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
+
+% Copy 2 of items 2 to 4, picked at random
+rng(1);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4, 2, true);
+fprintf(1,'Random two: %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
+```
+
+Produces the following result:
+
+```Matlab
+In order:   start b c d
+Random two: start c b
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Grading answers
+
+The function: fcn_DebugTools_gradeAnswers grades a list of answers against
+the correct answers stored in the same "selections" structure the menu
+uses. Only the elements whose MenuChar is a number ('1', '2', ...) are
+graded. Each has four grading fields:
+
+* AnswerGradingCorrect: the correct answer.
+* AnswerGradingPoints: the points it is worth.
+* AnswerGradingType: 'not empty' (any answer), 'exact match', 'contains
+  word' (the answer contains the correct word), or 'within range'.
+* AnswerGradingOptions: {'IgnoreCase'} for 'contains word', or {[low high]}
+  for 'within range'; {[]} otherwise.
+
+```Matlab
+% One row per question: its menu number, the correct answer, its points,
+% and how to grade it. Only the rows numbered '1', '2', ... are graded.
+selections = struct([]);
+selections(1).MenuChar = '1';
+selections(1).AnswerGradingCorrect = nan;     % the student number: must be given, no points
+selections(1).AnswerGradingPoints  = 0;
+selections(1).AnswerGradingType    = 'not empty';
+selections(1).AnswerGradingOptions = {[]};
+selections(2).MenuChar = '2';
+selections(2).AnswerGradingCorrect = '2';
+selections(2).AnswerGradingPoints  = 1;
+selections(2).AnswerGradingType    = 'exact match';
+selections(2).AnswerGradingOptions = {[]};
+selections(3).MenuChar = '3';
+selections(3).AnswerGradingCorrect = 'grail';
+selections(3).AnswerGradingPoints  = 1;
+selections(3).AnswerGradingType    = 'contains word';
+selections(3).AnswerGradingOptions = {'IgnoreCase'};
+selections(4).MenuChar = '4';
+selections(4).AnswerGradingCorrect = nan;
+selections(4).AnswerGradingPoints  = 1;
+selections(4).AnswerGradingType    = 'within range';
+selections(4).AnswerGradingOptions = {[2 5]};
+
+answers = {'900000000'; '2'; 'The Holy Grail'; '7'};
+
+[overallScore, actualScores, possibleScores] = fcn_DebugTools_gradeAnswers(selections, answers);
+fprintf(1,'Score: %.2f   points earned: %s   possible: %s\n', ...
+    overallScore, mat2str(actualScores(:)'), mat2str(possibleScores(:)'));
+```
+
+Produces the following result (the last answer, 7, is outside 2 to 5):
+
+```Matlab
+Score: 0.67   points earned: [0 1 1 0]   possible: [0 1 1 1]
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Scrambling strings with a seed
+
+The function: fcn_DebugTools_hashStrings scrambles a string with the MD5
+hash of a seed string (an exclusive-or, byte by byte), and returns the
+result as hexadecimal text, two characters per input character. The same
+seed and string always give the same result, and the seed is needed to
+undo it. The test script uses it to turn an assignment name and a score
+into a code a student pastes into Canvas. With a 3rd input of 1 the result
+is given as characters instead of hexadecimal.
+
+```Matlab
+outHashes = fcn_DebugTools_hashStrings('Week01_Quiz01', '9000000001.00');
+fprintf(1,'%s\n', outHashes);
+```
+
+Produces the following result:
+
+```Matlab
+5A0407040706080506531A5454
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### MD5 hashes of strings
+
+The function: fcn_DebugTools_md5ForStrings returns the MD5 hash of each
+string given, as 32 lowercase hexadecimal characters.
+
+```Matlab
+outHashes = fcn_DebugTools_md5ForStrings({"a","b","test"});
+fprintf(1,'%s\n', outHashes);
+```
+
+Produces the following result:
+
+```Matlab
+0cc175b9c0f1b6a831c399e269772661
+92eb5ffee6ae2fec3ad71c777531578f
+098f6bcd4621d373cade4e832627b4f6
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### A random seed for this computer and user
+
+The function: fcn_DebugTools_seedFromThisComputerAndUser makes a whole
+number from this computer's name and the user's name. Used with rng(), it
+gives each student, on their own computer, their own random numbers, the
+same every time they run the code.
+
+```Matlab
+seed = fcn_DebugTools_seedFromThisComputerAndUser();
+rng(seed);   % random numbers now depend on who runs this, and where
+fprintf(1,'Same seed twice: %d\n', isequal(seed, fcn_DebugTools_seedFromThisComputerAndUser()));
+```
+
+Produces the following result:
+
+```Matlab
+Same seed twice: 1
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+## Functions for Images
+
+### Converting images to JPG
+
+The function: fcn_DebugTools_imagesConvertToJPG reads every image in a
+folder that MATLAB's imread can read (JPG, PNG, GIF, TIFF, BMP, ...),
+resizes it, and saves it as a JPG in another folder, made if needed.
+Transparent areas become white. Other files are skipped.
+
+```Matlab
+FORMAT:
+
+     fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, imageSize, (figNum))
+```
+
+```Matlab
+sourceDirectory      = fullfile(tempdir,'DebugTools_imagesSource');
+destinationDirectory = fullfile(tempdir,'DebugTools_imagesJPG');
+if ~isfolder(sourceDirectory)
+    mkdir(sourceDirectory);
+end
+imwrite(uint8(255*rand(100,150,3)), fullfile(sourceDirectory,'example.png'));
+
+fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, [64 64]);
+
+convertedFiles = dir(fullfile(destinationDirectory,'*.jpg'));
+info = imfinfo(fullfile(destinationDirectory, convertedFiles(1).name));
+fprintf(1,'%s is %d by %d pixels\n', convertedFiles(1).name, info.Height, info.Width);
+```
+
+Produces the following result:
+
+```Matlab
+example.jpg is 64 by 64 pixels
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Labeling images by hand
+
+The function: fcn_DebugTools_imagesAddLabelsInteractive goes through each
+image in a folder (not its subfolders; unreadable files are skipped) and
+asks the user to describe it. Earlier
+labels can be given as starting values. It waits for typed input, so it
+cannot run unattended.
+
+```Matlab
+FORMAT:
+
+     labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (figNum))
+```
+
+The output, labels, is a cell array with one row per image: {filename,
+image, description, isVehicle}. See
+script_test_fcn_DebugTools_imagesAddLabelsInteractive.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+## Functions for Testing and Releases
+
+### Checking a repo before a release
+
+The function: fcn_DebugTools_testRepoForRelease checks a repo before a
+release. Run it from the repo's root folder, with the repo's short name
+(its name between underscores). It checks the folders and files a repo must
+have; that each function has its test script; that each function holds the
+required text (REVISION HISTORY, TO-DO, the debug flags) and none of the
+forbidden commands (clc, clear all); warns about old names such as fig_num
+and about the repo's dependencies.json; and then runs every test script.
+It takes a long time on a large repo.
+
+```Matlab
+fcn_DebugTools_testRepoForRelease('_DebugTools_');
+```
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Naming the current code section
+
+The function: fcn_DebugTools_currentSectionName returns the title of the
+code section (the text after %%) where the cursor is, in the file open in
+MATLAB's Editor. Without an
+Editor (for example under matlab -batch) it returns '' and does not error.
+
+```Matlab
+%% Load the data
+sectionName = fcn_DebugTools_currentSectionName();
+fprintf(1,'Section name: "%s"\n', sectionName);
+```
+
+Run section by section in the Editor, this prints Section name: "Load the
+data". Run without an Editor, it prints Section name: "".
 
 <a href="#debugtools">Back to top</a>
 

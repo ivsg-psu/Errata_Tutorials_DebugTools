@@ -7,6 +7,11 @@
 % 2026_01_22 by Sean Brennan, sbrennan@psu.edu
 % - wrote the code originally using
 %   % fcn_DebugTools_autoIn+stallRepos as a starter
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TESTs 20001-20002 guard B007: the check runs to its end on a tiny
+%   made-up repo whose dependencies.json is [], or lists a repo never
+%   called (seconds, not the full DebugTools check)
 
 % TO-DO:
 % 
@@ -84,6 +89,34 @@ fcn_DebugTools_testRepoForRelease(repoShortName, (figNum));
 
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: B007 guard, dependencies.json is [] (an empty list)
+% A repo with no dependencies but DebugTools ships a dependencies.json of
+% just []. Before the B007 fix, that stopped the whole check with "Index
+% exceeds array bounds". Runs in seconds: the check is run on a tiny
+% made-up repo in tempdir, not on DebugTools.
+figNum = 20001;
+titleString = sprintf('TEST case: B007 guard, dependencies.json is []');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The tiny repo's code calls a function of a repo named Other, which the
+% empty list does not name: the check must warn, then go on to the end
+flagFinished = fcn_INTERNAL_checkTinyRepo('[]', figNum);
+
+% Check variable values
+assert(flagFinished);
+
+%% TEST case: B007 guard, dependencies.json lists a repo never called
+% The second warning loop, with a list of one repo the code never calls
+figNum = 20002;
+titleString = sprintf('TEST case: B007 guard, dependencies.json lists a repo never called');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+dependencyText = '[{"Name": "Unused", "URL": "https://github.com/ivsg-psu/Unused", "Subfolders": ["Functions"]}]';
+flagFinished = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum);
+
+% Check variable values
+assert(flagFinished);
 
 
 %% Fast Mode Tests
@@ -277,4 +310,52 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_checkTinyRepo
+function flagFinished = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum)
+% Makes a tiny made-up repo, Tiny, in tempdir (a demo, a README, one
+% function that mentions fcn_Other_go, its test script, and a
+% dependencies.json holding dependencyText), runs the release check on it,
+% and removes it. Returns true when the check ran to its end. The current
+% folder and the path are put back even if the check errors.
+tinyRoot = fullfile(tempdir, sprintf('testRepoForRelease_tinyRepo_%.0f', figNum));
+if isfolder(tinyRoot)
+    rmdir(tinyRoot, 's');
+end
+mkdir(fullfile(tinyRoot,'Functions'));
+fcn_INTERNAL_writeText(fullfile(tinyRoot,'dependencies.json'), dependencyText);
+fcn_INTERNAL_writeText(fullfile(tinyRoot,'README.md'), '# Tiny');
+fcn_INTERNAL_writeText(fullfile(tinyRoot,'script_demo_Tiny.m'), ...
+    sprintf('%% script_demo_Tiny\n%% REVISION HISTORY:\n%% TO-DO:\n%% MATLABFLAG_TINY_FLAG_CHECK_INPUTS MATLABFLAG_TINY_FLAG_DO_DEBUG\n'));
+fcn_INTERNAL_writeText(fullfile(tinyRoot,'Functions','fcn_Tiny_one.m'), ...
+    sprintf(['function y = fcn_Tiny_one(x)\n%% fcn_Tiny_one\n%% REVISION HISTORY:\n%% TO-DO:\n' ...
+    '%% MATLABFLAG_TINY_FLAG_CHECK_INPUTS MATLABFLAG_TINY_FLAG_DO_DEBUG\n' ...
+    '%% (a real repo would call fcn_Other_go here)\ny = x;\nend\n']));
+fcn_INTERNAL_writeText(fullfile(tinyRoot,'Functions','script_test_fcn_Tiny_one.m'), ...
+    sprintf('%% script_test_fcn_Tiny_one\n%%%% Test 1\nassert(fcn_Tiny_one(2)==2);\n'));
+
+oldFolder = cd(tinyRoot);
+addpath(fullfile(tinyRoot,'Functions'));
+cleanupObj = onCleanup(@() fcn_INTERNAL_removeTinyRepo(oldFolder, tinyRoot));
+
+% An error in the check stops here, before flagFinished is set
+fcn_DebugTools_testRepoForRelease('_Tiny_', []);
+flagFinished = true;
+end % Ends fcn_INTERNAL_checkTinyRepo
+
+%% fcn_INTERNAL_writeText
+function fcn_INTERNAL_writeText(fileName, textToWrite)
+fid = fopen(fileName, 'w');
+fprintf(fid, '%s', textToWrite);
+fclose(fid);
+end % Ends fcn_INTERNAL_writeText
+
+%% fcn_INTERNAL_removeTinyRepo
+function fcn_INTERNAL_removeTinyRepo(oldFolder, tinyRoot)
+cd(oldFolder);
+rmpath(fullfile(tinyRoot,'Functions'));
+if isfolder(tinyRoot)
+    rmdir(tinyRoot, 's');
+end
+end % Ends fcn_INTERNAL_removeTinyRepo
 
