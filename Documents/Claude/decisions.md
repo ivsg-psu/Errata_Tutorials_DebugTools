@@ -181,3 +181,31 @@ Affects: script_demo_DebugTools.m; the Templates bootstrap v1.3 request (W009, W
 ## D037 · 2026-12-05 13:57 ET · Sean Brennan
 "Q051 (A)": Claude writes the second Templates change request, `Templates/Documents/Claude/requests/from_DebugTools_2026-12-05.md`, as drafted at 13:56: (1) W009, find the newest installed DebugTools by the date in its folder name; (2) W012 plan 4.2, the repo's dependency list lives only in `dependencies.json`, read by the bootstrap with `jsondecode`, and the EDIT HERE dependency lines go; (3) the bootstrap's own offline branch is removed and the installer handles offline. A one-line pointer to it was added to the 12-04 request. ← Q051: A
 Affects: W009, W012 (plan 4.2), W013; Templates bootstrap v1.3.
+
+## D038 · 2026-12-05 22:11 ET · Sean Brennan
+"Q054 (A)": `FieldDataCollection_VisualizingFieldData_PlotWorkZone` is the real work-zone plotting repo (both its demo and PlotWZ's demo name it). Dependency lists name PlotWorkZone; PlotTire's demo, which installs `..._PlotWZ`, should install PlotWorkZone instead (part of PlotTire's future change request). The local `PlotWZ` folder, holding the same 27 `fcn_PlotWZ_` files, is left alone; what to do with it is Sean's call. Found by the 21:2x rescan (W012 plan 4.3). ← Q054: A
+Affects: W012 (dependency proposal), PlotTire, 3DVehiclePlotting, SafetyMetricsClass.
+
+## D039 · 2026-12-05 23:09 ET · Sean Brennan
+"Q056 (B). They are rare though, and usually only for debugging until code can be pushed into IVSG": student repos live under the students' own GitHub accounts, are rare, and are temporary. ← Q056: B
+Affects: W012 (installer warnings for repos outside ivsg-psu).
+
+## D040 · 2026-12-05 23:09 ET · Sean Brennan
+"Q057 (A) This should be kept local, especially as it's computer dependent." A function index of IVSG repos (names, function names, owners, copies) stays on Sean's computer; it is never published. A few IVSG repos are not cloned locally (in use, or with file names GitHub cannot download). Also: "we only list public repos ... as dependencies now anyway. The use of ONLY public repos for includes is already a general rule in IVSG"; a scan should flag a private dependency called from a public repo. And: "we fix what we can fix, and ignore what we cannot": the dependency fix applies to repos whose installer is new enough; others fail as they would now. ← Q057: A
+Affects: W012 (scope; the scan becomes a kept, local tool).
+
+## D041 · 2026-12-05 23:30 ET · Sean Brennan
+"Yes, I totally agree with 1.3. Nothing persists off-computer that would invite privacy issues. Yes, I'd need to build another repo, add the kit, add the agent. That's fine if it's just one": the crawler lives in a new private repo, not in DebugTools; its output (index, findings) is git-ignored and never committed. The dependencies.json reader and the installer's messages stay in DebugTools, the one home of the file format. ← Q058: A
+Affects: W012; the new repo (D042).
+
+## D042 · 2026-12-05 23:30 ET · Sean Brennan
+"RepoCensus works great for me. Our teams work involves a LOT of mapping and vehicle work, so the word "Atlas" gets too confused with mapping. And Census is something that happens periodically, but is very important." The new repo is named RepoCensus (functions `fcn_RepoCensus_...`). ← Q059: B
+Affects: the new repo; W012.
+
+## D043 · 2026-12-05 23:47 ET · Sean Brennan
+"Q060 (A)": when an installed library has no dependencies.json, the installer says so only when `MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG` is on (Sean sees it, students do not); it may be made louder once most libraries have files. ← Q060: A
+Affects: W012 part 2 (case C13), fcn_DebugTools_autoInstallRepos.
+
+## D044 · 2026-12-05 23:47 ET · Sean Brennan
+"Q061 (A)": dependencies.json has no version number and stays a plain list. Rule for every later change: unknown fields are ignored, and a field never changes its meaning, so old installers read new files safely. ← Q061: A
+Affects: W012 part 2 (case C14), fcn_DebugTools_readDependencyList, the README spec RepoCensus is built to.
