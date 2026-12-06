@@ -213,3 +213,23 @@ Affects: W012 part 2 (case C14), fcn_DebugTools_readDependencyList, the README s
 ## D045 · 2026-12-05 23:52 ET · Sean Brennan
 "Going with (A) on Q062": the W016 branch (W016 and the records of 2026-12-05) went into `main` before W017 started, so W017's branch starts from `main`. Squashed and merged 23:54 as c5a1e0b (PR #12); W017 branch `claude/2026-12-06-DebugTools-W017-format-cases` made by Sean 23:56. The W016 branch was deleted both locally and on GitHub ("Q063: (A) This is what I did", 23:57). ← Q062: A, Q063: A
 Affects: W016 (in main, not yet released), W017.
+
+## D046 · 2026-12-06 01:43 ET · Sean Brennan
+"Please do W001, then W006. Both can be done immediately." W001 (README sections for every function) and W006 (the demo as a menu, design A of D020) are done now, in that order, while Sean sets up RepoCensus and Templates with the new kit (~15 min away). With no branch ready, Claude stages both in `Project_DebugTools\W001\staged\` and `W006\staged\` (D033 pattern; L007), to be copied into a branch Sean makes. Also: "Q032: close this question, it's been cleaned up." ← Q032
+Affects: W001, W006, README.md, script_demo_DebugTools.m, .gitignore.
+
+## D047 · 2026-12-06 02:12 ET · Sean Brennan
+"Q064 (A)": keeping DebugTools' CLAUDE.md, .claude folder and Claude records out of its releases becomes a W-item (W021), plan only first. Same message: branch `claude/2026-12-06-DebugTools-W001-W006-readme-demo-menu` for W001 + W006 (Claude's suggested name), "wrap up W001 and W006, I'll test quickly and read over quickly". ← Q064: A
+Affects: W021, W001, W006.
+
+## D048 · 2026-12-06 02:26–02:28 ET · Sean Brennan
+After T005 ("passed all tests except 31 (crashes out)", 02:24; the crash is B007): "That's a hard one to test, because it's a time-consuming one. We might not include it on the list if its run time is long." (02:26) and "There's some functions in the README that aren't in the demo. Let's try to have all the functions in the library exposed in the demo." (02:28). Done in the same branch: W020, a demo for every function (52 menu entries); the release-check demo now runs the check on a tiny made-up repo (seconds, in "run all"), and the full DebugTools check is left out of the menu (README gives the command). That last part is Claude's default, open as Q065.
+Affects: W020, B007, script_demo_DebugTools.m, Q065.
+
+## D049 · 2026-12-06 15:05 ET · Sean Brennan
+"Before I do a commit, see: C:\Users\snb10\Desktop\Claude\Project_Templates\requests_out\from_Templates_2026-12-06_c.md. We'll do Q065 (A) option first, then T005b, then above request - all impact the menu and make sense on this current commit." So: the release-check demo stays as built (tiny made-up repo, in "run all"; the full check only from the README command); Templates' request C (menu `s` key; scripted answers for tests) becomes W022 and goes into the same uncommitted branch, after T005b. ← Q065: A
+Affects: W020, W022, script_demo_DebugTools.m, fcn_DebugTools_menuManageSelections.
+
+## D050 · 2026-12-06 15:11 ET · Sean Brennan
+"Q066 (A)": the menu's caller marks lines with two optional fields, `IsSubmit` and `IsDefaultWhenDone` (no field: the old `s` behavior), and a test gives scripted answers in the environment variable `MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES` (separated by `|`, shared by nested menus). The function's inputs and outputs are unchanged, so no caller changes. ← Q066: A
+Affects: W022, fcn_DebugTools_menuManageSelections, its test, script_demo_DebugTools.m, README.
