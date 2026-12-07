@@ -111,6 +111,16 @@
 %   dependencies.json rules; release check accepts []; cleanPath in demo
 %
 % (release in progress)
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_menuManageSelections (W023)
+%   % * Optional fields MenuHeader (lines above the menu table), BreakBefore
+%   %   % (a blank gap or instructions between groups of questions) and
+%   %   % BreakWrap ('question' column or 'full' table width). Menus that
+%   %   % do not use them print exactly as before (checked against the
+%   %   % released function's output for five menus)
+% - In script_demo_DebugTools: the quiz demo shows a header and both kinds
+%   of break; the demo menu has a heading over each group of demos (Sean,
+%   2026-12-07)
 
 % TO-DO:
 %
@@ -220,7 +230,8 @@ if isempty(demosToRunThisTime)
     % calls the demo through the function handle stored with it, marks it
     % "shown", and waits for a key so its output can be read before the
     % menu redraws.
-    demoMenu = repmat(struct('MenuChar','', 'Text','', 'DemoFunction',[], 'FunctionSubmission',''), 1, numel(demoList));
+    demoMenu = repmat(struct('MenuChar','', 'Text','', 'DemoFunction',[], 'FunctionSubmission','', 'BreakBefore',[]), 1, numel(demoList));
+    previousGroup = '';
     for ith_demo = 1:numel(demoList)
         demoMenu(ith_demo).MenuChar = sprintf('%.0f', ith_demo);
         demoMenu(ith_demo).Text = fcn_INTERNAL_menuText(demoList(ith_demo));
@@ -228,6 +239,12 @@ if isempty(demosToRunThisTime)
         demoMenu(ith_demo).FunctionSubmission = sprintf(['selections(%.0f).DemoFunction(); ' ...
             'answers{%.0f} = ''shown''; disp('' ''); disp(''Press any key to return to the menu.''); pause;'], ...
             ith_demo, ith_demo);
+        % A heading over each group of demos (a question break, W023)
+        thisGroup = fcn_INTERNAL_menuGroup(demoList(ith_demo).Title);
+        if ~strcmp(thisGroup, previousGroup)
+            demoMenu(ith_demo).BreakBefore = thisGroup;
+        end
+        previousGroup = thisGroup;
     end
     % "a" and "q" both leave the menu; "a" leaves the word 'run all' in its
     % own answer, which "q" clears, so the code after the menu can tell
@@ -236,6 +253,7 @@ if isempty(demosToRunThisTime)
     demoMenu(indexRunAll).MenuChar = 'a';
     demoMenu(indexRunAll).Text = 'Run all demos that need no typing and are not slow (the same as demosToRun = ''all'')';
     demoMenu(indexRunAll).FunctionSubmission = sprintf('answers{%.0f} = ''run all''; flag_exitMain = 1;', indexRunAll);
+    demoMenu(indexRunAll).BreakBefore = 'Choices';
     demoMenu(end+1).MenuChar = 's';
     demoMenu(end).Text = 'Start over: clear the "shown" marks';
     demoMenu(end).FunctionSubmission = 'answers = cell(size(answers));';
@@ -355,6 +373,33 @@ if thisDemo.IsSlow
     menuText = cat(2, menuText, ' [not in "all"]');
 end
 end % Ends fcn_INTERNAL_menuText
+
+
+%% fcn_INTERNAL_menuGroup
+function groupHeading = fcn_INTERNAL_menuGroup(demoTitle)
+% The heading over a demo's group in the menu, from the word(s) before the
+% ':' in its title (W023). The groups follow the README's.
+titlePrefix = extractBefore(demoTitle, ':');
+switch titlePrefix
+    case 'Workspace'
+        groupHeading = 'Workspace and files';
+    case 'Input checking'
+        groupHeading = 'Input checking';
+    case 'Internet'
+        groupHeading = 'Internet and GitHub';
+    case {'Menus', 'Grading', 'Hashing'}
+        groupHeading = 'Menus, grading and hashing';
+    case 'Images'
+        groupHeading = 'Images';
+    case 'Output'
+        groupHeading = 'Output formatting';
+    case {'Testing', 'Release'}
+        groupHeading = 'Testing and releases';
+    otherwise
+        % A new group: its own prefix is the heading
+        groupHeading = char(titlePrefix);
+end
+end % Ends fcn_INTERNAL_menuGroup
 
 
 %% fcn_INTERNAL_runDemos
@@ -1453,6 +1498,14 @@ selections(1).AssignmentString = 'DebugTools_demoQuiz';
 % Once both questions have answers, Enter grades them (W022)
 [selections.IsDefaultWhenDone] = deal(false);
 selections(3).IsDefaultWhenDone = true;
+% Lines above the table, and breaks between groups of lines (W023). They
+% are not menu lines, so answers{k} still belongs to selections(k).
+selections(1).MenuHeader = {'DebugTools demo quiz', ...
+    'Answer both questions, then pick g to grade them.'};
+selections(2).BreakBefore = {'The question above is about numbers.', '', ...
+    'The question below is about letters:'};   % wrapped in the question column
+selections(3).BreakBefore = 'Done? g grades your answers, and q leaves the quiz. Answers are kept for next time.';
+selections(3).BreakWrap = 'full';             % wrapped across the whole table
 
 answers = fcn_DebugTools_menuManageSelections(selections);
 fprintf(1,'Answers given: %s\n', strjoin(cellfun(@(x) char(string(x)), answers(1:2), 'UniformOutput', false), ', '));

@@ -241,3 +241,16 @@ Affects: W001, W006, W020, W022, B007.
 ## D052 · 2026-12-06 15:26 ET · Sean Brennan
 "Q068: A, release now": release DebugTools_2026_12_06 with W016, W017, W001, W006, W020, W022, B007. Claude prepares it (installer release name, README release notes, demo history to one line, installer test hidden) on a new branch Sean makes (`claude/2026-12-06-DebugTools-release-2026_12_06`, from main 1ab4b42, 15:28); Sean commits, merges and creates the release. ← Q068: A
 Affects: fcn_DebugTools_autoInstallRepos, README, script_demo_DebugTools.m.
+
+## D053 · 2026-12-07 2:12–2:14 PM ET · Sean Brennan
+W023 design. "Q071 (A)": a question break is one optional field, `BreakBefore`, on the question it comes before: `true` = a blank gap; text or a cell array of lines = instructions, printed in the order given. "Q072 should have been (A) (typo)" (2:13 PM, correcting his 2:12 PM "Q072 (B)"): each break carries its own `BreakWrap`, 'question' (default) or 'full'. Header lines: `MenuHeader` on `selections(1)` (Claude's design, not objected to). Mock-up approved 2:14 PM: "Yes, build it". Breaks and headers are not menu lines, so answers{k} stays tied to selections(k). ← Q071: A, Q072: A
+Affects: W023, fcn_DebugTools_menuManageSelections, its test, script_demo_DebugTools.m, README.
+
+## D054 · 2026-12-07 2:30–2:33 PM ET · Sean Brennan
+Release with W023 soon, as other repos need it (2:29 PM: "Planning a merge, then release, of latest version as other repos need this"). Q073 (one branch, two commits: W023, then release prep; one release) taken as A from Sean's 2:30 PM "Will do the merge. Please suggest a branch name in prep for pre-release clean-up"; Claude said so at 2:30 PM. Records branch squash-merged as ba86a3c (PR #16; same files as 8d066d4, checked); branch `claude/2026-12-07-DebugTools-W023-menu-breaks-and-release` made from main by Sean (2:33 PM). ← Q073: A
+Affects: W023, the next release (name not yet given; default DebugTools_2026_12_07).
+
+## D055 · 2026-12-07 3:12 PM ET · Sean Brennan
+B009 fix, after Sean rejected the desktop skip (L012). "Q074 (A) - it's a good idea, even if it does require a bit of rebuild in the code": the menu builds each screen as plain text lines with a color per piece, then prints them; a new optional third output `screens` returns every screen shown, and the tests check it the same way in the desktop and under -batch, with no skips; colors are a person's check. "Q075 (A) - nothing is pressing on this now. The need for the menu is for later this evening.": the release waits for this fix. ← Q074: A, Q075: A
+Affects: fcn_DebugTools_menuManageSelections (outputs: answers, timelog, screens), its test, README; B008 in the menu; the release.
+Built 3:20 PM (Claude), with one change from Q074's text, Claude's call, reported to Sean: the check "under -batch, the console text equals `screens`" is NOT in the test script, because a check that runs only under -batch would make the test differ between the desktop and -batch, which is what L012 objects to. It is done instead by Claude's hidden runner `Project_DebugTools\scratch\claudeRun_compareW023.m` (printed bytes of 5 old menus equal the released function's; both W023 layouts equal the T006 mock-ups).

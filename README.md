@@ -2180,8 +2180,16 @@ waits for typed input, unless a test gives it its answers in advance (see
 ```Matlab
 FORMAT:
 
-     [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, (fid))
+     [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (fid))
 ```
+
+The outputs: answers holds one answer per line of selections; timelog the
+time the answers were started, then one time after each menu choice; and
+screens every screen the menu showed, each as a column of its lines in
+plain text, exactly as they read on screen (without the colors). A test
+checks the menu's layout with screens: it works the same in the MATLAB
+desktop and under matlab -batch, where printed colored text cannot always
+be read back.
 
 The fields of each element of selections, as used in the test script:
 
@@ -2209,6 +2217,89 @@ The fields of each element of selections, as used in the test script:
 * IsDefaultWhenDone (optional): true on the line that pressing Enter picks
   once every numbered question has an answer (for a menu of demos, 'q').
   If no line is marked, the IsSubmit line is used, or else 's'.
+* MenuHeader, BreakBefore, BreakWrap (optional): header lines and question
+  breaks, below.
+
+Header lines and question breaks: three optional fields add text to a menu
+without changing its questions. They are not menu lines, so answers{k}
+still belongs to selections(k) and grading is unchanged; a menu without
+them prints as before.
+
+* MenuHeader (read from the first element only): lines printed between the
+  calling script's name and the table. Text is one paragraph; a cell array
+  is one line per entry ('' is a blank line). Long lines wrap to the
+  table's width.
+* BreakBefore (on the question the break comes before): true leaves a blank
+  gap, which groups questions; text, or a cell array of lines printed in
+  order, adds instructions about the questions above, the questions below,
+  or both.
+* BreakWrap (on the same question): 'question' (the default) wraps the
+  break inside the question column; 'full' wraps it across the whole table.
+
+```Matlab
+selections(1).MenuHeader = {'Week 2 Quiz: kinematics review', ...
+    'Answer every numbered question, then pick g to grade and s to submit.'};
+selections(2).BreakBefore = true;     % a blank gap only
+selections(4).BreakBefore = { ...
+    'For the above questions, students are encouraged to use scratch paper to record their methods and intermediate steps', ...
+    '', ...
+    'For the following questions, assume a vehicle of length 2 meters and width of 1 meter:'};
+selections(4).BreakWrap = 'question'; % or 'full'
+selections(6).BreakBefore = true;     % sets the g, s, q lines apart
+```
+
+With BreakWrap = 'question' (as printed by the function; the first line is
+the name of the script that opened the menu):
+
+```
+script_Week02_Quiz
+Week 2 Quiz: kinematics review
+Answer every numbered question, then pick g to grade and s to submit.
+
+Selection  #  Question:                                           More Help?  Answer
+-->        1  ) What is your Canvas number?                       Yes         -missing-
+
+           2  ) A car travels 100 m in 5 s at a constant speed.   Yes         -missing-
+                What is its speed, in m/s?
+           3  ) From that speed, the car brakes at 4 m/s^2. How   Yes         -missing-
+                far does it travel before it stops, in m?
+
+              For the above questions, students are encouraged
+              to use scratch paper to record their methods and
+              intermediate steps
+
+              For the following questions, assume a vehicle of
+              length 2 meters and width of 1 meter:
+
+           4  ) What area of the ground does the vehicle cover,   Yes         -missing-
+                in m^2?
+           5  ) How long is the diagonal of that area, in m?      Yes         -missing-
+                Give 2 decimals.
+
+           g  (G)rade this assignment.                                        -unsubmitted-
+           s  (S)ubmit this assignment.                                       -unsubmitted-
+           q  (Q)uit this menu.
+What option do you want to choose? [default = 1]:
+```
+
+With BreakWrap = 'full', only the break changes:
+
+```
+           3  ) From that speed, the car brakes at 4 m/s^2. How   Yes         -missing-
+                far does it travel before it stops, in m?
+
+For the above questions, students are encouraged to use scratch paper to record their methods
+and intermediate steps
+
+For the following questions, assume a vehicle of length 2 meters and width of 1 meter:
+
+           4  ) What area of the ground does the vehicle cover,   Yes         -missing-
+                in m^2?
+```
+
+On screen, header and break text are blue. As in a question's Text, '\n'
+typed in header or break text starts a new line. Any other text, '%' and
+'\' included, prints as typed.
 
 Scripted answers: to run a menu with no person (a test, or matlab -batch),
 list its answers first, separated by '|', and clear the list afterwards:

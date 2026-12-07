@@ -25,6 +25,19 @@
 %   %   % another line, IsDefaultWhenDone, running out of answers, no Data
 %   %   % file and no change of folder, too many bad choices, the -batch
 %   %   % error, pause put back; FAST 80001
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_menuManageSelections (W023)
+%   % * DEMO 10003: a quiz with header lines and question breaks
+%   % * New TESTs 20010-20016: MenuHeader, a blank-gap break, a break in
+%   %   % the question column, a full-width break, grading unchanged,
+%   %   % breaks on the first and last lines, mistakes in the new fields;
+%   %   % FAST 80002
+%   % * The layout tests check the menu's third output, screens (every
+%   %   % screen shown, as plain text), so they run the same way in the
+%   %   % desktop and under matlab -batch, with nothing skipped (B009)
+%   % * New TEST 20017: '%' and '\' print as typed; screens holds every
+%   %   % screen shown
 
 % TO-DO:
 %
@@ -61,6 +74,26 @@ selections = fcn_INTERNAL_quizSelections('menuTest_quiz');
 answers = fcn_INTERNAL_runMenu(selections, '1|123|2|2|3|B|4|the holy grail|g|q', 1);
 assert(isequal(answers(1:4), {'123'; '2'; 'B'; 'the holy grail'}));
 assert(isequal(answers{5}, 'GRADED'), 'The grade line should have marked itself GRADED');
+
+%% DEMO case: header lines and question breaks
+figNum = 10003;
+fprintf(1,'\n\nDEMO %d: a quiz with header lines and question breaks\n', figNum);
+selections = fcn_INTERNAL_quizSelections('menuTest_headerAndBreaks');
+% Lines above the table: one entry per line ('' is a blank line)
+selections(1).MenuHeader = {'Week 1 Quiz: a warm-up', ...
+	'Answer every numbered question, then pick g to grade and s to submit.'};
+% A blank gap before question 2
+selections(2).BreakBefore = true;
+% Instructions between question groups, wrapped in the question column
+selections(3).BreakBefore = { ...
+	'For the above questions, students are encouraged to use scratch paper to record their methods and intermediate steps', ...
+	'', ...
+	'For the following questions, think of the alphabet and of a quest:'};
+selections(3).BreakWrap = 'question';  % or 'full': across the whole table
+% A blank gap that sets the grade, submit and quit lines apart
+selections(5).BreakBefore = true;
+answers = fcn_INTERNAL_runMenu(selections, 'q', 1);
+assert(all(cellfun(@isempty, answers(1:4))));
 
 %% Code tests start here
 %   _______          _          _____  _             _
@@ -172,7 +205,164 @@ try
 catch
 end
 assert(strcmp(pause('query'), 'on'), 'pause should be on again after an error in the menu');
-clear pauseCleanup
+scriclear pauseCleanup
+
+%% TEST case: MenuHeader lines go between the script name and the table
+figNum = 20010;
+fprintf(1,'\n\nTEST %d: MenuHeader as text, and as a cell array with a long line\n', figNum);
+% (TESTs 20010-20013, 20015 and 20017 check the menu's third output,
+% screens: each screen shown, as the plain text lines on the screen. It is
+% the same in the desktop and under matlab -batch, so nothing is skipped.
+% The colors are not in it: a person checks those.)
+selections = fcn_INTERNAL_homeworkSelections('menuTest_header');
+tableWithoutHeader = fcn_INTERNAL_firstScreen(selections, 'q');
+% Text: one line
+selections(1).MenuHeader = 'One header line';
+tableLines = fcn_INTERNAL_firstScreen(selections, 'q');
+assert(strcmp(tableLines{2}, 'One header line'), 'The header should follow the script name');
+assert(isempty(strtrim(tableLines{3})), 'A blank line should follow the header');
+assert(isequal(tableLines(4:end), tableWithoutHeader(2:end)), 'A header must not change the table');
+% A cell array: one entry per line, '' a blank line, a long line wraps
+selections(1).MenuHeader = {'First header line', '', ...
+	['A long second header line that goes on and on, ' repmat('with more words ', 1, 10)]};
+tableLines = fcn_INTERNAL_firstScreen(selections, 'q');
+titleRow = find(startsWith(tableLines, 'Selection'), 1);
+tableWidth = length(tableLines{titleRow}) - 1;  % each column ends with one space
+headerLines = tableLines(2:titleRow-2);
+assert(strcmp(headerLines{1}, 'First header line'));
+assert(isempty(headerLines{2}));
+assert(numel(headerLines) >= 4, 'The long header line should have wrapped');
+assert(all(cellfun(@length, headerLines) <= tableWidth), 'Header lines must fit the table width');
+assert(isequal(tableLines(titleRow:end), tableWithoutHeader(2:end)), 'A header must not change the table');
+
+%% TEST case: BreakBefore = true leaves a blank gap, and answers are unchanged
+figNum = 20011;
+fprintf(1,'\n\nTEST %d: a blank-gap break before question 2\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_gap');
+selections(2).BreakBefore = true;
+[answers, screens] = fcn_INTERNAL_runMenu(selections, '1|7|2|Arthur|q', 1);
+assert(isequal(answers(1:2), {'7'; 'Arthur'}), 'answers{k} must still belong to selections(k)');
+tableLines = screens{1};
+rowQuestion2 = find(contains(tableLines, ') What is your name?'), 1);
+assert(isempty(strtrim(tableLines{rowQuestion2-1})), 'A blank line should come before question 2');
+assert(contains(tableLines{rowQuestion2-2}, ') What is folder number sent to you?'), 'Only one blank line');
+
+%% TEST case: a break with text, wrapped in the question column
+figNum = 20012;
+fprintf(1,'\n\nTEST %d: a break in the question column (the default)\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_breakInColumn');
+selections(3).BreakBefore = fcn_INTERNAL_breakText();
+tableLines = fcn_INTERNAL_firstScreen(selections, 'q');
+questionColumn = strfind(tableLines{startsWith(tableLines, 'Selection')}, 'Question:');
+firstBreakRow = find(contains(tableLines, 'For the above'), 1);
+lastBreakRow  = find(contains(tableLines, 'meter:'), 1);
+rowQuestion3  = find(contains(tableLines, ') What is your quest?'), 1);
+assert(strfind(tableLines{firstBreakRow}, 'For the above') == questionColumn, 'The break should start in the question column');
+assert(isempty(strtrim(tableLines{firstBreakRow-1})) && isempty(strtrim(tableLines{lastBreakRow+1})), 'A blank line above and below the break');
+assert(rowQuestion3 == lastBreakRow + 2, 'The break should come just before question 3');
+breakTexts = strtrim(tableLines(firstBreakRow:lastBreakRow));
+assert(all(cellfun(@length, breakTexts) <= 50), 'Break lines wrap at 50 characters, as questions do');
+assert(any(cellfun(@isempty, breakTexts)), 'The '''' entry should be a blank line');
+
+%% TEST case: a break with text, wrapped across the whole table
+figNum = 20013;
+fprintf(1,'\n\nTEST %d: BreakWrap = ''full''\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_breakFull');
+tableWithoutBreak = fcn_INTERNAL_firstScreen(selections, 'q');
+selections(3).BreakBefore = fcn_INTERNAL_breakText();
+selections(3).BreakWrap = 'full';
+tableLines = fcn_INTERNAL_firstScreen(selections, 'q');
+titleRows = find(startsWith(tableLines, 'Selection'));
+tableWidth = length(tableLines{titleRows(1)}) - 1;
+firstBreakRow = find(contains(tableLines, 'For the above'), 1);
+lastBreakRow  = find(contains(tableLines, 'meter:'), 1);
+assert(isscalar(titleRows), 'The column titles are printed once');
+assert(startsWith(tableLines{firstBreakRow}, 'For the above'), 'A full-width break starts at the left edge');
+breakTexts = tableLines(firstBreakRow:lastBreakRow);
+assert(all(cellfun(@length, breakTexts) <= tableWidth), 'Break lines must fit the table width');
+assert(any(cellfun(@length, breakTexts) > 50), 'A full-width break uses more than the question column');
+% Without the break lines and their blank lines, the table is as before
+tableRowsOnly = tableLines([1:firstBreakRow-2, lastBreakRow+2:end]);
+assert(isequal(tableRowsOnly, tableWithoutBreak), 'The table rows must line up as before');
+
+%% TEST case: a quiz with breaks grades as before
+figNum = 20014;
+fprintf(1,'\n\nTEST %d: header and breaks do not change answers or grading\n', figNum);
+selections = fcn_INTERNAL_quizSelections('menuTest_gradeWithBreaks');
+selections(1).MenuHeader = 'Week 1 Quiz';
+selections(2).BreakBefore = true;
+selections(3).BreakBefore = fcn_INTERNAL_breakText();
+selections(4).BreakBefore = 'One more note.';
+selections(4).BreakWrap = 'full';
+selections(5).BreakBefore = true;
+answers = fcn_INTERNAL_runMenu(selections, '1|123|2|2|3|B|4|the holy grail|g|q', 1);
+assert(isequal(answers(1:4), {'123'; '2'; 'B'; 'the holy grail'}));
+assert(isequal(answers{5}, 'GRADED'), 'The grade line should have marked itself GRADED');
+
+%% TEST case: breaks before the first and the last lines
+figNum = 20015;
+fprintf(1,'\n\nTEST %d: a full-width break before line 1, a column break before ''q''\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_breakEnds');
+selections(1).BreakBefore = 'Start here.';
+selections(1).BreakWrap = 'full';
+selections(6).BreakBefore = 'Done? Quit below.';
+tableLines = fcn_INTERNAL_firstScreen(selections, 'q');
+titleRows = find(startsWith(tableLines, 'Selection'));
+assert(isscalar(titleRows), 'The column titles are printed once');
+rowStart = find(strcmp(tableLines, 'Start here.'), 1);
+rowQuestion1 = find(contains(tableLines, ') What is folder number sent to you?'), 1);
+assert(titleRows < rowStart && rowStart < rowQuestion1, 'The first break goes between the titles and line 1');
+rowDone = find(contains(tableLines, 'Done? Quit below.'), 1);
+rowQuit = find(contains(tableLines, '(Q)uit this menu.'), 1);
+assert(rowQuit == rowDone + 2, 'The last break goes just before the quit line');
+
+%% TEST case: mistakes in the new fields stop with a clear error
+figNum = 20016;
+fprintf(1,'\n\nTEST %d: a wrong MenuHeader, BreakBefore or BreakWrap is an error\n', figNum);
+badCases = { ...
+	'MenuHeader',  1, 42,         'DebugTools:menuManageSelections:badMenuHeader';
+	'BreakBefore', 2, {42},       'DebugTools:menuManageSelections:badBreakBefore';
+	'BreakBefore', 2, [1 1],      'DebugTools:menuManageSelections:badBreakBefore';
+	'BreakWrap',   2, 'columns',  'DebugTools:menuManageSelections:badBreakWrap'};
+for ith_case = 1:size(badCases,1)
+	selections = fcn_INTERNAL_homeworkSelections('menuTest_badFields');
+	selections(badCases{ith_case,2}).(badCases{ith_case,1}) = badCases{ith_case,3};
+	if strcmp(badCases{ith_case,1}, 'BreakWrap')
+		selections(2).BreakBefore = 'A note.';
+	end
+	errorID = '';
+	try
+		fcn_INTERNAL_runMenu(selections, 'q', 1);
+	catch ME
+		errorID = ME.identifier;
+	end
+	assert(strcmp(errorID, badCases{ith_case,4}), 'Case %d: expected %s, got: %s', ith_case, badCases{ith_case,4}, errorID);
+end
+
+%% TEST case: '%' and '\' print as typed, and screens holds every screen
+figNum = 20017;
+fprintf(1,'\n\nTEST %d: ''%%'' and ''\\'' in a question, header and breaks; one screen per menu shown\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_percent');
+selections(1).Text = ') What is 50% of 10? Save it in C:\temp.';
+selections(1).MenuHeader = 'Header: 100% of the questions count; files go in C:\temp';
+selections(2).BreakBefore = 'Column break: 10% \ 20%';
+selections(3).BreakBefore = 'Full break: 30% \ 40%';
+selections(3).BreakWrap = 'full';
+% Shown three times: at the start, after answering 1, after the bad
+% choice z (then q quits)
+[answers, screens] = fcn_INTERNAL_runMenu(selections, '1|5|z|q', 1);
+assert(isequal(answers{1}, '5'));
+assert(numel(screens) == 3, 'Expected 3 screens, one per time the menu was shown; got %d', numel(screens));
+tableLines = screens{1};
+assert(strcmp(tableLines{1}, 'fcn_INTERNAL_runMenu '), 'The first line names the calling function');
+assert(strcmp(tableLines{2}, 'Header: 100% of the questions count; files go in C:\temp'), 'The header must print as typed');
+assert(any(contains(tableLines, ') What is 50% of 10? Save it in C:\temp.')), 'The question must print as typed');
+assert(any(contains(tableLines, 'Column break: 10% \ 20%')), 'The column break must print as typed');
+assert(any(strcmp(tableLines, 'Full break: 30% \ 40%')), 'The full-width break must print as typed');
+% The answer column of question 1: the default before, the answer after
+rowQuestion1 = @(lines) lines{find(contains(lines, ') What is 50%'), 1)};
+assert(endsWith(deblank(rowQuestion1(screens{1})), '-missing-'), 'Before answering, question 1 shows its default');
+assert(endsWith(deblank(rowQuestion1(screens{2})), '5'), 'After answering, question 1 shows 5');
 
 %% Fast Mode Tests
 %   ______        _     __  __           _        _______        _
@@ -188,6 +378,17 @@ clear pauseCleanup
 figNum = 80001;
 fprintf(1,'\n\nFAST %d: fid = -1\n', figNum);
 selections = fcn_INTERNAL_homeworkSelections('menuTest_fast');
+answers = fcn_INTERNAL_runMenu(selections, '1|7|q', -1);
+assert(isequal(answers{1}, '7'));
+
+%% FAST case: fid = -1 with a header and breaks
+figNum = 80002;
+fprintf(1,'\n\nFAST %d: fid = -1, with a header and both kinds of break\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_fastBreaks');
+selections(1).MenuHeader = 'Header';
+selections(2).BreakBefore = true;
+selections(3).BreakBefore = fcn_INTERNAL_breakText();
+selections(3).BreakWrap = 'full';
 answers = fcn_INTERNAL_runMenu(selections, '1|7|q', -1);
 assert(isequal(answers{1}, '7'));
 
@@ -211,13 +412,32 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 
 %% fcn_INTERNAL_runMenu
-function answers = fcn_INTERNAL_runMenu(selections, responsesText, fid)
+function [answers, screens] = fcn_INTERNAL_runMenu(selections, responsesText, fid)
 % Runs the menu with these scripted answers (separated by '|'), and clears
-% the list afterwards, even after an error
+% the list afterwards, even after an error. screens: every screen the menu
+% showed, as plain text lines (the menu's third output).
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesText);
 responsesCleanup = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', ''));
-answers = fcn_DebugTools_menuManageSelections(selections, fid);
+[answers, ~, screens] = fcn_DebugTools_menuManageSelections(selections, fid);
 end % Ends fcn_INTERNAL_runMenu
+
+%% fcn_INTERNAL_firstScreen
+function tableLines = fcn_INTERNAL_firstScreen(selections, responsesText)
+% Runs the menu with scripted answers and returns the first screen it
+% showed: the line naming the calling function, any header lines, the
+% column titles and the rows, one cell per line
+[~, screens] = fcn_INTERNAL_runMenu(selections, responsesText, 1);
+tableLines = screens{1};
+end % Ends fcn_INTERNAL_firstScreen
+
+%% fcn_INTERNAL_breakText
+function breakText = fcn_INTERNAL_breakText()
+% A break with notes about the questions above and the questions below
+breakText = { ...
+	'For the above questions, students are encouraged to use scratch paper to record their methods and intermediate steps', ...
+	'', ...
+	'For the following questions, assume a vehicle of length 2 meters and width of 1 meter:'};
+end % Ends fcn_INTERNAL_breakText
 
 %% fcn_INTERNAL_questionRow
 function row = fcn_INTERNAL_questionRow(menuChar, name, text, answerType)
