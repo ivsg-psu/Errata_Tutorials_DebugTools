@@ -1,11 +1,11 @@
-function [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, varargin)
+function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, varargin)
 % fcn_DebugTools_menuManageSelections
 % A powerful menu tool that allows user to define menu options that auto-execute code.
 % The settings in "selections" structure define how menu operates.
 %
 % FORMAT:
 %
-%      fcn_DebugTools_menuManageSelections(selections, (fid))
+%      [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (fid))
 %
 % INPUTS:
 %
@@ -31,6 +31,31 @@ function [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, va
 %      If no line is marked, the IsSubmit line is used, or else 's', as
 %      before.
 %
+%      HEADER LINES AND QUESTION BREAKS (W023). These add text around the
+%      table only: they are not rows, so answers{k} still belongs to
+%      selections(k) and grading is unchanged.
+%
+%      MenuHeader (read from selections(1) only): lines printed between
+%      the calling script's name and the table. Text is one paragraph; a
+%      cell array is one line per entry ('' is a blank line). Long lines
+%      wrap to the table's width.
+%
+%      BreakBefore (on the question the break comes before): true leaves
+%      a blank gap; text, or a cell array of lines printed in order ('' is
+%      a blank line), adds instructions about the questions above, the
+%      questions below, or both. Empty or false: no break.
+%
+%      BreakWrap (on the same line as BreakBefore): 'question' (the
+%      default) wraps the break text inside the question column; 'full'
+%      wraps it across the whole table.
+%
+%      Example:
+%
+%      selections(1).MenuHeader = {'Week 2 Quiz', 'Answer every question.'};
+%      selections(4).BreakBefore = {'For the above questions, show your work.', ...
+%          '', 'For the following questions, assume a 2 m long vehicle:'};
+%      selections(4).BreakWrap = 'full';
+%
 %      SCRIPTED ANSWERS, so a test can run the menu with no person:
 %
 %      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','1|7|q')
@@ -54,9 +79,18 @@ function [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, va
 %      timelog: a cell array of datetimes: when the answers were started,
 %      then one after each menu choice.
 %
+%      screens: a cell array, one entry per time the menu was shown, each
+%      a column of the lines printed, as plain text (no colors), exactly as
+%      they read on screen. A test checks the menu's layout here, the same
+%      way in the MATLAB desktop and under matlab -batch, because colored
+%      text cannot be read back from the desktop's Command Window (B009).
+%
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_cprintf
+%      fcn_DebugTools_debugPrintStringToNCharacters
+%      fcn_DebugTools_wrapLongText
 %
 % EXAMPLES:
 %
@@ -156,6 +190,19 @@ function [answers, timelog] = fcn_DebugTools_menuManageSelections(selections, va
 %   %   % or under matlab -batch with none given
 %   % * Every prompt goes through fcn_INTERNAL_getInput
 %   % * OUTPUTS in the header now name answers and timelog
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_menuManageSelections (W023)
+%   % * Optional fields MenuHeader (lines above the table), BreakBefore
+%   %   % (a gap or instructions between question groups) and BreakWrap
+%   %   % ('question' or 'full' width). Menus without them print as before.
+%   % * Each screen is now built as data (plain text lines, with a color
+%   %   % for each piece), then printed; a new third output, screens,
+%   %   % returns every screen shown, so tests check the layout the same
+%   %   % way in the desktop and under matlab -batch (B009)
+%   % * Text is printed as a value, never as a format, so a '%' or '\' in
+%   %   % a question, answer, header or break prints as typed (B008, for
+%   %   % the menu)
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -357,6 +404,14 @@ if flag_initializeAnswers
 	timelog{1,1} = datetime('now');
 end
 
+% Header lines and question breaks (W023): checked once, before the menu
+% opens, so a mistake in them stops with a clear message
+fcn_INTERNAL_checkHeaderAndBreakFields(selections);
+menuHeaderLines = fcn_INTERNAL_menuHeaderLines(selections);
+
+% Every screen shown, as plain text lines (the third output)
+screens = cell(0,1);
+
 flag_exitMain = 0;
 while 0==flag_exitMain
 
@@ -431,10 +486,13 @@ while 0==flag_exitMain
 		% (Not when scripted, so a test's printed output is kept.)
 		eval(cat(2,'cl','c')); % Make cl+c command hidden so will not throw warnings
 	end
-	fcn_DebugTools_cprintf('*blue',sprintf('%s \n',callingFunctionName));
-	
-	[cellArray, printStyle] = fcn_INTERNAL_buildCellArray(selections, answers, selectedOptionCharacters);
-	fcn_INTERNAL_showTable(cellArray, printStyle);
+	% Build the screen as data (each line as plain text, with a color for
+	% each piece), then print it. The same data is kept in "screens", so
+	% a test can check what was shown in any MATLAB, desktop or not (B009).
+	[cellArray, printStyle, fullWidthBreaks] = fcn_INTERNAL_buildCellArray(selections, answers, selectedOptionCharacters);
+	screenLines = fcn_INTERNAL_buildScreen(callingFunctionName, cellArray, printStyle, fullWidthBreaks, menuHeaderLines);
+	fcn_INTERNAL_printScreen(screenLines);
+	screens{end+1,1} = {screenLines.Text}'; %#ok<AGROW>
 
 
 	%%%%
@@ -571,11 +629,16 @@ end % Ends the main function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
 %% fcn_INTERNAL_buildCellArray
-function [cellArray, printStyle] = fcn_INTERNAL_buildCellArray(selections, answers, selectedOptionCharacters)
+function [cellArray, printStyle, fullWidthBreaks] = fcn_INTERNAL_buildCellArray(selections, answers, selectedOptionCharacters)
 % cellArray is what is being printed, a list of strings
 % printStyle is which style to use:
 % 1 = default
 % 2 = bold
+% 3 = grey (not allowed yet)
+% 4 = break text (W023)
+% fullWidthBreaks lists the breaks printed across the whole table (W023):
+% AfterRow is the number of table rows printed before the break, Lines
+% its text, not yet wrapped.
 
 numRows = length(selections);
 
@@ -583,9 +646,32 @@ numRows = length(selections);
 numCols = 5;
 cellArray = cell(numRows, numCols);
 printStyleCell = cell(numRows,1);
+fullWidthBreaks = struct('AfterRow', {}, 'Lines', {});
 
 numActualRows = 0;
 for ith_row = 1:numRows
+
+	% A question break before this line? (W023) A gap is one blank row; a
+	% break in the question column is a blank row, its lines, a blank row;
+	% a full-width break is printed between pieces of the table.
+	[flagHasBreak, breakLines, wrapMode] = fcn_INTERNAL_breakForRow(selections, ith_row);
+	if flagHasBreak
+		if isempty(breakLines)
+			rowTexts = {' '};
+		elseif strcmp(wrapMode, 'full')
+			fullWidthBreaks(end+1).AfterRow = numActualRows; %#ok<AGROW>
+			fullWidthBreaks(end).Lines = breakLines;
+			rowTexts = {};
+		else
+			rowTexts = [{' '}; fcn_INTERNAL_wrapLines(breakLines, 50); {' '}];
+		end
+		for ith_breakRow = 1:numel(rowTexts)
+			numActualRows = numActualRows+1;
+			cellArray(numActualRows, :) = {' ', ' ', rowTexts{ith_breakRow}, ' ', ' '};
+			printStyleCell{numActualRows,1} = 4;
+		end
+	end
+
 	numActualRows = numActualRows+1;
 
 	flagIsSelected = strcmp(selectedOptionCharacters,selections(ith_row).MenuChar);
@@ -664,33 +750,251 @@ end
 end % Ends fcn_INTERNAL_isSelectedString
 
 
-%% fcn_INTERNAL_showTable
-function fcn_INTERNAL_showTable(cellArray, printStyle)
-table_data = cellArray;
+%% fcn_INTERNAL_buildScreen
+function screenLines = fcn_INTERNAL_buildScreen(callingFunctionName, cellArray, printStyle, fullWidthBreaks, menuHeaderLines)
+% Builds one screen of the menu as data, without printing it (B009). Each
+% line has Text (the line as plain text, exactly as it reads on screen)
+% and Pieces (one row per piece: its text, and its color for cprintf, ''
+% for plain). In order: the calling script's name, the header lines (if
+% any) and a blank line, the column titles, then the table rows, with each
+% full-width break (a blank line, its lines, a blank line) between them.
+% The layout is the one fcn_DebugTools_debugPrintTableToNCharacters prints
+% for a column width of -1, so menus without the W023 fields look as before.
 
-header_strings = [{'Selection'}, {'#'},{'Question:'},{'More Help?'},{'Answer'}]; % Headers for each column
+columnTitles = {'Selection', '#', 'Question:', 'More Help?', 'Answer'};
 
-boldedRows = find(printStyle==2);
-greyRows = find(printStyle==3);
+% The color of each column, one row per print style (see
+% fcn_INTERNAL_buildCellArray): 1 default, 2 bold (selected), 3 grey (not
+% allowed yet), 4 break text
+styleColors = [...
+	{''},             {''},             {''},             {'Green'},         {'Red'};
+	{'*Black'},       {'*Black'},       {'*Black'},       {'*Green'},        {'*Red'};
+	{'[0.8 0.8 0.8]'},{'[0.8 0.8 0.8]'},{'[0.8 0.8 0.8]'},{'[0.8 0.8 0.8]'}, {'[0.8 0.8 0.8]'};
+	{'Blue'},         {'Blue'},         {'Blue'},         {'Blue'},          {'Blue'}];
 
+% The column widths, worked out as the table printer does (the color word
+% of the first style is counted, as it always was), and the table's width
+numChars = fcn_INTERNAL_columnWidths(cellArray, columnTitles, {'%s','%s','%s','Green %s','Red %s'});
+numCols = length(numChars);
+tableWidth = sum(numChars) + numCols - 1; % each column is followed by one space
 
-formatter_strings = [...
-	{'%s'},{'%s'},{'%s'},{'Green %s'},{'Red %s'},{[]};
-	{'*Black %s'},{'*Black %s'},{'*Black %s'},{'*Green %s'},{'*Red %s'},{boldedRows};
-	{'[0.8 0.8 0.8] %s'},{'[0.8 0.8 0.8] %s'},{'[0.8 0.8 0.8] %s'},{'[0.8 0.8 0.8] %s'},{'[0.8 0.8 0.8] %s'},{greyRows}];
+screenLines = struct('Text', {}, 'Pieces', {});
 
-% fcn_INTERNAL_showSelection(parsingChoice,allOptions{ith_option});
-% if any(strcmp(thisOption,allowableOptions))
-% 	fcn_DebugTools_cprintf(0.0*[1 1 1], sprintf('%s\n',promptsForOptions{ith_option}));
-% else
-% 	fcn_DebugTools_cprintf(0.8*[1 1 1], sprintf('%s\n',promptsForOptions{ith_option}));
-% end
+% The name of the calling script, in bold blue
+screenLines = fcn_INTERNAL_addScreenLine(screenLines, {cat(2, callingFunctionName, ' '), '*blue'});
 
-numChars = [-1, -1, -1, -1, -1]; % Specify spaces for each column
+% Header lines (W023), then a blank line
+if ~isempty(menuHeaderLines)
+	screenLines = fcn_INTERNAL_addTextLines(screenLines, fcn_INTERNAL_wrapLines(menuHeaderLines, tableWidth), 'Blue');
+	screenLines = fcn_INTERNAL_addScreenLine(screenLines, cell(0,2));
+end
 
-fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings,numChars);
+% Column titles, plain
+pieces = cell(numCols, 2);
+for jth_col = 1:numCols
+	pieces(jth_col, :) = {cat(2, fcn_DebugTools_debugPrintStringToNCharacters(columnTitles{jth_col}, numChars(jth_col)), ' '), ''};
+end
+screenLines = fcn_INTERNAL_addScreenLine(screenLines, pieces);
 
-end % Ends fcn_INTERNAL_showTable
+% The rows, each cell cut or padded to its column's width, with the full-
+% width breaks (W023) placed after the row they follow (0 = after the titles)
+numRows = size(cellArray, 1);
+for ith_row = 0:numRows
+	if ith_row > 0
+		pieces = cell(numCols, 2);
+		for jth_col = 1:numCols
+			cellText = sprintf('%s', cellArray{ith_row, jth_col});
+			fixedText = fcn_DebugTools_debugPrintStringToNCharacters(cellText, numChars(jth_col));
+			pieces(jth_col, :) = {cat(2, fixedText, ' '), styleColors{printStyle(ith_row), jth_col}};
+		end
+		screenLines = fcn_INTERNAL_addScreenLine(screenLines, pieces);
+	end
+	for ith_break = 1:numel(fullWidthBreaks)
+		if fullWidthBreaks(ith_break).AfterRow == ith_row
+			screenLines = fcn_INTERNAL_addScreenLine(screenLines, cell(0,2));
+			screenLines = fcn_INTERNAL_addTextLines(screenLines, fcn_INTERNAL_wrapLines(fullWidthBreaks(ith_break).Lines, tableWidth), 'Blue');
+			screenLines = fcn_INTERNAL_addScreenLine(screenLines, cell(0,2));
+		end
+	end
+end
+
+end % Ends fcn_INTERNAL_buildScreen
+
+%% fcn_INTERNAL_addScreenLine
+function screenLines = fcn_INTERNAL_addScreenLine(screenLines, pieces)
+% Adds one line to a screen. pieces has one row per piece: its text and its
+% color ('' for plain). No pieces is a blank line.
+newLine.Text = strjoin(pieces(:,1)', '');
+newLine.Pieces = pieces;
+screenLines(end+1, 1) = newLine;
+end % Ends fcn_INTERNAL_addScreenLine
+
+%% fcn_INTERNAL_addTextLines
+function screenLines = fcn_INTERNAL_addTextLines(screenLines, lines, color)
+% Adds lines of header or break text, each one piece in one color; an
+% empty line is a blank line
+for ith_line = 1:numel(lines)
+	if isempty(lines{ith_line})
+		screenLines = fcn_INTERNAL_addScreenLine(screenLines, cell(0,2));
+	else
+		screenLines = fcn_INTERNAL_addScreenLine(screenLines, {lines{ith_line}, color});
+	end
+end
+end % Ends fcn_INTERNAL_addTextLines
+
+%% fcn_INTERNAL_printScreen
+function fcn_INTERNAL_printScreen(screenLines)
+% Prints a screen built by fcn_INTERNAL_buildScreen. Every piece is passed
+% to fprintf or cprintf as a value, never as a format, so a '%' or '\' in a
+% question, answer, header or break prints as typed.
+for ith_line = 1:numel(screenLines)
+	pieces = screenLines(ith_line).Pieces;
+	if isempty(pieces)
+		% A blank line
+		fprintf(1, '\n');
+	elseif size(pieces, 1) == 1 && ~isempty(pieces{1,2})
+		% One colored piece (the script's name, a header or break line)
+		fcn_DebugTools_cprintf(pieces{1,2}, '%s\n', pieces{1,1});
+	else
+		% A table line: each cell in its own color, then the line's end
+		for ith_piece = 1:size(pieces, 1)
+			if isempty(pieces{ith_piece, 2})
+				fprintf(1, '%s', pieces{ith_piece, 1});
+			else
+				fcn_DebugTools_cprintf(pieces{ith_piece, 2}, '%s', pieces{ith_piece, 1});
+			end
+		end
+		fprintf(1, '\n');
+	end
+end
+end % Ends fcn_INTERNAL_printScreen
+
+%% fcn_INTERNAL_columnWidths
+function numChars = fcn_INTERNAL_columnWidths(cellArray, header_strings, firstRowFormats)
+% Each column's width, worked out as fcn_DebugTools_debugPrintTableToNCharacters
+% does for a width of -1: the longest entry, printed with the first row's
+% format (color word included), plus one space; at least the title plus one.
+numCols = length(header_strings);
+numChars = cellfun(@(x) size(x,2), header_strings) + 1;
+for ith_row = 1:size(cellArray,1)
+	for jth_col = 1:numCols
+		thisText = sprintf(firstRowFormats{jth_col}, cellArray{ith_row, jth_col});
+		numChars(jth_col) = max(numChars(jth_col), length(thisText) + 1);
+	end
+end
+end % Ends fcn_INTERNAL_columnWidths
+
+%% fcn_INTERNAL_menuHeaderLines
+function menuHeaderLines = fcn_INTERNAL_menuHeaderLines(selections)
+% The MenuHeader lines of selections(1), not yet wrapped (none if no field)
+menuHeaderLines = cell(0,1);
+if isfield(selections, 'MenuHeader') && ~isempty(selections(1).MenuHeader)
+	menuHeaderLines = fcn_INTERNAL_textToLines(selections(1).MenuHeader);
+end
+end % Ends fcn_INTERNAL_menuHeaderLines
+
+%% fcn_INTERNAL_breakForRow
+function [flagHasBreak, breakLines, wrapMode] = fcn_INTERNAL_breakForRow(selections, rowIndex)
+% The question break before this row, if any. A break with no lines
+% (BreakBefore = true) is a blank gap.
+flagHasBreak = false;
+breakLines = cell(0,1);
+wrapMode = 'question';
+if ~isfield(selections, 'BreakBefore')
+	return
+end
+breakValue = selections(rowIndex).BreakBefore;
+if isempty(breakValue)
+	return
+end
+if islogical(breakValue) || isnumeric(breakValue)
+	flagHasBreak = logical(breakValue);
+	return
+end
+flagHasBreak = true;
+breakLines = fcn_INTERNAL_textToLines(breakValue);
+if isfield(selections, 'BreakWrap') && ~isempty(selections(rowIndex).BreakWrap)
+	wrapMode = lower(char(selections(rowIndex).BreakWrap));
+end
+end % Ends fcn_INTERNAL_breakForRow
+
+%% fcn_INTERNAL_textToLines
+function lines = fcn_INTERNAL_textToLines(textValue)
+% Text (one paragraph) or a cell array (one entry per line) as a column of
+% lines. As in a question's Text, '\n' typed in the text starts a new line.
+if ischar(textValue) || isstring(textValue)
+	textValue = cellstr(textValue);
+end
+lines = cell(0,1);
+for ith_entry = 1:numel(textValue)
+	thisText = char(textValue{ith_entry});
+	if isempty(thisText)
+		lines{end+1,1} = ''; %#ok<AGROW>
+	else
+		theseLines = split(thisText, '\n');
+		lines = [lines; theseLines(:)]; %#ok<AGROW>
+	end
+end
+end % Ends fcn_INTERNAL_textToLines
+
+%% fcn_INTERNAL_wrapLines
+function wrappedLines = fcn_INTERNAL_wrapLines(lines, wrapLength)
+% Wraps each line at wrapLength characters (fcn_DebugTools_wrapLongText);
+% blank lines stay blank
+wrappedLines = cell(0,1);
+for ith_line = 1:numel(lines)
+	if isempty(strtrim(lines{ith_line}))
+		wrappedLines{end+1,1} = ''; %#ok<AGROW>
+	else
+		thisWrappedText = fcn_DebugTools_wrapLongText(lines{ith_line}, wrapLength);
+		theseLines = split(thisWrappedText, '\n');
+		wrappedLines = [wrappedLines; deblank(theseLines(:))]; %#ok<AGROW>
+	end
+end
+end % Ends fcn_INTERNAL_wrapLines
+
+%% fcn_INTERNAL_checkHeaderAndBreakFields
+function fcn_INTERNAL_checkHeaderAndBreakFields(selections)
+% Stops with a clear message if MenuHeader, BreakBefore or BreakWrap holds
+% something the menu cannot print (W023)
+if isfield(selections, 'MenuHeader') && ~isempty(selections(1).MenuHeader) ...
+		&& ~fcn_INTERNAL_isText(selections(1).MenuHeader)
+	error('DebugTools:menuManageSelections:badMenuHeader', ...
+		'selections(1).MenuHeader must be text, or a cell array of text with one entry per line.');
+end
+for ith_row = 1:length(selections)
+	if isfield(selections, 'BreakBefore')
+		breakValue = selections(ith_row).BreakBefore;
+		flagIsGap = (islogical(breakValue) || isnumeric(breakValue)) && isscalar(breakValue);
+		if ~isempty(breakValue) && ~flagIsGap && ~fcn_INTERNAL_isText(breakValue)
+			error('DebugTools:menuManageSelections:badBreakBefore', ...
+				'selections(%.0f).BreakBefore must be true (a blank gap), text, or a cell array of text with one entry per line.', ith_row);
+		end
+	end
+	if isfield(selections, 'BreakWrap')
+		wrapValue = selections(ith_row).BreakWrap;
+		if ~isempty(wrapValue) && ~(fcn_INTERNAL_isText(wrapValue) && ~iscell(wrapValue) ...
+				&& any(strcmpi(char(wrapValue), {'question', 'full'})))
+			error('DebugTools:menuManageSelections:badBreakWrap', ...
+				'selections(%.0f).BreakWrap must be ''question'' (wrap in the question column) or ''full'' (wrap across the table).', ith_row);
+		end
+	end
+end
+end % Ends fcn_INTERNAL_checkHeaderAndBreakFields
+
+%% fcn_INTERNAL_isText
+function flagIsText = fcn_INTERNAL_isText(value)
+% True for a character row, a string, or a cell array of either
+if ischar(value)
+	flagIsText = isrow(value);
+elseif isstring(value)
+	flagIsText = true;
+elseif iscell(value)
+	flagIsText = all(cellfun(@(x) (ischar(x) && (isrow(x) || isempty(x))) || (isstring(x) && isscalar(x)), value));
+else
+	flagIsText = false;
+end
+end % Ends fcn_INTERNAL_isText
 
 %% fcn_INTERNAL_setAllowableMenuOptions
 function [allowableOptions, associatedIndices] = fcn_INTERNAL_setAllowableMenuOptions(selections)
