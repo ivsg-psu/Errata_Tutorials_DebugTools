@@ -2,9 +2,11 @@ function outHashes = fcn_DebugTools_md5ForStrings(inStrings, varargin)
 %% fcn_DebugTools_md5ForStrings
 %fcn_DebugTools_md5ForStrings  Return MD5 hashes for multiple strings
 %
-% Given an input string as a md5 hash seed, and an array of strings to hash,
-% returns an array of strings XOR'd with the hash seed, effectively
-% scrambling the strings randomly but reversibly. 
+% Returns the MD5 hash of each input string: 32 lowercase hexadecimal
+% characters per string, the same as any standard MD5 tool gives. There
+% is no seed and nothing is scrambled; the same string always gives the
+% same hash. (For a reversible scramble with a seed, see
+% fcn_DebugTools_hashStrings.)
 %
 % SYNTAX:
 %
@@ -13,7 +15,7 @@ function outHashes = fcn_DebugTools_md5ForStrings(inStrings, varargin)
 % INPUTS:
 %
 %      inStrings: string array, char array, cellstr, or cell of char
-%      vectors to XOR with the hash produced by the seedString
+%      vectors to hash, one hash per string
 % 
 %      (OPTIONAL INPUTS)
 % 
@@ -47,6 +49,11 @@ function outHashes = fcn_DebugTools_md5ForStrings(inStrings, varargin)
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - First write of the function using
 %   % fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header only (W019): the description and the inStrings input had been
+%   % copied from fcn_DebugTools_hashStrings (a seed, XOR); they now say
+%   % what this function does, a plain MD5 hash per string
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu

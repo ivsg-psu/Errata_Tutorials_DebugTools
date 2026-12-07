@@ -38,6 +38,12 @@
 %   %   % desktop and under matlab -batch, with nothing skipped (B009)
 %   % * New TEST 20017: '%' and '\' print as typed; screens holds every
 %   %   % screen shown
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_menuManageSelections (L013)
+%   % * TEST 20009 ends with 'clear pauseCleanup' again (a stray edit in
+%   %   % release DebugTools_2026_12_07 made it 'scriclear pauseCleanup',
+%   %   % which stopped the script there)
 
 % TO-DO:
 %
@@ -205,7 +211,7 @@ try
 catch
 end
 assert(strcmp(pause('query'), 'on'), 'pause should be on again after an error in the menu');
-scriclear pauseCleanup
+clear pauseCleanup
 
 %% TEST case: MenuHeader lines go between the script name and the table
 figNum = 20010;

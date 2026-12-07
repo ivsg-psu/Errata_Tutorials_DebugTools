@@ -5,6 +5,11 @@
 %
 % 2026_01_09 by Sean Brennan, sbrennan@psu.edu
 % - first write of the function
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20001 (B010): no inputs at all gives the time now
+% - TEST 20002: known times give known strings; fractions of a second are
+%   % dropped
 
 % TO-DO:
 % 
@@ -109,12 +114,37 @@ assert(size(timeString,2)==15);
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% %% TEST case: This one returns nothing since there is no portion of the path in criteria
-% figNum = 20001;
-% titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-% 
+%% TEST case: no inputs at all (B010)
+figNum = 20001;
+titleString = sprintf('TEST case: no inputs at all (B010)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Both inputs are optional, so this must give the time now. Before the
+% B010 fix it gave the error 'Output argument "timeString" ... not
+% assigned', because a missing end skipped the main code.
+timeString = fcn_DebugTools_time2String();
+
+% Check variable types and sizes
+assert(ischar(timeString));
+assert(isequal(size(timeString),[1 15]));
+
+% Check variable values: today's date, then '_', then six digits
+assert(strcmp(timeString(1:9), [char(datetime('now','Format','yyyyMMdd')) '_']));
+assert(all(isstrprop(timeString(10:15),'digit')));
+
+%% TEST case: a known time gives a known string
+figNum = 20002;
+titleString = sprintf('TEST case: a known time gives a known string');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Fractions of a second are dropped, not rounded
+timeString = fcn_DebugTools_time2String(datetime(2026,12,7,15,49,0.9), []);
+assert(strcmp(timeString, '20261207_154900'));
+
+% One input only
+timeString = fcn_DebugTools_time2String(datetime(2014,1,1));
+assert(strcmp(timeString, '20140101_000000'));
+
 
 
 %% Fast Mode Tests

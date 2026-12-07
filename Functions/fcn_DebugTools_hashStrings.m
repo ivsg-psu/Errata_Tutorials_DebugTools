@@ -1,10 +1,12 @@
 function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, varargin)
 %% fcn_DebugTools_hashStrings
-%fcn_DebugTools_hashStrings  Return MD5 hashes for multiple strings
+%fcn_DebugTools_hashStrings  Scramble text with a seed, and unscramble it
 %
-% Given an input string as a md5 hash seed, and an array of strings to
-% hash, returns an array of strings XOR'd with the hash seed, effectively
-% scrambling the strings randomly but reversibly.
+% The seed string is turned into its MD5 hash (32 hex characters), and
+% each character of the input text is XOR'd with that hash, repeated as
+% needed. The result scrambles the text, but reversibly: scrambling the
+% scrambled text again with the same seed (flagOutputs = 1) gives the
+% original text back.
 %
 % SYNTAX:
 %
@@ -14,22 +16,26 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, varargin)
 %
 %      seedString: a string array or char array containing the seed to hash
 %
-%      inStrings: string array, char array, cellstr, or cell of char
-%      vectors to XOR with the hash produced by the seedString
-% 
-%      (OPTIONAL INPUTS)
-% 
-%      flagOutputs: 
-%          if set to 0 (default): the XOR results are returned in lowercase
-%          HEX format
+%      inStrings: the text to scramble (flagOutputs = 0), or text this
+%      function scrambled earlier, in hex (flagOutputs = 1). A string
+%      array, char array, cellstr, or cell of char vectors; several
+%      entries are joined into one text.
 %
-%          if set to 1: the XOR results are returned in ASCII characters
-%          by converting each hex byte back into a character
+%      (OPTIONAL INPUTS)
+%
+%      flagOutputs:
+%          if set to 0 (default): scrambles inStrings and returns the
+%          result as UPPERCASE hex, two hex characters per input
+%          character
+%
+%          if set to 1: reads inStrings as that hex, XORs it with the
+%          same seed, and returns the characters: the original text
 %
 % OUTPUTS:
 %
-%      outHashes : string array of 32-character lowercase hex values, or if
-%      the flag is set to 1, a string array
+%      outHashes : a char row. With flagOutputs = 0, uppercase hex, twice
+%      as long as the input text (e.g. 'test' gives 8 characters); with
+%      flagOutputs = 1, the unscrambled text.
 %
 % DEPENDENCIES:
 %
@@ -48,6 +54,11 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, varargin)
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - First write of the function using
 %   % fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header only (W019): the description, inputs and outputs now say what
+%   % the code does (uppercase hex, two characters per input character,
+%   % reversible with flagOutputs = 1), not 32 lowercase hex characters
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu

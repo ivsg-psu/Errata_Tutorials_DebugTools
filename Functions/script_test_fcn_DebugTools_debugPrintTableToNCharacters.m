@@ -1,5 +1,5 @@
-% script_test_fcn_DebugTools_debugPrintStringToNCharacters.m
-% This is a script to exercise the function: fcn_DebugTools_debugPrintStringToNCharacters
+% script_test_fcn_DebugTools_debugPrintTableToNCharacters.m
+% This is a script to exercise the function: fcn_DebugTools_debugPrintTableToNCharacters
 % This function was written on 2021_12_12 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 
@@ -18,6 +18,13 @@
 % 2025_12_17 by Sean Brennan, sbrennan@psu.edu
 % - Changed figNum input to FID, to allow prints to files
 % - Created many more test cases to demo new features
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20001 (B008): '%' and '\' in a colored cell print as typed,
+%   % checked through a stand-in cprintf the same way in the desktop and
+%   % under matlab -batch; and in a table printed to a file
+% - The header's first lines now name this script and its function (they
+%   % named fcn_DebugTools_debugPrintStringToNCharacters)
 
 
 % TO-DO:
@@ -382,11 +389,40 @@ fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatte
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: This one returns nothing since there is no portion of the path in criteria
-% figNum = 20001;
-% titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
+%% TEST case: '%' and '\' in a colored cell print as typed (B008)
+figNum = 20001;
+titleString = sprintf('TEST case: ''%%'' and ''\\'' in a colored cell print as typed (B008)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% Colored text printed in the MATLAB desktop cannot be read back by a
+% test. So a stand-in cprintf, on the path for this case only, prints
+% nothing and writes the text it would have printed to a file. The check
+% is then the same in the desktop and under matlab -batch (L012).
+table_data = {'50% of C:\temp', 'plain 10%'; 'second row', 'C:\new'};
+header_strings = {'Colored', 'Plain'};
+formatter_strings = {'Red %s', '%s'};
+numChars = [-1, -1];
+[standInFolder, printedFile] = fcn_INTERNAL_makeStandInCprintf();
+pathBeforeStandIn = addpath(standInFolder);   % first on the path: the stand-in wins
+try
+	fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars);
+	coloredText = fileread(printedFile);
+	assert(contains(coloredText, '50% of C:\temp'), 'A ''%%'' or ''\\'' in a colored cell must print as typed; got: %s', coloredText);
+	assert(contains(coloredText, 'second row'), 'Every colored cell must print');
+catch ME
+	% Put the real cprintf back before stopping
+	fcn_INTERNAL_removeStandInCprintf(pathBeforeStandIn, standInFolder);
+	rethrow(ME);
+end
+fcn_INTERNAL_removeStandInCprintf(pathBeforeStandIn, standInFolder);
+
+% The same table printed to a file (no colors): it was always right there
+testFile = [tempname '.txt'];
+fid = fopen(testFile, 'w');
+fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, fid);
+fclose(fid);
+fileText = fileread(testFile);
+delete(testFile);
+assert(contains(fileText, '50% of C:\temp') && contains(fileText, 'plain 10%') && contains(fileText, 'C:\new'));
 
 
 
@@ -587,6 +623,36 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_makeStandInCprintf
+function [standInFolder, printedFile] = fcn_INTERNAL_makeStandInCprintf()
+% Writes a stand-in cprintf.m into a new temporary folder. It prints
+% nothing; it appends the text the real cprintf would print (the format
+% filled with the values) to printedFile, in the same folder.
+standInFolder = tempname;
+mkdir(standInFolder);
+printedFile = fullfile(standInFolder, 'printed.txt');
+fileID = fopen(fullfile(standInFolder, 'cprintf.m'), 'w');
+fprintf(fileID, '%s\n', ...
+	'function count = cprintf(style, format, varargin) %#ok<INUSL>', ...
+	'% Stand-in for script_test_fcn_DebugTools_debugPrintTableToNCharacters', ...
+	'printedText = sprintf(format, varargin{:});', ...
+	'logID = fopen(fullfile(fileparts(mfilename(''fullpath'')), ''printed.txt''), ''a'');', ...
+	'fprintf(logID, ''%s'', printedText);', ...
+	'fclose(logID);', ...
+	'count = numel(printedText);', ...
+	'end');
+fclose(fileID);
+end % Ends fcn_INTERNAL_makeStandInCprintf
+
+%% fcn_INTERNAL_removeStandInCprintf
+function fcn_INTERNAL_removeStandInCprintf(pathBefore, standInFolder)
+% Puts the path back and removes the stand-in's temporary folder
+path(pathBefore);
+if isfolder(standInFolder)
+	rmdir(standInFolder, 's');
+end
+end % Ends fcn_INTERNAL_removeStandInCprintf
 
 % 
 % 

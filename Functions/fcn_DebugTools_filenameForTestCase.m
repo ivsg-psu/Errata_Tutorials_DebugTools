@@ -39,13 +39,14 @@ function [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directo
 %
 % OUTPUTS:
 %
-%      fileName: a string of the filename to use that does not conflict
-%      with any of the existing files in the directory, that is one integer
-%      counting upward higher than the highest file found with the same
-%      prefix string and extension type.
+%      fileName: the FULL PATH (directoryToCheck plus the file name) of the
+%      first numbered name not yet used, counting up from 1: prefix, the
+%      number with NdigitsInCount digits, extension. If a number in the
+%      middle is free (files 0001 and 0003 exist), that gap is used
+%      (0002). Empty if every number is used.
 %
-%      flagSuccessful: returns true if the file was successfully found,
-%      false otherwise
+%      flagSuccessful: true if a free name was found, false if every
+%      number with that many digits is already used
 %
 % DEPENDENCIES:
 %
@@ -64,6 +65,11 @@ function [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directo
 % 2025_12_18 - S. Brennan
 % - first write of the function using
 %   % fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header only (W019): OUTPUTS now say fileName is the full path, and
+%   % that the first free number from 1 is used (a gap is filled), not
+%   % one higher than the highest found
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu

@@ -1958,9 +1958,9 @@ Produces the following result:
         Color: [1 0 0]
 ```
 
-Known problem (found 2026-12-06, not yet fixed): the marker part of the
-string is not read correctly. Any marker ('r--x', 'o', ...) comes back as
-Marker '.'.
+A marker is read too: 'r--o' also gives Marker: 'o', and 'r-o' is a solid
+line with circles. (Fixed 2026-12-07: before, every marker came back as
+'.'.)
 
 <a href="#debugtools">Back to top</a>
 

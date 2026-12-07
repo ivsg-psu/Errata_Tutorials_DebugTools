@@ -85,6 +85,12 @@ function fcn_DebugTools_debugPrintTableToNCharacters(...
 % - Allow cell array inputs to allow printing of strings alongside numeric
 % - Fixed bug where fcn_DebugTools_cprintf was missing sprintf within,
 %   % causing it not to print when color specifiers given
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG FIX (B008): a colored cell's text was passed to cprintf as the
+%   % FORMAT, so a '%' in it started a format code and cut the line off
+%   % there (and '\' was read as an escape). The text is now passed as a
+%   % value ('%s '), so it prints as typed, as uncolored cells always did.
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -350,7 +356,9 @@ if ~isempty(table_data)
             end
 
             if 1==fid && ~isempty(colorformatter_strings{membershipToUse, jth_col})
-                fcn_DebugTools_cprintf(colorformatter_strings{membershipToUse, jth_col},sprintf('%s ',fixed_data_str));
+                % The text is a value, never the format: a '%' or '\' in
+                % it must print as typed (B008)
+                fcn_DebugTools_cprintf(colorformatter_strings{membershipToUse, jth_col},'%s ',fixed_data_str);
             else
                 fprintf(fid,'%s ',fixed_data_str);
             end
