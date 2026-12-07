@@ -2609,6 +2609,16 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-07 release includes the following changes, asked for by Sean Brennan (2026-12-07). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* In fcn_DebugTools_menuManageSelections
+  * New optional fields: MenuHeader adds lines between the calling script's name and the table; BreakBefore puts a blank gap, or instructions about the questions above, below or both, before a question; BreakWrap says whether that text wraps in the question column ('question', the default) or across the whole table ('full'). They are not menu lines, so answers and grading are unchanged, and a menu without them prints exactly as before
+  * New third output, screens: every screen the menu showed, as plain text lines. Tests check the menu's layout with it, the same way in the MATLAB desktop and under matlab -batch
+  * Fixed: a '%' in a question's text cut the printed line off there; '%' and '\' now print as typed
+  * Its test script checks headers, both kinds of break, mistakes in the new fields and '%' in text, with nothing skipped in the desktop
+* In script_demo_DebugTools
+  * The demo menu has a heading over each group of demos (Workspace and files, Input checking, Internet and GitHub, ...), and the quiz demo shows a header and both kinds of break
+
 The 2026-12-06 release includes the following changes, asked for by Sean Brennan (2026-12-05 and 2026-12-06) and by the Templates repo (its request C, 2026-12-06). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * In script_demo_DebugTools

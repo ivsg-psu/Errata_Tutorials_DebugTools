@@ -109,18 +109,11 @@
 %   demo as a menu with a demo for every function; README section for
 %   every function; menu IsSubmit and scripted answers for tests;
 %   dependencies.json rules; release check accepts []; cleanPath in demo
+% 2026_12_07 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   menu header lines, question breaks and a screens output; '%' prints
+%   in menus; demo menu grouped under headings
 %
 % (release in progress)
-% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In fcn_DebugTools_menuManageSelections (W023)
-%   % * Optional fields MenuHeader (lines above the menu table), BreakBefore
-%   %   % (a blank gap or instructions between groups of questions) and
-%   %   % BreakWrap ('question' column or 'full' table width). Menus that
-%   %   % do not use them print exactly as before (checked against the
-%   %   % released function's output for five menus)
-% - In script_demo_DebugTools: the quiz demo shows a header and both kinds
-%   of break; the demo menu has a heading over each group of demos (Sean,
-%   2026-12-07)
 
 % TO-DO:
 %
