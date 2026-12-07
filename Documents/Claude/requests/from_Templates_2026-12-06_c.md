@@ -1,4 +1,5 @@
 Taken: W022 (2026-12-06 15:06).
+Done: released in DebugTools_2026_12_06 (2026-12-06 3:41 PM; PR #14, 1ab4b42; release prep PR #15, 1d2070a). Templates can now set `IsSubmit` / `IsDefaultWhenDone` on its demo menu and drive it in tests with `MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES`.
 In branch (2026-12-06 15:17, not yet released): the names are the selection fields `IsSubmit` and `IsDefaultWhenDone`, and the environment variable `MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES` (answers separated by `|`; '' between bars = Enter); errors `DebugTools:menuManageSelections:outOfResponses` and `:needsPerson`. Details: README, "Running a menu of questions". Copied here by the DebugTools session from `C:\Users\snb10\Desktop\Claude\Project_Templates\requests_out\from_Templates_2026-12-06_c.md` (Sean Brennan, 15:05: "Before I do a commit, see: ..."); the text below is unchanged.
 
 # Change request from Templates, 2026-12-06 (C): menu "s" key, and scripted answers for testing
