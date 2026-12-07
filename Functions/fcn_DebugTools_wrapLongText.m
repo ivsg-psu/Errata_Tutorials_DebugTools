@@ -23,7 +23,10 @@ function wrappedText = fcn_DebugTools_wrapLongText(originalText, wrapLength, var
 %
 % OUTPUTS:
 %
-%      (none)
+%      wrappedText: the text with the two characters '\' and 'n' (not a
+%      newline character) inserted at each break, ready for sprintf or
+%      split(wrappedText,'\n'). The line before each break keeps its
+%      trailing space.
 %
 % DEPENDENCIES:
 %
@@ -50,6 +53,9 @@ function wrappedText = fcn_DebugTools_wrapLongText(originalText, wrapLength, var
 % 2026_02_01 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DebugTools_wrapLongText
 %   % * Fixed wrong capitalization in function name
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header only (W019): OUTPUTS now describe wrappedText (it said none)
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu

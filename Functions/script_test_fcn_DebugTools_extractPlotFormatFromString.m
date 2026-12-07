@@ -15,6 +15,12 @@
 % - Formatted revision lists to Markdown format
 % - cleaned up variable naming:
 %   % * fig_+num to figNum
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TESTs 20001-20002 (B006): every marker, alone and after 'r--'; every
+%   % line style, and '-' followed by a marker
+% - The speed comparison is printed, no longer asserted: the two modes
+%   % differ by microseconds and the assert failed by chance
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -64,6 +70,39 @@ plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, (figNum));
 assert(isstruct(plotFormat));
 assert(isequal(plotFormat.Color,[0 1 0]));
 
+%% TEST case: every marker, alone and with a color and line style (B006)
+fprintf(1,'TEST 20001: every marker, alone and after ''r--''\n');
+markerTypes = {'.','o','x','+','*','s','d','v','^','<','>','p','h'};
+for ith_marker = 1:numel(markerTypes)
+    thisMarker = markerTypes{ith_marker};
+    plotFormat = fcn_DebugTools_extractPlotFormatFromString(thisMarker, []);
+    assert(strcmp(plotFormat.Marker, thisMarker), 'Marker ''%s'' alone came back as ''%s''', thisMarker, plotFormat.Marker);
+    assert(~isfield(plotFormat, 'LineStyle') && ~isfield(plotFormat, 'Color'), 'Marker ''%s'' alone: no line style or color expected', thisMarker);
+    plotFormat = fcn_DebugTools_extractPlotFormatFromString(['r--' thisMarker], []);
+    assert(strcmp(plotFormat.Marker, thisMarker), 'In ''r--%s'' the marker came back as ''%s''', thisMarker, plotFormat.Marker);
+    assert(strcmp(plotFormat.LineStyle, '--') && isequal(plotFormat.Color, [1 0 0]), 'In ''r--%s'' the line style or color is wrong', thisMarker);
+end
+
+%% TEST case: every line style, and '-' followed by a marker
+fprintf(1,'TEST 20002: line styles; ''r-o'' is a solid line with circles, not ''-.''\n');
+lineCases = { ...
+    'b-',   '-',  '';
+    'b--',  '--', '';
+    'b-.',  '-.', '';
+    'b:',   ':',  '';
+    'r-o',  '-',  'o';
+    'r-.o', '-.', 'o';
+    'k:.',  ':',  '.'};
+for ith_case = 1:size(lineCases, 1)
+    plotFormat = fcn_DebugTools_extractPlotFormatFromString(lineCases{ith_case, 1}, []);
+    assert(strcmp(plotFormat.LineStyle, lineCases{ith_case, 2}), '''%s'': line style came back as ''%s''', lineCases{ith_case, 1}, plotFormat.LineStyle);
+    if isempty(lineCases{ith_case, 3})
+        assert(~isfield(plotFormat, 'Marker'), '''%s'': no marker expected', lineCases{ith_case, 1});
+    else
+        assert(strcmp(plotFormat.Marker, lineCases{ith_case, 3}), '''%s'': marker came back as ''%s''', lineCases{ith_case, 1}, plotFormat.Marker);
+    end
+end
+
 %% testing speed of function
 
 
@@ -108,6 +147,9 @@ if 1==1
     fprintf(1,'Average ratio of fast mode to slow mode (unitless): %.3f\n',averageTimeSlow/averageTimeFast);
     fprintf(1,'Fastest ratio of fast mode to slow mode (unitless): %.3f\n',minTimeSlow/minTimeFast);
 end
-%Assertion on averageTime NOTE: Due to the variance, there is a chance that
-%the assertion will fail.
-assert(averageTimeFast<averageTimeSlow);
+% The speeds are printed, not asserted. Fast mode skips only a narginchk,
+% one ischar check and two getenv calls, so the two modes take almost the
+% same time and timer noise decides which is faster: the old assert
+% (averageTimeFast<averageTimeSlow) failed 2 of 2 runs on 2026-12-07. The
+% speed tests in breakArrayByNans and directoryStringQuery are also
+% print-only (commented out).

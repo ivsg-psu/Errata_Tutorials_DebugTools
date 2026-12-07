@@ -6,7 +6,7 @@ function [flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, vara
 %
 % FORMAT:
 %
-%      flagSuccessful = fcn_DebugTools_fileTouch(fileNameString, (fid))
+%      [flagSuccessful, cmdout] = fcn_DebugTools_fileTouch(fileNameString, (fid))
 %
 % INPUTS:
 %
@@ -21,9 +21,12 @@ function [flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, vara
 %
 % OUTPUTS:
 %
-%      flagSuccessful: returns output of any errors as non-zero integer
+%      flagSuccessful: true if the file was made or its date updated,
+%      false if not
 %
-%      cmdout: the system output for any system commands
+%      cmdout: for a new file, fopen's error message ('' when it worked);
+%      for an existing file, the text printed by the system command that
+%      updated its date
 %
 % DEPENDENCIES:
 %
@@ -43,6 +46,11 @@ function [flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, vara
 % - In fcn_DebugTools_fileTouch
 %   % * first write of the function
 %   %   % used fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header only (W019): OUTPUTS now say flagSuccessful is true on success
+%   % (it said errors give a non-zero integer), and what cmdout holds;
+%   % FORMAT shows both outputs
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu

@@ -1,5 +1,5 @@
 function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, varargin)
-%fcn_DebugTools_extractPlotFormatFromString    plots XY data with user-defined formatting strings
+%fcn_DebugTools_extractPlotFormatFromString    reads the color, line style and marker from a plot format string such as 'r--o'
 %
 % FORMAT:
 %
@@ -18,8 +18,10 @@ function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, v
 %
 % OUTPUTS:
 %
-%      plotFormat: a structure containing the Color, LineStyle, and
-%      MarkerType that matches the formatString specifications
+%      plotFormat: a structure with a field for each part the string
+%      gives: Color (an RGB row, e.g. [1 0 0] for 'r'), LineStyle (e.g.
+%      '--') and Marker (e.g. 'o'). A part not in the string has no field;
+%      an empty string gives [].
 %
 % DEPENDENCIES:
 %
@@ -50,6 +52,15 @@ function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, v
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG FIX (B006): every marker came back as '.', and '-' followed by
+%   % any character was read as '-.': the line styles and markers were
+%   % used as regular expressions, where '.' matches any character. They
+%   % are now matched literally (regexptranslate). The marker list had
+%   % 'o.' where 'o' was meant.
+% - Header: line 2 and OUTPUTS now say what the function does and returns
+%   % (W019)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -193,7 +204,7 @@ for ith_lineType = 1:length(colorTypes)
 end
 
 % Get the markerType
-markerTypes = {'.','o.','x','+','*','s','d','v','^','<','>','p','h'};
+markerTypes = {'.','o','x','+','*','s','d','v','^','<','>','p','h'};
 for ith_lineType = 1:length(markerTypes)
     thisType = markerTypes{ith_lineType};
     [outputString, flag_matchFound] = fcn_INTERNAL_findResults(formatStringRemainder,thisType);
@@ -256,10 +267,15 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_findResults
 function [outputString, flag_matchFound] = fcn_INTERNAL_findResults(str,expression)
+% Looks for the characters in "expression" (a line style, color or marker,
+% such as '-.' or '*') in str. If found, outputString is str without them.
+% The characters are matched literally: '.', '*', '+' and '^' have special
+% meanings in a regular expression, so they are escaped first (B006).
 flag_matchFound = 0;
 outputString = [];
-[matchResult, remainderCells] = regexp(str,expression,'match','split','forcecelloutput');
+[matchResult, remainderCells] = regexp(str,regexptranslate('escape',expression),'match','split','forcecelloutput');
 if ~isempty(matchResult{1})
     flag_matchFound = 1;
     outputString = '';
@@ -270,5 +286,5 @@ if ~isempty(matchResult{1})
     end
 end
 
-end
+end % Ends fcn_INTERNAL_findResults
 

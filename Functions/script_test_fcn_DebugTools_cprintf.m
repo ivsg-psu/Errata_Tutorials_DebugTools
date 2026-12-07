@@ -19,6 +19,13 @@
 % - In script_test_fcn_DebugTools_cprintf
 %   % * Added TEST cases 20001-20004 with asserts, guarding B004 (values
 %   %   after the format were dropped) and the count output
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_cprintf (W024, after L012)
+%   % * TESTs 20001-20003 no longer skip their checks in the desktop: a
+%   %   % stand-in cprintf, on the path for those cases only, records the
+%   %   % style and text the wrapper passes on, so the checks are the same
+%   %   % in the desktop and under matlab -batch
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -113,35 +120,40 @@ for ith_R = 0:0.25:1
 end
 
 
-%% TEST cases: the values after the format are printed (B004)
-% In the Command Window cprintf colors text through the desktop, and evalc
-% may not capture it; without a desktop (matlab -batch) cprintf falls back
-% to plain fprintf, which evalc captures. So the printed text is checked
-% only without a desktop. The 'Keywords' style is used because cprintf
-% sends red styles to the error stream, which evalc never captures.
-flag_canCaptureText = ~usejava('desktop');
+%% TEST cases: every value after the format reaches cprintf (B004)
+% Colored text printed in the MATLAB desktop cannot be read back by a
+% test, so these cases do not read the printed text. Instead a stand-in
+% cprintf, put first on the path for these cases only, prints nothing and
+% records the style and the text the real cprintf would have printed. The
+% checks are then the same in the desktop and under matlab -batch, with
+% nothing skipped (L012). How the colors look is a person's check: the
+% sections above print every style.
+standInFolder = fcn_INTERNAL_makeStandInCprintf();
+pathBeforeStandIn = addpath(standInFolder);   % first on the path: the stand-in wins
+try
+	% TEST 20001: one number fills %d
+	[styleUsed, textPrinted] = fcn_INTERNAL_callThroughStandIn('Keywords', '%d colored\n', 4);
+	assert(strcmp(styleUsed, 'Keywords'), 'The style must reach cprintf');
+	assert(strcmp(textPrinted, sprintf('4 colored\n')), 'The value after the format must reach cprintf');
 
-% TEST 20001: one number fills %d
-printedText = evalc('fcn_DebugTools_cprintf(''Keywords'',''%d colored\n'',4)');
-if flag_canCaptureText
-    assert(contains(printedText,'4 colored'));
-    assert(~contains(printedText,'%d'));
+	% TEST 20002: a string fills %s (as in the release scripts of other repos)
+	[~, textPrinted] = fcn_INTERNAL_callThroughStandIn('Keywords', 'Checking folder: %s\n', 'C:\Temp');
+	assert(strcmp(textPrinted, sprintf('Checking folder: C:\\Temp\n')), 'A string value must reach cprintf as typed');
+
+	% TEST 20003: several values, including a last value of -1 (printed,
+	% not taken as a "fast mode" flag)
+	[~, textPrinted] = fcn_INTERNAL_callThroughStandIn('Keywords', '%d of %d, then %d\n', 3, 7, -1);
+	assert(strcmp(textPrinted, sprintf('3 of 7, then -1\n')), 'Every value, -1 included, must reach cprintf');
+catch ME
+	% Put the real cprintf back before stopping, so a failure here does not
+	% leave the stand-in on the path
+	fcn_INTERNAL_removeStandInCprintf(pathBeforeStandIn, standInFolder);
+	rethrow(ME);
 end
+fcn_INTERNAL_removeStandInCprintf(pathBeforeStandIn, standInFolder);
+assert(~contains(which('cprintf'), standInFolder), 'The stand-in should be off the path again');
 
-% TEST 20002: a string fills %s (as in the release scripts of other repos)
-printedText = evalc('fcn_DebugTools_cprintf(''Keywords'',''Checking folder: %s\n'',''C:\Temp'')');
-if flag_canCaptureText
-    assert(contains(printedText,'Checking folder: C:\Temp'));
-end
-
-% TEST 20003: several values, including a last value of -1 (printed, not
-% taken as a "fast mode" flag)
-printedText = evalc('fcn_DebugTools_cprintf(''Keywords'',''%d of %d, then %d\n'',3,7,-1)');
-if flag_canCaptureText
-    assert(contains(printedText,'3 of 7, then -1'));
-end
-
-% TEST 20004: the count output is returned when asked for
+% TEST 20004: the count output of the real cprintf is returned when asked for
 countPrinted = 0;
 evalc('countPrinted = fcn_DebugTools_cprintf(''Keywords'',''abc\n'');');
 assert(isnumeric(countPrinted) && isscalar(countPrinted));
@@ -151,4 +163,47 @@ if 1==0
     %% Bad input
     output_string = fcn_DebugTools_addStringToEnd(input_string,value_to_add);
 end
-    
+
+%% Functions follow
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+
+%% fcn_INTERNAL_makeStandInCprintf
+function standInFolder = fcn_INTERNAL_makeStandInCprintf()
+% Writes a stand-in cprintf.m into a new temporary folder. It prints
+% nothing; its output is the style it was given and the text the real
+% cprintf would print (the format filled with the values).
+standInFolder = tempname;
+mkdir(standInFolder);
+fileID = fopen(fullfile(standInFolder, 'cprintf.m'), 'w');
+fprintf(fileID, '%s\n', ...
+	'function count = cprintf(style, format, varargin)', ...
+	'% Stand-in for script_test_fcn_DebugTools_cprintf: prints nothing', ...
+	'count = {style, sprintf(format, varargin{:})};', ...
+	'end');
+fclose(fileID);
+end % Ends fcn_INTERNAL_makeStandInCprintf
+
+%% fcn_INTERNAL_callThroughStandIn
+function [styleUsed, textPrinted] = fcn_INTERNAL_callThroughStandIn(varargin)
+% Calls fcn_DebugTools_cprintf with these inputs while the stand-in is on
+% the path, and returns what reached the stand-in
+recorded = fcn_DebugTools_cprintf(varargin{:});
+styleUsed = recorded{1};
+textPrinted = recorded{2};
+end % Ends fcn_INTERNAL_callThroughStandIn
+
+%% fcn_INTERNAL_removeStandInCprintf
+function fcn_INTERNAL_removeStandInCprintf(pathBefore, standInFolder)
+% Puts the path back and removes the stand-in's temporary folder
+path(pathBefore);
+if isfolder(standInFolder)
+	rmdir(standInFolder, 's');
+end
+end % Ends fcn_INTERNAL_removeStandInCprintf

@@ -20,7 +20,8 @@ function timeString = fcn_DebugTools_time2String(varargin)
 %
 % OUTPUTS:
 %
-%      timeString: the numeric, string, or cell value to add
+%      timeString: a char row of the form YYYYMMDD_HHmmSS, for example
+%      '20261207_154900'
 %
 % DEPENDENCIES:
 %
@@ -38,6 +39,14 @@ function timeString = fcn_DebugTools_time2String(varargin)
 % 
 % 2026_01_09 by Sean Brennan, sbrennan@psu.edu
 % - wrote the code originally by copying out of fcn_DebugTools_addStringToEnd
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header only (W019): OUTPUTS now describe timeString (it described the
+%   % input of fcn_DebugTools_addStringToEnd)
+% - B010: called with no inputs, it gave the error 'Output argument
+%   % "timeString" ... not assigned'. An end was missing after the
+%   % timeInput check, so the 'Ends main function' end closed
+%   % 'if 1 <= nargin' instead, and with no inputs the main code was skipped
 
 % TO-DO:
 % 2026_01_09 by Sean Brennan, sbrennan@psu.edu
@@ -114,9 +123,10 @@ if 1 <= nargin
                 warning('on','backtrace');
                 warning('Bad input detected - throwing an error');
                 error('First input should be a datetime value.')
+            end
         end
     end
-end
+end % Ends the timeInput check (B010: this end was missing)
 
 % Check to see if user specifies figNum?
 flag_do_plots = 0; % Default is to NOT show plots
