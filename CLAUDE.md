@@ -11,7 +11,7 @@
 - (none so far: no private files in the repo, 2026-12-02. `fcn_DebugTools_gradeAnswers` grades answers but holds no student data itself; any answer or roster file it is pointed at in this repo must be added here.)
 
 ## Git
-- **Git mode: owner commits**   <!-- Details: skill git-workflow. Changed from branch mode 2026-12-03 02:41 (Q021: A, D021). -->
+- **Git mode: branch mode**   <!-- Details: skill git-workflow. Changed from branch mode 2026-12-03 02:41 (Q021: A, D021). -->
   In plain words: **Sean Brennan does every git operation that changes something** (branch, stage, commit, push, merge, tag), in GitHub Desktop. Claude never commits, pushes, stages or makes branches here; it prepares the commit message and reads git state (status, log, diff). Sean, 2026-12-03 02:40: "Sean handles Git operations". Enforced by deny rules in `.claude/settings.json`.
 - **Commit messages in the chat** (Sean Brennan, 2026-12-03 02:40: "make it a project rule to provide copy/paste box each time a commit needs to occur"): every time a commit is due, Claude posts the full commit message in the chat in one code block, ready to paste into GitHub Desktop (summary line first, then the description). The message file in `Project_DebugTools\commits\DebugTools\` stays as the backup (L002); once its commit is pushed, Claude moves it to `commits\DebugTools\pushed\`, and a message never used to `superseded\` (a move, never a deletion; Sean Brennan, 2026-12-03 02:47, L003). Claude does the move itself, with the pre-approved hidden MATLAB run `Project_DebugTools\scratch\claudeRun_fileCommitMessages.m`, and never asks Sean to move or delete these files (Sean Brennan, 2026-12-06 3:46 PM, L011).
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). This repo has no large data.
@@ -58,6 +58,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - Every `fcn_DebugTools_*` has a `script_test_fcn_DebugTools_*` beside it in `Functions/`.
 
 ## Related repos
+- Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - **All IVSG MATLAB repos that use DebugTools:** listed in the usage file, by their path under the IVSG root folder (where that folder is on this computer, and that Claude may only read it: CLAUDE.local.md). Renaming a function or changing its inputs or outputs breaks them: list their callers first. Change requests come here, as files in `Documents/Claude/requests/` (KIT-D049): at session start, each without a `Taken:` line becomes a W-item of this repo.
 - **Errata/MATLAB/Templates:** the template that new repos start from (IVSG BOOTSTRAP v1.2, `Installer/` folder). DebugTools follows its demo layout without the bootstrap block or `Installer/` (D014, D015). VDCore is an up-to-date example of a repo that uses the bootstrap (Sean, 2026-12-03).
 - **VDCore:** holds temporary copies of `fcn_DebugTools_isThisComputerOnline` and `fcn_DebugTools_isOnlineByPing` until this repo's next release (VDCore W072).
