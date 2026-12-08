@@ -14,15 +14,13 @@
 % - In script_test_fcn_DebugTools_hashStrings
 %   % * TESTs 20002-20003 (W026, L016): FlagOutputs in every form gives
 %   %   % the same scrambled text and the same text back; wrong calls
+%   % * FAST 80002 and the speed comparison 80003 now call with -1 (they
+%   %   % called with [], so fast mode was never run); BUG 90001 (B018):
+%   %   % -1 scrambles as 0 does, in both forms
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
-%
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - B018: flagOutputs = -1 always errors (a leftover assert), so the FAST
-%   % cases below call without -1. Add a true fast-mode case once B018 is
-%   % decided.
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -243,13 +241,13 @@ assert(~any(figHandles==figNum));
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
-fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+fprintf(1,'Figure: %.0f: FAST mode, flagOutputs=-1\n',figNum);
 figure(figNum); close(figNum);
 
 % Fill in inputs
 seedString = "Quiz01";
 inStrings = 'Example';
-flagOutputs = [];
+flagOutputs = -1;   % fast mode: no input checks; scrambles, as 0 does
 
 
 % Call function
@@ -300,7 +298,7 @@ slow_method = toc;
 tic;
 for ith_test = 1:Niterations
     % Call function
-    outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, (flagOutputs));
+    outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, (-1));
 end
 fast_method = toc;
 
@@ -341,7 +339,17 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case: fast mode (-1) scrambles as 0 does (B018)
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case: fast mode (-1) scrambles as 0 does (B018)\n',figNum);
+% Before the fix, -1 stopped at a leftover assert that expected 'test'
+seedString = "Quiz01";
+inStrings = 'Example';
+expectedHash = fcn_DebugTools_hashStrings(seedString, inStrings, 0);
+assert(strcmp(fcn_DebugTools_hashStrings(seedString, inStrings, -1), expectedHash));
+assert(strcmp(fcn_DebugTools_hashStrings(seedString, inStrings, FlagOutputs=-1), expectedHash));
+% and the fast-mode result unscrambles to the text
+assert(strcmp(fcn_DebugTools_hashStrings(seedString, expectedHash, 1), inStrings));
 
 %% Fail conditions
 if 1==0

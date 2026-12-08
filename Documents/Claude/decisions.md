@@ -354,3 +354,13 @@ Affects: the work queue's Priorities section.
 ## D080 · 2026-12-08 2:08 PM ET · Sean Brennan
 W026 group B is all 21 functions of plan section 8 (`Project_DebugTools\W026\plan_W026.md`): B1, the 12 with at most 15 calls from other repos, then B2, the 9 with 16 to 51, all in this release. Left out: gradeAnswers (changed by W025 and W031 in this batch), testRepoForRelease, and the heavy, text-in-optional-slot, installer and already-Name=Value functions. ← Q112: A ("A: all 21, B1 then B2")
 Affects: W026.
+
+## D081 · 2026-12-08 2:4x PM ET · Sean Brennan
+B017 stays as it is for now: with FID=-1, printNumeredDirectoryList, printDirectoryListing and debugPrintTableToNCharacters still print to the console, as their headers now say; decide later (e.g. with W026 C). ← Q113: A ("A: leave as is")
+Why: no outside caller sees a change in this release.
+Affects: B017.
+
+## D082 · 2026-12-08 2:4x PM ET · Sean Brennan
+`fcn_DebugTools_hashStrings` with flagOutputs = -1 is fast mode: it skips the checks and scrambles as 0 does; the leftover debugging assert that made -1 always error is removed. ← Q114: A ("A: fast mode, like 0")
+Why: -1 is the IVSG fast mode; none of the 48 outside calls passes -1, so none changes.
+Affects: B018, `Functions/fcn_DebugTools_hashStrings.m` and its test (BUG 90001, FAST 80002).

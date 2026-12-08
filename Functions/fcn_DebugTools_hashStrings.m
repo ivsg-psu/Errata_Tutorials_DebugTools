@@ -36,6 +36,9 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, flagOutpu
 %          if set to 1: reads inStrings as that hex, XORs it with the
 %          same seed, and returns the characters: the original text
 %
+%          if set to -1: fast mode. Skips the input checks and scrambles,
+%          as 0 does
+%
 % OUTPUTS:
 %
 %      outHashes : a char row. With flagOutputs = 0, uppercase hex, twice
@@ -71,15 +74,14 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, flagOutpu
 %   %   % Name=Value option; the old positional flagOutputs still works.
 %   %   % Giving both is an error (DebugTools:hashStrings:bothForms).
 %   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * BUG FIX (B018, D082 <- Q114: A): flagOutputs = -1 (fast mode)
+%   %   % stopped at a leftover debugging assert that expected the output
+%   %   % 'test', so -1 always errored. The assert is gone; -1 skips the
+%   %   % checks and scrambles, as 0 does
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
-%
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - B018: flagOutputs = -1 turns on fast mode, then stops at a leftover
-%   % debugging assert (it expects the output 'test'), so -1 always
-%   % errors. Left as it was, for a decision: what should -1 mean here?
 
 % Declare the inputs. This block only names the inputs and sets the
 % defaults: it has no class, size, or validator checks beyond
@@ -109,7 +111,7 @@ end
 %% Debugging and Input checks
 
 % Check if flag_max_speed set. This occurs if flagOutputs is given a value
-% of -1 (B018: that call then stops at a leftover assert).
+% of -1; the text is then scrambled, as with 0 (B018).
 flag_max_speed = 0;
 if isequal(flagOutputs,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
@@ -186,8 +188,9 @@ else
 end
 
 
-% Does user want to specify flagOutputs?
-if isempty(flagOutputs)
+% Does user want to specify flagOutputs? -1 (fast mode) scrambles, as the
+% default 0 does (B018, D082)
+if isempty(flagOutputs) || isequal(flagOutputs,-1)
     flagOutputs = 0; % Default is 0
 else
     % Check the flagOutputs input
@@ -261,10 +264,6 @@ if flagOutputs==1
 else
     outHexes = dec2hex(outIntegers);
     outHashes = reshape(outHexes.', 1, []);
-end
-
-if flagOutputs==-1
-    assert(strcmp(outHashes,'test'));
 end
 
 %% Plot the results (for debugging)?

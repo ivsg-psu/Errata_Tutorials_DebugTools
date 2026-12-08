@@ -162,10 +162,11 @@
 %   %   % (...:rootNotInListing)
 %   % * Headers now say what fid does where they were wrong (makeDirectory
 %   %   % prints nothing by default; menuManageSelections does not use fid)
-%   % * Open, not changed here: B017 (fid=-1 still prints in
+%   % * Open, not changed here (D081): B017 (fid=-1 still prints in
 %   %   % printDirectoryListing and debugPrintTableToNCharacters;
-%   %   % printNumeredDirectoryList prints to whatever fid is) and B018
-%   %   % (hashStrings with -1 stops at a leftover assert)
+%   %   % printNumeredDirectoryList prints to whatever fid is)
+% - hashStrings: -1 (fast mode) scrambles as 0 does; it stopped at a
+%   % leftover debugging assert (B018, D082)
 % - sortDirectoryListingByTime: any FID above 0 no longer stops with an
 %   % error (B016)
 % - filenameForTestCase: a double-quoted extension or prefix works (B015)
