@@ -131,6 +131,18 @@
 %   passes such a string.
 % - fcn_DebugTools_stackCellArrayIntoMatrix: reads DebugTools' own debug
 %   flags (MATLABFLAG_DEBUGTOOLS_...); it read another repo's (B013)
+% - New fcn_DebugTools_getTypedInput: asks a person for typed text, or
+%   takes the answer from the scripted list in
+%   MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (the same list the menus read);
+%   under matlab -batch with no list it stops at once instead of waiting
+%   (W025, asked for by Sean Brennan, Q085)
+% - confirmTimeToProcessDirectory, queryNumberRange,
+%   replaceStringInDirectory and imagesAddLabelsInteractive ask through
+%   it, so their tests now run with no person; their test scripts were
+%   rewritten with made-up data (W025). imagesAddLabelsInteractive makes
+%   its figure hidden while a scripted list is set.
+% - fcn_DebugTools_queryNumberRange: called with three inputs, it read a
+%   fourth that was not given and stopped with an error (B014)
 
 % TO-DO:
 %
@@ -346,6 +358,7 @@ rows = {
     'findLatestGitHubRelease',       'Internet: the newest release of a GitHub repo',                         @fcn_INTERNAL_demoFindLatestGitHubRelease,       false, false
     'queryGitHubRateLimit',          'Internet: GitHub requests left this hour (uses none)',                  @fcn_INTERNAL_demoQueryGitHubRateLimit,          false, false
     'menuManageSelections',          'Menus: a two-question quiz menu (waits for typing)',                    @fcn_INTERNAL_demoMenuManageSelections,          true,  false
+    'getTypedInput',                 'Menus: ask for typed text, answered here from a scripted list',         @fcn_INTERNAL_demoGetTypedInput,                 false, false
     'gradeAnswers',                  'Grading: grade a set of answers',                                       @fcn_INTERNAL_demoGradeAnswers,                  false, false
     'md5ForStrings',                 'Hashing: the MD5 hash of a string',                                     @fcn_INTERNAL_demoMd5ForStrings,                 false, false
     'hashStrings',                   'Hashing: scramble a string with a seed, and back',                      @fcn_INTERNAL_demoHashStrings,                   false, false
@@ -1515,6 +1528,22 @@ selections(3).BreakWrap = 'full';             % wrapped across the whole table
 answers = fcn_DebugTools_menuManageSelections(selections);
 fprintf(1,'Answers given: %s\n', strjoin(cellfun(@(x) char(string(x)), answers(1:2), 'UniformOutput', false), ', '));
 end % Ends fcn_INTERNAL_demoMenuManageSelections
+
+
+%% Demonstration of fcn_DebugTools_getTypedInput
+function fcn_INTERNAL_demoGetTypedInput()
+% Asks two questions the way a DebugTools function asks a person, but
+% takes the answers from a scripted list, so nobody has to type. Any list
+% already set (by a test driving this demo) is put back afterwards.
+oldResponses = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+cleanupObj = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', oldResponses)); %#ok<NASGU>
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','blue|');  % 'blue', then Enter
+favoriteColor = fcn_DebugTools_getTypedInput('Favorite color? ', 'demo');
+keepGoing     = fcn_DebugTools_getTypedInput('Keep going? Y/N [N]: ', 'demo');
+fprintf(1,'Answers: "%s" and "%s" (Enter gives an empty answer)\n', favoriteColor, keepGoing);
+assert(strcmp(favoriteColor,'blue') && isempty(keepGoing));
+end % Ends fcn_INTERNAL_demoGetTypedInput
 
 
 %% Demonstration of fcn_DebugTools_gradeAnswers

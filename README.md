@@ -959,6 +959,11 @@ assert((flag_keepGoing==0) || (flag_keepGoing==1));
 assert(timeEstimateInSeconds>=0);
 ```
 
+Scripted answers: the Y/N question is asked with
+fcn_DebugTools_getTypedInput (see "Asking for typed input" below), so a
+test can answer it with, for example,
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y') before the call.
+
 <a href="#debugtools">Back to top</a>
 
 ***
@@ -1179,6 +1184,11 @@ Changed 1 instances, skipped 1 comments in script_test_fcn_newName.m
 x = fcn_newName(3);
 % fcn_oldName in a comment
 ```
+
+Scripted answers: with a figNum, the Y/N question for each file is asked
+with fcn_DebugTools_getTypedInput (see "Asking for typed input" below), so
+a test can give one answer per changed file, for example
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y|n').
 
 <a href="#debugtools">Back to top</a>
 
@@ -1472,6 +1482,14 @@ assert(flag_keepGoing==1 || flag_keepGoing==0);
 assert(startingIndex>0 && startingIndex<=length(flags_toCheck));
 assert(endingIndex>=startingIndex && endingIndex<=length(flags_toCheck));
 ```
+
+Scripted answers: every question (the S/E/P/A/Q choice, the starting and
+ending numbers, and the Y/N overwrite check) is asked with
+fcn_DebugTools_getTypedInput (see "Asking for typed input" below), so a
+test can list the answers in order, for example
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','s|4|p') to start at 4 and
+proceed. When the range covers a "done" index and the overwrite check is
+on, a 'y' or 'n' follows ('s|6|p|y').
 
 <a href="#debugtools">Back to top</a>
 
@@ -2331,6 +2349,51 @@ with scripted answers.
 
 ***
 
+### Asking for typed input
+
+The function: fcn_DebugTools_getTypedInput is the one place DebugTools
+functions ask a person to type an answer. It works like MATLAB's
+input(promptText,'s'), with one addition: a test can answer in place of
+the person, from the same scripted list that
+fcn_DebugTools_menuManageSelections reads (MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES,
+answers separated by '|'). So a menu and the questions it leads to can be
+answered from one list.
+
+```Matlab
+FORMAT:
+
+     userText = fcn_DebugTools_getTypedInput(promptText, (callerName), (fid))
+```
+
+* List set: the next answer is taken, printed after the prompt as a person
+  would see it, and removed from the list. An empty answer ('y||n') is the
+  same as pressing Enter.
+* List not set: a person types, as with input(). Under matlab -batch,
+  where nobody can type, it stops at once with the error
+  DebugTools:<callerName>:needsPerson instead of waiting.
+* List used up: the error DebugTools:<callerName>:outOfResponses.
+
+```Matlab
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+answer = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', 'myScript');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+```
+
+Produces the following result (answer is 'y'):
+
+```Matlab
+Continue? Y/N [N]:y   (scripted answer)
+```
+
+fcn_DebugTools_confirmTimeToProcessDirectory,
+fcn_DebugTools_queryNumberRange, fcn_DebugTools_replaceStringInDirectory
+and fcn_DebugTools_imagesAddLabelsInteractive all ask through it. See
+script_test_fcn_DebugTools_getTypedInput.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
 ### Copying selected items between structure arrays
 
 The function: fcn_DebugTools_copyStructureSelections appends chosen
@@ -2539,8 +2602,13 @@ example.jpg is 64 by 64 pixels
 The function: fcn_DebugTools_imagesAddLabelsInteractive goes through each
 image in a folder (not its subfolders; unreadable files are skipped) and
 asks the user to describe it. Earlier
-labels can be given as starting values. It waits for typed input, so it
-cannot run unattended.
+labels can be given as starting values; pressing Enter keeps the earlier
+description. Each description is asked with fcn_DebugTools_getTypedInput
+(see "Asking for typed input" below), so a test can give one description
+per image, for example
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','a red car|a dry road');
+while that list is set, the figure is made hidden and the Command Window
+is not cleared.
 
 ```Matlab
 FORMAT:

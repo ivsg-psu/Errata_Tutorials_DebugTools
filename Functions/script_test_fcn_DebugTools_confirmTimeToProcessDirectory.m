@@ -1,49 +1,189 @@
-% script_test_fcn_DebugTools_confirmTimeToProcessDirectory.m
-% tests fcn_DebugTools_confirmTimeToProcessDirectory.m
+%% script_test_fcn_DebugTools_confirmTimeToProcessDirectory
+% Tests: fcn_DebugTools_confirmTimeToProcessDirectory
+% The Y/N answer is scripted in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025),
+% so every case runs with no person, also under matlab -batch.
 
 % REVISION HISTORY:
-% 
+%
 % 2024_10_24 by Sean Brennan, sbrennan@psu.edu
 % - wrote the code originally
 %   % * using fcn_DataClean_loadRawDataFromDirectories as starter
 %
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - Formatted revision lists to Markdown format
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Put into the standard DEMO/TEST/FAST form (W025). Every answer is
+%   % scripted, so no case waits for a person; each checks the result:
+%   % 'y' keeps going, 'n' and Enter stop, a wrong answer is asked again,
+%   % and the time is the byte count over the speed. A made-up listing is
+%   % used, so the numbers do not depend on the current folder.
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
-% - Need to put into standard form
+% - (none open)
 
 %% Set up the workspace
 close all
 
-%% Test 1: Calculate the time for processing the current directory (LONG)
+% Keep whatever list was set before this script, and start with none
+responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-directory_listing = fcn_DebugTools_listDirectoryContents({cd});
-bytesPerSecond = 10;
-indexRange = [];
-fid = 1;
-[flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (indexRange),(fid));
+% A made-up directory listing: three files of 100, 200 and 700 bytes
+directory_listing = struct( ...
+    'name',  {'a.txt', 'b.txt', 'c.txt'}, ...
+    'folder', {'C:\made\up', 'C:\made\up', 'C:\made\up'}, ...
+    'bytes', {100, 200, 700}, ...
+    'isdir', {false, false, false});
 
-assert((flag_keepGoing==0) || (flag_keepGoing==1));
-assert(timeEstimateInSeconds>=0);
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DEMO figures start with 1
+
+fprintf(1,'Figure: 1XXXX: DEMO cases\n');
+
+%% DEMO case: the person accepts the time ('y')
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: the person accepts the time\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+[flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(flag_keepGoing==1);
+assert(timeEstimateInSeconds==100); % 1000 bytes at 10 bytes per second
 
 
-%% Test 2: Calculate the time for processing the current directory (SHORT)
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TEST figures start with 2
 
-directory_listing = fcn_DebugTools_listDirectoryContents({cd});
-bytesPerSecond = 10000000;
-indexRange = [];
-fid = 1;
-[flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (indexRange),(fid));
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-assert((flag_keepGoing==0) || (flag_keepGoing==1));
-assert(timeEstimateInSeconds>=0);
+%% TEST case: 'n', 'N' and Enter all stop
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: ''n'', ''N'' and Enter all stop\n', figNum);
 
+for thisAnswer = {'n', 'N', ''}
+    if isempty(thisAnswer{1})
+        setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','<one scripted Enter left>');
+    else
+        setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES',thisAnswer{1});
+    end
+    flag_keepGoing = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1);
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+    assert(flag_keepGoing==0, 'Answer ''%s'' should stop', thisAnswer{1});
+end
+
+%% TEST case: a wrong answer is asked again
+figNum = 20002;
+fprintf(1,'Figure %.0f: TEST case: a wrong answer is asked again\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','maybe|yes|Y');
+flag_keepGoing = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1);
+listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(flag_keepGoing==1);
+assert(strcmp(listLeft, '<no scripted answers left>'), 'All three answers should have been used');
+
+%% TEST case: indexRange counts only the files chosen
+figNum = 20003;
+fprintf(1,'Figure %.0f: TEST case: indexRange counts only the files chosen\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+[~, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [1; 3], 1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(timeEstimateInSeconds==80); % (100 + 700) bytes at 10 bytes per second
+
+%% TEST case: long times are shown in minutes, hours and days
+figNum = 20004;
+fprintf(1,'Figure %.0f: TEST case: long times are shown in minutes, hours and days\n', figNum);
+
+speedsAndWords = {1000/30, 'seconds'; 1000/600, 'minutes'; 1000/7200, 'hours'; 1000/(3*86400), 'days'};
+for ith = 1:size(speedsAndWords, 1)
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','n');
+    printedText = evalc('fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, speedsAndWords{ith,1}, [], 1);');
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+    assert(contains(printedText, speedsAndWords{ith,2}), 'Expected the time in %s', speedsAndWords{ith,2});
+end
+
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FAST Mode figures start with 8
+
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - FAST MODE
+figNum = 80001;
+fprintf(1,'Figure %.0f: FAST mode: fid = -1\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+[flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], -1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(flag_keepGoing==1);
+assert(timeEstimateInSeconds==100);
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% (none yet)
 
 %% Fail conditions
 if 1==0
-    %% ERROR for bad data folder
-    bagName = "badData";
-    rawdata = fcn_DataClean_loadMappingVanDataFromFile(bagName, bagName);
+    %% A person must type: no list set, desktop MATLAB
+    fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1);
 end
+
+%% Put back the list that was set before this script
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesBeforeTest);
+fprintf(1,'script_test_fcn_DebugTools_confirmTimeToProcessDirectory: ALL CASES PASSED\n');

@@ -31,6 +31,11 @@ function [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToP
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_countBytesInDirectoryListing
+%      fcn_DebugTools_getTypedInput
+%
+%      SCRIPTED ANSWER, so a test can run with no person:
+%      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y') before the call,
+%      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','') after it.
 %
 % EXAMPLES:
 %
@@ -49,6 +54,11 @@ function [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToP
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The Y/N answer is read with fcn_DebugTools_getTypedInput (W025), so a
+%   % test can answer it from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES. With no
+%   % list set, a person types as before.
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -160,7 +170,9 @@ end
 flag_goodReply = 0;
 flag_keepGoing = 0;
 while 0==flag_goodReply
-    acceptTimeString = input('Is this time acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:','s');
+    % A person types the answer, or a test lists it first in
+    % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (see fcn_DebugTools_getTypedInput)
+    acceptTimeString = fcn_DebugTools_getTypedInput('Is this time acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', 'confirmTimeToProcessDirectory');
     if isempty(acceptTimeString)
         flag_goodReply = 1;
     else

@@ -1,0 +1,232 @@
+%% script_test_fcn_DebugTools_getTypedInput
+% Tests: fcn_DebugTools_getTypedInput
+% Every case lists its answers in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES, so
+% no person is needed, and clears the list afterwards. The one path that
+% needs a person (no list, in a desktop MATLAB: input() waits for typing)
+% is plain MATLAB input() and is not run here.
+
+% REVISION HISTORY:
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - first write of the test script (W025)
+
+% TO-DO:
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - (none yet)
+
+%% Set up the workspace
+close all
+
+% Keep whatever list was set before this script, and start with none
+responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DEMO figures start with 1
+
+fprintf(1,'Figure: 1XXXX: DEMO cases\n');
+
+%% DEMO case: one scripted answer
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: one scripted answer\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Continue? Y/N [N]:'', ''demoScript'');');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+% Check the answer, and that the prompt and answer were shown
+assert(ischar(userText));
+assert(strcmp(userText, 'y'));
+assert(contains(printedText, 'Continue? Y/N [N]:y   (scripted answer)'));
+
+
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TEST figures start with 2
+
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: several answers are taken in turn
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: several answers are taken in turn\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','first|second|3');
+answersSeen = cell(1,3);
+evalc('for ith = 1:3, answersSeen{ith} = fcn_DebugTools_getTypedInput(''Next?'', ''testScript''); end');
+listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(isequal(answersSeen, {'first','second','3'}));
+assert(strcmp(listLeft, '<no scripted answers left>'));
+
+%% TEST case: an empty answer is the same as pressing Enter
+figNum = 20002;
+fprintf(1,'Figure %.0f: TEST case: an empty answer is the same as pressing Enter\n', figNum);
+
+% In the middle of the list, at the end of the list, and a list of one Enter
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y||n|');
+answersSeen = cell(1,4);
+evalc('for ith = 1:4, answersSeen{ith} = fcn_DebugTools_getTypedInput(''Next?'', ''testScript''); end');
+listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(isequal(answersSeen, {'y','','n',''}));
+assert(strcmp(listLeft, '<no scripted answers left>'));
+
+%% TEST case: running out of answers stops with an error
+figNum = 20003;
+fprintf(1,'Figure %.0f: TEST case: running out of answers stops with an error\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','only');
+errorID = '';
+errorText = '';
+try
+    evalc('fcn_DebugTools_getTypedInput(''First?'', ''testScript'');');
+    evalc('fcn_DebugTools_getTypedInput(''Second?'', ''testScript'');');
+catch thisError
+    errorID = thisError.identifier;
+    errorText = thisError.message;
+end
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(strcmp(errorID, 'DebugTools:testScript:outOfResponses'), 'Expected outOfResponses, got: %s', errorID);
+assert(contains(errorText, 'Second?'), 'The error should name the prompt that ran out');
+
+%% TEST case: under matlab -batch with no list, it stops at once
+figNum = 20004;
+fprintf(1,'Figure %.0f: TEST case: under matlab -batch with no list, it stops at once\n', figNum);
+
+% This behavior exists only under -batch. In a desktop MATLAB the same
+% call is plain input(), which waits for a person, so it is not called
+% there (the check below would hang, not fail).
+if batchStartupOptionUsed
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+    errorID = '';
+    try
+        fcn_DebugTools_getTypedInput('Anyone there?', 'testScript');
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, 'DebugTools:testScript:needsPerson'), 'Expected needsPerson, got: %s', errorID);
+else
+    fprintf(1,'   (desktop MATLAB: this case is a -batch behavior; with no list here, input() would wait for typing)\n');
+end
+
+%% TEST case: callerName defaults to getTypedInput, and the prompt can be a string
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: default callerName, and a string prompt\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','<no scripted answers left>');
+errorID = '';
+try
+    evalc('fcn_DebugTools_getTypedInput("A string prompt?");');
+catch thisError
+    errorID = thisError.identifier;
+end
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+assert(strcmp(errorID, 'DebugTools:getTypedInput:outOfResponses'), 'Expected the default callerName, got: %s', errorID);
+
+%% TEST case: a prompt that is not text stops with an error
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: a prompt that is not text stops with an error\n', figNum);
+
+errorID = '';
+try
+    fcn_DebugTools_getTypedInput(42);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'DebugTools:getTypedInput:badPrompt'), 'Expected badPrompt, got: %s', errorID);
+
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FAST Mode figures start with 8
+
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - FAST MODE prints nothing
+figNum = 80001;
+fprintf(1,'Figure %.0f: FAST mode: the answer comes back, nothing is printed\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','fast');
+printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Quick?'', ''testScript'', -1);');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(strcmp(userText, 'fast'));
+assert(isempty(printedText), 'Fast mode should print nothing');
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% (none yet)
+
+%% Fail conditions
+if 1==0
+    %% A person must type: no list, desktop MATLAB (waits for typing)
+    fcn_DebugTools_getTypedInput('Type anything:');
+end
+
+%% Put back the list that was set before this script
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesBeforeTest);
+fprintf(1,'script_test_fcn_DebugTools_getTypedInput: ALL CASES PASSED\n');
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+% (none)

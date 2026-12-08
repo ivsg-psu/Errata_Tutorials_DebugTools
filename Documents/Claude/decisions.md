@@ -290,3 +290,7 @@ Affects: CLAUDE.md (Git, Related repos), W028, W029, L014.
 ## D064 · 2026-12-08 3:48 AM ET · Sean Brennan
 Q094 (click-box): "A: Send it now". DebugTools asks the Kit to settle its W010 (used commit-message files: moved to `pushed\` or left in place), with this repo's L003/L011 as input, and whether human users follow the same practice; Q069/Q070 wait on the answer. Sent as REQ_DebugTools_W030. Also 3:48 AM: "Merged" (the restart records, 9cba942, PR #25). ← Q094
 Affects: W030, Q069, Q070.
+
+## D065 · 2026-12-08 ~4:0x AM ET · Sean Brennan
+Before leaving for the night, Sean, 4:01 AM: "Are there any offline tasks that you're able to queue up and crank through while I'm away?" Q095 (click-box, all four picked): "B012 + B013 bugs, W025 scripted input(), W028 checkPrivateFolder, W026 pilot, staged only". Q096: "A: One branch, one PR": everything on `claude/2026-12-08-DebugTools-B012-B013-bugs`, one commit per item, pushed as each passes its tests, ONE merge request waiting for Sean in the morning (L015). ← Q095, Q096
+Affects: B012, B013, W025, W028, W026.

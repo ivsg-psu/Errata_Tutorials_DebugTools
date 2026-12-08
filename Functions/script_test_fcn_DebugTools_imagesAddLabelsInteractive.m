@@ -6,6 +6,16 @@
 % 2026_01_26 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DebugTools_imagesAddLabelsInteractive
 %   % Wrote the code originally, using breakDataIntoLaps as starter
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_imagesAddLabelsInteractive
+%   % * DEMO, TEST and FAST cases now make small images in a temporary
+%   %   % folder and give the descriptions from
+%   %   % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025), so they run with no
+%   %   % person and no image data (also under matlab -batch)
+%   % * The two labeling sessions on real image folders are kept as
+%   %   % MANUAL cases; each runs only when its folder is on this computer
+%   %   % and a person is at the keyboard (not under -batch)
 
 
 % TO-DO:
@@ -16,6 +26,16 @@
 
 %% Set up the workspace
 close all
+
+% Each case gives its descriptions here, then clears the list at the end
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+% A folder of small made-up images, removed at the end of this script:
+%    a_car.png         a colour image of a "vehicle"
+%    b_carNoSlip.png   'NoSlip' in the name, so isVehicle is false
+%    c_gray.png        a grayscale image
+testFolder = fullfile(tempdir,'DebugTools_imagesAddLabelsInteractive_test');
+fcn_INTERNAL_makeImages(testFolder);
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -35,96 +55,36 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: call the function to show it operating on the 9th data set
+%% DEMO case: label three images, descriptions given as scripted answers
 figNum = 10001;
-titleString = sprintf('DEMO case: call the function to show it operating on the 9th data set');
+titleString = sprintf('DEMO case: label three images, descriptions given as scripted answers');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+fcn_INTERNAL_closeIfOpen(figNum);
 
-sourceDirectory = fullfile(pwd,'Data','imagesConvertToJPG_destination');
-resultsFile = fullfile(pwd,'Data','slipImages.mat');
-if exist(resultsFile,'file')
-	load(resultsFile,'labels');
-	oldLabels = labels;
-else
-	oldLabels = [];
-end
+% One description per image, in file order
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','a red car|a dry road|a gray square');
 
 % Call the function
-labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (figNum));
-save(resultsFile,'labels','-v7.3');
+labels = fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], (figNum));
 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
+% Check variable types
+assert(iscell(labels));
 
-% Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
+% Check variable sizes
+assert(isequal(size(labels),[3 4]));
 
+% Check variable values
+assert(isequal(labels(:,1)',{'a_car.png','b_carNoSlip.png','c_gray.png'}));
+assert(isequal(labels(:,3)',{'a red car','a dry road','a gray square'}));
+assert(isequal([labels{:,4}],[true false true]));
+assert(isequal(size(labels{1,2}),[8 10 3]));  % the image as read, colour
+assert(isequal(size(labels{3,2}),[8 10]));    % the image as read, grayscale
+assert(isequal(getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'),'<no scripted answers left>'));
 
+% Make sure the labeling figure was closed at the end
+assert(~ishandle(figNum));
 
-%% DEMO case: labeling new Amanda's images
-figNum = 10002;
-titleString = sprintf('DEMO case: labeling new Amandas images');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
-
-sourceDirectory = fullfile(pwd,'Data','imagesConvertToJPG_destination','New');
-resultsFile = fullfile(pwd,'Data','slipImages.mat');
-if exist(resultsFile,'file')
-	load(resultsFile,'labels');
-	oldLabels = labels;
-else
-	oldLabels = [];
-end
-
-% Call the function
-labelsNew = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (figNum));
-save(resultsFile,'labelsNew','-v7.3');
-
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-
-% Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
-
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -146,11 +106,117 @@ save(resultsFile,'labelsNew','-v7.3');
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: This one returns nothing since there is no portion of the path in criteria
+%% TEST case: an empty answer keeps the description from oldLabels
 figNum = 20001;
-titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
+titleString = sprintf('TEST case: an empty answer keeps the description from oldLabels');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+fcn_INTERNAL_closeIfOpen(figNum);
+
+% Old labels for two of the three files
+oldLabels = {...
+	'a_car.png',   [], 'old car text',  true; ...
+	'c_gray.png',  [], 'old gray text', true};
+
+% Enter for a_car.png (keep old), new text for b_carNoSlip.png (no old
+% label), Enter for c_gray.png (keep old). The list ends with an empty
+% answer, so it is written with a trailing '|'.
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','|new road text|');
+
+% Call the function
+labels = fcn_DebugTools_imagesAddLabelsInteractive(testFolder, oldLabels, (figNum));
+
+% Check variable types
+assert(iscell(labels));
+
+% Check variable sizes
+assert(isequal(size(labels),[3 4]));
+
+% Check variable values
+assert(isequal(labels(:,3)',{'old car text','new road text','old gray text'}));
+assert(isequal(getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'),'<no scripted answers left>'));
+
+% Make sure the labeling figure was closed at the end
+assert(~ishandle(figNum));
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+%% TEST case: a new answer replaces the description from oldLabels
+figNum = 20002;
+titleString = sprintf('TEST case: a new answer replaces the description from oldLabels');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+fcn_INTERNAL_closeIfOpen(figNum);
+
+oldLabels = {'a_car.png', [], 'old car text', true};
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','newer car text|road|square');
+
+% Call the function
+labels = fcn_DebugTools_imagesAddLabelsInteractive(testFolder, oldLabels, (figNum));
+
+% Check variable values
+assert(isequal(labels(:,3)',{'newer car text','road','square'}));
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+%% TEST case: an unreadable image file is skipped with a warning
+figNum = 20003;
+titleString = sprintf('TEST case: an unreadable image file is skipped with a warning');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+fcn_INTERNAL_closeIfOpen(figNum);
+
+% A file named like an image, holding text
+brokenFile = fullfile(testFolder,'d_broken.png');
+writelines("this is not an image", brokenFile);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','car|road|square');
+lastwarn('');
+labels = fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], (figNum)); % prints one expected warning
+[warningText, ~] = lastwarn;
+
+% Check variable values
+assert(isequal(size(labels),[3 4]));
+assert(~any(strcmp(labels(:,1),'d_broken.png')));
+assert(contains(warningText,'d_broken.png'));
+
+delete(brokenFile);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+%% TEST case: a folder with no images gives an empty 0-by-4 cell
+figNum = 20004;
+titleString = sprintf('TEST case: a folder with no images gives an empty 0-by-4 cell');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+fcn_INTERNAL_closeIfOpen(figNum);
+
+emptyFolder = fullfile(testFolder,'emptySubfolder');
+mkdir(emptyFolder);
+
+% No answers are needed: no image is shown
+labels = fcn_DebugTools_imagesAddLabelsInteractive(emptyFolder, [], (figNum));
+
+% Check variable values
+assert(iscell(labels));
+assert(isequal(size(labels),[0 4]));
+assert(~ishandle(figNum));
+
+rmdir(emptyFolder);
+
+%% TEST case: too few scripted answers stops with outOfResponses
+figNum = 20005;
+titleString = sprintf('TEST case: too few scripted answers stops with outOfResponses');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+fcn_INTERNAL_closeIfOpen(figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','only one answer');
+errorID = '';
+try
+	fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], (figNum));
+catch ME
+	errorID = ME.identifier;
+end
+assert(strcmp(errorID,'DebugTools:imagesAddLabelsInteractive:outOfResponses'));
+
+% The error leaves the figure open: close it here
+fcn_INTERNAL_closeIfOpen(figNum);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 
 %% Fast Mode Tests
@@ -171,173 +237,35 @@ figure(figNum); clf;
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% %% Basic example - NO FIGURE
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_DebugTools_imagesAddLabelsInteractive(...
-%     tempXYdata,...
-%     start_definition,...
-%     end_definition,...
-%     excursion_definition,...
-%     ([]));
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic fast mode - NO FIGURE, FAST MODE
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_DebugTools_imagesAddLabelsInteractive(...
-%     tempXYdata,...
-%     start_definition,...
-%     end_definition,...
-%     excursion_definition,...
-%     (-1));
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum);
-% close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% 
-% Niterations = 50;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_DebugTools_imagesAddLabelsInteractive(...
-%         tempXYdata,...
-%         start_definition,...
-%         end_definition,...
-%         excursion_definition,...
-%         ([]));
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_DebugTools_imagesAddLabelsInteractive(...
-%         tempXYdata,...
-%         start_definition,...
-%         end_definition,...
-%         excursion_definition,...
-%         (-1));
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+%% Basic example - NO FIGURE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+fcn_INTERNAL_closeIfOpen(figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','car|road|square');
+labels = fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], ([]));
+
+% Check variable values
+assert(isequal(labels(:,3)',{'car','road','square'}));
+
+% Make sure plot did NOT open up
+assert(~ishandle(figNum));
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+fcn_INTERNAL_closeIfOpen(figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','car|road|square');
+labels = fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], (-1));
+
+% Check variable values
+assert(isequal(labels(:,3)',{'car','road','square'}));
+
+% Make sure plot did NOT open up
+assert(~ishandle(figNum));
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 
 %% BUG cases
@@ -356,11 +284,67 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 % close all;
 
-%% BUG 
+%% BUG
+
+%% Clean up the made-up images
+rmdir(testFolder,'s');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+%% MANUAL cases: a person labels real images (kept from the 2026_01_26 demos)
+% Each runs only when its image folder is on this computer and a person is
+% at the keyboard (no scripted list, not matlab -batch). Results are saved
+% to Data/slipImages.mat, as before.
+
+%% MANUAL case: call the function to show it operating on the 9th data set
+figNum = 10901;
+sourceDirectory = fullfile(pwd,'Data','imagesConvertToJPG_destination');
+if isfolder(sourceDirectory) && ~batchStartupOptionUsed
+	titleString = sprintf('MANUAL case: call the function to show it operating on the 9th data set');
+	fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+	figure(figNum); clf;
+
+	resultsFile = fullfile(pwd,'Data','slipImages.mat');
+	if exist(resultsFile,'file')
+		load(resultsFile,'labels');
+		oldLabels = labels;
+	else
+		oldLabels = [];
+	end
+
+	% Call the function
+	labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (figNum));
+	save(resultsFile,'labels','-v7.3');
+else
+	fprintf(1,'Figure %.0f: MANUAL case skipped (needs a person and the folder %s)\n',figNum, sourceDirectory);
+end
+
+%% MANUAL case: labeling new Amanda's images
+figNum = 10902;
+sourceDirectory = fullfile(pwd,'Data','imagesConvertToJPG_destination','New');
+if isfolder(sourceDirectory) && ~batchStartupOptionUsed
+	titleString = sprintf('MANUAL case: labeling new Amandas images');
+	fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+	figure(figNum); clf;
+
+	resultsFile = fullfile(pwd,'Data','slipImages.mat');
+	if exist(resultsFile,'file')
+		load(resultsFile,'labels');
+		oldLabels = labels;
+	else
+		oldLabels = [];
+	end
+
+	% Call the function
+	labelsNew = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (figNum));
+	save(resultsFile,'labelsNew','-v7.3');
+else
+	fprintf(1,'Figure %.0f: MANUAL case skipped (needs a person and the folder %s)\n',figNum, sourceDirectory);
+end
 
 %% Fail conditions
 if 1==0
-   
+	%% A folder that does not exist
+	fcn_DebugTools_imagesAddLabelsInteractive(fullfile(tempdir,'noSuchFolder_DebugTools'), [], ([]));
 end
 
 
@@ -375,3 +359,30 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_makeImages
+function fcn_INTERNAL_makeImages(testFolder)
+% Makes a fresh folder of three small images (8 rows, 10 columns)
+if isfolder(testFolder)
+	rmdir(testFolder,'s');
+end
+mkdir(testFolder);
+
+colourImage = zeros(8,10,3,'uint8');
+colourImage(:,:,1) = 200; % red
+imwrite(colourImage, fullfile(testFolder,'a_car.png'));
+
+roadImage = zeros(8,10,3,'uint8') + 90;
+imwrite(roadImage, fullfile(testFolder,'b_carNoSlip.png'));
+
+grayImage = uint8(repmat(0:25:225,8,1)); % 8-by-10, one channel
+imwrite(grayImage, fullfile(testFolder,'c_gray.png'));
+end % Ends fcn_INTERNAL_makeImages
+
+%% fcn_INTERNAL_closeIfOpen
+function fcn_INTERNAL_closeIfOpen(figNum)
+% Closes a figure by number if it is open, without showing it first
+if ishandle(figNum)
+	close(figNum);
+end
+end % Ends fcn_INTERNAL_closeIfOpen
