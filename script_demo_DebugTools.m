@@ -117,6 +117,10 @@
 %   plot-format markers; time2String with no inputs; tests and headers
 %
 % (release in progress)
+% (next release; date set at release) by Claude (Anthropic's AI
+%   assistant), with Sean Brennan, asked for by Sean Brennan (2026-12-07):
+% - fcn_DebugTools_fileTouch: touching an existing file whose path has a
+%   space, '&' or an apostrophe now works; it failed before (B011)
 
 % TO-DO:
 %

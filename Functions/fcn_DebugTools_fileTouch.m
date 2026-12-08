@@ -51,6 +51,13 @@ function [flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, vara
 % - Header only (W019): OUTPUTS now say flagSuccessful is true on success
 %   % (it said errors give a non-zero integer), and what cmdout holds;
 %   % FORMAT shows both outputs
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fixed (B011): touching an EXISTING file failed when its path had a
+%   % space ("The system cannot find the file specified"), and a '&' in
+%   % the path made Windows run the rest of the path as a command. The
+%   % path is now quoted in the system command: "..." on Windows,
+%   % '...' on Mac and Linux (a ' in the name written as '\'')
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
@@ -174,11 +181,19 @@ if ~exist(fileNameString, 'file')
 
 else
     % File exists. Depending on the environment, need to "touch" it
+    % The path goes through the system's command line, so it is quoted:
+    % without quotes, a space splits it into two names, and on Windows a
+    % '&' starts a second command (B011)
     if ispc
-        sysCommand = cat(2,'copy /b ',fileNameString,'+,, ',fileNameString);
+        % Windows does not allow " in a file name, so no escaping is needed
+        quotedName = cat(2,'"',char(fileNameString),'"');
+        sysCommand = cat(2,'copy /b ',quotedName,'+,, ',quotedName);
         [status,cmdout] = system(sysCommand);
     elseif isunix || ismac
-        [status,cmdout] = system(cat(2,'touch ',fileNameString));
+        % Inside '...' nothing is special except ' itself, which is written
+        % as '\'' (end the quote, an escaped ', start a new quote)
+        quotedName = cat(2,'''',strrep(char(fileNameString),'''','''\'''''),'''');
+        [status,cmdout] = system(cat(2,'touch ',quotedName));
     else
         status = 1;
         cmdout = sprintf('Unknown operating system encountered. Cannot touch file: %s\n',fileNameString);
