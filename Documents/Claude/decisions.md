@@ -270,3 +270,7 @@ Affects: W021, W018 (the held request), `.gitattributes`, CLAUDE.md Layout, the 
 ## D059 · 2026-12-07 11:17–11:18 PM ET · Sean Brennan
 Release next: everything in main since DebugTools_2026_12_07 (W021, and the evening batch: W024, B008, B006, W019, B010, the `scriclear` fix), as DebugTools_2026_12_07b. Claude's 11:16 PM question Q080 (A: branch `claude/2026-12-07-DebugTools-release-prep`, release name `DebugTools_2026_12_07b`; B: records only, release later). Sean, 11:17 PM: "Branch claude/2026-12-07-DebugTools-release-prep created"; 11:18 PM: "Q080 (A)". The release name is Claude's default inside option A; if the release is made after midnight, Sean may prefer DebugTools_2026_12_08 (one line in the installer, the README heading and the demo line). ← Q080
 Affects: `thisInstallerRelease` in fcn_DebugTools_autoInstallRepos, README release notes, the demo's history line, the release tag; W021's zip check (plan 4.3).
+
+## D060 · 2026-12-07 11:30 PM ET · Sean Brennan
+The records for release DebugTools_2026_12_07b go in on a branch of their own, now, rather than waiting for the next piece of work. Asked as a click-box (Q081): "Records branch now (Recommended)" chosen. Branch `claude/2026-12-07-DebugTools-records-after-07b`, made by Sean from main 24c4a2d at 11:32 PM. ← Q081
+Affects: work_queue.md, decisions.md, handoff.md.
