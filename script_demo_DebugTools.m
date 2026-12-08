@@ -129,6 +129,8 @@
 %   now stops with an error naming them; before, it passed silently
 %   (B012, Sean Brennan 2026-12-08, Q086). No IVSG caller found that
 %   passes such a string.
+% - fcn_DebugTools_stackCellArrayIntoMatrix: reads DebugTools' own debug
+%   flags (MATLABFLAG_DEBUGTOOLS_...); it read another repo's (B013)
 
 % TO-DO:
 %

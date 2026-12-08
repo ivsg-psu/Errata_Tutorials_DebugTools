@@ -60,6 +60,12 @@ function stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStac
 % 2026_04_18 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DebugTools_stackCellArrayIntoMatrix
 %   % * Wrote the code originally copying out of PennDOTSHP library
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG FIX (B013): the debug flags read are now DebugTools' own,
+%   % MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS and _DO_DEBUG. The copy from
+%   % PennDOTSHP still read MATLABFLAG_PENNDOTSHP_..., so DebugTools' flags
+%   % did nothing here.
 
 % TO-DO:
 %
@@ -82,11 +88,11 @@ else
     % Check to see if we are externally setting debug mode to be "on"
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 1; % Flag to perform input checking
-    MATLABFLAG_PENNDOTSHP_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_PENNDOTSHP_FLAG_CHECK_INPUTS");
-    MATLABFLAG_PENNDOTSHP_FLAG_DO_DEBUG = getenv("MATLABFLAG_PENNDOTSHP_FLAG_DO_DEBUG");
-    if ~isempty(MATLABFLAG_PENNDOTSHP_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_PENNDOTSHP_FLAG_DO_DEBUG)
-        flag_do_debug = str2double(MATLABFLAG_PENNDOTSHP_FLAG_DO_DEBUG); 
-        flag_check_inputs  = str2double(MATLABFLAG_PENNDOTSHP_FLAG_CHECK_INPUTS);
+    MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
+    MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
+    if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
+        flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG);
+        flag_check_inputs  = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
     end
 end
 
