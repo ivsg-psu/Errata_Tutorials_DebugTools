@@ -59,6 +59,7 @@ function [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToP
 % - The Y/N answer is read with fcn_DebugTools_getTypedInput (W025), so a
 %   % test can answer it from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES. With no
 %   % list set, a person types as before.
+% - getTypedInput is called with CallerName=... (Name=Value, Q102: A)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -172,7 +173,7 @@ flag_keepGoing = 0;
 while 0==flag_goodReply
     % A person types the answer, or a test lists it first in
     % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (see fcn_DebugTools_getTypedInput)
-    acceptTimeString = fcn_DebugTools_getTypedInput('Is this time acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', 'confirmTimeToProcessDirectory');
+    acceptTimeString = fcn_DebugTools_getTypedInput('Is this time acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', CallerName='confirmTimeToProcessDirectory');
     if isempty(acceptTimeString)
         flag_goodReply = 1;
     else

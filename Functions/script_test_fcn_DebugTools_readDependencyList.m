@@ -22,6 +22,8 @@
 % - L018: DEMO 10001 writes its JSON as plain lines (writelines) in the
 %   open instead of through a helper and sprintf; DEMO 10002 copies the
 %   example file in one line; each call has a comment saying what it does
+% - W033: TEST 20015, FigNum as Name=Value, 'Name',value and any case
+%   give the same result (L016)
 
 % TO-DO:
 %
@@ -241,6 +243,17 @@ fcn_INTERNAL_writeText(listFile, sprintf([ ...
 dependencyList = fcn_DebugTools_readDependencyList(testFolder);
 assert(numel(dependencyList)==2);
 assert(isequal(fieldnames(dependencyList), {'Name';'URL';'Subfolders';'Prefix'}));
+
+%% TEST case: FigNum as Name=Value, as 'Name',value, and in any case, gives the same result
+figNum = 20015;
+fprintf(1,'\n\nTEST %d: FigNum as Name=Value, as ''Name'',value, and in any case (W033, L016)\n', figNum);
+% One labeled call per way of writing the option, on TEST 20014's file
+listNameValue = fcn_DebugTools_readDependencyList(testFolder, FigNum=[]);       % Name=Value
+listPair      = fcn_DebugTools_readDependencyList(testFolder, 'FigNum', []);    % 'Name',value
+listLower     = fcn_DebugTools_readDependencyList(testFolder, fignum=[]);       % any case
+listFastPair  = fcn_DebugTools_readDependencyList(testFolder, 'FigNum', -1);    % fast mode, 'Name',value
+assert(numel(listNameValue)==2);
+assert(isequal(listNameValue, listPair, listLower, listFastPair));
 
 %% Fast Mode Tests
 %  ______        _     __  __           _        _______        _

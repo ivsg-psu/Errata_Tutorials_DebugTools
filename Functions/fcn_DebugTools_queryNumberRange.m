@@ -87,6 +87,7 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 % - Every answer is read with fcn_DebugTools_getTypedInput (W025), so a
 %   % test can answer from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES. With no
 %   % list set, a person types as before.
+% - getTypedInput is called with CallerName=... (Name=Value, Q102: A)
 % - BUG FIX (B014): a call with exactly three inputs stopped with "Index
 %   % exceeds the number of array elements": the directory_filelist check
 %   % ran for 3 inputs and read a 4th that was not given.
@@ -237,7 +238,7 @@ while (0==flag_goodReply)
     fprintf(1,'\t A: Select (A)ll available indicies and proceed. \n');
     fprintf(1,'\t Q: (Q)uit without proceeding. \n');
     queryString = sprintf('Which of the above would you like to change? [default = exit]:');
-    choiceString = fcn_DebugTools_getTypedInput(queryString, 'queryNumberRange');
+    choiceString = fcn_DebugTools_getTypedInput(queryString, CallerName='queryNumberRange');
     if isempty(choiceString) || strcmpi(choiceString,'q')
         % User wants to quit
         
@@ -321,7 +322,7 @@ if 1==flag_keepGoing && 0~=flag_confirmOverwrite
         end
         flag_goodReply = 0;
         while 0==flag_goodReply
-            acceptOverwriteString = fcn_DebugTools_getTypedInput('Is this acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', 'queryNumberRange');
+            acceptOverwriteString = fcn_DebugTools_getTypedInput('Is this acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', CallerName='queryNumberRange');
             if isempty(acceptOverwriteString)
                 flag_goodReply = 1;
             else
@@ -404,7 +405,7 @@ flag_goodReply = 0;
 warningCount = 0;
 while (0==flag_goodReply)
     queryString = sprintf('What is the desired starting index%s? [default = %.0d]:', queryEndString, defaultStartIndex);
-    startingNumberString = fcn_DebugTools_getTypedInput(queryString, 'queryNumberRange');
+    startingNumberString = fcn_DebugTools_getTypedInput(queryString, CallerName='queryNumberRange');
     startingIndex = str2double(startingNumberString);
     if isempty(startingNumberString)
         startingIndex = defaultStartIndex;
@@ -443,7 +444,7 @@ flag_goodReply = 0;
 warningCount = 0;
 while (0==flag_goodReply)
     queryString = sprintf('What is the ending number%s? [default = %.0d]:', queryEndString, defaultEndIndex);
-    endingNumberString = fcn_DebugTools_getTypedInput(queryString, 'queryNumberRange');
+    endingNumberString = fcn_DebugTools_getTypedInput(queryString, CallerName='queryNumberRange');
     endingIndex = str2double(endingNumberString);
     if isempty(endingNumberString)
         endingIndex = defaultEndIndex;

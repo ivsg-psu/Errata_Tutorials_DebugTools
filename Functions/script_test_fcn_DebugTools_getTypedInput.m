@@ -15,6 +15,13 @@
 %   % * DEMO 10001 shows the plain call a student would type, with no
 %   %   % evalc wrapper (Sean Brennan, 2026-12-08 11:51 AM, L018); the
 %   %   % check that the prompt is printed moved to TEST 20007
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_getTypedInput
+%   % * Calls use CallerName=... (both-form inputs, Q102: A); one
+%   %   % section per input form (L016): Name=Value, 'Name',value, any
+%   %   % case, old positional form, both forms (error), name with no
+%   %   % value (error), CallerName not text (error), FID=-1 (fast)
 
 % TO-DO:
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
@@ -52,7 +59,7 @@ fprintf(1,'Figure %.0f: DEMO case: ask a question and get the typed answer\n', f
 % typed it. To type the answer yourself, skip it and run only the call.
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
 
-userText = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', 'demoScript');
+userText = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', CallerName='demoScript');
 
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');   % back to normal: a person types
 
@@ -85,7 +92,7 @@ fprintf(1,'Figure %.0f: TEST case: several answers are taken in turn\n', figNum)
 
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','first|second|3');
 answersSeen = cell(1,3);
-evalc('for ith = 1:3, answersSeen{ith} = fcn_DebugTools_getTypedInput(''Next?'', ''testScript''); end');
+evalc('for ith = 1:3, answersSeen{ith} = fcn_DebugTools_getTypedInput(''Next?'', CallerName=''testScript''); end');
 listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
@@ -99,7 +106,7 @@ fprintf(1,'Figure %.0f: TEST case: an empty answer is the same as pressing Enter
 % In the middle of the list, at the end of the list, and a list of one Enter
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y||n|');
 answersSeen = cell(1,4);
-evalc('for ith = 1:4, answersSeen{ith} = fcn_DebugTools_getTypedInput(''Next?'', ''testScript''); end');
+evalc('for ith = 1:4, answersSeen{ith} = fcn_DebugTools_getTypedInput(''Next?'', CallerName=''testScript''); end');
 listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
@@ -114,8 +121,8 @@ setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','only');
 errorID = '';
 errorText = '';
 try
-    evalc('fcn_DebugTools_getTypedInput(''First?'', ''testScript'');');
-    evalc('fcn_DebugTools_getTypedInput(''Second?'', ''testScript'');');
+    evalc('fcn_DebugTools_getTypedInput(''First?'', CallerName=''testScript'');');
+    evalc('fcn_DebugTools_getTypedInput(''Second?'', CallerName=''testScript'');');
 catch thisError
     errorID = thisError.identifier;
     errorText = thisError.message;
@@ -136,7 +143,7 @@ if batchStartupOptionUsed
     setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
     errorID = '';
     try
-        fcn_DebugTools_getTypedInput('Anyone there?', 'testScript');
+        fcn_DebugTools_getTypedInput('Anyone there?', CallerName='testScript');
     catch thisError
         errorID = thisError.identifier;
     end
@@ -178,10 +185,86 @@ fprintf(1,'Figure %.0f: TEST case: the prompt and a scripted answer are printed,
 % evalc captures what the call prints, so it can be checked (moved here
 % from the DEMO, which shows the plain call)
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
-printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Continue? Y/N [N]:'', ''testScript'');');
+printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Continue? Y/N [N]:'', CallerName=''testScript'');');
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 assert(strcmp(userText, 'y'));
 assert(contains(printedText, 'Continue? Y/N [N]:y   (scripted answer)'));
+
+% The next sections check each way of giving the optional inputs (L016).
+% A list holding only the "none left" marker makes the call stop at once
+% with DebugTools:<CallerName>:outOfResponses, so the error's identifier
+% shows which CallerName the function used.
+
+%% TEST case: CallerName given as Name=Value
+figNum = 20008;
+fprintf(1,'Figure %.0f: TEST case: CallerName given as Name=Value\n', figNum);
+
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', CallerName='nameValueForm'));
+assert(strcmp(errorID, 'DebugTools:nameValueForm:outOfResponses'), 'Got: %s', errorID);
+
+%% TEST case: CallerName given as 'Name',value (comma form)
+figNum = 20009;
+fprintf(1,'Figure %.0f: TEST case: CallerName given as ''Name'',value\n', figNum);
+
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', 'CallerName', 'commaForm'));
+assert(strcmp(errorID, 'DebugTools:commaForm:outOfResponses'), 'Got: %s', errorID);
+
+%% TEST case: option names match in any case
+figNum = 20010;
+fprintf(1,'Figure %.0f: TEST case: option names match in any case\n', figNum);
+
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', callername='lowerCase'));
+assert(strcmp(errorID, 'DebugTools:lowerCase:outOfResponses'), 'Got: %s', errorID);
+
+% FID in lower case: the scripted answer is printed to fid 1
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Lower?'', fid=1);');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+assert(strcmp(userText, 'y'));
+assert(contains(printedText, 'Lower?y   (scripted answer)'));
+
+%% TEST case: the old positional form still works
+figNum = 20011;
+fprintf(1,'Figure %.0f: TEST case: the old positional form still works\n', figNum);
+
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', 'oldForm'));
+assert(strcmp(errorID, 'DebugTools:oldForm:outOfResponses'), 'Got: %s', errorID);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Old?'', ''oldForm'', 1);');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+assert(strcmp(userText, 'y'));
+assert(contains(printedText, 'Old?y   (scripted answer)'));
+
+%% TEST case: an input given both ways stops with an error
+figNum = 20012;
+fprintf(1,'Figure %.0f: TEST case: an input given both ways stops with an error\n', figNum);
+
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', 'oldForm', CallerName='newForm'));
+assert(strcmp(errorID, 'DebugTools:getTypedInput:bothForms'), 'Got: %s', errorID);
+
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', 'oldForm', 1, FID=1));
+assert(strcmp(errorID, 'DebugTools:getTypedInput:bothForms'), 'Got: %s', errorID);
+
+%% TEST case: an option name with no value stops with an error
+figNum = 20013;
+fprintf(1,'Figure %.0f: TEST case: an option name with no value stops with an error\n', figNum);
+
+% A lone 'CallerName' lands in the positional callerName slot
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', 'CallerName'));
+assert(strcmp(errorID, 'DebugTools:getTypedInput:nameWithoutValue'), 'Got: %s', errorID);
+
+% A lone 'FID' after a callerName lands in the positional fid slot, where
+% the arguments block's mustBeNumeric stops it
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', 'oldForm', 'FID'));
+assert(strcmp(errorID, 'MATLAB:validators:mustBeNumeric'), 'Got: %s', errorID);
+
+%% TEST case: a CallerName that is not text stops with an error
+figNum = 20014;
+fprintf(1,'Figure %.0f: TEST case: a CallerName that is not text stops with an error\n', figNum);
+
+errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(@() fcn_DebugTools_getTypedInput('Q?', CallerName=42));
+assert(strcmp(errorID, 'DebugTools:getTypedInput:badCallerName'), 'Got: %s', errorID);
 
 
 %% Fast Mode Tests
@@ -207,6 +290,17 @@ fprintf(1,'Figure %.0f: FAST mode: the answer comes back, nothing is printed\n',
 
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','fast');
 printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Quick?'', ''testScript'', -1);');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(strcmp(userText, 'fast'));
+assert(isempty(printedText), 'Fast mode should print nothing');
+
+%% FAST MODE given as FID=-1 (Name=Value)
+figNum = 80002;
+fprintf(1,'Figure %.0f: FAST mode given as FID=-1: the answer comes back, nothing is printed\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','fast');
+printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Quick?'', CallerName=''testScript'', FID=-1);');
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 assert(strcmp(userText, 'fast'));
@@ -250,4 +344,17 @@ fprintf(1,'script_test_fcn_DebugTools_getTypedInput: ALL CASES PASSED\n');
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-% (none)
+%% fcn_INTERNAL_errorIDWithNoAnswersLeft
+function errorID = fcn_INTERNAL_errorIDWithNoAnswersLeft(callToTry) %#ok<INUSD> % used inside the evalc text below
+% Runs callToTry with a scripted list that is already used up, and returns
+% the identifier of the error it stops with ('' if it does not stop).
+% The list is cleared afterwards, even on an error.
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','<no scripted answers left>');
+errorID = '';
+try
+    evalc('callToTry()');
+catch thisError
+    errorID = thisError.identifier;
+end
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+end % Ends fcn_INTERNAL_errorIDWithNoAnswersLeft

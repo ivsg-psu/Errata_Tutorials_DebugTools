@@ -15,6 +15,13 @@
 %   * Wrote the code originally
 %   * TEST 20006-20008: the STOP button and a mouse click stop the
 %   % checks, in the stop window and on the plot figure (Sean, 14:17)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_monitorInternetConnection
+%   % * New TEST 20009: the options as Name=Value, 'Name',value and any
+%   %   % case give the same result (W033, L016)
+%   % * New TEST 20010: ShowCtrlCHint=false leaves the Ctrl+C advice out;
+%   %   % the default keeps it (VDCore W084, DebugTools W037)
 
 % TO-DO:
 %
@@ -228,6 +235,38 @@ assert(isequal(size(results),[1 2]));
 figHandle = findall(groot, 'Type','figure', 'Number', figNum);
 assert(isscalar(figHandle));
 assert(isscalar(findobj(figHandle, 'Type','axes')));
+
+
+%% TEST case: options as Name=Value, as 'Name',value, and in any case, give the same result
+figNum = 20009;
+titleString = sprintf('TEST case: options as Name=Value, as ''Name'',value, and in any case');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% One labeled call per way of writing the options (L016)
+fakeCheck = @(k) fcn_INTERNAL_fakeCheck(k, [1 0 1]);
+resultsNameValue = fcn_DebugTools_monitorInternetConnection(MaxChecks=3, PauseSeconds=0, CheckFunction=fakeCheck, FigNum=[]);
+resultsPair = fcn_DebugTools_monitorInternetConnection('MaxChecks', 3, 'PauseSeconds', 0, 'CheckFunction', fakeCheck, 'FigNum', []);
+resultsLower = fcn_DebugTools_monitorInternetConnection(maxchecks=3, pauseseconds=0, checkfunction=fakeCheck, fignum=[]);
+assert(isequal([resultsNameValue.IsOnline], [resultsPair.IsOnline], [resultsLower.IsOnline], [true false true]));
+assert(isequal({resultsNameValue.DecidedBy}, {resultsPair.DecidedBy}, {resultsLower.DecidedBy}));
+
+
+%% TEST case: ShowCtrlCHint=false leaves the Ctrl+C advice out (VDCore W084)
+figNum = 20010;
+titleString = sprintf('TEST case: ShowCtrlCHint=false leaves the Ctrl+C advice out');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Runs until stopped (no MaxChecks), so the stop advice is printed; the
+% stand-in check "presses a key" in the stop window during check 1.
+% evalc captures the printout so it can be checked.
+fakeCheck = @(k) fcn_INTERNAL_fakeCheckThatStops(k, 1, 'key'); %#ok<NASGU> % used inside the evalc text below
+printedDefault = evalc('fcn_DebugTools_monitorInternetConnection(PauseSeconds=0, CheckFunction=fakeCheck, FigNum=[]);');
+printedNoHint  = evalc('fcn_DebugTools_monitorInternetConnection(PauseSeconds=0, CheckFunction=fakeCheck, ShowCtrlCHint=false, FigNum=[]);');
+printedPair    = evalc('fcn_DebugTools_monitorInternetConnection(''PauseSeconds'', 0, ''CheckFunction'', fakeCheck, ''ShowCtrlCHint'', false, ''FigNum'', []);');
+assert(contains(printedDefault, 'or close it. Ctrl+C also works.'), 'The default keeps the Ctrl+C advice');
+assert(contains(printedNoHint, 'or close it.') && ~contains(printedNoHint, 'Ctrl+C'), 'ShowCtrlCHint=false must leave Ctrl+C out');
+assert(contains(printedPair, 'or close it.') && ~contains(printedPair, 'Ctrl+C'), '''ShowCtrlCHint'',false must leave Ctrl+C out');
+assert(isempty(findall(groot, 'Type','figure', 'Name','Internet monitor: click STOP to stop')));
 
 
 %% Fast Mode Tests

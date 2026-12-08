@@ -5,7 +5,9 @@ function results = fcn_DebugTools_monitorInternetConnection(options)
 % the time, ONLINE or OFFLINE, and which check decided. OFFLINE lines are
 % printed in red. It keeps going until the user clicks STOP in its small
 % "Internet monitor" window, in the middle of the screen (or clicks
-% anywhere in it, presses a key in it, closes it, or presses Ctrl+C).
+% anywhere in it, presses a key in it, or closes it). Ctrl+C also stops
+% it, but inside another program (a menu, a quiz) it ends that program
+% too: such callers give ShowCtrlCHint=false so the advice is left out.
 %
 % Why: to find out which computer settings fool the online check. Leave
 % it running, then change one setting at a time (Wi-Fi off, cable out,
@@ -19,13 +21,13 @@ function results = fcn_DebugTools_monitorInternetConnection(options)
 %
 %      results = fcn_DebugTools_monitorInternetConnection( ...
 %          URL=..., TimeoutMs=..., PauseSeconds=..., MaxChecks=..., ...
-%          CheckFunction=..., FigNum=...)
+%          CheckFunction=..., ShowCtrlCHint=..., FigNum=...)
 %
 % INPUTS:
 %
 %      (none required)
 %
-%      (OPTIONAL INPUTS, as Name=Value)
+%      (OPTIONAL INPUTS, as Name=Value, or as 'Name',value; any case)
 %
 %      URL: the web site the online check reads, without "https://".
 %      Default: 'google.com'.
@@ -41,6 +43,12 @@ function results = fcn_DebugTools_monitorInternetConnection(options)
 %      the real online check: [isOnline, probeResults] = CheckFunction(k),
 %      where k is the check number (1, 2, 3, ...). Lets the tests run the
 %      monitor with a made-up series of online/offline results.
+%
+%      ShowCtrlCHint: true or false. When it runs until stopped, the
+%      monitor prints how to stop it, ending "Ctrl+C also works." Give
+%      false when calling it from inside another program (a menu, a quiz),
+%      where Ctrl+C would end that program too: the line then ends after
+%      "or close it." Default: true.
 %
 %      FigNum: if a number, that figure shows the results over time
 %      (1 = online, 0 = offline) and is also the stop window. -1 skips
@@ -88,6 +96,13 @@ function results = fcn_DebugTools_monitorInternetConnection(options)
 %   % * A temporary DebugFlag option tried two fixes for B002 with Sean
 %   %   (15:18-15:24); 'freshConnection' won and is now built into
 %   %   fcn_DebugTools_isThisComputerOnline, so the option was removed
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_monitorInternetConnection
+%   % * New option ShowCtrlCHint (default true, so nothing changes for
+%   %   % other callers): false leaves "Ctrl+C also works." out of the
+%   %   % stop advice, for callers running it inside a menu or quiz,
+%   %   % where Ctrl+C ends the caller too (VDCore W084, DebugTools W037)
 
 % TO-DO:
 %
@@ -100,6 +115,7 @@ arguments
 	options.PauseSeconds (1,1) double {mustBeNonnegative} = 2
 	options.MaxChecks (1,1) double {mustBePositive} = Inf
 	options.CheckFunction = []
+	options.ShowCtrlCHint (1,1) logical = true
 	options.FigNum = []
 end
 
@@ -193,7 +209,13 @@ if flag_until_stopped
 		whereToStop = 'the "Internet monitor" window (middle of the screen)';
 	end
 	fprintf(1,'Checking the internet connection every %.1f s.\n', options.PauseSeconds);
-	fprintf(1,'To stop: click STOP in %s, or close it. Ctrl+C also works.\n', whereToStop);
+	if options.ShowCtrlCHint
+		fprintf(1,'To stop: click STOP in %s, or close it. Ctrl+C also works.\n', whereToStop);
+	else
+		% The caller runs this inside its own program (a menu, a quiz),
+		% where Ctrl+C would end that program too (VDCore W084)
+		fprintf(1,'To stop: click STOP in %s, or close it.\n', whereToStop);
+	end
 	fprintf(1,'A stop takes effect when the check under way finishes (a few seconds offline).\n');
 else
 	fprintf(1,'Checking the internet connection %d times, every %.1f s.\n', options.MaxChecks, options.PauseSeconds);

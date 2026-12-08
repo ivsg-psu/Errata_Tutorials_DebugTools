@@ -1,4 +1,4 @@
-function userText = fcn_DebugTools_getTypedInput(promptText, varargin)
+function userText = fcn_DebugTools_getTypedInput(promptText, callerName, fid, options)
 % fcn_DebugTools_getTypedInput    asks a person to type an answer, or takes it from a scripted list
 %
 %   The one place DebugTools functions ask a person for typed text. A
@@ -20,21 +20,32 @@ function userText = fcn_DebugTools_getTypedInput(promptText, varargin)
 %
 % FORMAT:
 %
+%      userText = fcn_DebugTools_getTypedInput(promptText, CallerName=..., FID=...)
+%
+%      The older positional form still works, so existing calls do not
+%      break:
+%
 %      userText = fcn_DebugTools_getTypedInput(promptText, (callerName), (fid))
 %
 % INPUTS:
 %
 %      promptText: the question shown to the person, as text
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, as Name=Value; any case, e.g. callername=...)
 %
-%      callerName: a short name used in the error identifiers, usually
+%      CallerName: a short name used in the error identifiers, usually
 %      the calling function's name without 'fcn_DebugTools_' (e.g.
 %      'queryNumberRange'). Default is 'getTypedInput'.
 %
-%      fid: where a scripted answer is printed. Default is 1 (the Command
+%      FID: where a scripted answer is printed. Default is 1 (the Command
 %      Window). If set to -1, skips any input checking or debugging, no
 %      prints will be generated, and sets up code to maximize speed.
+%
+%      (OLD POSITIONAL FORM: callerName and fid as the 2nd and 3rd inputs,
+%      with the same meanings. Give each input one way only: giving it
+%      both ways stops with the error DebugTools:getTypedInput:bothForms.
+%      A positional callerName must not be an option's name or the start
+%      of one, such as 'C' or 'Fi': MATLAB would read it as a Name.)
 %
 % OUTPUTS:
 %
@@ -47,7 +58,7 @@ function userText = fcn_DebugTools_getTypedInput(promptText, varargin)
 % EXAMPLES:
 %
 %      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
-%      answer = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', 'myScript');
+%      answer = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', CallerName='myScript');
 %      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 %
 %      See the script: script_test_fcn_DebugTools_getTypedInput
@@ -63,19 +74,68 @@ function userText = fcn_DebugTools_getTypedInput(promptText, varargin)
 % - first write of the function (W025), from the scripted-answer code
 %   % that fcn_DebugTools_menuManageSelections has had since W022 (its
 %   % fcn_INTERNAL_getInput); the same markers, so both read one list
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_getTypedInput
+%   % * Both-form inputs (KIT-D031; Sean Brennan, 2026-12-08, Q102: A):
+%   %   % CallerName=... and FID=... as Name=Value options; the old
+%   %   % positional callerName and fid still work. Giving one both ways
+%   %   % is an error (DebugTools:getTypedInput:bothForms), and so is an
+%   %   % option name with no value after it (:nameWithoutValue).
+%   % * An arguments block names the inputs; narginchk is gone, since
+%   %   % MATLAB now stops a call with too many inputs itself.
 
 % TO-DO:
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - (none yet)
 
+%% Name the inputs, and merge the two forms
+% The arguments block only names the inputs and gives their defaults (no
+% type checks in it, except mustBeNumeric on fid, which costs almost no
+% time). The real input checks are in the gated section below, which can
+% be skipped with FID=-1.
+arguments
+    promptText                         % the question shown to the person
+    callerName = []                    % OLD positional form, kept so existing calls still work
+    fid {mustBeNumeric} = []           % OLD positional form, kept so existing calls still work
+    options.CallerName = []            % NEW Name=Value form
+    options.FID {mustBeNumeric} = []   % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value)
+    % lands in the positional fid slot; it must stop with an error
+end
+
+% A lone 'CallerName' with no value lands in the positional callerName
+% slot, where any text is allowed; catch it here
+if (ischar(callerName) || isstring(callerName)) && any(strcmpi(char(callerName), {'CallerName','FID'}))
+    error('DebugTools:getTypedInput:nameWithoutValue', ...
+        'The option name %s was given with no value after it. Give it as %s=..., for example CallerName=''myScript''.', ...
+        char(callerName), char(callerName));
+end
+
+% Merge the two forms (KIT-D031): use whichever was given; giving both is
+% an error, since it is not clear which one was meant
+if ~isempty(callerName) && ~isempty(options.CallerName)
+    error('DebugTools:getTypedInput:bothForms', ...
+        'callerName was given twice, as the old positional input and as CallerName=. Give it once, as CallerName=...');
+end
+if isempty(callerName)
+    callerName = options.CallerName;
+end
+if ~isempty(fid) && ~isempty(options.FID)
+    error('DebugTools:getTypedInput:bothForms', ...
+        'fid was given twice, as the old positional input (%s) and as FID=%s. Give it once, as FID=...', ...
+        mat2str(fid), mat2str(options.FID));
+end
+if isempty(fid)
+    fid = options.FID;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the fid variable input
-% argument (varargin) is given a number of -1, which is not a valid file
-% ID.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if fid (or FID) is given a
+% number of -1, which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -113,31 +173,28 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         if ~(ischar(promptText) || (isstring(promptText) && isscalar(promptText)))
             error('DebugTools:getTypedInput:badPrompt', 'The promptText input must be text, for example: ''Continue? Y/N [N]:''');
+        end
+        if ~isempty(callerName) && ~(ischar(callerName) || (isstring(callerName) && isscalar(callerName)))
+            error('DebugTools:getTypedInput:badCallerName', 'CallerName must be text, for example: CallerName=''myScript''');
         end
     end
 end
 
 % Does the user give a callerName?
-callerName = 'getTypedInput';
-if 2 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        callerName = char(temp);
-    end
+if isempty(callerName)
+    callerName = 'getTypedInput'; % Default
+else
+    callerName = char(callerName);
 end
 
 % Does the user give a fid?
-fid = 1; % Default: scripted answers are printed to the Command Window
-if (0 == flag_max_speed) && (3 <= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp;
-    end
+if isempty(fid)
+    fid = 1; % Default: scripted answers are printed to the Command Window
 end
 
 flag_do_plots = 0; %#ok<NASGU> % Nothing to plot

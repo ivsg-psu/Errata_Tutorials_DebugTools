@@ -84,6 +84,7 @@ function fcn_DebugTools_replaceStringInDirectory(directoryPath, oldString, newSt
 %   % fcn_DebugTools_getTypedInput (W025), so a test can answer it from
 %   % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES. With no list set, a person
 %   % types as before.
+% - getTypedInput is called with CallerName=... (Name=Value, Q102: A)
 
 
 % TO-DO:
@@ -232,7 +233,7 @@ for ith_file = 1:length(fileList)
                 while 0==flag_goodReply
                     % A person types the answer, or a test lists it first in
                     % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (fcn_DebugTools_getTypedInput)
-                    acceptTimeString = fcn_DebugTools_getTypedInput('Is this change acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', 'replaceStringInDirectory');
+                    acceptTimeString = fcn_DebugTools_getTypedInput('Is this change acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', CallerName='replaceStringInDirectory');
                     if isempty(acceptTimeString)
                         flag_goodReply = 1;
                     else

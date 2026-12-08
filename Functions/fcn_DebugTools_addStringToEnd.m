@@ -1,7 +1,7 @@
-function outputString = fcn_DebugTools_addStringToEnd(inputString, valueToAdd, varargin)
+function outputString = fcn_DebugTools_addStringToEnd(inputString, valueToAdd, index, figNum, options)
 %% fcn_DebugTools_addStringToEnd
 % Adds information to a string. The input is the starter string.
-% The value to add can be a cell array, string, or numeric. 
+% The value to add can be a cell array, string, or numeric.
 %
 % If it is a cell array, the first index of the cell is appended. An
 % optional index value can be given to specify a different cell.
@@ -9,36 +9,46 @@ function outputString = fcn_DebugTools_addStringToEnd(inputString, valueToAdd, v
 % If it is a string or character, then it is appended
 %
 % If it is numeric, the numeric value is formatted to be "pretty" to read
-% using fcn_AutoExam_number2string functionality
+% using fcn_DebugTools_number2string
 %
 % FORMAT:
 %
-%      outputString = fcn_DebugTools_addStringToEnd(inputString,valueToAdd, (index), (figNum))
+%      outputString = fcn_DebugTools_addStringToEnd(inputString, valueToAdd, (Index=index), (FigNum=figNum))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_addStringToEnd(inputString, valueToAdd, (index), (figNum)),
+%      still works, for existing callers; it will be removed once no repo
+%      uses it.
 %
 % INPUTS:
 %
 %      inputString: the string to start with
 %
-%      (OPTIONAL INPUTS)
+%      valueToAdd: the numeric, string, or cell value to add
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
+%
+%      Index: which cell of valueToAdd to add, when valueToAdd is a cell
+%      array. Default is 1.
+%
+%      FigNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed. 
+%      up code to maximize speed. Default is [].
 %
 % OUTPUTS:
 %
-%      valueToAdd: the numeric, string, or cell value to add
-%
-%      (OPTIONAL INPUTS)
-%      index: the index of a call array, if passed as the valueToAdd, to use
-%
+%      outputString: inputString, a space, then the value added
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_number2string
 %
 %
 % EXAMPLES:
+%
+%      outputString = fcn_DebugTools_addStringToEnd('test', 2);                     % 'test 2'
+%      outputString = fcn_DebugTools_addStringToEnd('test', {'a','b'}, Index=2);   % 'test b'
 %
 %     See the script: script_test_fcn_DebugTools_addStringToEnd
 %     for a full test suite.
@@ -47,14 +57,14 @@ function outputString = fcn_DebugTools_addStringToEnd(inputString, valueToAdd, v
 % Questions or comments? sbrennan@psu.edu
 
 % REVISION HISTORY:
-% 
+%
 % 2022_11_14 by Sean Brennan, sbrennan@psu.edu
 % - wrote the code originally by copying out of old Exam2 code
-% 
+%
 % 2023_01_17 by Sean Brennan, sbrennan@psu.edu
 % - added code to the DebugTools repo
 % - Add test scripts
-% 
+%
 % 2025_11_12 by Sean Brennan, sbrennan@psu.edu
 % - Updated debug flags
 % - Added figNum input
@@ -67,20 +77,49 @@ function outputString = fcn_DebugTools_addStringToEnd(inputString, valueToAdd, v
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
-
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_addStringToEnd
+%   % * Both-form inputs (W026 pilot, KIT-D031): Index and FigNum may be
+%   %   % given as Name=Value options; the old positional (index),
+%   %   % (figNum) still work. Giving one input both ways is an error
+%   %   % (DebugTools:addStringToEnd:bothForms).
+%   % * Header: valueToAdd and outputString described under INPUTS and
+%   %   % OUTPUTS (they were swapped), and number2string named as the
+%   %   % dependency
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - Add input argument checking
 
+
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section
+% below, which can be skipped with FigNum=-1.
+arguments
+    inputString           % the string to start with
+    valueToAdd            % the numeric, string, or cell value to add
+    index {mustBeNumeric} = []           % OLD positional form, kept so existing calls still work
+    figNum {mustBeNumeric} = []          % OLD positional form
+    options.Index {mustBeNumeric} = []   % NEW Name=Value form
+    options.FigNum {mustBeNumeric} = []  % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FigNum' (a name with no value)
+    % lands in a positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms (KIT-D031): use whichever was given for each input;
+% giving one input both ways is an error, since it is not clear which one
+% was meant
+index  = fcn_INTERNAL_mergeForms('Index',  index,  options.Index);
+figNum = fcn_INTERNAL_mergeForms('FigNum', figNum, options.FigNum);
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FigNum is given a value of
+% -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -91,7 +130,7 @@ else
     MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
     MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
     if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
-        flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG); 
+        flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG);
         flag_check_inputs  = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
     end
 end
@@ -120,36 +159,21 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-
-        % if nargin>=2
-        %     % Check the variableTypeString input, make sure it is characters
-        %     if ~ischar(variableTypeString)
-        %         error('The variableTypeString input must be a character type, for example: ''Path'' ');
-        %     end
-        % end
-
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above. No other checks yet: see TO-DO.)
     end
 end
 
 % Does user want to specify the index_value input?
-index_value = 1; % Default is not to force installs
-if 3 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        index_value = temp;
-    end
+index_value = 1; % Default is the first cell
+if ~isempty(index)
+    index_value = index;
 end
 
 % Check to see if user specifies figNum?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp; %#ok<NASGU>
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 
@@ -168,7 +192,7 @@ end
 if iscell(valueToAdd)
     outputString = cat(2,inputString,' ',valueToAdd{index_value});
 elseif isstring(valueToAdd) || ischar(valueToAdd)
-    outputString = cat(2,inputString,' ',valueToAdd);    
+    outputString = cat(2,inputString,' ',valueToAdd);
 elseif isnumeric(valueToAdd)
     outputString = cat(2,inputString,' ',fcn_DebugTools_number2string(valueToAdd));
 end
@@ -213,3 +237,19 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_mergeForms
+function mergedValue = fcn_INTERNAL_mergeForms(inputName, positionalValue, optionValue)
+% One input given two ways (old positional, new Name=Value): use the one
+% given; both given is an error
+if ~isempty(positionalValue) && ~isempty(optionValue)
+    error('DebugTools:addStringToEnd:bothForms', ...
+        '%s was given twice, as the old positional input (%s) and as %s=%s. Give it once, as %s=...', ...
+        inputName, mat2str(positionalValue), inputName, mat2str(optionValue), inputName);
+end
+if isempty(positionalValue)
+    mergedValue = optionValue;
+else
+    mergedValue = positionalValue;
+end
+end % Ends fcn_INTERNAL_mergeForms

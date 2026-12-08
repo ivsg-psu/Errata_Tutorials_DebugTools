@@ -310,3 +310,11 @@ Affects: W025, W028; branch `claude/2026-12-08-DebugTools-release`.
 ## D069 · 2026-12-08 ~11:5x AM ET · Sean Brennan
 DEMO cases must be simple, copy-pasteable calls (L018, Sean 11:51 AM). Q101 "A: Before this merge": all 7 Claude-written DEMOs the audit found (getTypedInput, checkPrivateFolder, menuManageSelections, replaceStringInDirectory, readDependencyList, confirmTimeToProcessDirectory, queryNumberRange) and the main demo's getTypedInput entry are fixed on the release branch before the merge. Sean, 11:54 AM: "Sean is trying to get the changes ready for release, so intentionally seeking out and fixing issues now with last night's work." ← Q101
 Affects: W034, the release DebugTools_2026_12_08.
+
+## D070 · 2026-12-08 (answered by 12:41 PM ET) · Sean Brennan
+"A: Both forms, now": before the release, fcn_DebugTools_getTypedInput accepts both its old positional inputs (callerName, fid) and CallerName=... / FID=... (KIT-D031), with explicit Name=Value test sections (L016); its DebugTools callers switched to Name=Value. Sean, 12:41 PM: "No release yet. So no harm. Let's go ahead and get the release ready. Round 2!" ← Q102
+Affects: the release DebugTools_2026_12_08.
+
+## D071 · 2026-12-08 12:42 PM ET · Sean Brennan
+"We might as well put the other name value fixes into this release as well. It's not complete, but does move in the direction and gives exemplars that students can see in writing their codes." Done on the release branch: the W026 pilot (number2string, addStringToEnd as both-form functions) copied in; W033's 'Name',value and any-case test sections for the five functions that already had options. Claude also put VDCore's request W084 (monitorInternetConnection option ShowCtrlCHint, default unchanged) into this release as W037, as a Name=Value change; Sean may drop it before the merge.
+Affects: W026, W033, W037, the release DebugTools_2026_12_08.
