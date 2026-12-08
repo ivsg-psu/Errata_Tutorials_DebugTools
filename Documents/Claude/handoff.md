@@ -1,12 +1,14 @@
-# Handoff — 2026-12-08 3:5x AM ET
-Was doing: starting B012 and B013 in branch `claude/2026-12-08-DebugTools-B012-B013-bugs` (Claude's, from origin/main 813ae77; first commit 6075f9d = L015, carried over from the earlier branch, whose W030 records Sean merged as 813ae77, PR #26). One merge request when both bugs are fixed and tested (L015). Before that: the restart records (D063 ← Q090–Q093) merged as 9cba942, PR #25; branch mode is back (e3d9210, PR #24).
-Kit requests answered (receipts in `C:\Users\snb10\Desktop\Claude\Requests\_Kit\`): REQ__Kit_W037 → W028, Taken, after B012 and W025 (Q091: B); REQ__Kit_W041 → W029, Taken: 4 `//C:/` deny rules found in the git-ignored `.claude\settings.local.json` (a Grep had missed them, L014); replacement lines for Sean to paste in `C:\Users\snb10\Desktop\Claude\Project_DebugTools\scratch\neveropen_deny_rules_2026-12-08.md`.
+# Handoff — 2026-12-08 4:55 AM ET
+Was doing: the overnight batch (D065 ← Q095, Q096) in branch `claude/2026-12-08-DebugTools-B012-B013-bugs` (Claude's, from origin/main 813ae77). All of it is done and pushed, one commit per item: B012 f105285, B013 5495501, W025 52af409 (with B014), W028 0e66df0, then the records commit. ONE merge request posted for Sean (L015). W026 is staged only, in the work folder: plan `C:\Users\snb10\Desktop\Claude\Project_DebugTools\W026\plan_W026.md`, nothing in the repo.
 Running now: nothing.
 Next step:
-1. B012 (Q086: A), in this branch. Scan the IVSG root (`C:\Users\snb10\Desktop\GitHubRepos\IVSG`, read only, excluding `Utilities\`) for calls to `fcn_DebugTools_extractPlotFormatFromString` and the strings they pass, from a hidden MATLAB `claudeRun_` script (MATLAB-native `dir('**/*.m')` + `fileread`, L004), not Grep. Then repro, fix (error, or a warning if a caller would break), tests.
-2. W025 (Q085: A), then W028 (Kit W037), W026 (Q087: B), W027 as Sean picks (B013 is a small first pick).
-3. W029: after Sean pastes the deny rules, check with a made-up path, then add `Done:` to the receipt.
-Open questions: none. Q069/Q070 wait on the Kit's answer to REQ_DebugTools_W030 (W030). The installed git-workflow skill says used commit files are "never moved"; this repo's L003/L011 (move to pushed\) stay in force here.
-Waiting on the user: the deny-rule paste (W029). Waiting on the Kit: W030.
-Gotchas: a Grep or Glob skips git-ignored files: read settings files directly (L014). Branch from origin/main only after Sean's branches that change `.claude/settings.json` are merged, or the working copy goes back to the old rules (Q093).
-Commit message: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\commits\DebugTools\commit_message_DebugTools_2026_12_08_0350_PASTE_THIS.txt` (records commit on this branch; B012 work appends to the next file).
+1. Sean merges the branch (Squash and merge). Then a release when Sean wants one: W025 and W028 reach other repos only through it; after it, the W028 receipt (`C:\Users\snb10\Desktop\Claude\Requests\_Kit\RCPT_DebugTools_for__Kit_W037.md`) gets its `Done:` and `Check:` lines.
+2. Q097 (a question about the sample data in the gradeAnswers test script): ask Sean with click-boxes, in the chat only; it holds the gradeAnswers part of W025.
+3. W026: Sean reviews the pilot (plan section 5: the pattern, copy-in, order).
+4. W027: Sean picks the style fixes.
+5. W029: after Sean pastes the deny rules, check with a made-up path, then `Done:` on the receipt.
+Open questions: Q097. Q069/Q070 wait on the Kit (W030, Kit Q214).
+Waiting on the user: merge; Q097; W026 review; W027 picks; the deny-rule paste (W029). Waiting on the Kit: W030.
+Slip to remember: the W025 commit message said "Code Analyzer 0 messages on all 11 changed .m files"; the demo had one (an unneeded pragma Claude added). Fixed in the W028 commit, and told to Sean.
+Gotchas: a Grep or Glob skips git-ignored files: read settings files directly (L014). Read the clock before writing a time in the records: estimates written ahead of the clock had to be corrected tonight.
+Commit messages: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\commits\DebugTools\` (used ones move to `pushed\`, L011).
