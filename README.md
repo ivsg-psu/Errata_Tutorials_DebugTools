@@ -113,6 +113,7 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
     <li><a href="#functions-for-menus-grading-and-hashing">Functions for Menus, Grading and Hashing</a>
      <ul>
         <li><a href="#running-a-menu-of-questions">Running a menu of questions</li>
+        <li><a href="#asking-for-typed-input">Asking for typed input</li>
         <li><a href="#copying-selected-items-between-structure-arrays">Copying selected items between structure arrays</li>
         <li><a href="#grading-answers">Grading answers</li>
         <li><a href="#scrambling-strings-with-a-seed">Scrambling strings with a seed</li>
@@ -130,6 +131,7 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
      <ul>
         <li><a href="#checking-a-repo-before-a-release">Checking a repo before a release</li>
         <li><a href="#naming-the-current-code-section">Naming the current code section</li>
+        <li><a href="#checking-a-folder-is-safe-for-private-output">Checking a folder is safe for private output</li>
      </ul>
     </li>
     <li><a href="#usage">Usage</a></li>
@@ -959,6 +961,11 @@ assert((flag_keepGoing==0) || (flag_keepGoing==1));
 assert(timeEstimateInSeconds>=0);
 ```
 
+Scripted answers: the Y/N question is asked with
+fcn_DebugTools_getTypedInput (see "Asking for typed input" below), so a
+test can answer it with, for example,
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y') before the call.
+
 <a href="#debugtools">Back to top</a>
 
 ***
@@ -1179,6 +1186,11 @@ Changed 1 instances, skipped 1 comments in script_test_fcn_newName.m
 x = fcn_newName(3);
 % fcn_oldName in a comment
 ```
+
+Scripted answers: with a figNum, the Y/N question for each file is asked
+with fcn_DebugTools_getTypedInput (see "Asking for typed input" below), so
+a test can give one answer per changed file, for example
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y|n').
 
 <a href="#debugtools">Back to top</a>
 
@@ -1472,6 +1484,14 @@ assert(flag_keepGoing==1 || flag_keepGoing==0);
 assert(startingIndex>0 && startingIndex<=length(flags_toCheck));
 assert(endingIndex>=startingIndex && endingIndex<=length(flags_toCheck));
 ```
+
+Scripted answers: every question (the S/E/P/A/Q choice, the starting and
+ending numbers, and the Y/N overwrite check) is asked with
+fcn_DebugTools_getTypedInput (see "Asking for typed input" below), so a
+test can list the answers in order, for example
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','s|4|p') to start at 4 and
+proceed. When the range covers a "done" index and the overwrite check is
+on, a 'y' or 'n' follows ('s|6|p|y').
 
 <a href="#debugtools">Back to top</a>
 
@@ -1962,6 +1982,12 @@ A marker is read too: 'r--o' also gives Marker: 'o', and 'r-o' is a solid
 line with circles. (Fixed 2026-12-07: before, every marker came back as
 '.'.)
 
+Any other character stops with an error that names it: 'r--q' gives
+"The format string 'r--q' has characters that are not a MATLAB color,
+line style or marker: 'q'." (error identifier
+DebugTools:extractPlotFormatFromString:unknownCharacters). Before
+2026-12-08 such strings passed silently.
+
 <a href="#debugtools">Back to top</a>
 
 ***
@@ -2325,6 +2351,51 @@ with scripted answers.
 
 ***
 
+### Asking for typed input
+
+The function: fcn_DebugTools_getTypedInput is the one place DebugTools
+functions ask a person to type an answer. It works like MATLAB's
+input(promptText,'s'), with one addition: a test can answer in place of
+the person, from the same scripted list that
+fcn_DebugTools_menuManageSelections reads (MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES,
+answers separated by '|'). So a menu and the questions it leads to can be
+answered from one list.
+
+```Matlab
+FORMAT:
+
+     userText = fcn_DebugTools_getTypedInput(promptText, (callerName), (fid))
+```
+
+* List set: the next answer is taken, printed after the prompt as a person
+  would see it, and removed from the list. An empty answer ('y||n') is the
+  same as pressing Enter.
+* List not set: a person types, as with input(). Under matlab -batch,
+  where nobody can type, it stops at once with the error
+  DebugTools:<callerName>:needsPerson instead of waiting.
+* List used up: the error DebugTools:<callerName>:outOfResponses.
+
+```Matlab
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+answer = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', 'myScript');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+```
+
+Produces the following result (answer is 'y'):
+
+```Matlab
+Continue? Y/N [N]:y   (scripted answer)
+```
+
+fcn_DebugTools_confirmTimeToProcessDirectory,
+fcn_DebugTools_queryNumberRange, fcn_DebugTools_replaceStringInDirectory
+and fcn_DebugTools_imagesAddLabelsInteractive all ask through it. See
+script_test_fcn_DebugTools_getTypedInput.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
 ### Copying selected items between structure arrays
 
 The function: fcn_DebugTools_copyStructureSelections appends chosen
@@ -2533,8 +2604,13 @@ example.jpg is 64 by 64 pixels
 The function: fcn_DebugTools_imagesAddLabelsInteractive goes through each
 image in a folder (not its subfolders; unreadable files are skipped) and
 asks the user to describe it. Earlier
-labels can be given as starting values. It waits for typed input, so it
-cannot run unattended.
+labels can be given as starting values; pressing Enter keeps the earlier
+description. Each description is asked with fcn_DebugTools_getTypedInput
+(see "Asking for typed input" below), so a test can give one description
+per image, for example
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','a red car|a dry road');
+while that list is set, the figure is made hidden and the Command Window
+is not cleared.
 
 ```Matlab
 FORMAT:
@@ -2586,6 +2662,54 @@ fprintf(1,'Section name: "%s"\n', sectionName);
 
 Run section by section in the Editor, this prints Section name: "Load the
 data". Run without an Editor, it prints Section name: "".
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Checking a folder is safe for private output
+
+The function: fcn_DebugTools_checkPrivateFolder is a guard line for any
+script that writes private output (grades, rosters, access codes, student
+work). Before the first write, it asks git itself, rather than trusting a
+guess, that the folder is safe: git ignores it, nothing in it is already
+tracked (a tracked file is committed even in an ignored folder), and the
+repo's CLAUDE.md lists it under "## Never open". The folder need not exist
+yet. A folder outside any git repository is safe, since git cannot commit
+it. Without git on the path the folder is reported as not safe: "cannot
+verify" never counts as safe.
+
+```Matlab
+FORMAT:
+
+     [isSafe, problems] = fcn_DebugTools_checkPrivateFolder(folderPath, (FigNum=figNum))
+```
+
+Called with no outputs, it stops the script with the error
+DebugTools:checkPrivateFolder:notSafe when the folder is not safe:
+
+```Matlab
+outputFolder = fullfile(pwd, 'PrivateOutput');
+fcn_DebugTools_checkPrivateFolder(outputFolder);   % stops here if not safe
+% ... write the private files ...
+```
+
+With outputs, it returns the result and a plain-language line per
+problem; FigNum (any value but -1) prints them. Run in this repo, on its
+Utilities folder, which git ignores but CLAUDE.md does not list:
+
+```Matlab
+[isSafe, problems] = fcn_DebugTools_checkPrivateFolder(fullfile(pwd,'Utilities'), FigNum=1);
+```
+
+Produces the following result:
+
+```Matlab
+Private folder check: C:\...\DebugTools\Utilities -> safe=0
+  problem: Utilities (or a folder above it) is not listed under "## Never open" in CLAUDE.md: add a line for it.
+```
+
+See script_test_fcn_DebugTools_checkPrivateFolder.
 
 <a href="#debugtools">Back to top</a>
 

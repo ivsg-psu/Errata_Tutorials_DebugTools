@@ -38,6 +38,12 @@ function fcn_DebugTools_replaceStringInDirectory(directoryPath, oldString, newSt
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_getTypedInput
+%
+%      SCRIPTED ANSWERS, so a test can run with no person: one Y/N per
+%      changed file, listed first, e.g.
+%      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y|n'), and cleared
+%      after with setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','').
 %
 % EXAMPLES:
 %
@@ -72,6 +78,12 @@ function fcn_DebugTools_replaceStringInDirectory(directoryPath, oldString, newSt
 % - In fcn_DebugTools_replaceStringInDirectory
 %   % * Added flag option to specify skip or no-skip on lines for
 %   %   % replacements
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The Y/N answer (asked when figNum is given) is read with
+%   % fcn_DebugTools_getTypedInput (W025), so a test can answer it from
+%   % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES. With no list set, a person
+%   % types as before.
 
 
 % TO-DO:
@@ -218,7 +230,9 @@ for ith_file = 1:length(fileList)
                 flag_goodReply = 0;
                 flag_keepGoing = 0;
                 while 0==flag_goodReply
-                    acceptTimeString = input('Is this change acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:','s');
+                    % A person types the answer, or a test lists it first in
+                    % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (fcn_DebugTools_getTypedInput)
+                    acceptTimeString = fcn_DebugTools_getTypedInput('Is this change acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', 'replaceStringInDirectory');
                     if isempty(acceptTimeString)
                         flag_goodReply = 1;
                     else

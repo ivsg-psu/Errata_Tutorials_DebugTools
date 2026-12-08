@@ -6,6 +6,10 @@
 % - In script_test_fcn_DebugTools_stackCellArrayIntoMatrix
 %   % * Wrote the code originally copying out of PennDOTSHP library
 %
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20001 (B013): DebugTools' own debug flag turns on the debug
+%   % prints (replaces an empty placeholder copied from PennDOTSHP)
+%
 
 % TO-DO:
 % 
@@ -91,12 +95,41 @@ assert(isequal(get(gcf,'Number'),figNum));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: Extract the LL coordinates of OSM PA highway road segments   
+%% TEST case: DebugTools' own debug flag turns on the debug prints (B013)
+% Before B013 the function read another repo's flags
+% (MATLABFLAG_PENNDOTSHP_...), a copy-paste leftover, so DebugTools' flags
+% did nothing in it. The flags are put back as they were afterwards.
 
-% figNum = 20001;
-% titleString = sprintf('TEST case: Extract the LL coordinates of OSM PA highway road segments');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); close(figNum);
+figNum = 20001;
+titleString = sprintf('TEST case: DebugTools'' own debug flag turns on the debug prints');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+oldCheckInputs = getenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS');
+oldDoDebug     = getenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG');
+setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS','1');
+setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG','1');
+cellArrayToStack = {[1 2 3]; [4 5 6]}; %#ok<NASGU> % used inside evalc below
+try
+    printedText = evalc('stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, []);');
+catch thisError
+    setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS', oldCheckInputs);
+    setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG', oldDoDebug);
+    rethrow(thisError);
+end
+setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS', oldCheckInputs);
+setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG', oldDoDebug);
+
+% Check the debug prints appeared, and the result is unchanged
+assert(contains(printedText, 'STARTING function: fcn_DebugTools_stackCellArrayIntoMatrix'), ...
+    'With MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = 1, the function should print its STARTING line');
+assert(contains(printedText, 'ENDING function: fcn_DebugTools_stackCellArrayIntoMatrix'), ...
+    'With MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = 1, the function should print its ENDING line');
+assert(isequaln(stackedMatrix, [1 2 3; NaN NaN NaN; 4 5 6; NaN NaN NaN]));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 
 

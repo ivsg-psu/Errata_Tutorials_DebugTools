@@ -53,7 +53,13 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 %
 % DEPENDENCIES:
 %
-%      (none)
+%      fcn_DebugTools_getTypedInput
+%      fcn_DebugTools_printDirectoryListing (only with directory_filelist)
+%
+%      SCRIPTED ANSWERS, so a test can run with no person: list them
+%      first, e.g. setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','s|6|p|y')
+%      (start at 6, proceed, accept the overwrite), and clear the list
+%      after with setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','').
 %
 % EXAMPLES:
 %
@@ -76,6 +82,14 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every answer is read with fcn_DebugTools_getTypedInput (W025), so a
+%   % test can answer from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES. With no
+%   % list set, a person types as before.
+% - BUG FIX (B014): a call with exactly three inputs stopped with "Index
+%   % exceeds the number of array elements": the directory_filelist check
+%   % ran for 3 inputs and read a 4th that was not given.
 
 % TO-DO:
 % 
@@ -155,9 +169,10 @@ if (3 <= nargin)
 end
 
 
-% Does user want to specify flag_confirmOverwrite?
+% Does user want to specify directory_filelist? (the 4th input; B014: this
+% read varargin{3} when only 3 inputs were given)
 directory_filelist = []; % Default is empty
-if (3 <= nargin)
+if (4 <= nargin)
     temp = varargin{3};
     if ~isempty(temp)
         directory_filelist = temp;
@@ -222,7 +237,7 @@ while (0==flag_goodReply)
     fprintf(1,'\t A: Select (A)ll available indicies and proceed. \n');
     fprintf(1,'\t Q: (Q)uit without proceeding. \n');
     queryString = sprintf('Which of the above would you like to change? [default = exit]:');
-    choiceString = input(queryString,'s');
+    choiceString = fcn_DebugTools_getTypedInput(queryString, 'queryNumberRange');
     if isempty(choiceString) || strcmpi(choiceString,'q')
         % User wants to quit
         
@@ -306,7 +321,7 @@ if 1==flag_keepGoing && 0~=flag_confirmOverwrite
         end
         flag_goodReply = 0;
         while 0==flag_goodReply
-            acceptOverwriteString = input('Is this acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:','s');
+            acceptOverwriteString = fcn_DebugTools_getTypedInput('Is this acceptable (you MUST type "Y" or "y" to continue)? Y/N [N]:', 'queryNumberRange');
             if isempty(acceptOverwriteString)
                 flag_goodReply = 1;
             else
@@ -389,7 +404,7 @@ flag_goodReply = 0;
 warningCount = 0;
 while (0==flag_goodReply)
     queryString = sprintf('What is the desired starting index%s? [default = %.0d]:', queryEndString, defaultStartIndex);
-    startingNumberString = input(queryString,'s');
+    startingNumberString = fcn_DebugTools_getTypedInput(queryString, 'queryNumberRange');
     startingIndex = str2double(startingNumberString);
     if isempty(startingNumberString)
         startingIndex = defaultStartIndex;
@@ -428,7 +443,7 @@ flag_goodReply = 0;
 warningCount = 0;
 while (0==flag_goodReply)
     queryString = sprintf('What is the ending number%s? [default = %.0d]:', queryEndString, defaultEndIndex);
-    endingNumberString = input(queryString,'s');
+    endingNumberString = fcn_DebugTools_getTypedInput(queryString, 'queryNumberRange');
     endingIndex = str2double(endingNumberString);
     if isempty(endingNumberString)
         endingIndex = defaultEndIndex;

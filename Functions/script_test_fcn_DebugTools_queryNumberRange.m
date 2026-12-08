@@ -1,5 +1,8 @@
-% script_test_fcn_DebugTools_queryNumberRange.m
-% tests fcn_DebugTools_queryNumberRange.m
+%% script_test_fcn_DebugTools_queryNumberRange
+% Tests: fcn_DebugTools_queryNumberRange
+% Every answer is scripted in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025),
+% so every case runs with no person, also under matlab -batch.
+% Run from the repo root (TEST 20008 lists the Functions folder).
 
 % REVISION HISTORY:
 % 2024_10_24 by Sean Brennan, sbrennan@psu.edu
@@ -7,164 +10,234 @@
 %
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - Formatted revision lists to Markdown format
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Put into the standard DEMO/TEST/FAST form (W025). Every answer is
+%   % scripted and every case checks the range chosen, so no case waits
+%   % for a person. A fixed flag list replaces the Functions-folder
+%   % listing, so the expected answers do not change as files are added.
+% - TEST 20007 (B014): calling with exactly three inputs works
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
-% - fill in to-do items here.
+% - (none open)
 
 %% Set up the workspace
 close all
 
-%% Test 1: Simple example
+% Keep whatever list was set before this script, and start with none
+responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-rng(1);
+% Flags used by most cases: 1 = "done", 0 = "not done". The first 0 is at
+% 3, so the default start is 3; the next 1 after it is at 6, so the
+% default end is 5.
+flags_toCheck = [1 1 0 0 0 1 1 0 0 1]';
 
-% Create a directory filelist by querying the "Functions" folder for all .m
-% files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DEMO figures start with 1
 
-dirNames = {directory_filelist.name}';
-dirScripts = contains(dirNames,'script');
-celldirScripts = mat2cell(dirScripts,ones(1,length(dirNames)));
-dirScriptYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(dirScripts);
+fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 
-cellArrayHeaders = {'m-filename                                                         ', 'Script flag?   ', 'Script?   '};
-cellArrayValues = [dirNames, celldirScripts, dirScriptYesNo];
+%% DEMO case: proceed with the default range
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: proceed (P) with the default range 3 to 5\n', figNum);
 
-% Print to screen
-fid = 1;
-fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, ([]), (fid))
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','p');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, ' of the file(s) to parse', 1, [], 1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-
-% Set up call to function
-flags_toCheck = dirScripts;
-queryEndString = ' function to change to script';
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', 3:5));
 
 
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TEST figures start with 2
 
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
+%% TEST case: Q and Enter quit with nothing selected
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: Q and Enter quit with nothing selected\n', figNum);
 
-flag_confirmOverwrite = 1;
-fid = 1;
-[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString), (flag_confirmOverwrite), (directory_filelist), (fid));
-
-assert(flag_keepGoing==1 || flag_keepGoing==0);
-if ~isempty(indiciesSelected)
-    assert(min(indiciesSelected)>0 && max(indiciesSelected)<=length(flags_toCheck));
-    assert(length(indiciesSelected)<=length(flags_toCheck));
+for thisList = {'q', '<one scripted Enter left>'}
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', thisList{1});
+    [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], 1);
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+    assert(flag_keepGoing==0);
+    assert(isempty(indiciesSelected));
 end
 
+%% TEST case: A selects every "not done" index
+figNum = 20002;
+fprintf(1,'Figure %.0f: TEST case: A selects every "not done" index\n', figNum);
 
-%% Test 2: Simple example, no directory listing
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','a');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], 1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-rng(1);
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', [3 4 5 8 9]));
 
-% Create a directory filelist by querying the "Functions" folder for all .m
-% files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+%% TEST case: a new start past a "done" index asks to confirm the overwrite (Y)
+figNum = 20003;
+fprintf(1,'Figure %.0f: TEST case: start at 6 ("done"), confirm the overwrite with Y\n', figNum);
 
-dirNames = {directory_filelist.name}';
-dirScripts = contains(dirNames,'script');
-celldirScripts = mat2cell(dirScripts,ones(1,length(dirNames)));
-dirScriptYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(dirScripts);
+% S, then 6: the end (5) is before the new start, so it moves to 6 (the
+% last index before the next "done" one, 7). P, then Y to overwrite 6.
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','s|6|p|y');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], 1);
+listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-cellArrayHeaders = {'m-filename                                                         ', 'Script flag?   ', 'Script?   '};
-cellArrayValues = [dirNames, celldirScripts, dirScriptYesNo];
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', 6));
+assert(strcmp(listLeft, '<no scripted answers left>'), 'All four answers should have been used');
 
-% Print to screen
-fid = 1;
-fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, ([]), (fid))
+%% TEST case: declining the overwrite (N) stops
+figNum = 20004;
+fprintf(1,'Figure %.0f: TEST case: declining the overwrite (N) stops\n', figNum);
 
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','s|6|p|n');
+flag_keepGoing = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], 1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-% Set up call to function
-flags_toCheck = dirScripts;
-queryEndString = ' function to change to script';
-flag_confirmOverwrite = 1;
-fid = 1;
-[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString), (flag_confirmOverwrite), ([]), (fid));
+assert(flag_keepGoing==0);
 
-assert(flag_keepGoing==1 || flag_keepGoing==0);
-if ~isempty(indiciesSelected)
-    assert(min(indiciesSelected)>0 && max(indiciesSelected)<=length(flags_toCheck));
-    assert(length(indiciesSelected)<=length(flags_toCheck));
-end
+%% TEST case: a new end, with overwrite checking turned off
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: end at 9 with flag_confirmOverwrite = 0 (no Y/N asked)\n', figNum);
 
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','e|9|p');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 0, [], 1);
+listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-%% Test 3: Simple example, no directory listing, no overwrite confirm
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', 3:9));
+assert(strcmp(listLeft, '<no scripted answers left>'), 'No Y/N should have been asked');
 
-rng(1);
+%% TEST case: wrong answers are asked again, and four in a row quit
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: wrong answers are asked again; four in a row quit\n', figNum);
 
-% Create a directory filelist by querying the "Functions" folder for all .m
-% files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+% A start index out of range (99) is asked again; 4 is then accepted
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','s|99|4|p');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], 1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', 4:5));
 
-dirNames = {directory_filelist.name}';
-dirScripts = contains(dirNames,'script');
-celldirScripts = mat2cell(dirScripts,ones(1,length(dirNames)));
-dirScriptYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(dirScripts);
+% Four menu answers that are not S, E, P, A or Q: the function gives up
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','x|x|x|x');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], 1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+assert(flag_keepGoing==0);
+assert(isempty(indiciesSelected));
 
-cellArrayHeaders = {'m-filename                                                         ', 'Script flag?   ', 'Script?   '};
-cellArrayValues = [dirNames, celldirScripts, dirScriptYesNo];
+%% TEST case: exactly three inputs (B014)
+figNum = 20007;
+fprintf(1,'Figure %.0f: TEST case: exactly three inputs work (B014)\n', figNum);
 
-% Print to screen
-fid = 1;
-fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, ([]), (fid))
+% Before B014's fix, a call with three inputs read a fourth input that
+% was not given ("Index exceeds the number of array elements").
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','p');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, ' of the files', 0);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', 3:5));
 
-% Set up call to function
-flags_toCheck = dirScripts;
-queryEndString = ' function to change to script';
-flag_confirmOverwrite = 0;
-fid = 1;
-[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString), (flag_confirmOverwrite), ([]), (fid));
+%% TEST case: with a directory listing, the files to be overwritten are listed
+figNum = 20008;
+fprintf(1,'Figure %.0f: TEST case: with a directory listing, the files to be overwritten are listed\n', figNum);
 
-assert(flag_keepGoing==1 || flag_keepGoing==0);
-if ~isempty(indiciesSelected)
-    assert(min(indiciesSelected)>0 && max(indiciesSelected)<=length(flags_toCheck));
-    assert(length(indiciesSelected)<=length(flags_toCheck));
-end
+directory_filelist = dir(fullfile(cd, 'Functions', 'fcn_DebugTools_*.m'));
+directory_filelist = directory_filelist(1:10);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','s|6|p|y');
+printedText = evalc('[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '''', 1, directory_filelist, 1);');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-
-%% Test 4: Simple example, but flags are not continuous (checks end point)
-
-rng(1);
-
-% Create a directory filelist by querying the "Functions" folder for all .m
-% files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
-
-dirNames = {directory_filelist.name}';
-dirScripts = contains(dirNames,'print');
-celldirScripts = mat2cell(dirScripts,ones(1,length(dirNames)));
-dirScriptYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(dirScripts);
-
-cellArrayHeaders = {'m-filename                                                         ', 'Script flag?   ', 'Script?   '};
-cellArrayValues = [dirNames, celldirScripts, dirScriptYesNo];
-
-% Print to screen
-fid = 1;
-fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, ([]), (fid))
-
-
-% Set up call to function
-flags_toCheck = dirScripts;
-queryEndString = ' function to change to script';
-flag_confirmOverwrite = 1;
-fid = 1;
-[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString), (flag_confirmOverwrite), (directory_filelist), (fid));
-
-assert(flag_keepGoing==1 || flag_keepGoing==0);
-if ~isempty(indiciesSelected)
-    assert(min(indiciesSelected)>0 && max(indiciesSelected)<=length(flags_toCheck));
-    assert(length(indiciesSelected)<=length(flags_toCheck));
-end
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', 6));
+assert(contains(printedText, directory_filelist(6).name), 'The file at index 6 should be listed as overwritten');
 
 
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FAST Mode figures start with 8
 
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - FAST MODE
+figNum = 80001;
+fprintf(1,'Figure %.0f: FAST mode: fid = -1\n', figNum);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','p');
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], -1);
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
+assert(flag_keepGoing==1);
+assert(isequal(indiciesSelected(:)', 3:5));
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% (B014 is guarded by TEST 20007)
 
 %% Fail conditions
 if 1==0
-    %% ERROR for bad data folder
-    bagName = "badData";
-    rawdata = fcn_DataClean_loadMappingVanDataFromFile(bagName, bagName);
+    %% A person must type: no list set, desktop MATLAB
+    fcn_DebugTools_queryNumberRange(flags_toCheck);
 end
+
+%% Put back the list that was set before this script
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesBeforeTest);
+fprintf(1,'script_test_fcn_DebugTools_queryNumberRange: ALL CASES PASSED\n');

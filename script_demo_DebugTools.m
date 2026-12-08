@@ -124,6 +124,29 @@
 % - Two TO-DO items below removed as done: square matrices (the
 %   'squarematrix_' input check, 2025_12_18) and nested installs (done in
 %   W012: a repo is never installed into its own Utilities folder)
+% - fcn_DebugTools_extractPlotFormatFromString: a format string with
+%   characters that are not a color, line style or marker (e.g. 'r--q')
+%   now stops with an error naming them; before, it passed silently
+%   (B012, Sean Brennan 2026-12-08, Q086). No IVSG caller found that
+%   passes such a string.
+% - fcn_DebugTools_stackCellArrayIntoMatrix: reads DebugTools' own debug
+%   flags (MATLABFLAG_DEBUGTOOLS_...); it read another repo's (B013)
+% - New fcn_DebugTools_getTypedInput: asks a person for typed text, or
+%   takes the answer from the scripted list in
+%   MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (the same list the menus read);
+%   under matlab -batch with no list it stops at once instead of waiting
+%   (W025, asked for by Sean Brennan, Q085)
+% - confirmTimeToProcessDirectory, queryNumberRange,
+%   replaceStringInDirectory and imagesAddLabelsInteractive ask through
+%   it, so their tests now run with no person; their test scripts were
+%   rewritten with made-up data (W025). imagesAddLabelsInteractive makes
+%   its figure hidden while a scripted list is set.
+% - fcn_DebugTools_queryNumberRange: called with three inputs, it read a
+%   fourth that was not given and stopped with an error (B014)
+% - New fcn_DebugTools_checkPrivateFolder: a guard line for scripts that
+%   write private output; asks git that the folder is ignored, holds no
+%   tracked file, and is on CLAUDE.md's Never-open list (W028, written in
+%   the Kit, Kit W037, asked for by Sean Brennan, Kit Q211)
 
 % TO-DO:
 %
@@ -339,6 +362,7 @@ rows = {
     'findLatestGitHubRelease',       'Internet: the newest release of a GitHub repo',                         @fcn_INTERNAL_demoFindLatestGitHubRelease,       false, false
     'queryGitHubRateLimit',          'Internet: GitHub requests left this hour (uses none)',                  @fcn_INTERNAL_demoQueryGitHubRateLimit,          false, false
     'menuManageSelections',          'Menus: a two-question quiz menu (waits for typing)',                    @fcn_INTERNAL_demoMenuManageSelections,          true,  false
+    'getTypedInput',                 'Menus: ask for typed text, answered here from a scripted list',         @fcn_INTERNAL_demoGetTypedInput,                 false, false
     'gradeAnswers',                  'Grading: grade a set of answers',                                       @fcn_INTERNAL_demoGradeAnswers,                  false, false
     'md5ForStrings',                 'Hashing: the MD5 hash of a string',                                     @fcn_INTERNAL_demoMd5ForStrings,                 false, false
     'hashStrings',                   'Hashing: scramble a string with a seed, and back',                      @fcn_INTERNAL_demoHashStrings,                   false, false
@@ -357,6 +381,7 @@ rows = {
     'extractPlotFormatFromString',   'Output: plot settings from a format string such as ''r--''',            @fcn_INTERNAL_demoExtractPlotFormatFromString,   false, false
     'cprintf',                       'Output: every color and style of fcn_DebugTools_cprintf',               @fcn_INTERNAL_demoCprintf,                       false, false
     'currentSectionName',            'Testing: the name of the code section being run',                       @fcn_INTERNAL_demoCurrentSectionName,            false, false
+    'checkPrivateFolder',            'Testing: is a folder safe for private output? (asks git)',              @fcn_INTERNAL_demoCheckPrivateFolder,            false, false
     'testRepoForRelease',            'Release: the release check, run on a tiny made-up repo (seconds)',      @fcn_INTERNAL_demoTestRepoForRelease,            false, false
     };
 demoList = cell2struct(rows, {'Key','Title','DemoFunction','NeedsPerson','IsSlow'}, 2);
@@ -1510,6 +1535,22 @@ fprintf(1,'Answers given: %s\n', strjoin(cellfun(@(x) char(string(x)), answers(1
 end % Ends fcn_INTERNAL_demoMenuManageSelections
 
 
+%% Demonstration of fcn_DebugTools_getTypedInput
+function fcn_INTERNAL_demoGetTypedInput()
+% Asks two questions the way a DebugTools function asks a person, but
+% takes the answers from a scripted list, so nobody has to type. Any list
+% already set (by a test driving this demo) is put back afterwards.
+oldResponses = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+cleanupObj = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', oldResponses));
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','blue|');  % 'blue', then Enter
+favoriteColor = fcn_DebugTools_getTypedInput('Favorite color? ', 'demo');
+keepGoing     = fcn_DebugTools_getTypedInput('Keep going? Y/N [N]: ', 'demo');
+fprintf(1,'Answers: "%s" and "%s" (Enter gives an empty answer)\n', favoriteColor, keepGoing);
+assert(strcmp(favoriteColor,'blue') && isempty(keepGoing));
+end % Ends fcn_INTERNAL_demoGetTypedInput
+
+
 %% Demonstration of fcn_DebugTools_gradeAnswers
 function fcn_INTERNAL_demoGradeAnswers()
 % One row per question: its menu number, the correct answer, its points,
@@ -1937,6 +1978,19 @@ sectionName = fcn_DebugTools_currentSectionName();
 assert(ischar(sectionName) || isstring(sectionName));
 fprintf(1,'Section name: "%s" (empty unless run section by section in the Editor)\n', sectionName);
 end % Ends fcn_INTERNAL_demoCurrentSectionName
+
+
+%% Demonstration of fcn_DebugTools_checkPrivateFolder
+function fcn_INTERNAL_demoCheckPrivateFolder()
+% Asks git whether a folder is safe for private output (git ignores it,
+% nothing in it is tracked, CLAUDE.md lists it under "## Never open").
+% Here: this repo's Utilities folder, which git ignores but CLAUDE.md does
+% not list, so it is reported as not safe, with one problem. (Run from a
+% copy of the repo that is not a git repository, it is safe: git cannot
+% commit it.) Only read-only git commands are run.
+[isSafe, problems] = fcn_DebugTools_checkPrivateFolder(fullfile(pwd,'Utilities'), FigNum=1);
+assert(islogical(isSafe) && iscell(problems));
+end % Ends fcn_INTERNAL_demoCheckPrivateFolder
 
 
 %% Check if repo is ready for release

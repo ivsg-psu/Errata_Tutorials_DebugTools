@@ -26,6 +26,13 @@ function labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, old
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_getTypedInput
+%
+%      SCRIPTED ANSWERS, so a test can run with no person: one
+%      description per image, listed first, e.g.
+%      setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','a red car|a dry road'),
+%      and cleared after with setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','').
+%      An empty answer keeps the description from oldLabels.
 %
 % EXAMPLES:
 %
@@ -40,6 +47,15 @@ function labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, old
 % 2026_01_26 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DebugTools_imagesAddLabelsInteractive
 % - first write of the code. used Copilot as starter.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each description is read with fcn_DebugTools_getTypedInput (W025),
+%   % so a test can give them from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES.
+%   % With a list set, the figure is made hidden and the Command Window
+%   % is not cleared. With no list, a person types as before.
+% - Images are drawn into the figure's own axes, made once and cleared
+%   % with cla for each image (imshow 'Parent' and title with the axes
+%   % handle), not into whatever axes is current
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -149,8 +165,21 @@ N = numel(files);
 labels = cell(N,4);
 
 
-hFig = figure(figNum);
+% With scripted answers (a test: MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES set),
+% the figure is made without showing it and the Command Window is not
+% cleared, so a test runs without anything popping up
+flag_scriptedAnswers = ~isempty(getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'));
+if flag_scriptedAnswers && ~ishandle(figNum)
+	oldDefaultVisible = get(groot,'DefaultFigureVisible');
+	set(groot,'DefaultFigureVisible','off');
+	hFig = figure(figNum);
+	set(groot,'DefaultFigureVisible',oldDefaultVisible);
+else
+	hFig = figure(figNum);
+end
 set(hFig,'Name','Image Labeling','NumberTitle','off');
+clf(hFig);
+axesHandle = axes(hFig); % one axes, cleared for each image
 
 for k = 1:N
 	fname = files(k).name;
@@ -173,9 +202,9 @@ for k = 1:N
 	end
 
 	% Display
-	clf(hFig);
-	imshow(I);
-	title(sprintf('File %d of %d: %s', k, N, fname), 'Interpreter', 'none');
+	cla(axesHandle);
+	imshow(I, 'Parent', axesHandle);
+	title(axesHandle, sprintf('File %d of %d: %s', k, N, fname), 'Interpreter', 'none');
 
 	% Prompt for description
 	default = '';
@@ -190,14 +219,16 @@ for k = 1:N
 	
 	isVehicle = ~contains(fname,'NoSlip','IgnoreCase',true);
 
-	eval(cat(2,'cl','c'));
+	if ~flag_scriptedAnswers
+		eval(cat(2,'cl','c')); % clears the Command Window for the person
+	end
 	if isVehicle
 		prefix = 'This is a vehicle.';
 	else
 		prefix = 'This is NOT a vehicle.';
 	end
 	prompt = sprintf('%s Enter description for "%s"%s: ', prefix, fname, default);
-	desc = input(prompt, 's');
+	desc = fcn_DebugTools_getTypedInput(prompt, 'imagesAddLabelsInteractive');
 	if isempty(desc) && (flagDefaultExists == 1)
 		desc = oldLabels{temp,3};
 	end
