@@ -9,6 +9,12 @@
 % 2025_12_18 - S. Brennan
 % - first write of the function using
 %   % script_test_fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_filenameForTestCase
+%   % * TESTs 20001-20002 (W026, L016): NdigitsInCount,
+%   %   % FileExtensionString and FID in every form give the same name;
+%   %   % FID=1 prints and no FID prints nothing; wrong calls
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
@@ -187,11 +193,91 @@ end
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: This one returns nothing since there is no portion of the path in criteria
-% figNum = 20001;
-% titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
+%% TEST case: every form of the options gives the same name (W026, L016)
+figNum = 20001;
+titleString = sprintf('TEST case: every form of the options gives the same name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Prep a folder for testing, with one file already there (number 01)
+testFolderNameString = 'Testing_FilenameForTestCase';
+if exist(testFolderNameString,'dir')
+    [SUCCESS,~,~] = rmdir(testFolderNameString,'s');
+    if ~SUCCESS
+        error('Unable to remove Testing_FilenameForTestCase directory');
+    end
+end
+[SUCCESS,~,~] = mkdir(fullfile(pwd,testFolderNameString));
+if ~SUCCESS
+    error('Unable to create Testing_FilenameForTestCase directory');
+end
+directoryToCheck = fullfile(pwd,testFolderNameString);
+filePrefixString = 'Example_Case';
+fcn_DebugTools_fileTouch(fullfile(directoryToCheck,'Example_Case01.txt'), -1);
+
+% With 2 digits and '.txt', number 01 is used, so every form must give 02
+expectedName = fullfile(directoryToCheck,'Example_Case02.txt');
+callsToTry = {
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, '.txt')                                   % old positional form
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, '.txt', [])                               % old positional form, empty FID
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, NdigitsInCount=2, FileExtensionString='.txt') % Name=Value
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, FileExtensionString='.txt', NdigitsInCount=2) % Name=Value in any order
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 'NdigitsInCount', 2, 'FileExtensionString', '.txt') % 'Name',value pairs
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, "NdigitsInCount", 2, "FileExtensionString", ".txt") % "Name",value pairs
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, ndigitsincount=2, fileextensionstring='.txt') % any case
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, Ndig=2, FileExt='.txt')                       % a short prefix of the name
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, FileExtensionString='.txt')               % positional digits, Name=Value extension
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, '.txt', -1)                               % fast mode, old positional form
+    @() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, NdigitsInCount=2, FileExtensionString='.txt', FID=-1) % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    [fileName, flagSuccessful] = callsToTry{ith_call}();
+    assert(flagSuccessful);
+    assert(strcmp(fileName, expectedName));
+end
+
+% With no options, the defaults (4 digits, '.mat') are used in every form
+expectedDefault = fullfile(directoryToCheck,'Example_Case0001.mat');
+assert(strcmp(fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString), expectedDefault));
+assert(strcmp(fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, [], [], []), expectedDefault));
+assert(strcmp(fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, NdigitsInCount=[], FileExtensionString=[], FID=[]), expectedDefault));
+
+% FID=1 prints the result, in both forms
+printedOld = evalc('fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, [], [], 1);');
+printedNew = evalc('fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, FID=1);');
+assert(contains(printedOld,'Example_Case0001.mat') && strcmp(printedOld, printedNew));
+% No FID prints nothing
+printedNone = evalc('fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString);');
+assert(isempty(printedNone));
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20002;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Each input given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, NdigitsInCount=2)), ...
+    'DebugTools:filenameForTestCase:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, '.txt', FileExtensionString='.txt')), ...
+    'DebugTools:filenameForTestCase:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, '.txt', 1, FID=1)), ...
+    'DebugTools:filenameForTestCase:bothForms'));
+% An option name with no value (lands in the numeric digits slot)
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 'FID'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, '.txt', [], 6))));
+% A digit count that is not a positive integer (checked in either form)
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, NdigitsInCount=0))));
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 1.5))));
+
+% Clean up folder at end
+if exist(testFolderNameString,'dir')
+    [SUCCESS,~,~] = rmdir(testFolderNameString,'s');
+    if ~SUCCESS
+        error('Unable to remove Testing_FilenameForTestCase directory');
+    end
+end
 
 
 
@@ -442,8 +528,24 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-% 
-% 
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
+
+%
+%
 % %% fcn_INTERNAL_loadExampleData
 % function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
 % % Call the function to fill in an array of "path" type

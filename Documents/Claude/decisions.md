@@ -318,3 +318,35 @@ Affects: the release DebugTools_2026_12_08.
 ## D071 · 2026-12-08 12:42 PM ET · Sean Brennan
 "We might as well put the other name value fixes into this release as well. It's not complete, but does move in the direction and gives exemplars that students can see in writing their codes." Done on the release branch: the W026 pilot (number2string, addStringToEnd as both-form functions) copied in; W033's 'Name',value and any-case test sections for the five functions that already had options. Claude also put VDCore's request W084 (monitorInternetConnection option ShowCtrlCHint, default unchanged) into this release as W037, as a Name=Value change; Sean may drop it before the merge.
 Affects: W026, W033, W037, the release DebugTools_2026_12_08.
+
+## D072 · 2026-12-08 1:29 PM ET · Sean Brennan
+W026 order: A (the 15 functions never called outside DebugTools), then B (the lightly used ones), and C: start one heavy function now, Sean's note: "checkInputsToFunctions" (plan first, its own release). ← Q103: A, B, C
+Affects: W026.
+
+## D073 · 2026-12-08 1:29 PM ET · Sean Brennan
+W027 style fixes for the next batch: (a) `end % Ends fcn_INTERNAL_…` comments, (b) repeated figure numbers in 6 tests, (c) ~20 test scripts into the DEMO/TEST/FAST/BUG layout, (e) the `% IVSG template:` lines. (d) Code Analyzer messages, Sean's note: "Let's put this as a Someday item. Good idea but takes a long time." (W039) ← Q104: A, B, C, E
+Affects: W027, W039.
+
+## D074 · 2026-12-08 1:29 PM ET · Sean Brennan
+Send the RepoCensus starting brief (W018) and the request to find Claude's files in installed Utilities copies (W021) to the RepoCensus mailbox now. ← Q105: A
+Affects: W018, W021.
+
+## D075 · 2026-12-08 1:29 PM ET · Sean Brennan
+W031: plan all three renames (`Name` → ProblemTagString, plus Claude's names for `studentNumberString` and `answers`), both old and new names accepted during the change; Sean agrees the plan. Sean's note: "Like the idea to softly push the change out. The primary repo using this tool is VDCode. Suggest posting an issue with that repo to suggest style changing to new format, once the field renaming is completed and merged." ("VDCode" read as VDCore: the usage file shows VDCore with 59 gradeAnswers calls, and Classes/Grading/CollectStudentSubmissions with 4.) ← Q106: A
+Affects: W031, W040.
+
+## D076 · 2026-12-08 1:29 PM ET · Sean Brennan
+The next release holds W025's gradeAnswers part plus the low-risk picks (D072 A and B, D073), in one merge request when all are tested, and W031 too once Sean has agreed its plan. checkInputsToFunctions (D072 C) gets a release of its own. ← Q107: A, B
+Affects: W025, W026, W027, W031.
+
+## D077 · 2026-12-08 (answered by 1:3x PM ET) · Sean Brennan
+W040: once W031 is merged, the request to VDCore to move to the new gradeAnswers names goes as a mailbox request (KIT-D052), not as a GitHub issue. ← Q108: A
+Affects: W040.
+
+## D078 · 2026-12-08 (answered by 1:4x PM ET) · Sean Brennan
+W031: rename in DebugTools' own examples (tests, demo, README) `Name` → `ProblemTagString` and `studentNumberString` → `submissionCodeString`; the code strings menuManageSelections runs with eval also see `responses`, the same value as `answers`, which keeps working. Basis: the VDCore scan (hidden, read only, private folders skipped) showed neither DebugTools function reads `Name` or `studentNumberString`; `answers` is part of the interface. Plan `Project_DebugTools\W031\plan_W031.md`. ← Q110: A (Q109 withdrawn: Sean asked for the scan first)
+Affects: W031, W040.
+
+## D079 · 2026-12-08 1:4x PM ET · Sean Brennan
+Priorities list format: in the work-queue file, `[x] QUEUED` or `[ ] NEXT QUEUE | BLOCKED | HELD | SOMEDAY`, with a legend under it (rule L025, Sean's words there). ← Q111 (Sean's own answer, not a listed option)
+Affects: the work queue's Priorities section.

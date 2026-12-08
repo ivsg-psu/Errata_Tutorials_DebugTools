@@ -124,7 +124,25 @@
 %   take both forms; 'Name',value tests); monitor's ShowCtrlCHint
 %
 % (release in progress)
-% (none yet)
+% 2026_12_08 (next release) by Claude (Anthropic's AI assistant), with
+% Sean Brennan:
+% - Both-form inputs (W026 group A, D072): ten functions take their
+%   % optional inputs as Name=Value options as well as in the old
+%   % positional form, so no existing call breaks; giving one input both
+%   % ways stops with a ...:bothForms error
+%   % * FigNum only: convertVariableToCellString, currentSectionName,
+%   %   % doStringsMatch, extractNumberFromStringCell,
+%   %   % seedFromThisComputerAndUser
+%   % * More options: time2String (TimeInput, FigNum), md5ForStrings
+%   %   % (FlagOutputs), timeQueryNTPserver (Port, TimeoutSecs, FigNum),
+%   %   % filenameForTestCase (NdigitsInCount, FileExtensionString, FID),
+%   %   % copyStructureSelections (RangeToPickFrom, NumToPick,
+%   %   % FlagRandomizeSelections, FigNum)
+%   % * Each test script gains sections for every form, fast mode, and
+%   %   % wrong calls
+% - filenameForTestCase: a double-quoted extension or prefix works (B015)
+% - This demo's filenameForTestCase and copyStructureSelections cases use
+%   % Name=Value
 
 % TO-DO:
 %
@@ -1326,13 +1344,13 @@ if ~isfolder(demoFolder)
 end
 cleanupObj = onCleanup(@() fcn_INTERNAL_removeDemoFolder(pwd, demoFolder));
 
-fileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', 4, '.mat', -1);
+fileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(fileName);
 fprintf(1,'First free name: %s%s\n', nameOnly, extension);
 
 % Save something under that name, then ask again
 save(fileName, 'demoFolder');
-nextFileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', 4, '.mat', -1);
+nextFileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(nextFileName);
 fprintf(1,'Next free name:  %s%s\n', nameOnly, extension);
 assert(~strcmp(fileName, nextFileName));
@@ -1381,13 +1399,13 @@ fromStructure = struct('Name', {'a','b','c','d'});
 toStructure = struct('Name', {'start'});
 
 % Copy items 2 to 4, in order
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4);
 fprintf(1,'In order:   %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 assert(isequal({toStructureAfterCopy.Name}, {'start','b','c','d'}));
 
 % Copy 2 of items 2 to 4, picked at random
 rng(1);
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4, 2, true);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4, NumToPick=2, FlagRandomizeSelections=true);
 fprintf(1,'Random two: %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 assert(numel(toStructureAfterCopy)==3);
 end % Ends fcn_INTERNAL_demoCopyStructureSelections

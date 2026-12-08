@@ -1,4 +1,4 @@
-function [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, varargin)
+function [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, NdigitsInCount, fileExtensionString, fid, options)
 %% fcn_DebugTools_filenameForTestCase
 % Given a file name prefix and a target folder, finds the next unused file
 % name such that no existing files are overwritten. This is useful to
@@ -9,18 +9,25 @@ function [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directo
 %
 %      [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(...
 %         directoryToCheck, filePrefixString, ...
-%         (NdigitsInCount), (fileExtensionString), (fid))
+%         (NdigitsInCount=NdigitsInCount), ...
+%         (FileExtensionString=fileExtensionString), (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString,
+%      (NdigitsInCount), (fileExtensionString), (fid)), still works, for
+%      existing callers.
 %
 % INPUTS:
 %
 %      directoryToCheck: a string containing the name of the directory to
 %      check. For example: directoryToCheck = fullfile(cd,'Data')
-% 
+%
 %      filePrefixString: a string containing the first part of the filename,
 %      for example: 'ExampleData_fitROSTime2GPSTime_Case9'
 %
-%      (OPTIONAL INPUTS)
-% 
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
+%
 %      NdigitsInCount: the number of digits in the case countup index that
 %      occur after the prefix string. The default is 4. Thus, the example
 %      prefix, 'ExampleData_fitROSTime2GPSTime_Case9' with 4 digits would
@@ -29,13 +36,13 @@ function [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directo
 %      to
 %           ExampleData_fitROSTime2GPSTime_Case99999
 %
-%      fileExtensionString: a string listing the file extension, for example
+%      FileExtensionString: a string listing the file extension, for example
 %      '.mat' (this is the default).
 %
-%      fid: a FID number to print results. If set to -1, skips any
-%      input checking or debugging, no prints will be generated, and sets
-%      up code to maximize speed. Default is fid = 1, which prints to the
-%      console.
+%      FID: a FID number to print results (1 prints to the console). If
+%      set to -1, skips any input checking or debugging, no prints will be
+%      generated, and sets up code to maximize speed. Default is [], which
+%      prints nothing.
 %
 % OUTPUTS:
 %
@@ -70,19 +77,55 @@ function [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directo
 % - Header only (W019): OUTPUTS now say fileName is the full path, and
 %   % that the first free number from 1 is used (a gap is filled), not
 %   % one higher than the highest found
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_filenameForTestCase
+%   % * Both-form inputs (W026, KIT-D031): NdigitsInCount,
+%   %   % FileExtensionString and FID may be given as Name=Value options;
+%   %   % the old positional inputs still work. Giving one input both ways
+%   %   % is an error (DebugTools:filenameForTestCase:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * Header: FID's default is [] (no print), as the code has always
+%   %   % done; the header had said 1
+%   % * B015: a string (double-quoted) extension or prefix stopped with an
+%   %   % error in exist(); both are now turned into char first
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    directoryToCheck                               % the folder to look in
+    filePrefixString                               % the start of each file name
+    NdigitsInCount {mustBeNumeric} = []            % OLD positional form, kept so existing calls still work
+    fileExtensionString = []                       % OLD positional form
+    fid {mustBeNumeric} = []                       % OLD positional form
+    options.NdigitsInCount {mustBeNumeric} = []    % NEW Name=Value form
+    options.FileExtensionString = []               % NEW Name=Value form
+    options.FID {mustBeNumeric} = []               % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value) in a
+    % numeric slot must stop with an error, not pass. (The extension slot
+    % takes text, so a lone name there is read as the extension.)
+end
+
+% Merge the two forms (KIT-D031): use whichever was given for each input;
+% giving one input both ways is an error, since it is not clear which one
+% was meant
+NdigitsInCount      = fcn_INTERNAL_mergeForms('NdigitsInCount',      NdigitsInCount,      options.NdigitsInCount);
+fileExtensionString = fcn_INTERNAL_mergeForms('FileExtensionString', fileExtensionString, options.FileExtensionString);
+fid                 = fcn_INTERNAL_mergeForms('FID',                 fid,                 options.FID);
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the fid variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 5; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -123,8 +166,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         % Check the directoryToCheck input
         fcn_DebugTools_checkInputsToFunctions(directoryToCheck, 'DoesDirectoryExist');
@@ -136,34 +179,27 @@ if 0 == flag_max_speed
 end
 
 % Does user want to specify NdigitsInCount?
-NdigitsInCount = 4; % Default is 4
-if (3 <= nargin)
-    temp = varargin{1};
-    if ~isempty(temp)
-        NdigitsInCount = temp;
-        % Check the N_chars input
-        fcn_DebugTools_checkInputsToFunctions(NdigitsInCount, 'strictlypositive_1column_of_integers',[1 1]);
-    end
+if isempty(NdigitsInCount)
+    NdigitsInCount = 4; % Default is 4
+else
+    % Check the NdigitsInCount input
+    fcn_DebugTools_checkInputsToFunctions(NdigitsInCount, 'strictlypositive_1column_of_integers',[1 1]);
 end
 
-% Does user want to specify typeExtension?
-fileExtensionString = '.mat'; % Default
-if (4 <= nargin)
-    temp = varargin{2};
-    if ~isempty(temp)
-        fileExtensionString = temp;
-    end
+% Does user want to specify the file extension?
+if isempty(fileExtensionString)
+    fileExtensionString = '.mat'; % Default
 end
+
+% Use char for the text inputs: a string ("...") would make the name built
+% below a string array, which exist() cannot check (B015)
+fileExtensionString = char(fileExtensionString);
+filePrefixString    = char(filePrefixString);
 
 % Check to see if user specifies fid?
-flag_do_plots = 0; % Default is to NOT show plots
-fid = 1; % Default is to print to the console
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp; 
-        flag_do_plots = 1;
-    end
+flag_do_plots = 0; % Default is to NOT print
+if (0==flag_max_speed) && ~isempty(fid)
+    flag_do_plots = 1;
 end
 
 
@@ -227,8 +263,37 @@ if 1 == flag_do_plots
 end % Ends the flag_do_plot if statement
 
 if flag_do_debug
-    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file); 
+    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
 
 end % Ends the function
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_mergeForms
+function mergedValue = fcn_INTERNAL_mergeForms(inputName, positionalValue, optionValue)
+% One input given two ways (old positional, new Name=Value): use the one
+% given; both given is an error
+if ~isempty(positionalValue) && ~isempty(optionValue)
+    error('DebugTools:filenameForTestCase:bothForms', ...
+        '%s was given twice, as the old positional input (%s) and as %s=%s. Give it once, as %s=...', ...
+        inputName, mat2str(positionalValue), inputName, mat2str(optionValue), inputName);
+end
+if isempty(positionalValue)
+    mergedValue = optionValue;
+else
+    mergedValue = positionalValue;
+end
+end % Ends fcn_INTERNAL_mergeForms
 

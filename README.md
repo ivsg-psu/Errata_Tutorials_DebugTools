@@ -1206,21 +1206,27 @@ the data of a failing case for debugging. The output is the full path.
 ```Matlab
 FORMAT:
 
-     [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, (NdigitsInCount), (fileExtensionString), (fid))
+     [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, (NdigitsInCount=...), (FileExtensionString=...), (FID=...))
 ```
+
+The options may also be given as 'Name',value pairs, or in the older
+positional form, fcn_DebugTools_filenameForTestCase(directoryToCheck,
+filePrefixString, 4, '.mat', -1). Giving one both ways stops with the error
+DebugTools:filenameForTestCase:bothForms. FID=1 prints the name found;
+FID=-1 is fast mode (no input checks, no prints).
 
 ```Matlab
 directoryToCheck = fullfile(tempdir,'DebugTools_testCaseExample');
 if ~isfolder(directoryToCheck)
     mkdir(directoryToCheck);
 end
-fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', 4, '.mat', -1);
+fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(fileName);
 fprintf(1,'First free name: %s%s\n', nameOnly, extension);
 
 % Save something under that name, then ask again
 save(fileName, 'directoryToCheck');
-fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', 4, '.mat', -1);
+fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(fileName);
 fprintf(1,'Next free name:  %s%s\n', nameOnly, extension);
 ```
@@ -2195,8 +2201,13 @@ own clock. Offline, it returns NaN.
 ```Matlab
 FORMAT:
 
-     UTCdatetime = fcn_DebugTools_timeQueryNTPserver(server, (port), (timeoutSecs), (figNum))
+     UTCdatetime = fcn_DebugTools_timeQueryNTPserver(server, (Port=...), (TimeoutSecs=...), (FigNum=...))
 ```
+
+Port (default 123), TimeoutSecs (default 3) and FigNum may also be given as
+'Name',value pairs, or in the older positional form,
+fcn_DebugTools_timeQueryNTPserver('pool.ntp.org', 123, 3). Giving one both
+ways stops with the error DebugTools:timeQueryNTPserver:bothForms.
 
 ```Matlab
 UTCdatetime = fcn_DebugTools_timeQueryNTPserver('pool.ntp.org');
@@ -2435,20 +2446,25 @@ a range, a number picked from that range, and in random order.
 ```Matlab
 FORMAT:
 
-     toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, (rangeToPickFrom), (numToPick), (flagRandomizeSelections), (figNum))
+     toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, (RangeToPickFrom=...), (NumToPick=...), (FlagRandomizeSelections=...), (FigNum=...))
 ```
+
+The options may also be given as 'Name',value pairs, or in the older
+positional form, fcn_DebugTools_copyStructureSelections(toStructure,
+fromStructure, 2:4, 2, true). Giving one both ways stops with the error
+DebugTools:copyStructureSelections:bothForms.
 
 ```Matlab
 fromStructure = struct('Name', {'a','b','c','d'});
 toStructure = struct('Name', {'start'});
 
 % Copy items 2 to 4, in order
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4);
 fprintf(1,'In order:   %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 
 % Copy 2 of items 2 to 4, picked at random
 rng(1);
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4, 2, true);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4, NumToPick=2, FlagRandomizeSelections=true);
 fprintf(1,'Random two: %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 ```
 

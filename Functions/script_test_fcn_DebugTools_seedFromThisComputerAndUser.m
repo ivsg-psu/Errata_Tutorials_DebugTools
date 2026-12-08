@@ -9,7 +9,13 @@
 % - In script_test_fcn_DebugTools_seedFromThisComputerAndUser
 %   * Wrote the code originally
 %   * Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
- 
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_seedFromThisComputerAndUser
+%   % * TESTs 20001-20003: FigNum in every form (positional, Name=Value,
+%   %   % 'Name',value, any case, short name), fast mode, and wrong calls
+%   %   % (both forms, a name with no value, an unknown name, too many)
+%   %   % (W026, L016)
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -79,6 +85,37 @@ assert(~any(figHandles==figNum));
 
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: every form of FigNum gives the same result (W026, L016)
+fprintf(1,'Figure 20001: TEST case: every form of FigNum gives the same result\n');
+% (the seed depends only on this computer and user, so every call agrees)
+expected = fcn_DebugTools_seedFromThisComputerAndUser;                             % no FigNum
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser([]), expected));          % old positional form, empty
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(20001), expected));       % old positional form
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(FigNum=20001), expected));% Name=Value
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(FigNum=[]), expected));   % Name=Value, empty
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser('FigNum', 20001), expected)); % 'Name',value pair
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser("FigNum", 20001), expected)); % "Name",value pair
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser('fignum', 20001), expected)); % any case
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(Fig=20001), expected));   % a short start of the name
+
+%% TEST case: fast mode in every form, FigNum=-1 (W026, L016)
+fprintf(1,'Figure 20002: TEST case: fast mode in every form\n');
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(-1), expected));            % old positional form
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(FigNum=-1), expected));     % Name=Value
+assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser('FigNum', -1), expected));  % 'Name',value pair
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+fprintf(1,'Figure 20003: TEST case: wrong calls stop with an error\n');
+% FigNum given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_seedFromThisComputerAndUser(5, FigNum=6)), ...
+    'DebugTools:seedFromThisComputerAndUser:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_seedFromThisComputerAndUser('FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_seedFromThisComputerAndUser(Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_seedFromThisComputerAndUser(5, 6))));
 
 
 %% Fast Mode Tests
@@ -235,3 +272,19 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
