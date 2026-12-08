@@ -9,6 +9,12 @@
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - first write of the test script (W025)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_getTypedInput
+%   % * DEMO 10001 shows the plain call a student would type, with no
+%   %   % evalc wrapper (Sean Brennan, 2026-12-08 11:51 AM, L018); the
+%   %   % check that the prompt is printed moved to TEST 20007
 
 % TO-DO:
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
@@ -38,18 +44,21 @@ setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 
-%% DEMO case: one scripted answer
+%% DEMO case: ask a question and get the typed answer
 figNum = 10001;
-fprintf(1,'Figure %.0f: DEMO case: one scripted answer\n', figNum);
+fprintf(1,'Figure %.0f: DEMO case: ask a question and get the typed answer\n', figNum);
 
+% For automatic testing only: the next line answers 'y' as if a person
+% typed it. To type the answer yourself, skip it and run only the call.
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
-printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Continue? Y/N [N]:'', ''demoScript'');');
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
-% Check the answer, and that the prompt and answer were shown
+userText = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', 'demoScript');
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');   % back to normal: a person types
+
+% Check the answer
 assert(ischar(userText));
 assert(strcmp(userText, 'y'));
-assert(contains(printedText, 'Continue? Y/N [N]:y   (scripted answer)'));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -161,6 +170,18 @@ catch thisError
     errorID = thisError.identifier;
 end
 assert(strcmp(errorID, 'DebugTools:getTypedInput:badPrompt'), 'Expected badPrompt, got: %s', errorID);
+
+%% TEST case: the prompt and a scripted answer are printed, as if typed
+figNum = 20007;
+fprintf(1,'Figure %.0f: TEST case: the prompt and a scripted answer are printed, as if typed\n', figNum);
+
+% evalc captures what the call prints, so it can be checked (moved here
+% from the DEMO, which shows the plain call)
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+printedText = evalc('userText = fcn_DebugTools_getTypedInput(''Continue? Y/N [N]:'', ''testScript'');');
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+assert(strcmp(userText, 'y'));
+assert(contains(printedText, 'Continue? Y/N [N]:y   (scripted answer)'));
 
 
 %% Fast Mode Tests

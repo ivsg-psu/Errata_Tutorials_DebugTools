@@ -3,10 +3,8 @@
 % gives the menu its answers in advance (scripted answers, in the
 % environment variable MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES), so the whole
 % script runs with no person, also under matlab -batch. To try a menu by
-% hand, build it as below and call the function with no list set:
-%     selections = fcn_INTERNAL_homeworkSelections('Week01_Quiz01');
-%     fcn_DebugTools_menuManageSelections(selections, 1)
-% (run inside this script's folder, where the builder functions live).
+% hand, run DEMO 10001's lines without its setenv line: the menu then
+% waits for typing.
 %
 % Written on 2026_01_12 by S. Brennan.
 % Questions or comments? sbrennan@psu.edu
@@ -44,6 +42,15 @@
 %   % * TEST 20009 ends with 'clear pauseCleanup' again (a stray edit in
 %   %   % release DebugTools_2026_12_07 made it 'scriclear pauseCleanup',
 %   %   % which stopped the script there)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_menuManageSelections (L018)
+%   % * DEMOs rewritten so a student sees the whole thing: DEMO 10001
+%   %   % builds a two-question menu line by line and calls the function
+%   %   % directly; DEMO 10002 adds a header and breaks to it. The scripted
+%   %   % answers are one commented line before each call.
+%   % * The graded quiz and the four-question homework menu (the old DEMOs)
+%   %   % are now TESTs 20018 and 20019
 
 % TO-DO:
 %
@@ -63,43 +70,79 @@ close all
 %
 % Figures in DEMO range 1XXXX (no figures are made by this function)
 
-%% DEMO case: a homework menu, answered by a script
+%% DEMO case: a menu of two questions and a quit line
 figNum = 10001;
-fprintf(1,'\n\nDEMO %d: a homework menu, every question answered, then quit\n', figNum);
-selections = fcn_INTERNAL_homeworkSelections('menuTest_homework');
-% Each answer in turn: pick 1, answer 7; pick 2, answer Arthur; ...; quit
-answers = fcn_INTERNAL_runMenu(selections, '1|7|2|Arthur|3|grail|4|42|q', 1);
-assert(isequal(answers(1:4), {'7'; 'Arthur'; 'grail'; '42'}));
+fprintf(1,'\n\nDEMO %d: a menu of two questions and a quit line\n', figNum);
 
-%% DEMO case: a quiz menu, answered and graded
+% Each element of selections is one menu line.
+% Line 1: a question whose answer is a whole number
+selections = struct;
+selections(1).MenuChar = '1';                           % typed to pick this line
+selections(1).Name = 'FavoriteNumber';                  % a short tag for the line
+selections(1).Text = ') What is your favorite integer?'; % shown in the menu
+selections(1).AnswerDefault = '-missing-';              % shown until answered
+selections(1).AnswerType = '1column_of_integers';       % how the answer is checked
+selections(1).AnswerConversionFunction = 'str2double';  % typed text to a number
+selections(1).AnswerTypeOptions = [1 1];
+selections(1).AnswerPrintFormat = '%.0f';               % how the answer is shown
+selections(1).FunctionMore = '';                        % nothing extra to explain
+selections(1).FunctionMoreInputs = [];
+selections(1).FunctionSubmission = '[answers, numBadOptionInputs, flag_exitMain] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs)'; % asks for the answer
+selections(1).FunctionSubmissionOptions = {'.'};
+selections(1).isAllowableMenuOption = true;
+selections(1).AssignmentString = 'menuDemo';            % name the answers are saved under
+
+% Line 2: a question whose answer is text (a copy of line 1, changed)
+selections(2) = selections(1);
+selections(2).MenuChar = '2';
+selections(2).Name = 'YourName';
+selections(2).Text = ') What is your name?';
+selections(2).AnswerType = '_of_char_strings';
+selections(2).AnswerConversionFunction = '';
+selections(2).AnswerTypeOptions = [];
+selections(2).AnswerPrintFormat = '%s';
+
+% Line 3: quit (picking it runs the code in FunctionSubmission)
+selections(3) = selections(1);
+selections(3).MenuChar = 'q';
+selections(3).Name = 'Quit';
+selections(3).Text = '(Q)uit this menu.';
+selections(3).AnswerDefault = ' ';
+selections(3).FunctionSubmission = 'flag_exitMain = 1;';
+
+% For automatic testing only: these answers are used as if typed (pick 1,
+% type 7; pick 2, type Arthur; pick q). Skip this line to type them yourself.
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','1|7|2|Arthur|q');
+
+answers = fcn_DebugTools_menuManageSelections(selections, 1);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');   % back to normal: a person types
+
+% Check the answers
+assert(isequal(answers(1:2), {'7'; 'Arthur'}));
+
+%% DEMO case: the same menu with header lines and question breaks
 figNum = 10002;
-fprintf(1,'\n\nDEMO %d: a quiz menu, answered, graded, then quit\n', figNum);
-selections = fcn_INTERNAL_quizSelections('menuTest_quiz');
-% The grade line's "Press any key" pause does not wait while answers are
-% scripted
-answers = fcn_INTERNAL_runMenu(selections, '1|123|2|2|3|B|4|the holy grail|g|q', 1);
-assert(isequal(answers(1:4), {'123'; '2'; 'B'; 'the holy grail'}));
-assert(isequal(answers{5}, 'GRADED'), 'The grade line should have marked itself GRADED');
+fprintf(1,'\n\nDEMO %d: the same menu with header lines and question breaks\n', figNum);
 
-%% DEMO case: header lines and question breaks
-figNum = 10003;
-fprintf(1,'\n\nDEMO %d: a quiz with header lines and question breaks\n', figNum);
-selections = fcn_INTERNAL_quizSelections('menuTest_headerAndBreaks');
 % Lines above the table: one entry per line ('' is a blank line)
-selections(1).MenuHeader = {'Week 1 Quiz: a warm-up', ...
-	'Answer every numbered question, then pick g to grade and s to submit.'};
-% A blank gap before question 2
-selections(2).BreakBefore = true;
-% Instructions between question groups, wrapped in the question column
-selections(3).BreakBefore = { ...
-	'For the above questions, students are encouraged to use scratch paper to record their methods and intermediate steps', ...
-	'', ...
-	'For the following questions, think of the alphabet and of a quest:'};
-selections(3).BreakWrap = 'question';  % or 'full': across the whole table
-% A blank gap that sets the grade, submit and quit lines apart
-selections(5).BreakBefore = true;
-answers = fcn_INTERNAL_runMenu(selections, 'q', 1);
-assert(all(cellfun(@isempty, answers(1:4))));
+selections(1).MenuHeader = {'Week 1 Homework: a warm-up', ...
+	'Answer both questions, then pick q to quit.'};
+% Instructions before question 2, wrapped in the question column
+selections(2).BreakBefore = 'For the next question, give your full name:';
+selections(2).BreakWrap = 'question';   % or 'full': across the whole table
+% A blank gap that sets the quit line apart
+selections(3).BreakBefore = true;
+
+% For automatic testing only: quit at once, as if q were typed
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','q');
+
+answers = fcn_DebugTools_menuManageSelections(selections, 1);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');   % back to normal: a person types
+
+% Check the answers: none given
+assert(all(cellfun(@isempty, answers(1:2))));
 
 %% Code tests start here
 %   _______          _          _____  _             _
@@ -369,6 +412,23 @@ assert(any(strcmp(tableLines, 'Full break: 30% \ 40%')), 'The full-width break m
 rowQuestion1 = @(lines) lines{find(contains(lines, ') What is 50%'), 1)};
 assert(endsWith(deblank(rowQuestion1(screens{1})), '-missing-'), 'Before answering, question 1 shows its default');
 assert(endsWith(deblank(rowQuestion1(screens{2})), '5'), 'After answering, question 1 shows 5');
+
+%% TEST case: a quiz menu, answered and graded (was DEMO 10002)
+figNum = 20018;
+fprintf(1,'\n\nTEST %d: a quiz menu, answered, graded, then quit\n', figNum);
+selections = fcn_INTERNAL_quizSelections('menuTest_quiz');
+% The grade line's "Press any key" pause does not wait while answers are
+% scripted
+answers = fcn_INTERNAL_runMenu(selections, '1|123|2|2|3|B|4|the holy grail|g|q', 1);
+assert(isequal(answers(1:4), {'123'; '2'; 'B'; 'the holy grail'}));
+assert(isequal(answers{5}, 'GRADED'), 'The grade line should have marked itself GRADED');
+
+%% TEST case: the four-question homework menu, every question answered (was DEMO 10001)
+figNum = 20019;
+fprintf(1,'\n\nTEST %d: a homework menu, every question answered, then quit\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_homework');
+answers = fcn_INTERNAL_runMenu(selections, '1|7|2|Arthur|3|grail|4|42|q', 1);
+assert(isequal(answers(1:4), {'7'; 'Arthur'; 'grail'; '42'}));
 
 %% Fast Mode Tests
 %   ______        _     __  __           _        _______        _

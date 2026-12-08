@@ -119,7 +119,7 @@
 %   getTypedInput (scripted typed answers; four functions' tests run with
 %   no person); checkPrivateFolder; fileTouch paths with spaces;
 %   plot-format strings checked; queryNumberRange and
-%   stackCellArrayIntoMatrix fixes
+%   stackCellArrayIntoMatrix fixes; DEMO cases show plain calls
 %
 % (release in progress)
 % (none yet)
@@ -1513,15 +1513,18 @@ end % Ends fcn_INTERNAL_demoMenuManageSelections
 
 %% Demonstration of fcn_DebugTools_getTypedInput
 function fcn_INTERNAL_demoGetTypedInput()
-% Asks two questions the way a DebugTools function asks a person, but
-% takes the answers from a scripted list, so nobody has to type. Any list
-% already set (by a test driving this demo) is put back afterwards.
-oldResponses = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
-cleanupObj = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', oldResponses));
+% Asks two questions, the way a DebugTools function asks a person.
 
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','blue|');  % 'blue', then Enter
+% For automatic testing only: the answers 'blue', then Enter, are used as
+% if typed. To type them yourself, skip these two lines.
+oldResponses = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');  % any list a test already set
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','blue|');
+
 favoriteColor = fcn_DebugTools_getTypedInput('Favorite color? ', 'demo');
 keepGoing     = fcn_DebugTools_getTypedInput('Keep going? Y/N [N]: ', 'demo');
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', oldResponses);   % back as it was
+
 fprintf(1,'Answers: "%s" and "%s" (Enter gives an empty answer)\n', favoriteColor, keepGoing);
 assert(strcmp(favoriteColor,'blue') && isempty(keepGoing));
 end % Ends fcn_INTERNAL_demoGetTypedInput

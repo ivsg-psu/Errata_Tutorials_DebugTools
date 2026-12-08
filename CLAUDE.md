@@ -57,6 +57,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - Every function's last optional input is `figNum` or `fid`; `-1` means fast mode (no input checks, no plots or prints). Arguments are positional today; adding name-value arguments is a planned change, to be discussed function by function.
 - `clc` and `clear all` are forbidden in `Functions/`; `fig_num` is a warning string (use `figNum`). The release check enforces both.
 - Every `fcn_DebugTools_*` has a `script_test_fcn_DebugTools_*` beside it in `Functions/`.
+- A MATLAB file path given to Sean in the chat is the full path WITH its extension, in a code block ready for `edit('...')`: MATLAB opens a file by full path only with the `.m`, and by bare name it may open an installed `Utilities\` copy instead (L017, Sean Brennan, 2026-12-08 11:46 AM).
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->

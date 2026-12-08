@@ -17,6 +17,11 @@
 %   mark, wrong kinds of value, Subfolders as plain folder names only, one
 %   Name with two URLs, and unknown fields ignored (D044); DEMO 10002 reads
 %   the example file Data/dependencies_example.json
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - L018: DEMO 10001 writes its JSON as plain lines (writelines) in the
+%   open instead of through a helper and sprintf; DEMO 10002 copies the
+%   example file in one line; each call has a comment saying what it does
 
 % TO-DO:
 %
@@ -46,12 +51,18 @@ vdClassURL   = 'https://github.com/ivsg-psu/VehicleDynamics_VDClass';
 %% DEMO case: a list of two repos
 figNum = 10001;
 fprintf(1,'\n\nDEMO %d: a list of two repos\n', figNum);
-fcn_INTERNAL_writeText(listFile, sprintf([ ...
-	'[\n' ...
-	'  {"Name": "PathClass", "URL": "%s", "Subfolders": ["Functions", "Data"]},\n' ...
-	'  {"Name": "VDClass", "URL": "%s", "Subfolders": ["Functions"]}\n' ...
-	']\n'], pathClassURL, vdClassURL));
+
+% For automatic testing only: write a dependencies.json into a made-up
+% repo folder, testFolder. In your own repo, this file sits at the root.
+writelines({ ...
+	'['
+	'  {"Name": "PathClass", "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary", "Subfolders": ["Functions", "Data"]},'
+	'  {"Name": "VDClass", "URL": "https://github.com/ivsg-psu/VehicleDynamics_VDClass", "Subfolders": ["Functions"]}'
+	']'}, listFile);
+
+% Read the list of repos that the repo in testFolder needs
 dependencyList = fcn_DebugTools_readDependencyList(testFolder);
+
 disp(struct2table(dependencyList, 'AsArray', true));
 assert(isstruct(dependencyList) && isequal(size(dependencyList), [2 1]));
 assert(isequal(fieldnames(dependencyList), {'Name';'URL';'Subfolders';'Prefix'}));
@@ -64,14 +75,12 @@ assert(strcmp(dependencyList(2).Prefix,'VDClass')); % no Prefix given: the Name
 figNum = 10002;
 fprintf(1,'\n\nDEMO %d: the example file in Data (W017)\n', figNum);
 % The README points students to this file; reading it here means it can
-% never drift away from the rules the reader checks
-% Test scripts run from the repo root; the path is the fallback
-exampleFile = fullfile(pwd,'Data','dependencies_example.json');
-if ~isfile(exampleFile)
-	exampleFile = which('dependencies_example.json');
-end
-assert(~isempty(exampleFile) && isfile(exampleFile), 'Data/dependencies_example.json was not found.');
-copyfile(exampleFile, listFile);
+% never drift away from the rules the reader checks.
+% For automatic testing only: copy the example into the made-up repo
+% folder (run from the DebugTools root folder)
+copyfile(fullfile(pwd,'Data','dependencies_example.json'), listFile);
+
+% Read the list of repos that the repo in testFolder needs
 dependencyList = fcn_DebugTools_readDependencyList(testFolder);
 disp(struct2table(dependencyList, 'AsArray', true));
 assert(numel(dependencyList)==2);

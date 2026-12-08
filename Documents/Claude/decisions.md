@@ -306,3 +306,7 @@ Affects: W026, W033, L016.
 ## D068 · 2026-12-08 (answered by 11:19 AM ET) · Sean Brennan
 "A: Release now": DebugTools_2026_12_08 from main 1c77065 (B012, B013, B014, W025 four of five, W028, B011). ← Q099
 Affects: W025, W028; branch `claude/2026-12-08-DebugTools-release`.
+
+## D069 · 2026-12-08 ~11:5x AM ET · Sean Brennan
+DEMO cases must be simple, copy-pasteable calls (L018, Sean 11:51 AM). Q101 "A: Before this merge": all 7 Claude-written DEMOs the audit found (getTypedInput, checkPrivateFolder, menuManageSelections, replaceStringInDirectory, readDependencyList, confirmTimeToProcessDirectory, queryNumberRange) and the main demo's getTypedInput entry are fixed on the release branch before the merge. Sean, 11:54 AM: "Sean is trying to get the changes ready for release, so intentionally seeking out and fixing issues now with last night's work." ← Q101
+Affects: W034, the release DebugTools_2026_12_08.

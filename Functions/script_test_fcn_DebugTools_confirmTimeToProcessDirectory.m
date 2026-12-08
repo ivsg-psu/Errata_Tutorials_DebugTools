@@ -18,6 +18,11 @@
 %   % 'y' keeps going, 'n' and Enter stop, a wrong answer is asked again,
 %   % and the time is the byte count over the speed. A made-up listing is
 %   % used, so the numbers do not depend on the current folder.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_confirmTimeToProcessDirectory (L018)
+%   % * DEMO 10001: the scripted-answer line says it is for automatic
+%   %   % testing only, and each input of the call is explained
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -58,10 +63,17 @@ fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: the person accepts the time\n', figNum);
 
+% For automatic testing only: the next line answers 'y' as if a person
+% typed it. To type the answer yourself, skip it and run only the call.
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
-[flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1);
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
+% The files in directory_listing (made at the top: 1000 bytes in all), at
+% 10 bytes per second; [] = all the files; 1 = print to the screen
+[flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');   % back to normal: a person types
+
+% Check the answers
 assert(flag_keepGoing==1);
 assert(timeEstimateInSeconds==100); % 1000 bytes at 10 bytes per second
 

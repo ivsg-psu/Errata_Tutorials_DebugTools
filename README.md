@@ -2748,6 +2748,7 @@ The 2026-12-08 release includes the following changes, asked for by Sean Brennan
   * Fixed: touching an existing file whose path has a space, '&' or an apostrophe failed
 * In script_demo_DebugTools
   * Demos for getTypedInput and checkPrivateFolder (48 demos run with no person)
+* Test scripts: the DEMO cases of the new and rewritten test scripts show each call exactly as a student would type it, ready to copy, with each input explained (getTypedInput, checkPrivateFolder, menuManageSelections, replaceStringInDirectory, readDependencyList, confirmTimeToProcessDirectory, queryNumberRange). A line that gives an answer in advance, so the tests run with nobody typing, is marked "for automatic testing only"
 
 The 2026-12-07b release includes the following changes, asked for by Sean Brennan (2026-12-07). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 

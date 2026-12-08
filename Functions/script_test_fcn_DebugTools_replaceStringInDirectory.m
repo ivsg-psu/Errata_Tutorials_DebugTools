@@ -13,6 +13,11 @@
 %   % changed this test script itself and were all turned off
 %   % (if 1==0); the new ones change made-up files in tempdir, answer the
 %   % Y/N questions from a scripted list, and check each file's text.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_replaceStringInDirectory (L018)
+%   % * DEMO 10001: each input explained in a comment; the check reads
+%   %   % the files with readlines, in the open, not through a helper
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -49,11 +54,17 @@ fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: replace a word, no questions asked\n', figNum);
 
+% For automatic testing only: a folder with two made-up files, each
+% holding the word oldName
 fcn_INTERNAL_makeFiles(testFolder, {'sample_a.m', 'other.m'}, {"x = oldName;", "y = oldName;"});
+
+% In every file whose name contains 'sample', replace oldName with
+% newName; the 0 means commented lines are changed too
 fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 0);
 
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), "x = newName;"));
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'other.m'), "y = oldName;"), 'A file whose name does not match must not change');
+% Check: sample_a.m changed, other.m did not
+assert(strcmp(readlines(fullfile(testFolder, 'sample_a.m'), 'EmptyLineRule','skip'), "x = newName;"));
+assert(strcmp(readlines(fullfile(testFolder, 'other.m'), 'EmptyLineRule','skip'), "y = oldName;"), 'A file whose name does not match must not change');
 
 
 %% Test cases start here. These are very simple, usually trivial
