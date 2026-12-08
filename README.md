@@ -2609,6 +2609,21 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-07b release includes the following changes, asked for by Sean Brennan (2026-12-07). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* Release zips no longer include Claude's working files (CLAUDE.md, the .claude folder and Documents/Claude). A new .gitattributes file leaves them out of the zips GitHub makes, so they no longer land in each repo's Utilities folder. They stay in this repo; no function uses them
+* In fcn_DebugTools_debugPrintTableToNCharacters
+  * Fixed: a '%' in a colored cell cut the printed line off there, and '\' could be read as an escape; both now print as typed
+* In fcn_DebugTools_extractPlotFormatFromString
+  * Fixed: every marker was read as '.'; 'o', 'x', '+', '*', '^' and the other markers are now found, alone or after a color and line style such as 'r--o'
+* In fcn_DebugTools_time2String
+  * Fixed: called with no inputs, as its help allows, it stopped with "Output argument not assigned"; it now gives the time now, as 'YYYYMMDD_HHmmSS'
+* Help text corrected to match what the functions do: md5ForStrings, hashStrings, fileTouch, filenameForTestCase, time2String, wrapLongText and extractPlotFormatFromString
+* Test scripts
+  * script_test_fcn_DebugTools_cprintf checks the same things in the MATLAB desktop as under matlab -batch, with nothing skipped
+  * script_test_fcn_DebugTools_menuManageSelections: a stray "scriclear" that went out in the 2026-12-07 release (line 208) is removed, so the script runs to the end again
+  * New tests for each fix above; the speed comparisons in the extractPlotFormatFromString test are printed, no longer asserted
+
 The 2026-12-07 release includes the following changes, asked for by Sean Brennan (2026-12-07). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * In fcn_DebugTools_menuManageSelections
