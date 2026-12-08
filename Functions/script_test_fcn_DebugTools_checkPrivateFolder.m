@@ -12,8 +12,9 @@
 %
 % DEPARTURES FROM THE TEMPLATE, ON PURPOSE (kept from the Kit's copy):
 %   - No "close all" and no figures: the function prints, never plots.
-%   - Every case's work runs inside a local function, so the script leaves
-%     no variables in the workspace.
+%   - Every TEST case's work runs inside a local function, so it leaves no
+%     variables in the workspace. The DEMO case does not: it shows the call
+%     in the open, as a student would write it (L018).
 %   - Each case builds its own throwaway git repository under tempdir.
 %     The commit identity is set by environment variables for this test
 %     only and put back afterward; no git config is changed. The
@@ -32,6 +33,8 @@
 %   %   % and error identifiers
 %   % * New TEST 20009: a Never-open note in brackets is not read as a path
 %   % * The throwaway repositories are removed at the end
+%   % * DEMO 10001 written out in the open instead of inside a local
+%   %   % function, so the call is visible (Sean Brennan, 11:51 AM, L018)
 
 % TO-DO:
 %
@@ -60,7 +63,22 @@
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
 %% DEMO case: a folder that is ignored, untracked and on the Never-open list is safe
-fcn_INTERNAL_demoSafeFolder(10001);
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: a folder that is ignored, untracked and on the Never-open list is safe\n', figNum);
+
+% For automatic testing only: make a throwaway git repo whose .gitignore
+% and CLAUDE.md "Never open" list both name the folder PrivateOutput. In
+% your own repo, outputFolder is simply the folder you will write to.
+repoRoot = fcn_INTERNAL_makeRepo(figNum, {'PrivateOutput/'}, {'PrivateOutput'});
+outputFolder = fullfile(repoRoot, 'PrivateOutput');
+mkdir(outputFolder);
+
+[isSafe, problems] = fcn_DebugTools_checkPrivateFolder(outputFolder, FigNum=figNum);
+
+% Check variable types, sizes and values
+assert(islogical(isSafe) && isscalar(isSafe));
+assert(iscell(problems) && isempty(problems));
+assert(isSafe);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -175,26 +193,6 @@ fprintf(1,'\nscript_test_fcn_DebugTools_checkPrivateFolder: ALL CASES PASSED.\n\
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%% fcn_INTERNAL_demoSafeFolder
-function fcn_INTERNAL_demoSafeFolder(figNum)
-fcn_INTERNAL_printCaseTitle(figNum, 'DEMO case: a folder that is ignored, untracked and on the Never-open list is safe');
-repoRoot = fcn_INTERNAL_makeRepo(figNum, {'PrivateOutput/'}, {'PrivateOutput'});
-outputFolder = fullfile(repoRoot, 'PrivateOutput');
-mkdir(outputFolder);
-[isSafe, problems] = fcn_DebugTools_checkPrivateFolder(outputFolder, FigNum=figNum);
-
-% Check variable types
-assert(islogical(isSafe));
-assert(iscell(problems));
-
-% Check variable sizes
-assert(isscalar(isSafe));
-assert(isempty(problems));
-
-% Check variable values
-assert(isSafe);
-end % Ends fcn_INTERNAL_demoSafeFolder
 
 %% fcn_INTERNAL_testNotIgnored
 function fcn_INTERNAL_testNotIgnored(figNum)

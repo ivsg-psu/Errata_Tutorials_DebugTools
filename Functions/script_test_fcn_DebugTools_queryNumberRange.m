@@ -17,6 +17,11 @@
 %   % for a person. A fixed flag list replaces the Functions-folder
 %   % listing, so the expected answers do not change as files are added.
 % - TEST 20007 (B014): calling with exactly three inputs works
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_queryNumberRange (L018)
+%   % * DEMO 10001: the scripted-answer line says it is for automatic
+%   %   % testing only, and each input of the call is explained
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -55,10 +60,18 @@ fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: proceed (P) with the default range 3 to 5\n', figNum);
 
+% For automatic testing only: the next line answers 'p' (proceed) as if a
+% person typed it. To type the answer yourself, skip it and run only the call.
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','p');
-[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, ' of the file(s) to parse', 1, [], 1);
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
+% flags_toCheck (made at the top): 1 = done, 0 = not done. The text is
+% added to the questions; 1 = confirm before redoing items already done;
+% [] = no file list; the last 1 = print to the screen
+[flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, ' of the file(s) to parse', 1, [], 1);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');   % back to normal: a person types
+
+% Check the answers
 assert(flag_keepGoing==1);
 assert(isequal(indiciesSelected(:)', 3:5));
 

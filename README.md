@@ -2733,6 +2733,23 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-08 release includes the following changes, asked for by Sean Brennan (2026-12-07 and 2026-12-08) and by the Claude kit (its request for checkPrivateFolder). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* New fcn_DebugTools_getTypedInput: asks a person for typed text, or takes the answer from the scripted list in the environment variable MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (the same list the menus read). Under matlab -batch with no list it stops at once with a clear error instead of waiting for a person who is not there
+* fcn_DebugTools_confirmTimeToProcessDirectory, fcn_DebugTools_queryNumberRange, fcn_DebugTools_replaceStringInDirectory and fcn_DebugTools_imagesAddLabelsInteractive ask through getTypedInput, so they can be driven by a script. Their test scripts were rewritten with made-up data and run with no person. imagesAddLabelsInteractive keeps its figure hidden while a scripted list is set
+* New fcn_DebugTools_checkPrivateFolder: one guard line for scripts that write private output. It asks git that the folder is ignored, holds no tracked file, and is on the repo's CLAUDE.md "Never open" list, and stops with an error if not
+* In fcn_DebugTools_extractPlotFormatFromString
+  * A format string with characters that are not a color, line style or marker (for example 'r--q') now stops with an error naming them; before, it was quietly misread
+* In fcn_DebugTools_queryNumberRange
+  * Fixed: called with three inputs, it stopped with an error
+* In fcn_DebugTools_stackCellArrayIntoMatrix
+  * Fixed: it read another repo's debug flags instead of DebugTools' own (MATLABFLAG_DEBUGTOOLS_...)
+* In fcn_DebugTools_fileTouch
+  * Fixed: touching an existing file whose path has a space, '&' or an apostrophe failed
+* In script_demo_DebugTools
+  * Demos for getTypedInput and checkPrivateFolder (48 demos run with no person)
+* Test scripts: the DEMO cases of the new and rewritten test scripts show each call exactly as a student would type it, ready to copy, with each input explained (getTypedInput, checkPrivateFolder, menuManageSelections, replaceStringInDirectory, readDependencyList, confirmTimeToProcessDirectory, queryNumberRange). A line that gives an answer in advance, so the tests run with nobody typing, is marked "for automatic testing only"
+
 The 2026-12-07b release includes the following changes, asked for by Sean Brennan (2026-12-07). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * Release zips no longer include Claude's working files (CLAUDE.md, the .claude folder and Documents/Claude). A new .gitattributes file leaves them out of the zips GitHub makes, so they no longer land in each repo's Utilities folder. They stay in this repo; no function uses them

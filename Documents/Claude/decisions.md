@@ -294,3 +294,19 @@ Affects: W030, Q069, Q070.
 ## D065 · 2026-12-08 ~4:0x AM ET · Sean Brennan
 Before leaving for the night, Sean, 4:01 AM: "Are there any offline tasks that you're able to queue up and crank through while I'm away?" Q095 (click-box, all four picked): "B012 + B013 bugs, W025 scripted input(), W028 checkPrivateFolder, W026 pilot, staged only". Q096: "A: One branch, one PR": everything on `claude/2026-12-08-DebugTools-B012-B013-bugs`, one commit per item, pushed as each passes its tests, ONE merge request waiting for Sean in the morning (L015). ← Q095, Q096
 Affects: B012, B013, W025, W028, W026.
+
+## D066 · 2026-12-08 (answered by 11:19 AM ET) · Sean Brennan
+The gradeAnswers test data is not student data; it is a field-naming problem. Sean: "The names are referential names given to the problems (used in the help function - a helper. These have no relation to anyone's name. This is not a student data content problem, it is a bad field naming problem." Name = "the name of the problem in the menu, used as a tag. Rename to ProblemTagString? (a bit clunky)"; studentNumberString = "a semi-random number assigned to a student at the start of the semester, no meaning outside this course. Not student identifying."; answers = "local variable that records student answers for this particular quiz. Not the correct answers". The two psu.edu addresses are both Sean's ("The second is an alias for the first"): "Perhaps this needs to be a change-request to the Kit to note this, to avoid flagging all Sean's codes as violations of identifying information!" "But the above issues are field renaming problems, which should be fixed to avoid future issues. And DebugTools is the right place to do this." ← Q097
+Affects: W025 (gradeAnswers part unblocked; the data stays), W031 (field renaming, plan first: an interface change), W032 (Kit request).
+
+## D067 · 2026-12-08 (answered by 11:19 AM ET) · Sean Brennan
+On the W026 pilot: "Test cases for input variations MUST exist in script_test_fcn_DebugTools_number2string.m. Please check for similar issues in other functions as well." Clarified 11:19 AM: "Sean is asking for explicit testing of name-value pair formats, not just positional inputs." Recorded as rule L016. Copy-in of the pilot not yet decided. ← Q098, Q100 (not answered; superseded by the 11:19 message)
+Affects: W026, W033, L016.
+
+## D068 · 2026-12-08 (answered by 11:19 AM ET) · Sean Brennan
+"A: Release now": DebugTools_2026_12_08 from main 1c77065 (B012, B013, B014, W025 four of five, W028, B011). ← Q099
+Affects: W025, W028; branch `claude/2026-12-08-DebugTools-release`.
+
+## D069 · 2026-12-08 ~11:5x AM ET · Sean Brennan
+DEMO cases must be simple, copy-pasteable calls (L018, Sean 11:51 AM). Q101 "A: Before this merge": all 7 Claude-written DEMOs the audit found (getTypedInput, checkPrivateFolder, menuManageSelections, replaceStringInDirectory, readDependencyList, confirmTimeToProcessDirectory, queryNumberRange) and the main demo's getTypedInput entry are fixed on the release branch before the merge. Sean, 11:54 AM: "Sean is trying to get the changes ready for release, so intentionally seeking out and fixing issues now with last night's work." ← Q101
+Affects: W034, the release DebugTools_2026_12_08.
