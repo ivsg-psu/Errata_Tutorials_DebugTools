@@ -53,6 +53,7 @@ function labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, old
 %   % so a test can give them from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES.
 %   % With a list set, the figure is made hidden and the Command Window
 %   % is not cleared. With no list, a person types as before.
+% - getTypedInput is called with CallerName=... (Name=Value, Q102: A)
 % - Images are drawn into the figure's own axes, made once and cleared
 %   % with cla for each image (imshow 'Parent' and title with the axes
 %   % handle), not into whatever axes is current
@@ -228,7 +229,7 @@ for k = 1:N
 		prefix = 'This is NOT a vehicle.';
 	end
 	prompt = sprintf('%s Enter description for "%s"%s: ', prefix, fname, default);
-	desc = fcn_DebugTools_getTypedInput(prompt, 'imagesAddLabelsInteractive');
+	desc = fcn_DebugTools_getTypedInput(prompt, CallerName='imagesAddLabelsInteractive');
 	if isempty(desc) && (flagDefaultExists == 1)
 		desc = oldLabels{temp,3};
 	end
