@@ -55,6 +55,9 @@
 %   % * The original's last loop used flagOutputs, which that script never
 %   %   % set, so it stopped with an error; the DEMO now calls hashStrings
 %   %   % with two inputs
+%   % * W031 (D078): the examples' tag field is ProblemTagString (was
+%   %   % Name) and the grade line's variable is submissionCodeString (was
+%   %   % studentNumberString); neither function reads them
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -454,11 +457,12 @@ selections(2).Text = '(Q)uit this menu.';
 end % Ends fcn_INTERNAL_oneQuestion
 
 %% fcn_INTERNAL_menuRow
-function row = fcn_INTERNAL_menuRow(menuChar, name, text, answerType, gradingCorrect, gradingPoints, gradingType, gradingOptions)
+function row = fcn_INTERNAL_menuRow(menuChar, problemTagString, text, answerType, gradingCorrect, gradingPoints, gradingType, gradingOptions)
 % One numbered question of the original example quiz, with its grading
-% fields. answerType: 'integer', 'number' or 'text'.
+% fields. answerType: 'integer', 'number' or 'text'. problemTagString: a
+% short tag for the question (neither the menu nor the grader reads it).
 row.MenuChar = menuChar;
-row.Name = name;
+row.ProblemTagString = problemTagString;
 row.Text = text;
 row.AnswerDefault = '-missing-';
 switch answerType
@@ -490,10 +494,10 @@ row.AnswerGradingOptions = gradingOptions;
 end % Ends fcn_INTERNAL_menuRow
 
 %% fcn_INTERNAL_actionRow
-function row = fcn_INTERNAL_actionRow(menuChar, name, text, answerDefault, answerPrintFormat, functionSubmission)
+function row = fcn_INTERNAL_actionRow(menuChar, problemTagString, text, answerDefault, answerPrintFormat, functionSubmission)
 % One action line (grade, submit, quit): not graded
 row.MenuChar = menuChar;
-row.Name = name;
+row.ProblemTagString = problemTagString;
 row.Text = text;
 row.AnswerDefault = answerDefault;
 row.AnswerType = '1column_of_integers';
@@ -519,8 +523,8 @@ gradeLines = { ...
     'overallScore = fcn_DebugTools_gradeAnswers(selections,answers);';
     'assignmentString = selections(1).AssignmentString;';
     'overallScoreString = sprintf(''%%.2f'',overallScore);';
-    'studentNumberString = answers{1}; %%  Grab the student number - it is always the first answer';
-    'resultString = cat(2,studentNumberString,overallScoreString);';
+    'submissionCodeString = answers{1}; %%  The submission code - it is always the first answer';
+    'resultString = cat(2,submissionCodeString,overallScoreString);';
     'gradeHash = fcn_DebugTools_hashStrings(assignmentString, resultString, ([]));';
     'fcn_DebugTools_cprintf(''*Green'',''Grading completed.'');';
     'fprintf(1,''\\nThe assignment: \\t%%s\\nwas just graded.\\n'',assignmentString)';
@@ -560,57 +564,57 @@ selections = fcn_INTERNAL_menuRow('1', 'WhatNumber', ') Identity information: Wh
 % The true/false questions to pick from
 numPossible = 0;
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'Final';
+possibleQuestions(numPossible).ProblemTagString ='Final';
 possibleQuestions(numPossible).Text = ' Final: Is there a final in this class?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '0';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'Emails';
+possibleQuestions(numPossible).ProblemTagString ='Emails';
 possibleQuestions(numPossible).Text = ' Email: Will the emails to the professor, snb10@psu.edu and sbrennan@psu.edu go to the same inbox?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '1';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'NumExams1';
+possibleQuestions(numPossible).ProblemTagString ='NumExams1';
 possibleQuestions(numPossible).Text = ' : Are there 3 exams in this class?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '1';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'NumExams2';
+possibleQuestions(numPossible).ProblemTagString ='NumExams2';
 possibleQuestions(numPossible).Text = ' : Are there 4 exams in this class?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '0';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'ClassNumber';
+possibleQuestions(numPossible).ProblemTagString ='ClassNumber';
 possibleQuestions(numPossible).Text = ' : Does the class number (452) go in every email subject line?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '1';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'ExamsOpenNote';
+possibleQuestions(numPossible).ProblemTagString ='ExamsOpenNote';
 possibleQuestions(numPossible).Text = ' : Are exams open-note?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '0';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'AIonHW';
+possibleQuestions(numPossible).ProblemTagString ='AIonHW';
 possibleQuestions(numPossible).Text = ' : Are AI tools allowed on the homework?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '1';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'AIonExams';
+possibleQuestions(numPossible).ProblemTagString ='AIonExams';
 possibleQuestions(numPossible).Text = ' : Are AI tools allowed on the exams?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '0';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'MissClassReasonableExcuse';
+possibleQuestions(numPossible).ProblemTagString ='MissClassReasonableExcuse';
 possibleQuestions(numPossible).Text = ' : Can students miss two classes with reasonable excuses?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '1';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'ThanksgivingFlight';
+possibleQuestions(numPossible).ProblemTagString ='ThanksgivingFlight';
 possibleQuestions(numPossible).Text = ' : Is getting a better Thanksgiving flight an excused reason to miss class?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '0';
 
 numPossible = numPossible+1;
-possibleQuestions(numPossible).Name = 'StudnetsHelpEachOther';
+possibleQuestions(numPossible).ProblemTagString ='StudnetsHelpEachOther';
 possibleQuestions(numPossible).Text = ' : Are students allowed to help each other on the homework?  (1=yes, 0=no)';
 possibleQuestions(numPossible).CorrectAnswer = '1';
 
@@ -622,7 +626,7 @@ problemsToUse = randperm(numPossible, numTrueFalse);
 rng(rngBefore);
 
 thisProblemID = problemsToUse(1);
-selections(2) = fcn_INTERNAL_menuRow('2', possibleQuestions(thisProblemID).Name, possibleQuestions(thisProblemID).Text, 'integer', ...
+selections(2) = fcn_INTERNAL_menuRow('2', possibleQuestions(thisProblemID).ProblemTagString,possibleQuestions(thisProblemID).Text, 'integer', ...
     possibleQuestions(thisProblemID).CorrectAnswer, 1, 'exact match', {[]});
 
 % Grade, submit (packages the answers with another library; not used by

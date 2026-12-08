@@ -76,6 +76,21 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %      Under matlab -batch with no list set, the menu stops with an error
 %      at once instead of waiting for a person.
 %
+%      CODE STRINGS (FunctionPreMenu, FunctionSubmission, FunctionMore):
+%      the menu runs them with eval, where the answers so far can be read
+%      and changed under either of two names, answers or responses (the
+%      same value; W031). Older strings that say answers{1} keep working;
+%      responses is a name that does not read as personal data. If a
+%      string changes both, answers wins. A responses that is not a cell
+%      array of the same size is taken as the string's own variable: it
+%      leaves the answers alone, and is reset before the next string runs.
+%
+%      NAMES IN SELECTIONS: the field names a caller adds (such as
+%      ProblemTagString) and the variables its code strings make (such as
+%      submissionCodeString) are the caller's own choice; the menu does
+%      not read them. They are tags for problems and answers, not personal
+%      data.
+%
 % OUTPUTS:
 %
 %      answers: a cell array, one entry per line of selections, holding
@@ -217,6 +232,11 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %   % * An arguments block names the inputs; narginchk and varargin are gone
 %   % * Header: FID is not used for printing (it said "a FID number to
 %   %   % print results", and that -1 stops prints); the behavior is unchanged
+%   % * Code strings see the answers as responses too, the same value as
+%   %   % answers, which keeps working (W031, D078); new helper
+%   %   % fcn_INTERNAL_mergeResponses keeps whichever name a string changed
+%   % * Header: code strings, and that the names a caller adds in
+%   %   % selections are its own tags, not personal data (W031)
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -462,24 +482,28 @@ while 0==flag_exitMain
 			if ischar(commandToEval)
 				if ~isempty(commandToEval)
 					commandToRun = sprintf(commandToEval);
+					answersBefore = answers; responses = answers; % W031: both names
 					try
 						eval(commandToRun);
 					catch ME
 						warning('Command failed: %s',commandToRun);
 						rethrow(ME)
 					end
+					answers = fcn_INTERNAL_mergeResponses(answersBefore, answers, responses);
 				end
 			elseif iscell(commandToEval)
 				for ith_cell = 1:length(commandToEval)
 					if ~isempty(commandToEval{ith_cell})
 						stringToPrint = commandToEval{ith_cell};
 						commandToRun = sprintf(stringToPrint);
+						answersBefore = answers; responses = answers; % W031: both names
 						try
 							eval(commandToRun);
 						catch ME
 							warning('Command failed: %s',commandToRun);
 							rethrow(ME)
 						end
+						answers = fcn_INTERNAL_mergeResponses(answersBefore, answers, responses);
 					end
 				end
 			else
@@ -585,23 +609,27 @@ while 0==flag_exitMain
 			if ischar(commandToEval)
 				if ~isempty(commandToEval)
 					commandToRun = sprintf(commandToEval);
+					answersBefore = answers; responses = answers; % W031: both names
 					try
 						eval(commandToRun);
 					catch ME
 						warning('Command failed: %s',commandToRun);
 						rethrow(ME)
 					end
+					answers = fcn_INTERNAL_mergeResponses(answersBefore, answers, responses);
 				end
 			elseif iscell(commandToEval)
 				for ith_cell = 1:length(commandToEval)
 					if ~isempty(commandToEval{ith_cell})
 						commandToRun = sprintf(commandToEval{ith_cell});
+						answersBefore = answers; responses = answers; % W031: both names
 						try
 							eval(commandToRun);
 						catch ME
 							warning('Command failed: %s',commandToRun);
 							rethrow(ME)
 						end
+						answers = fcn_INTERNAL_mergeResponses(answersBefore, answers, responses);
 					end
 				end
 			else
@@ -1106,6 +1134,7 @@ if isempty(optionChoice) || strcmpi(optionChoice,'h')
 	if ~isempty(selections(selectedRow).FunctionMore)
 		fprintf(1,'Launching help function for this question:\n');
 		commandToEval = selections(selectedRow).FunctionMore;
+		responses = answers; %#ok<NASGU> % W031: help code may read either name
 		if ischar(commandToEval)
 			commandToRun = sprintf(commandToEval);
 			eval(commandToRun);
@@ -1155,6 +1184,20 @@ end
 
 
 end % Ends fcn_INTERNAL_enterData
+
+%% fcn_INTERNAL_mergeResponses
+function answers = fcn_INTERNAL_mergeResponses(answersBefore, answers, responses)
+% The code strings the menu runs see the answers under two names (W031,
+% D078): answers (the original name, which keeps working) and responses
+% (the same value, a name that does not read as personal data). After a
+% string runs, keep whichever name it changed. If it changed both, the
+% original name, answers, wins. A responses that is not a cell array of
+% the same size is the caller's own variable, and is left alone.
+if isequal(answers, answersBefore) && ~isequal(responses, answersBefore) ...
+		&& iscell(responses) && isequal(size(responses), size(answersBefore))
+	answers = responses;
+end
+end % Ends fcn_INTERNAL_mergeResponses
 
 %% fcn_INTERNAL_gradeAnswers
 function percentCorrectHash = fcn_INTERNAL_gradeAnswers(answers, selections) %#ok<STOUT>

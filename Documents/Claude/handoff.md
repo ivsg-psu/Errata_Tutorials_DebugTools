@@ -1,3 +1,6 @@
+# Handoff — 2026-12-08 3:38 PM ET
+W031 DONE on branch `claude/2026-12-08-DebugTools-records-release`: menu code strings see `responses` as well as `answers` (fcn_INTERNAL_mergeResponses; TEST 20022); examples renamed to `ProblemTagString` and `submissionCodeString`; headers and README say these names are the caller's own tags, not personal data. Menu and gradeAnswers tests, demo quiz (scripted, new helper `Project_DebugTools\scratch\claudeRun_demoMenuScripted.m`) PASSED hidden; Code Analyzer clean. W041's line break seen a second time (demo quiz). Next (D076): W027 a, b, c, e; then one merge request with release notes; after the merge, W040 (VDCore mailbox request).
+
 # Handoff — 2026-12-08 3:07 PM ET
 W025 DONE (all five) on branch `claude/2026-12-08-DebugTools-records-release`: `script_test_fcn_DebugTools_gradeAnswers.m` rewritten (DEMO/TEST/FAST/BUG), runs with no person, PASSED hidden; README gradeAnswers notes; demo entry. New W041 (a menu line break seen once under -batch). Next (D076): W031, then W027 a, b, c, e; then one merge request with release notes.
 

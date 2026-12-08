@@ -175,6 +175,13 @@
 % - filenameForTestCase: a double-quoted extension or prefix works (B015)
 % - This demo's filenameForTestCase and copyStructureSelections cases use
 %   % Name=Value
+% - menuManageSelections: code strings see the answers as responses too,
+%   % the same value as answers, which keeps working (W031, D078). The
+%   % examples' tag field is ProblemTagString (was Name) and the grade
+%   % line's variable is submissionCodeString (was studentNumberString):
+%   % neither function reads these, so each caller picks its own names
+%   % (tags for problems and answers, not personal data). This demo's
+%   % quiz grades through responses.
 
 % TO-DO:
 %
@@ -1505,10 +1512,12 @@ function fcn_INTERNAL_demoMenuManageSelections()
 % still there next time. (This demo menu itself is built the same way.)
 % A question's FunctionSubmission calls fcn_INTERNAL_enterData, which is
 % inside fcn_DebugTools_menuManageSelections: the menu runs each
-% FunctionSubmission in its own workspace.
+% FunctionSubmission in its own workspace. There, the answers so far are
+% named both answers and responses (the same value); the grade line below
+% uses responses.
 enterDataCommand = '[answers, numBadOptionInputs, flag_exitMain] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs)';
 gradeCommand = { ...
-    'overallScore = fcn_DebugTools_gradeAnswers(selections,answers);';
+    'overallScore = fcn_DebugTools_gradeAnswers(selections,responses);';
     'fprintf(1,''Your score: %%.2f (1 means all correct)\\n'',overallScore);';
     'fprintf(1,''Press any key to return to the quiz.\\n'');';
     'pause;'};
@@ -1522,7 +1531,7 @@ quizRows = {
 selections = struct([]);
 for ith_row = 1:size(quizRows,1)
     selections(ith_row).MenuChar = quizRows{ith_row,1};
-    selections(ith_row).Name = quizRows{ith_row,1};
+    selections(ith_row).ProblemTagString = quizRows{ith_row,1};  % a tag of our own: the menu does not read it
     selections(ith_row).Text = quizRows{ith_row,2};
     selections(ith_row).AnswerDefault = '-missing-';
     selections(ith_row).AnswerType = quizRows{ith_row,3};
@@ -1588,7 +1597,7 @@ function fcn_INTERNAL_demoGradeAnswers()
 % and how to grade it. Only the rows numbered '1', '2', ... are graded.
 selections = struct([]);
 selections(1).MenuChar = '1';
-selections(1).AnswerGradingCorrect = nan;     % the student number: must be given, no points
+selections(1).AnswerGradingCorrect = nan;     % the submission code: must be given, no points
 selections(1).AnswerGradingPoints  = 0;
 selections(1).AnswerGradingType    = 'not empty';
 selections(1).AnswerGradingOptions = {[]};

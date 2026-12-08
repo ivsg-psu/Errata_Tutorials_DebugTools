@@ -2295,7 +2295,9 @@ The fields of each element of selections, as used in the test script:
 
 * MenuChar: the character typed to pick this line ('1', '2', ... for
   questions; letters such as 's' or 'q' for actions).
-* Name, Text: a short name, and the text shown in the menu.
+* Text: the text shown in the menu. The test script also gives each line
+  a short tag, ProblemTagString; the menu does not read it, so the field
+  name is the caller's own choice.
 * AnswerDefault: what is shown before an answer is given.
 * AnswerType, AnswerTypeOptions, AnswerConversionFunction,
   AnswerPrintFormat: how a typed answer is checked, converted (for example
@@ -2319,6 +2321,23 @@ The fields of each element of selections, as used in the test script:
   If no line is marked, the IsSubmit line is used, or else 's'.
 * MenuHeader, BreakBefore, BreakWrap (optional): header lines and question
   breaks, below.
+
+Code strings (FunctionPreMenu, FunctionSubmission, FunctionMore) run inside
+the menu, where the answers so far have two names with the same value:
+answers, and responses. Older code that says answers{1} keeps working;
+responses is a name that does not read as personal data. If one string
+changes both, answers wins. Any field names a caller adds to selections,
+and any variables its code strings make (the test script's grade line uses
+submissionCodeString for the first answer), are the caller's own choice:
+the menu does not read them. They are tags for problems and answers, not
+personal data.
+
+```Matlab
+% A grade line: the same as fcn_DebugTools_gradeAnswers(selections,answers)
+selections(5).FunctionSubmission = {
+    'overallScore = fcn_DebugTools_gradeAnswers(selections,responses);';
+    'fprintf(1,''Your score: %%.2f\\n'',overallScore);'};
+```
 
 Header lines and question breaks: three optional fields add text to a menu
 without changing its questions. They are not menu lines, so answers{k}
@@ -2536,12 +2555,17 @@ graded. Each has four grading fields:
 * AnswerGradingOptions: {'IgnoreCase'} for 'contains word', or {[low high]}
   for 'within range'; {[]} otherwise.
 
+The grader reads only these fields, MenuChar, and Text (for its printout).
+Any other fields, and the
+names of the caller's own variables, are the caller's choice: tags for
+problems and answers, not personal data.
+
 ```Matlab
 % One row per question: its menu number, the correct answer, its points,
 % and how to grade it. Only the rows numbered '1', '2', ... are graded.
 selections = struct([]);
 selections(1).MenuChar = '1';
-selections(1).AnswerGradingCorrect = nan;     % the student number: must be given, no points
+selections(1).AnswerGradingCorrect = nan;     % the submission code: must be given, no points
 selections(1).AnswerGradingPoints  = 0;
 selections(1).AnswerGradingType    = 'not empty';
 selections(1).AnswerGradingOptions = {[]};

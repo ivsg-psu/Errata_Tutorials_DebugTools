@@ -56,6 +56,11 @@
 % - In script_test_fcn_DebugTools_menuManageSelections
 %   % * TESTs 20020-20021 (W026, L016): FID in every form gives the same
 %   %   % answers and screens; wrong calls
+%   % * TEST 20022 (W031, D078): code strings see the answers as answers
+%   %   % and as responses, with the same value
+%   % * The examples' tag field is ProblemTagString (was Name), and the
+%   %   % grade line's variable is submissionCodeString (was
+%   %   % studentNumberString): the menu reads neither, so the caller picks
 
 % TO-DO:
 %
@@ -83,7 +88,7 @@ fprintf(1,'\n\nDEMO %d: a menu of two questions and a quit line\n', figNum);
 % Line 1: a question whose answer is a whole number
 selections = struct;
 selections(1).MenuChar = '1';                           % typed to pick this line
-selections(1).Name = 'FavoriteNumber';                  % a short tag for the line
+selections(1).ProblemTagString = 'FavoriteNumber';      % a short tag for the line (any field name: the menu does not read it)
 selections(1).Text = ') What is your favorite integer?'; % shown in the menu
 selections(1).AnswerDefault = '-missing-';              % shown until answered
 selections(1).AnswerType = '1column_of_integers';       % how the answer is checked
@@ -100,7 +105,7 @@ selections(1).AssignmentString = 'menuDemo';            % name the answers are s
 % Line 2: a question whose answer is text (a copy of line 1, changed)
 selections(2) = selections(1);
 selections(2).MenuChar = '2';
-selections(2).Name = 'YourName';
+selections(2).ProblemTagString = 'YourName';
 selections(2).Text = ') What is your name?';
 selections(2).AnswerType = '_of_char_strings';
 selections(2).AnswerConversionFunction = '';
@@ -110,7 +115,7 @@ selections(2).AnswerPrintFormat = '%s';
 % Line 3: quit (picking it runs the code in FunctionSubmission)
 selections(3) = selections(1);
 selections(3).MenuChar = 'q';
-selections(3).Name = 'Quit';
+selections(3).ProblemTagString = 'Quit';
 selections(3).Text = '(Q)uit this menu.';
 selections(3).AnswerDefault = ' ';
 selections(3).FunctionSubmission = 'flag_exitMain = 1;';
@@ -480,6 +485,23 @@ assert(~isempty(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn
 % Too many inputs
 assert(~isempty(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn_DebugTools_menuManageSelections(selections, 1, 4)))));
 
+%% TEST case: code strings see the answers as answers and as responses (W031)
+figNum = 20022;
+fprintf(1,'\n\nTEST %d: code strings see the answers as answers and as responses\n', figNum);
+% Line c checks, inside the menu, that both names give the same value
+selections = fcn_INTERNAL_responsesSelections('menuTest_responses');
+% r changes an answer through responses, a through answers, c checks both
+% names and then makes a responses of its own (left alone)
+answers = fcn_INTERNAL_runMenu(selections, '1|7|r|a|c|q', 1);
+assert(isequal(answers(1:3), {'7'; 'set by responses'; 'set by answers'}));
+% A string that changes both: answers wins
+answers = fcn_INTERNAL_runMenu(selections, 'b|q', 1);
+assert(isequal(answers{1}, 'set by answers'), 'When both names change, answers should win');
+% A pre-menu string sees responses too
+selections(1).FunctionPreMenu = 'if isempty(responses{3}), responses{3} = ''set before the menu''; end';
+answers = fcn_INTERNAL_runMenu(selections, 'q', 1);
+assert(isequal(answers{3}, 'set before the menu'));
+
 %% Fast Mode Tests
 %   ______        _     __  __           _        _______        _
 %  |  ____|      | |   |  \/  |         | |      |__   __|      | |
@@ -582,10 +604,11 @@ breakText = { ...
 end % Ends fcn_INTERNAL_breakText
 
 %% fcn_INTERNAL_questionRow
-function row = fcn_INTERNAL_questionRow(menuChar, name, text, answerType)
-% One question line. answerType: 'integer' or 'text'.
+function row = fcn_INTERNAL_questionRow(menuChar, problemTagString, text, answerType)
+% One question line. answerType: 'integer' or 'text'. problemTagString: a
+% short tag for the question (the menu does not read it).
 row.MenuChar = menuChar;
-row.Name = name;
+row.ProblemTagString = problemTagString;
 row.Text = text;
 row.AnswerDefault = '-missing-';
 if strcmp(answerType, 'integer')
@@ -607,10 +630,10 @@ row.isAllowableMenuOption = true;
 end % Ends fcn_INTERNAL_questionRow
 
 %% fcn_INTERNAL_actionRow
-function row = fcn_INTERNAL_actionRow(menuChar, name, text, answerDefault, functionSubmission)
+function row = fcn_INTERNAL_actionRow(menuChar, problemTagString, text, answerDefault, functionSubmission)
 % One action line (submit, grade, start over, quit)
 row.MenuChar = menuChar;
-row.Name = name;
+row.ProblemTagString = problemTagString;
 row.Text = text;
 row.AnswerDefault = answerDefault;
 row.AnswerType = '1column_of_integers';
@@ -652,8 +675,8 @@ gradeLines = { ...
 	'overallScore = fcn_DebugTools_gradeAnswers(selections,answers);';
 	'assignmentString = selections(1).AssignmentString;';
 	'overallScoreString = sprintf(''%%.2f'',overallScore);';
-	'studentNumberString = answers{1}; %%  Grab the student number - it is always the first answer';
-	'resultString = cat(2,studentNumberString,overallScoreString);';
+	'submissionCodeString = answers{1}; %%  The submission code - it is always the first answer';
+	'resultString = cat(2,submissionCodeString,overallScoreString);';
 	'gradeHash = fcn_DebugTools_hashStrings(assignmentString, resultString, ([]));';
 	'fcn_DebugTools_cprintf(''*Green'',''Grading completed.'');';
 	'fprintf(1,''\\nThe assignment: \\t%%s\\nwas just graded.\\n'',assignmentString)';
@@ -679,6 +702,26 @@ selections(3).AnswerGradingCorrect = 'B';     selections(3).AnswerGradingPoints 
 selections(4).AnswerGradingCorrect = 'grail'; selections(4).AnswerGradingPoints = 1; selections(4).AnswerGradingType = 'contains word';
 selections(1).AssignmentString = assignmentString;
 end % Ends fcn_INTERNAL_quizSelections
+
+%% fcn_INTERNAL_responsesSelections
+function selections = fcn_INTERNAL_responsesSelections(assignmentString)
+% Three questions, then lines whose code strings change the answers under
+% one name or the other (W031): r through responses, a through answers,
+% b through both, c checks that both names hold the same value and then
+% sets a responses of its own (text, not the answers), q quits
+selections = fcn_INTERNAL_questionRow('1', 'WhatNumber', ') What is your favorite integer?', 'integer');
+selections(2) = fcn_INTERNAL_questionRow('2', 'WhatColor', ') What is your favorite color?', 'text');
+selections(3) = fcn_INTERNAL_questionRow('3', 'WhatQuest', ') What is your quest?', 'text');
+selections(4) = fcn_INTERNAL_actionRow('r', 'SetByResponses', 'Set answer 2 through responses', ' ', 'responses{2} = ''set by responses'';');
+selections(5) = fcn_INTERNAL_actionRow('a', 'SetByAnswers', 'Set answer 3 through answers', ' ', 'answers{3} = ''set by answers'';');
+selections(6) = fcn_INTERNAL_actionRow('b', 'SetByBoth', 'Set answer 1 through both names', ' ', ...
+	'answers{1} = ''set by answers''; responses{1} = ''set by responses'';');
+selections(7) = fcn_INTERNAL_actionRow('c', 'CheckBoth', 'Check that both names agree', ' ', { ...
+	'assert(isequal(responses, answers), ''responses and answers differ inside the menu'');';
+	'responses = ''text of the code string''''s own'';'});
+selections(8) = fcn_INTERNAL_actionRow('q', 'Quit', '(Q)uit this menu.', ' ', 'flag_exitMain = 1;');
+selections(1).AssignmentString = assignmentString;
+end % Ends fcn_INTERNAL_responsesSelections
 
 %% fcn_INTERNAL_submitAndStartOverSelections
 function selections = fcn_INTERNAL_submitAndStartOverSelections(assignmentString, flagMarkDefault)
