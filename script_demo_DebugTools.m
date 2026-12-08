@@ -121,15 +121,13 @@
 %   assistant), with Sean Brennan, asked for by Sean Brennan (2026-12-07):
 % - fcn_DebugTools_fileTouch: touching an existing file whose path has a
 %   space, '&' or an apostrophe now works; it failed before (B011)
+% - Two TO-DO items below removed as done: square matrices (the
+%   'squarematrix_' input check, 2025_12_18) and nested installs (done in
+%   W012: a repo is never installed into its own Utilities folder)
 
 % TO-DO:
 %
-% 2025_11_17 by Sean Brennan, sbrennan@psu.edu
-% - Need way to check for square matrices
-%
-% 2026_01_22 by Sean Brennan, sbrennan@psu.edu
-% - In auto-installer, need way to catch nested installs. See to-do list in
-%   % that function for details
+% (none open; see Documents/Claude/work_queue.md for planned work)
 
 
 %% Make sure we are running out of root directory
