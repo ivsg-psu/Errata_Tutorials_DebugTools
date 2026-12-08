@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_md5ForStrings
 % This test script was written on 2026_08_25 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -9,6 +11,20 @@
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - first write of the script using
 %   % script_test_fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_md5ForStrings
+%   % * TESTs 20001-20003 (W026, L016), in place of an empty leftover
+%   %   % section: FlagOutputs in every form (positional, Name=Value,
+%   %   % 'Name',value, any case, short name), the self-check (-1) in each
+%   %   % form, and wrong calls
+%   % * DEMOs are figures 10001, 10002, 10003 (all three were 10001;
+%   %   % W027 b)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_md5ForStrings (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
@@ -65,7 +81,7 @@ assert(~any(figHandles==figNum));
 
 
 %% DEMO case: basic call with self-test inputs
-figNum = 10001;
+figNum = 10002;
 titleString = sprintf('DEMO case: basic call with self-test inputs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
@@ -96,7 +112,7 @@ assert(~any(figHandles==figNum));
 
 
 %% DEMO case: basic call with array of string inputs
-figNum = 10001;
+figNum = 10003;
 titleString = sprintf('DEMO case: basic call with array of string inputs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
@@ -147,11 +163,38 @@ assert(~any(figHandles==figNum));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: This one returns nothing since there is no portion of the path in criteria
-% figNum = 20001;
-% titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
+%% TEST case: every form of FlagOutputs gives the same result (W026, L016)
+fprintf(1,'Figure 20001: TEST case: every form of FlagOutputs gives the same result\n');
+inStrings = {"Example", 'test'};
+expected = ["0a52730597fb4ffa01fc117d9e71e3a9" "098f6bcd4621d373cade4e832627b4f6"];
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings), expected));                      % no FlagOutputs
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, []), expected));                  % old positional form, empty
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, 0), expected));                   % old positional form
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, FlagOutputs=0), expected));       % Name=Value
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, FlagOutputs=[]), expected));      % Name=Value, empty
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, 'FlagOutputs', 0), expected));   % 'Name',value pair
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, "FlagOutputs", 0), expected));   % "Name",value pair
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, 'flagoutputs', 0), expected));   % any case
+assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, Flag=0), expected));             % a short start of the name
+
+%% TEST case: the self-check in every form, FlagOutputs=-1 (W026, L016)
+fprintf(1,'Figure 20002: TEST case: the self-check in every form\n');
+% -1 runs the internal check and returns NaN instead of hashes
+assert(isnan(fcn_DebugTools_md5ForStrings("Example", -1)));               % old positional form
+assert(isnan(fcn_DebugTools_md5ForStrings("Example", FlagOutputs=-1)));   % Name=Value
+assert(isnan(fcn_DebugTools_md5ForStrings("Example", 'FlagOutputs', -1)));% 'Name',value pair
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+fprintf(1,'Figure 20003: TEST case: wrong calls stop with an error\n');
+% FlagOutputs given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_md5ForStrings("a", 0, FlagOutputs=0)), ...
+    'DebugTools:md5ForStrings:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_md5ForStrings("a", 'FlagOutputs'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_md5ForStrings("a", Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_md5ForStrings("a", 0, 6))));
 
 
 
@@ -317,8 +360,24 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-% 
-% 
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
+
+%
+%
 % %% fcn_INTERNAL_loadExampleData
 % function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
 % % Call the function to fill in an array of "path" type

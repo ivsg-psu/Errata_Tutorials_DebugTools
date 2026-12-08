@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_cprintf.m
 % This function was written on 2023_01_29 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -26,16 +28,45 @@
 %   %   % stand-in cprintf, on the path for those cases only, records the
 %   %   % style and text the wrapper passes on, so the checks are the same
 %   %   % in the desktop and under matlab -batch
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_cprintf (W027 c)
+%   % * The template's layout: the three printing sections are DEMOs
+%   %   % 10001-10003; TESTs 20001-20004 each have a figure number and
+%   %   % title; FAST section shown, empty (cprintf has no fast mode);
+%   %   % BUG section shown, empty
+%   % * The fail condition calls this function (it called a function
+%   %   % left from an older script)
+%   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
-% - Need to put into standard form
+% - (none)
 
+%% Set up the workspace
 close all;
 
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
 
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% Built-in test cases
+%% DEMO case: built-in examples
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: built-in examples\n', figNum);
 fcn_DebugTools_cprintf('text',    'regular black text ');
 fcn_DebugTools_cprintf('hyper',   'followed %s','by ');
 fcn_DebugTools_cprintf('key',     '%d colored ',5);
@@ -47,7 +78,9 @@ fcn_DebugTools_cprintf(-[1,0,1],  'underlined magenta ');
 fcn_DebugTools_cprintf([1,0.5,0], 'and multi-\nline orange\n');
 fcn_DebugTools_cprintf('*blue',   'and *bold* (R2011b+ only)\n');
 
-%% Comprehensive list
+%% DEMO case: comprehensive list of styles and colors
+figNum = 10002;
+fprintf(1,'Figure %.0f: DEMO case: comprehensive list of styles and colors\n', figNum);
 fprintf(1,'\n');
 fprintf(1,'Comprehensive list of fcn_DebugTools_cprintf options:\n');
 fprintf(1,'\n');
@@ -107,6 +140,10 @@ fcn_DebugTools_cprintf('*Red',                    '\t ''Red'' - bold: red \n');
 fcn_DebugTools_cprintf('*Yellow',                 '\t ''Yellow'' - bold: yellow \n');
 fcn_DebugTools_cprintf('*White',                  '\t ''White'''); fcn_DebugTools_cprintf('Black',' - bold: white \n');
 fprintf(1,'\n');
+
+%% DEMO case: range of RGB colors
+figNum = 10003;
+fprintf(1,'Figure %.0f: DEMO case: range of RGB colors\n', figNum);
 fprintf(1,'Color range listing examples: G are rows, B are columns\n')
 for ith_R = 0:0.25:1
     fcn_DebugTools_cprintf([ith_R,0,0],sprintf('RGB setting: [%.1f G B]\n',ith_R));
@@ -119,6 +156,24 @@ for ith_R = 0:0.25:1
     fprintf(1,'\n');
 end
 
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% TEST cases: every value after the format reaches cprintf (B004)
 % Colored text printed in the MATLAB desktop cannot be read back by a
@@ -132,16 +187,22 @@ standInFolder = fcn_INTERNAL_makeStandInCprintf();
 pathBeforeStandIn = addpath(standInFolder);   % first on the path: the stand-in wins
 try
 	% TEST 20001: one number fills %d
+	figNum = 20001;
+	fprintf(1,'Figure %.0f: TEST case: one number fills %%d\n', figNum);
 	[styleUsed, textPrinted] = fcn_INTERNAL_callThroughStandIn('Keywords', '%d colored\n', 4);
 	assert(strcmp(styleUsed, 'Keywords'), 'The style must reach cprintf');
 	assert(strcmp(textPrinted, sprintf('4 colored\n')), 'The value after the format must reach cprintf');
 
 	% TEST 20002: a string fills %s (as in the release scripts of other repos)
+	figNum = 20002;
+	fprintf(1,'Figure %.0f: TEST case: a string fills %%s\n', figNum);
 	[~, textPrinted] = fcn_INTERNAL_callThroughStandIn('Keywords', 'Checking folder: %s\n', 'C:\Temp');
 	assert(strcmp(textPrinted, sprintf('Checking folder: C:\\Temp\n')), 'A string value must reach cprintf as typed');
 
 	% TEST 20003: several values, including a last value of -1 (printed,
 	% not taken as a "fast mode" flag)
+	figNum = 20003;
+	fprintf(1,'Figure %.0f: TEST case: several values, the last one -1, all reach cprintf\n', figNum);
 	[~, textPrinted] = fcn_INTERNAL_callThroughStandIn('Keywords', '%d of %d, then %d\n', 3, 7, -1);
 	assert(strcmp(textPrinted, sprintf('3 of 7, then -1\n')), 'Every value, -1 included, must reach cprintf');
 catch ME
@@ -153,19 +214,59 @@ end
 fcn_INTERNAL_removeStandInCprintf(pathBeforeStandIn, standInFolder);
 assert(~contains(which('cprintf'), standInFolder), 'The stand-in should be off the path again');
 
-% TEST 20004: the count output of the real cprintf is returned when asked for
+%% TEST case: the count output of the real cprintf is returned when asked for
+figNum = 20004;
+fprintf(1,'Figure %.0f: TEST case: the count output of the real cprintf is returned when asked for\n', figNum);
 countPrinted = 0;
 evalc('countPrinted = fcn_DebugTools_cprintf(''Keywords'',''abc\n'');');
 assert(isnumeric(countPrinted) && isscalar(countPrinted));
 
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+% (none: cprintf has no fast mode. A last input of -1 is a value to
+% print, as TEST 20003 checks.)
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG
+% (none yet)
+
 %% Fail conditions
 if 1==0
-    %% Bad input
-    output_string = fcn_DebugTools_addStringToEnd(input_string,value_to_add);
+    %% A style that is not a style or a color
+    fcn_DebugTools_cprintf('notAStyle','abc\n');
 end
 
 %% Functions follow
-%   ______                _   _
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______               _   _
 %  |  ____|              | | (_)
 %  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
 %  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
@@ -173,6 +274,7 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_makeStandInCprintf
 function standInFolder = fcn_INTERNAL_makeStandInCprintf()

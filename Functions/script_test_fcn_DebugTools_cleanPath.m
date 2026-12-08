@@ -9,6 +9,8 @@
 % script_test_fcn_VDCore_cleanPath (VDCore W088); moved into DebugTools on
 % 2026_12_04 (W011).
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -24,6 +26,11 @@
 % - In script_test_fcn_DebugTools_cleanPath
 %   % * New TEST 20005: the options as Name=Value, 'Name',value and any
 %   %   % case give the same result (W033, L016)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_cleanPath (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

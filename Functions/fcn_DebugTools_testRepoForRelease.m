@@ -60,6 +60,8 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 % 
 % This function was written on 2026_01_22 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -121,6 +123,11 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %   % * B007: a dependencies.json of [] stopped the whole check with
 %   %   % "Index exceeds array bounds" (a for loop over an empty 0x1 list
 %   %   % still runs once). The two warning loops now go by position.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_testRepoForRelease (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % - 2026_01_22 by Sean Brennan, sbrennan@psu.edu

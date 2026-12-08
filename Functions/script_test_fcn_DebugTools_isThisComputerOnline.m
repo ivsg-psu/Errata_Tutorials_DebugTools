@@ -1,6 +1,8 @@
 % script_test_fcn_DebugTools_isThisComputerOnline
 % Tests fcn_DebugTools_isThisComputerOnline
 % Written in 2026_10_07 by S.Brennan
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -30,6 +32,12 @@
 % - In script_test_fcn_DebugTools_isThisComputerOnline
 %   * Added TEST 20005: a site that never answers must give up quickly
 %   % (BUG B001: the timeout was read as seconds, so one check took 44 s)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_isThisComputerOnline (W027 b)
+%   * Figure numbers are unique: the last DEMO is 10005 (was a second
+%   % 10004), the first TEST is 20001 (was a second 20002)
+%   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -175,7 +183,7 @@ assert(~any(figHandles==figNum));
 
 
 %% DEMO case: specifying bad URL with long timeout
-figNum = 10004;
+figNum = 10005;
 titleString = sprintf('DEMO case: specifying bad URL with long timeout');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
@@ -225,7 +233,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 
 %% TEST case: disconnected internet with good URL
-figNum = 20002;
+figNum = 20001;
 titleString = sprintf('TEST case: disconnected internet with good URL');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);

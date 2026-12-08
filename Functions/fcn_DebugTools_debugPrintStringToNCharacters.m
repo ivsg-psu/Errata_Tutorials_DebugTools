@@ -37,6 +37,8 @@ function fixed_length_string = fcn_DebugTools_debugPrintStringToNCharacters(inpu
 % This function was written on 2021_12_12 by S. Brennan from same function
 % in PathTools repo.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -55,6 +57,11 @@ function fixed_length_string = fcn_DebugTools_debugPrintStringToNCharacters(inpu
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_debugPrintStringToNCharacters (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 
 % TO-DO:

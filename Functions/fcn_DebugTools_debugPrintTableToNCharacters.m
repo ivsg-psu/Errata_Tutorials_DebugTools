@@ -1,5 +1,5 @@
 function fcn_DebugTools_debugPrintTableToNCharacters(...
-    table_data, header_strings, formatter_strings, numChars,varargin)
+    table_data, header_strings, formatter_strings, numChars, fid, options)
 % fcn_DebugTools_debugPrintTableToNCharacters
 % Given a matrix of data, prints the data in user-specified width to the
 % workspace.
@@ -7,7 +7,13 @@ function fcn_DebugTools_debugPrintTableToNCharacters(...
 % FORMAT:
 %
 %      fcn_DebugTools_debugPrintTableToNCharacters(...
-%         table_data, header_strings, formatter_strings, numChars, (figNum))
+%         table_data, header_strings, formatter_strings, numChars, (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_debugPrintTableToNCharacters(table_data,
+%      header_strings, formatter_strings, numChars, (fid)), still works,
+%      for existing callers.
 %
 % INPUTS:
 %
@@ -35,11 +41,13 @@ function fcn_DebugTools_debugPrintTableToNCharacters(...
 %      printing method can be slow as it needs to test print every value to
 %      find the necessary width
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      fid: a FID number to print results. If set to -1, skips any
-%      input checking or debugging, no prints will be generated, and sets
-%      up code to maximize speed. 
+%      FID: a FID number to print results. Default is 1 (the console);
+%      colors are used only on the console. If set to -1, skips any input
+%      checking or debugging and sets up code to maximize speed. NOTE
+%      (B017): with -1 the table is still printed, to the console; this
+%      is the long-standing behavior, kept until B017 is decided.
 %
 % OUTPUTS:
 %
@@ -56,6 +64,8 @@ function fcn_DebugTools_debugPrintTableToNCharacters(...
 %
 % This function was written on 2023_01_17 by S. Brennan.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY: 
 % 
@@ -91,19 +101,62 @@ function fcn_DebugTools_debugPrintTableToNCharacters(...
 %   % FORMAT, so a '%' in it started a format code and cut the line off
 %   % there (and '\' was read as an escape). The text is now passed as a
 %   % value ('%s '), so it prints as typed, as uncolored cells always did.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_debugPrintTableToNCharacters
+%   % * Both-form inputs (W026, KIT-D031): FID may be given as a
+%   %   % Name=Value option; the old positional fid still works. Giving
+%   %   % both is an error (DebugTools:debugPrintTableToNCharacters:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * Header: FID=-1 still prints to the console (it said "no prints");
+%   %   % the behavior is unchanged, noted as B017
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_debugPrintTableToNCharacters (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - B017: should FID=-1 stop all prints, as the IVSG fast mode says? A
+%   % change alters what existing callers see, so it waits for a decision.
+
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    table_data                           % N x M numbers, or an N x M cell array
+    header_strings                       % 1 x M cell array of header text
+    formatter_strings                    % print formats, one per column
+    numChars                             % column width(s); 0 or less = automatic
+    fid {mustBeNumeric} = []             % OLD positional form, kept so existing calls still work
+    options.FID {mustBeNumeric} = []     % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value)
+    % lands in the positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms of FID (KIT-D031): use whichever was given; giving
+% both is an error, since it is not clear which one was meant
+if ~isempty(fid) && ~isempty(options.FID)
+    error('DebugTools:debugPrintTableToNCharacters:bothForms', ...
+        'FID was given twice, as the old positional input (%s) and as FID=%s. Give it once, as FID=...', ...
+        mat2str(fid), mat2str(options.FID));
+end
+if isempty(fid)
+    fid = options.FID;
+end
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the fid variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 5; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -144,8 +197,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(4,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         % Check the table_data input
         %fcn_DebugTools_checkInputsToFunctions(table_data, '_of_chars');
@@ -161,14 +214,13 @@ end
 
 
 % Check to see if user specifies fid?
+% The default is to print to the console. In fast mode (FID=-1) the table
+% is still printed to the console, as it always was (B017).
 flag_do_plots = 0; % Default is to NOT show plots
-fid = 1; % Default is to print to the console
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp; 
-        flag_do_plots = 1;
-    end
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 1;
+else
+    flag_do_plots = 1;
 end
 
 

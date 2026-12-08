@@ -1,4 +1,4 @@
-function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, varargin)
+function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, queryEndString, flag_confirmOverwrite, directory_filelist, fid, options)
 %fcn_DebugTools_queryNumberRange
 % queries the user to select a number based on a flag vector, and
 % optionally can confirm the selection is valid if user selects a number
@@ -6,7 +6,15 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 %
 % FORMAT:
 %
-%      [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString), (flag_confirmOverwrite), (directory_filelist), (fid))
+%      [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(flags_toCheck, ...
+%          (QueryEndString=queryEndString), (FlagConfirmOverwrite=flag_confirmOverwrite), ...
+%          (DirectoryFilelist=directory_filelist), (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs, in any order. Any
+%      option not given takes its default. The older positional form,
+%      fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString),
+%      (flag_confirmOverwrite), (directory_filelist), (fid)), still works,
+%      for existing callers.
 %
 % INPUTS:
 %
@@ -21,27 +29,27 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 %      the prompt will give a default ending index of 9, as this is the
 %      last 0 value to appear after the 6 index.
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      queryEndString: a string that appears at the end of the number query
+%      QueryEndString: a string that appears at the end of the number query
 %      given at each prompt, filled in as the XXX in the form:
 %      "What is the starting numberXXXXX?". For example, if some enters:
 %      " of the file(s) to parse", then the prompt will be:
 %      "What is the starting number of the file(s) to parse?". Default is
 %      empty.
 %
-%      flag_confirmOverwrite: set to 1 to force the user to confirm
+%      FlagConfirmOverwrite: set to 1 to force the user to confirm
 %      "overwrite" if the user selects a number range such that it overlaps
 %      with one of the indicies where flags_toCheck is 1. Or, set to 0 to
 %      skip this checking.  Default is 1
 %
-%      directory_filelist: a structure array that is the output of a
+%      DirectoryFilelist: a structure array that is the output of a
 %      "dir" command. This is used to show which files corresponding to
 %      flags_toCheck will be overwritten. A typical output can be generated
 %      using: directory_filelist =
 %      fcn_DebugTools_listDirectoryContents({cd});
 %
-%      fid: the fileID where to print. Default is 0, to NOT print results to
+%      FID: the fileID where to print. Default is 0, to NOT print results to
 %      the console. If set to -1, skips any input checking or debugging, no
 %      prints will be generated, and sets up code to maximize speed.
 %
@@ -68,6 +76,8 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 %
 % This function was written on 2024_10_24 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -91,19 +101,63 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 % - BUG FIX (B014): a call with exactly three inputs stopped with "Index
 %   % exceeds the number of array elements": the directory_filelist check
 %   % ran for 3 inputs and read a 4th that was not given.
+% - In fcn_DebugTools_queryNumberRange
+%   % * Both-form inputs (W026, KIT-D031): QueryEndString,
+%   %   % FlagConfirmOverwrite, DirectoryFilelist and FID may be given as
+%   %   % Name=Value options; the old positional inputs still work. Giving
+%   %   % one input both ways is an error
+%   %   % (DebugTools:queryNumberRange:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * An option name with no value (a lone 'FID') stops with an error
+%   %   % (DebugTools:queryNumberRange:nameWithoutValue) instead of being
+%   %   % used as the query text; FlagConfirmOverwrite must be 0 or 1
+%   %   % (DebugTools:queryNumberRange:badFlag), which also catches most
+%   %   % misspelled option names, such as Color=5
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_queryNumberRange (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
-% 
+%
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond the light
+% ones below, so it adds little time to each call. The real input checks
+% are in the gated section below, which can be skipped with FID=-1.
+arguments
+    flags_toCheck                                           % 1 = done, 0 = not done
+    queryEndString = []                                     % OLD positional form, kept so existing calls still work
+    flag_confirmOverwrite {mustBeNumericOrLogical} = []     % OLD positional form
+    directory_filelist {mustBeA(directory_filelist,["struct","double"])} = [] % OLD positional form
+    fid {mustBeNumeric} = []                                % OLD positional form
+    options.QueryEndString = []                             % NEW Name=Value form
+    options.FlagConfirmOverwrite {mustBeNumericOrLogical} = [] % NEW Name=Value form
+    options.DirectoryFilelist {mustBeA(options.DirectoryFilelist,["struct","double"])} = [] % NEW Name=Value form
+    options.FID {mustBeNumeric} = []                        % NEW Name=Value form
+    % queryEndString has no validator: it is text. Text that matches an
+    % option name and is followed by a value is read as that name; a
+    % lone name with no value is caught below. The validators on the
+    % later slots stop text (such as a lone 'FID') landing there.
+end
+
+% Merge the two forms (KIT-D031): use whichever was given for each input;
+% giving one input both ways is an error, since it is not clear which one
+% was meant
+queryEndString        = fcn_INTERNAL_mergeForms('QueryEndString',       queryEndString,        options.QueryEndString);
+flag_confirmOverwrite = fcn_INTERNAL_mergeForms('FlagConfirmOverwrite', flag_confirmOverwrite, options.FlagConfirmOverwrite);
+directory_filelist    = fcn_INTERNAL_mergeForms('DirectoryFilelist',    directory_filelist,    options.DirectoryFilelist);
+fid                   = fcn_INTERNAL_mergeForms('FID',                  fid,                   options.FID);
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==5 && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -145,56 +199,54 @@ end
 
 if (0 == flag_max_speed)
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,5);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
-    end
-end
+        % An option name given with no value (such as a lone 'FID') lands
+        % in the text slot queryEndString, since MATLAB reads text there as
+        % an option name only when a value follows it. Stop with an error.
+        optionNames = {'QueryEndString', 'FlagConfirmOverwrite', 'DirectoryFilelist', 'FID'};
+        if (ischar(queryEndString) || isstring(queryEndString)) && isscalar(string(queryEndString)) ...
+                && strlength(string(queryEndString)) > 0 ...
+                && any(startsWith(optionNames, string(queryEndString), 'IgnoreCase', true))
+            error('DebugTools:queryNumberRange:nameWithoutValue', ...
+                'The option name ''%s'' was given with no value after it. Give it as Name=Value, e.g. FID=1.', ...
+                char(queryEndString));
+        end
 
-% Does user want to specify queryEndString?
-queryEndString = ''; % Default is empty
-if (2 <= nargin)
-    temp = varargin{1};
-    if ~isempty(temp)
-        queryEndString = temp;
-    end
-end
-
-% Does user want to specify flag_confirmOverwrite?
-flag_confirmOverwrite = 1; % Default is empty
-if (3 <= nargin)
-    temp = varargin{2};
-    if ~isempty(temp)
-        flag_confirmOverwrite = temp;
-    end
-end
-
-
-% Does user want to specify directory_filelist? (the 4th input; B014: this
-% read varargin{3} when only 3 inputs were given)
-directory_filelist = []; % Default is empty
-if (4 <= nargin)
-    temp = varargin{3};
-    if ~isempty(temp)
-        directory_filelist = temp;
-        if (0 == flag_max_speed)
-            if flag_check_inputs == 1
-                if length(directory_filelist)~=length(flags_toCheck)
-                    error('Directory length should match flags_toCheck');
-                end
-            end
+        % FlagConfirmOverwrite is 0 or 1. (This also catches most
+        % misspelled option names: Color=5 lands as the text 'Color' and
+        % the flag 5.)
+        if ~isempty(flag_confirmOverwrite) && ...
+                ~(isscalar(flag_confirmOverwrite) && any(double(flag_confirmOverwrite) == [0 1]))
+            error('DebugTools:queryNumberRange:badFlag', ...
+                'FlagConfirmOverwrite must be 0 or 1, not %s. (Was an option name misspelled?)', ...
+                mat2str(flag_confirmOverwrite));
         end
     end
 end
 
+% Does user want to specify queryEndString?
+if isempty(queryEndString)
+    queryEndString = ''; % Default is empty
+end
+
+% Does user want to specify flag_confirmOverwrite?
+if isempty(flag_confirmOverwrite)
+    flag_confirmOverwrite = 1; % Default is to confirm
+end
+
+% Does user want to specify directory_filelist? (B014: the check once read
+% a 4th input that was not given)
+if ~isempty(directory_filelist) && (0 == flag_max_speed) && (flag_check_inputs == 1)
+    if length(directory_filelist)~=length(flags_toCheck)
+        error('Directory length should match flags_toCheck');
+    end
+end
 
 % Does user want to specify fid?
-fid = 0; % Default is to NOT print to console
-if (0 == flag_max_speed) && (5 <= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp;
-    end
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 0; % Default is to NOT print to console
 end
 
 flag_do_plots = 0; %#ok<NASGU> % Nothing to plot
@@ -377,6 +429,33 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_mergeForms
+function mergedValue = fcn_INTERNAL_mergeForms(inputName, positionalValue, optionValue)
+% One input given two ways (old positional, new Name=Value): use the one
+% given; both given is an error
+if ~isempty(positionalValue) && ~isempty(optionValue)
+    error('DebugTools:queryNumberRange:bothForms', ...
+        '%s was given twice, as the old positional input (%s) and as %s=%s. Give it once, as %s=...', ...
+        inputName, fcn_INTERNAL_describe(positionalValue), inputName, fcn_INTERNAL_describe(optionValue), inputName);
+end
+if isempty(positionalValue)
+    mergedValue = optionValue;
+else
+    mergedValue = positionalValue;
+end
+end % Ends fcn_INTERNAL_mergeForms
+
+%% fcn_INTERNAL_describe
+function valueText = fcn_INTERNAL_describe(value)
+% A short text for a value in an error message: the value itself for
+% numbers and text, the size and class for anything else (a listing)
+if isnumeric(value) || islogical(value) || ischar(value) || isstring(value)
+    valueText = mat2str(value);
+else
+    valueText = sprintf('a %s %s', mat2str(size(value)), class(value));
+end
+end % Ends fcn_INTERNAL_describe
 
 %% fcn_INTERNAL_calcDefaultEndIndex
 function defaultEndIndex = fcn_INTERNAL_calcDefaultEndIndex(flags_toCheck,startingIndex)

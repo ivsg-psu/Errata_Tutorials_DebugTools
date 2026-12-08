@@ -1,4 +1,23 @@
-# Handoff — 2026-12-08 12:50 PM ET
+# Handoff — 2026-12-08 4:07 PM ET
+W027 DONE (a, b, c, e) on branch `claude/2026-12-08-DebugTools-records-release`, not yet committed: closing comments; repeated figNums; 19 tests in the template layout, each PASSED hidden; `% IVSG template:` lines in 43 functions and 53 tests (script `Project_DebugTools\scratch\claudeRun_addTemplateLinesW027.m`), 10 functions with MUST findings skipped → W042. New W043 (header/message mismatches seen). Survey and Code Analyzer recounts clean. Full suite (`scratch\claudeRun_allTests.m`) running hidden. Next (D076): commit, push, ONE merge request with release notes; set `thisInstallerRelease` at release time; after the merge, W040.
+
+# Handoff — 2026-12-08 3:38 PM ET
+W031 DONE on branch `claude/2026-12-08-DebugTools-records-release`: menu code strings see `responses` as well as `answers` (fcn_INTERNAL_mergeResponses; TEST 20022); examples renamed to `ProblemTagString` and `submissionCodeString`; headers and README say these names are the caller's own tags, not personal data. Menu and gradeAnswers tests, demo quiz (scripted, new helper `Project_DebugTools\scratch\claudeRun_demoMenuScripted.m`) PASSED hidden; Code Analyzer clean. W041's line break seen a second time (demo quiz). Next (D076): W027 a, b, c, e; then one merge request with release notes; after the merge, W040 (VDCore mailbox request).
+
+# Handoff — 2026-12-08 3:07 PM ET
+W025 DONE (all five) on branch `claude/2026-12-08-DebugTools-records-release`: `script_test_fcn_DebugTools_gradeAnswers.m` rewritten (DEMO/TEST/FAST/BUG), runs with no person, PASSED hidden; README gradeAnswers notes; demo entry. New W041 (a menu line break seen once under -batch). Next (D076): W031, then W027 a, b, c, e; then one merge request with release notes.
+
+# Handoff — 2026-12-08 2:39 PM ET
+W026 group B DONE on branch `claude/2026-12-08-DebugTools-records-release` (not merged): all 21 functions of plan section 8 take both forms (B1 e92f602, B2 in the commit after it); each test PASSED hidden, Code Analyzer 0 messages on the B2 files, demo 'all' 48 of 48; README FORMAT lines and demo release-in-progress entry written. Sean's answers 2:4x PM: B017 (fid=-1 still prints in three functions) left as is, D081; B018 (hashStrings with -1 stopped at a leftover assert) fixed, D082, test PASSED hidden, in the commit after 232e54a. Plan section 8.6. Next (D076): W025's gradeAnswers tests, W031 (D078), W027 a, b, c, e; then one merge request with release notes. Waiting: RepoCensus receipts (W018, W021).
+
+# Handoff — 2026-12-08 2:03 PM ET
+W026 group A DONE on branch `claude/2026-12-08-DebugTools-records-release` (not merged; the next merge request carries D076's whole set): 10 functions take both forms, each test PASSED hidden, demo 'all' 48 of 48, Code Analyzer no new messages; B015 fixed (filenameForTestCase with a "string" extension). Plan: `Project_DebugTools\W026\plan_W026.md` section 7. Queue (D076): W026 B (list outside callers first), W025's gradeAnswers tests, W031 (D078), W027 a, b, c, e; then one merge request with release notes. Waiting: RepoCensus receipts (W018, W021).
+
+# Handoff — 2026-12-08 1:01 PM ET
+RELEASED DebugTools_2026_12_08 (Sean, 1:01 PM): tag on main ecfa510 (round 1 = PR #28, round 2 = branch `claude/2026-12-08-DebugTools-release-nv`, b1e68b2, made fresh from main b97d9cd because Sean had merged round 1 before round 2 was pushed; the old branch `claude/2026-12-08-DebugTools-release` holds a now-duplicate 00a275c, Sean may delete it). Release check hidden ALL PASSED (`scratch\claudeRun_checkRelease('DebugTools_2026_12_08')`). Receipts: Done+Check written for Kit W037 (our W028) and VDCore W084 (our W037). Kit W035, W036 Done and checked in the installed skills; W038 Taken as Kit W055 (not installed yet). New rule L021: release notes start with `# <release name>`.
+Next: W032 (Kit request: Sean's two addresses), W025's gradeAnswers part, W031 plan; the rest of W026 waits on Sean's order (plan section 5).
+(Earlier entries below.)
+
 Round 2 of the release (12:4x PM, D070 ← Q102: A, D071), same branch: getTypedInput takes both forms (CallerName=, FID=; old positional still works; bothForms and nameWithoutValue errors), its 4 callers and the demo use CallerName=; the W026 pilot (number2string, addStringToEnd) copied in with plain DEMOs; W033 test sections for the 5 functions with options; W037 = VDCore W084, monitorInternetConnection ShowCtrlCHint (receipt Taken in VDCore's mailbox). 12 test scripts PASSED hidden, demo 'all' 48 of 48, Code Analyzer 0 messages on 17 files. README sections and release notes updated. Steps 2 (W033) and the Q098 ask below are now done.
 After the release: `Done:`/`Check:` lines for W028 (Kit W037 receipt) AND W037 (VDCore W084 receipt: release name, option ShowCtrlCHint).
 

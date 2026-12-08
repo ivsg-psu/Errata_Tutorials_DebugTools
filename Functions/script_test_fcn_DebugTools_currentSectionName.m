@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_currentSectionName.m
 % This function was written on 2026_09_17 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -20,6 +22,18 @@
 %   %   own, moves its cursor and checks the names, then closes it; with
 %   %   no Editor, it checks that '' comes back without an error
 %   % * Put into the standard DEMO / TEST / FAST sections
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_currentSectionName
+%   % * TESTs 20003-20005: FigNum in every form (positional, Name=Value,
+%   %   % 'Name',value, any case, short name), fast mode, and wrong calls
+%   %   % (both forms, a name with no value, an unknown name, too many)
+%   %   % (W026, L016)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_currentSectionName (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %
@@ -111,6 +125,37 @@ else
     fprintf(1,'Figure 20002: TEST case: skipped (no desktop, so no Editor)\n');
 end
 
+%% TEST case 20003: every form of FigNum gives the same result (W026, L016)
+% (the cursor does not move between these calls, so all give the same name)
+fprintf(1,'Figure 20003: TEST case: every form of FigNum gives the same result\n');
+expected = fcn_DebugTools_currentSectionName;                          % no FigNum
+assert(isequal(fcn_DebugTools_currentSectionName([]), expected));       % old positional form, empty
+assert(isequal(fcn_DebugTools_currentSectionName(5), expected));        % old positional form
+assert(isequal(fcn_DebugTools_currentSectionName(FigNum=5), expected)); % Name=Value
+assert(isequal(fcn_DebugTools_currentSectionName(FigNum=[]), expected));% Name=Value, empty
+assert(isequal(fcn_DebugTools_currentSectionName('FigNum', 5), expected)); % 'Name',value pair
+assert(isequal(fcn_DebugTools_currentSectionName("FigNum", 5), expected)); % "Name",value pair
+assert(isequal(fcn_DebugTools_currentSectionName('fignum', 5), expected)); % any case
+assert(isequal(fcn_DebugTools_currentSectionName(Fig=5), expected));    % a short start of the name
+
+%% TEST case 20004: fast mode in every form, FigNum=-1 (W026, L016)
+fprintf(1,'Figure 20004: TEST case: fast mode in every form\n');
+assert(isequal(fcn_DebugTools_currentSectionName(-1), expected));             % old positional form
+assert(isequal(fcn_DebugTools_currentSectionName(FigNum=-1), expected));      % Name=Value
+assert(isequal(fcn_DebugTools_currentSectionName('FigNum', -1), expected));   % 'Name',value pair
+
+%% TEST case 20005: wrong calls stop with an error (W026, L016)
+fprintf(1,'Figure 20005: TEST case: wrong calls stop with an error\n');
+% FigNum given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_currentSectionName(5, FigNum=6)), ...
+    'DebugTools:currentSectionName:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_currentSectionName('FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_currentSectionName(Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_currentSectionName(5, 6))));
+
 %% Fast Mode Tests
 %  ______        _     __  __           _        _______        _
 % |  ____|      | |   |  \/  |         | |      |__   __|      | |
@@ -152,3 +197,19 @@ if 1==0
     %% Too many inputs
     outputString = fcn_DebugTools_currentSectionName([],[]);
 end
+
+%% Functions follow
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

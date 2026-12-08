@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_time2String.m
 % Tests the function: fcn_DebugTools_time2String.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -10,6 +12,18 @@
 % - TEST 20001 (B010): no inputs at all gives the time now
 % - TEST 20002: known times give known strings; fractions of a second are
 %   % dropped
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TESTs 20003-20006 (W026, L016): TimeInput and FigNum in every form
+%   % (positional, Name=Value, 'Name',value, any case and order, short
+%   %   % name), fast mode, and wrong calls (each input both ways, a time
+%   %   % that is not a datetime, a name with no value, an unknown name,
+%   %   % too many)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_time2String (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 
@@ -144,6 +158,53 @@ assert(strcmp(timeString, '20261207_154900'));
 % One input only
 timeString = fcn_DebugTools_time2String(datetime(2014,1,1));
 assert(strcmp(timeString, '20140101_000000'));
+
+%% TEST case: every form of TimeInput gives the same result (W026, L016)
+fprintf(1,'Figure 20003: TEST case: every form of TimeInput gives the same result\n');
+knownTime = datetime(2026,12,7,15,49,0);
+expected = '20261207_154900';
+assert(strcmp(fcn_DebugTools_time2String(knownTime), expected));                  % old positional form
+assert(strcmp(fcn_DebugTools_time2String(TimeInput=knownTime), expected));        % Name=Value
+assert(strcmp(fcn_DebugTools_time2String('TimeInput', knownTime), expected));     % 'Name',value pair
+assert(strcmp(fcn_DebugTools_time2String("TimeInput", knownTime), expected));     % "Name",value pair
+assert(strcmp(fcn_DebugTools_time2String('timeinput', knownTime), expected));     % any case
+assert(strcmp(fcn_DebugTools_time2String(Time=knownTime), expected));             % a short start of the name
+
+%% TEST case: every form of FigNum gives the same result (W026, L016)
+fprintf(1,'Figure 20004: TEST case: every form of FigNum gives the same result\n');
+% (a figure number makes the function print the time and the string)
+assert(strcmp(fcn_DebugTools_time2String(knownTime, []), expected));                      % old positional form, empty
+assert(strcmp(fcn_DebugTools_time2String(knownTime, 20004), expected));                   % old positional form
+assert(strcmp(fcn_DebugTools_time2String(knownTime, FigNum=20004), expected));            % positional time, Name=Value FigNum
+assert(strcmp(fcn_DebugTools_time2String(TimeInput=knownTime, FigNum=20004), expected));  % both as Name=Value
+assert(strcmp(fcn_DebugTools_time2String(FigNum=20004, TimeInput=knownTime), expected));  % Name=Value in any order
+assert(strcmp(fcn_DebugTools_time2String('FigNum', 20004, 'TimeInput', knownTime), expected)); % 'Name',value pairs
+assert(strcmp(fcn_DebugTools_time2String(knownTime, 'fignum', []), expected));            % any case
+
+%% TEST case: fast mode in every form, FigNum=-1 (W026, L016)
+fprintf(1,'Figure 20005: TEST case: fast mode in every form\n');
+assert(strcmp(fcn_DebugTools_time2String(knownTime, -1), expected));                      % old positional form
+assert(strcmp(fcn_DebugTools_time2String(TimeInput=knownTime, FigNum=-1), expected));     % Name=Value
+assert(strcmp(fcn_DebugTools_time2String('TimeInput', knownTime, 'FigNum', -1), expected)); % 'Name',value pairs
+assert(ischar(fcn_DebugTools_time2String(FigNum=-1)));                                    % fast, with the time now
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+fprintf(1,'Figure 20006: TEST case: wrong calls stop with an error\n');
+% Each input given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_time2String(knownTime, TimeInput=knownTime)), ...
+    'DebugTools:time2String:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_time2String(knownTime, 5, FigNum=6)), ...
+    'DebugTools:time2String:bothForms'));
+% A time that is not a datetime (input checks on)
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_time2String(TimeInput=5))));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_time2String(knownTime, 'FigNum'))));
+% An unknown option name. (Found 2026-12-08: since the first input is
+% optional and may be any value, MATLAB reads 'Color' as the time and 5 as
+% figNum, so the call stops at the datetime check, not at the name.)
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_time2String(Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_time2String(knownTime, 5, 6))));
 
 
 
@@ -291,7 +352,24 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-% 
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
+
+%
 % %% fcn_INTERNAL_loadExampleData
 % function rosterTable = fcn_INTERNAL_loadExampleData_createSubmissionFolders
 % 

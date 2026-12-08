@@ -74,6 +74,8 @@ function latestReleaseStruct = fcn_DebugTools_findLatestGitHubRelease(owner, rep
 % similar function from the MapGen class.
 %
 % Questions or comments? contact sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -97,6 +99,11 @@ function latestReleaseStruct = fcn_DebugTools_findLatestGitHubRelease(owner, rep
 %   the API is asked only if that fails. New output field Source
 %   ('redirect' or 'api'); on the redirect path the structure has only
 %   tag_name, html_url and Source.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_findLatestGitHubRelease (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

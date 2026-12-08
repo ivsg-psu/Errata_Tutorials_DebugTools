@@ -1,4 +1,4 @@
-function outputNumberCell = fcn_DebugTools_extractNumberFromStringCell(inputStringCell, varargin)
+function outputNumberCell = fcn_DebugTools_extractNumberFromStringCell(inputStringCell, figNum, options)
 %% fcn_DebugTools_extractNumberFromStringCell
 % Takes an input cell that typically contains a string, and extracts the
 % first number it finds. Useful to convert student entries such as {'1
@@ -6,18 +6,23 @@ function outputNumberCell = fcn_DebugTools_extractNumberFromStringCell(inputStri
 %
 % FORMAT:
 %
-%      number = fcn_DebugTools_extractNumberFromStringCell(inputStringCell, (figNum))
+%      number = fcn_DebugTools_extractNumberFromStringCell(inputStringCell, (FigNum=figNum))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_extractNumberFromStringCell(inputStringCell, (figNum)),
+%      still works, for existing callers.
 %
 % INPUTS:
 %
 %      inputStringCell: a cell type containing a string that may include
 %      numbers and text
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
+%      FigNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed. 
+%      up code to maximize speed. Default is [].
 %
 % OUTPUTS:
 %
@@ -35,6 +40,8 @@ function outputNumberCell = fcn_DebugTools_extractNumberFromStringCell(inputStri
 %
 % This function was written on 2022_11_14 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -51,20 +58,54 @@ function outputNumberCell = fcn_DebugTools_extractNumberFromStringCell(inputStri
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_extractNumberFromStringCell
+%   % * Both-form inputs (W026, KIT-D031): FigNum may be given as a
+%   %   % Name=Value option; the old positional figNum still works. Giving
+%   %   % both is an error (DebugTools:extractNumberFromStringCell:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_extractNumberFromStringCell (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - Add test scripts
 % - Add input argument checking
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FigNum=-1.
+arguments
+    inputStringCell                      % a cell holding text that may include numbers
+    figNum {mustBeNumeric} = []          % OLD positional form, kept so existing calls still work
+    options.FigNum {mustBeNumeric} = []  % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FigNum' (a name with no value)
+    % lands in the positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms of FigNum (KIT-D031): use whichever was given;
+% giving both is an error, since it is not clear which one was meant
+if ~isempty(figNum) && ~isempty(options.FigNum)
+    error('DebugTools:extractNumberFromStringCell:bothForms', ...
+        'FigNum was given twice, as the old positional input (%s) and as FigNum=%s. Give it once, as FigNum=...', ...
+        mat2str(figNum), mat2str(options.FigNum));
+end
+if isempty(figNum)
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FigNum is given a value of
+% -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -105,8 +146,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         % if nargin>=2
         %     % Check the variableTypeString input, make sure it is characters
@@ -121,12 +162,8 @@ end
 
 % Check to see if user specifies figNum?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp; %#ok<NASGU>
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 

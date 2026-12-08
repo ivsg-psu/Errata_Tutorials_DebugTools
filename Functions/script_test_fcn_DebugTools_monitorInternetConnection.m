@@ -7,6 +7,8 @@
 % same answer on every computer. The stop window is tested by "pressing a
 % key" in it from code. The live, run-until-a-key-is-pressed demo is at
 % the top, switched off by default (it waits for a person).
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -22,6 +24,11 @@
 %   %   % case give the same result (W033, L016)
 %   % * New TEST 20010: ShowCtrlCHint=false leaves the Ctrl+C advice out;
 %   %   % the default keeps it (VDCore W084, DebugTools W037)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_monitorInternetConnection (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

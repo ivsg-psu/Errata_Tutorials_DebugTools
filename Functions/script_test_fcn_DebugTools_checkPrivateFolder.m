@@ -20,6 +20,8 @@
 %     only and put back afterward; no git config is changed. The
 %     throwaway repositories are removed at the end (if Windows refuses,
 %     they are left in tempdir, which Windows clears, and a note says so).
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -37,6 +39,11 @@
 %   %   % function, so the call is visible (Sean Brennan, 11:51 AM, L018)
 %   % * New TEST 20010: FigNum as Name=Value, 'Name',value and any case
 %   %   % give the same result (W033, L016)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_checkPrivateFolder (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

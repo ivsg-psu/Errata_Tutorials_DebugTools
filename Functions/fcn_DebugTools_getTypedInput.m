@@ -67,6 +67,8 @@ function userText = fcn_DebugTools_getTypedInput(promptText, callerName, fid, op
 % This function was written on 2026_12_08 by Sean Brennan (drafted with
 % Claude), for W025.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -84,6 +86,11 @@ function userText = fcn_DebugTools_getTypedInput(promptText, callerName, fid, op
 %   %   % option name with no value after it (:nameWithoutValue).
 %   % * An arguments block names the inputs; narginchk is gone, since
 %   %   % MATLAB now stops a call with too many inputs itself.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_getTypedInput (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

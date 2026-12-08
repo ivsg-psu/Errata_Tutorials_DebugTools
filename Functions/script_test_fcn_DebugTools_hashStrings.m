@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_hashStrings
 % This test script was written on 2026_08_25 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -9,6 +11,19 @@
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - first write of the script using
 %   % script_test_fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_hashStrings
+%   % * TESTs 20002-20003 (W026, L016): FlagOutputs in every form gives
+%   %   % the same scrambled text and the same text back; wrong calls
+%   % * FAST 80002 and the speed comparison 80003 now call with -1 (they
+%   %   % called with [], so fast mode was never run); BUG 90001 (B018):
+%   %   % -1 scrambles as 0 does, in both forms
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_hashStrings (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
@@ -127,6 +142,57 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 % figure(figNum); clf;
 
 
+%% TEST case: every form of FlagOutputs gives the same result (W026, L016)
+figNum = 20002;
+titleString = sprintf('TEST case: every form of FlagOutputs gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+seedString = "Quiz01";
+inStrings = 'Example';
+expectedHash = fcn_DebugTools_hashStrings(seedString, inStrings);
+assert(ischar(expectedHash) && numel(expectedHash)==2*numel(inStrings));
+
+% Scrambling (FlagOutputs 0, the default)
+callsToTry = {
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, [])                  % old positional form, empty
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, 0)                   % old positional form
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, FlagOutputs=0)       % Name=Value
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, FlagOutputs=[])      % Name=Value, empty
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, 'FlagOutputs', 0)    % 'Name',value pair
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, "FlagOutputs", 0)    % "Name",value pair
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, flagoutputs=0)       % any case
+    @() fcn_DebugTools_hashStrings(seedString, inStrings, Flag=0)              % a short prefix of the name
+    };
+for ith_call = 1:numel(callsToTry)
+    assert(strcmp(callsToTry{ith_call}(), expectedHash), 'Call %d scrambled differently', ith_call);
+end
+
+% Unscrambling (FlagOutputs 1) gives the text back in every form
+callsToTry = {
+    @() fcn_DebugTools_hashStrings(seedString, expectedHash, 1)                % old positional form
+    @() fcn_DebugTools_hashStrings(seedString, expectedHash, FlagOutputs=1)    % Name=Value
+    @() fcn_DebugTools_hashStrings(seedString, expectedHash, 'FlagOutputs', 1) % 'Name',value pair
+    @() fcn_DebugTools_hashStrings(seedString, expectedHash, flag=1)           % any case, short prefix
+    };
+for ith_call = 1:numel(callsToTry)
+    assert(strcmp(callsToTry{ith_call}(), inStrings), 'Call %d did not give the text back', ith_call);
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20003;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% FlagOutputs given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_hashStrings(seedString, inStrings, 0, FlagOutputs=0)), ...
+    'DebugTools:hashStrings:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_hashStrings(seedString, inStrings, 'FlagOutputs'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_hashStrings(seedString, inStrings, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_hashStrings(seedString, inStrings, 0, 4))));
+% Too few inputs (inStrings is still required)
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_hashStrings(seedString))));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -182,13 +248,13 @@ assert(~any(figHandles==figNum));
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
-fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+fprintf(1,'Figure: %.0f: FAST mode, flagOutputs=-1\n',figNum);
 figure(figNum); close(figNum);
 
 % Fill in inputs
 seedString = "Quiz01";
 inStrings = 'Example';
-flagOutputs = [];
+flagOutputs = -1;   % fast mode: no input checks; scrambles, as 0 does
 
 
 % Call function
@@ -239,7 +305,7 @@ slow_method = toc;
 tic;
 for ith_test = 1:Niterations
     % Call function
-    outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, (flagOutputs));
+    outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, (-1));
 end
 fast_method = toc;
 
@@ -280,7 +346,17 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case: fast mode (-1) scrambles as 0 does (B018)
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case: fast mode (-1) scrambles as 0 does (B018)\n',figNum);
+% Before the fix, -1 stopped at a leftover assert that expected 'test'
+seedString = "Quiz01";
+inStrings = 'Example';
+expectedHash = fcn_DebugTools_hashStrings(seedString, inStrings, 0);
+assert(strcmp(fcn_DebugTools_hashStrings(seedString, inStrings, -1), expectedHash));
+assert(strcmp(fcn_DebugTools_hashStrings(seedString, inStrings, FlagOutputs=-1), expectedHash));
+% and the fast-mode result unscrambles to the text
+assert(strcmp(fcn_DebugTools_hashStrings(seedString, expectedHash, 1), inStrings));
 
 %% Fail conditions
 if 1==0
@@ -302,6 +378,22 @@ end
 
 % 
 % 
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
+
 % %% fcn_INTERNAL_loadExampleData
 % function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
 % % Call the function to fill in an array of "path" type

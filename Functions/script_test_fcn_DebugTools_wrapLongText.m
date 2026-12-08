@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_wrapLongText.m
 % tests fcn_DebugTools_wrapLongText.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -9,6 +11,16 @@
 % 2026_02_01 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DebugTools_wrapLongText
 %   % * Fixed wrong capitalization in function name
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_wrapLongText
+%   % * TESTs 20001-20002 (W026, L016): FID in every form gives the same
+%   %   % text; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_wrapLongText (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %
@@ -84,12 +96,43 @@ assert(contains(wrappedText,'\n'));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% %% TEST case: This one returns nothing since there is no portion of the path in criteria
-% figNum = 20001;
-% titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-% 
+%% TEST case: every form of FID gives the same result (W026, L016)
+figNum = 20001;
+titleString = sprintf('TEST case: every form of FID gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+originalText = 'This is a very long string that needs to be broken into something much, much smaller so that it is more readable';
+expectedText = fcn_DebugTools_wrapLongText(originalText, 40);
+callsToTry = {
+    @() fcn_DebugTools_wrapLongText(originalText, 40, [])          % old positional form, empty
+    @() fcn_DebugTools_wrapLongText(originalText, 40, 1)           % old positional form
+    @() fcn_DebugTools_wrapLongText(originalText, 40, FID=1)       % Name=Value
+    @() fcn_DebugTools_wrapLongText(originalText, 40, FID=[])      % Name=Value, empty
+    @() fcn_DebugTools_wrapLongText(originalText, 40, 'FID', 1)    % 'Name',value pair
+    @() fcn_DebugTools_wrapLongText(originalText, 40, "FID", 1)    % "Name",value pair
+    @() fcn_DebugTools_wrapLongText(originalText, 40, fid=1)       % any case
+    @() fcn_DebugTools_wrapLongText(originalText, 40, F=1)         % a short prefix of the name
+    @() fcn_DebugTools_wrapLongText(originalText, 40, -1)          % fast mode, old positional form
+    @() fcn_DebugTools_wrapLongText(originalText, 40, FID=-1)      % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    assert(strcmp(callsToTry{ith_call}(), expectedText));
+end
+assert(contains(expectedText,'\n'));
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20002;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% FID given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_wrapLongText(originalText, 40, 1, FID=1)), ...
+    'DebugTools:wrapLongText:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_wrapLongText(originalText, 40, 'FID'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_wrapLongText(originalText, 40, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_wrapLongText(originalText, 40, [], 4))));
 
 
 %% Fast Mode Tests
@@ -315,6 +358,22 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
 
 % function INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum)
 % figure(figNum);

@@ -60,6 +60,8 @@ function [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline(varargin
 %
 % This function was written on 2026_10_07 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -108,6 +110,11 @@ function [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline(varargin
 %   % a connection left open by the check before. Web checks now ask for
 %   % a new connection each time ("Connection: close"); with Wi-Fi off
 %   % the first check took under 3 s (Sean, 15:23)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_isThisComputerOnline (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu

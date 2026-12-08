@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_copyStructureSelections.m
 % tests fcn_DebugTools_copyStructureSelections.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -7,6 +9,17 @@
 % - In script_test_fcn_DebugTools_copyStructureSelections
 %   % * First write of the script
 %   % * Used script_test_fcn_DebugTools_timeQu+eryNTPserver as starter
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_copyStructureSelections
+%   % * TESTs 20001-20002 (W026, L016): the four options in every form give
+%   %   % the same copy (values checked, not only sizes); randomizing with
+%   %   % the same seed picks the same entries in both forms; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_copyStructureSelections (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 
@@ -225,10 +238,81 @@ assert(~any(figHandles==figNum));
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
-% 
-% close all;
-% fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
-% 
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: every form of the options gives the same result (W026, L016)
+figNum = 20001;
+titleString = sprintf('TEST case: every form of the options gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+toStructure = struct;
+for ith_index = 1:3
+    toStructure(ith_index).value = ith_index;
+end
+fromStructure = struct;
+for ith_index = 1:5
+    fromStructure(ith_index).value = 10*ith_index;
+end
+
+% Range 3:5, pick 2, not randomized: copies from-entries 3 and 4 (30, 40)
+expectedValues = [1 2 3 30 40];
+callsToTry = {
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 2)                                % old positional form
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 2, false, [])                     % old positional form, all inputs
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=3:5, NumToPick=2)      % Name=Value
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, NumToPick=2, RangeToPickFrom=3:5)      % Name=Value in any order
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 'RangeToPickFrom', 3:5, 'NumToPick', 2) % 'Name',value pairs
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, "RangeToPickFrom", 3:5, "NumToPick", 2) % "Name",value pairs
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, rangetopickfrom=3:5, numtopick=2)      % any case
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, Range=3:5, Num=2)                      % a short prefix of the name
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, NumToPick=2, FlagRandomizeSelections=false) % mixed forms
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 2, [], -1)                        % fast mode, old positional form
+    @() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=3:5, NumToPick=2, FigNum=-1) % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    toStructureAfterCopy = callsToTry{ith_call}();
+    assert(isequal([toStructureAfterCopy.value], expectedValues));
+end
+
+% With no options, everything is copied, in every form
+expectedAll = [1 2 3 10 20 30 40 50];
+assert(isequal([fcn_DebugTools_copyStructureSelections(toStructure, fromStructure).value], expectedAll));
+assert(isequal([fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, [], [], [], []).value], expectedAll));
+assert(isequal([fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=[], NumToPick=[], FlagRandomizeSelections=[], FigNum=[]).value], expectedAll));
+
+% FlagRandomizeSelections reaches the code in both forms: with the same
+% random seed, both forms pick the same entries, and all 3 of 3:5 are used
+oldRandomState = rng;
+rng(1);
+randomOld = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 3, true);
+rng(1);
+randomNew = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=3:5, NumToPick=3, FlagRandomizeSelections=true);
+rng(oldRandomState);
+assert(isequal([randomOld.value], [randomNew.value]));
+assert(isequal(sort([randomNew(4:6).value]), [30 40 50]));
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20002;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Each input given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, RangeToPickFrom=3:5)), ...
+    'DebugTools:copyStructureSelections:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 2, NumToPick=2)), ...
+    'DebugTools:copyStructureSelections:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 2, true, FlagRandomizeSelections=true)), ...
+    'DebugTools:copyStructureSelections:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 2, true, -1, FigNum=-1)), ...
+    'DebugTools:copyStructureSelections:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 'FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, 2, true, [], 7))));
 
 
 %% Fast Mode Tests
@@ -439,6 +523,21 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
 
 % %% fcn_INTERNAL_loadExampleData
 % function rosterTable = fcn_INTERNAL_loadExampleData_createSubmissionFolders

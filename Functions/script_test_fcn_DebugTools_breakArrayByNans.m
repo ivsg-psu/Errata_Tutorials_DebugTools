@@ -1,5 +1,7 @@
 %% script_test_fcn_DebugTools_breakArrayByNans
 % Tests fcn_DebugTools_breakArrayByNans
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -21,6 +23,16 @@
 % - Formatted revision lists to Markdown format
 % - cleaned up variable naming:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_breakArrayByNans
+%   % * TESTs 20005-20006 (W026, L016): FigNum in every form gives the
+%   %   % same cells; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_breakArrayByNans (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -235,6 +247,42 @@ assert(isequal(indicies_cell_array{1},[1; 2; 3; 4]));
 assert(isequal(indicies_cell_array{2},6));
 assert(isequal(indicies_cell_array{3},[8; 9]));
 
+%% TEST case: every form of FigNum gives the same result (W026, L016)
+figNum = 20005;
+titleString = sprintf('TEST case: every form of FigNum gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+test_data = [1; 2; 3; 4; nan; 6; nan; 8; 9; nan(3,1)];
+expectedCells = {[1; 2; 3; 4], 6, [8; 9]};
+callsToTry = {
+    @() fcn_DebugTools_breakArrayByNans(test_data)                  % no option (PlotRoad's call)
+    @() fcn_DebugTools_breakArrayByNans(test_data, [])              % old positional form, empty
+    @() fcn_DebugTools_breakArrayByNans(test_data, FigNum=[])       % Name=Value, empty
+    @() fcn_DebugTools_breakArrayByNans(test_data, 'FigNum', [])    % 'Name',value pair
+    @() fcn_DebugTools_breakArrayByNans(test_data, "FigNum", [])    % "Name",value pair
+    @() fcn_DebugTools_breakArrayByNans(test_data, fignum=[])       % any case
+    @() fcn_DebugTools_breakArrayByNans(test_data, Fig=[])          % a short prefix of the name
+    @() fcn_DebugTools_breakArrayByNans(test_data, -1)              % fast mode, old positional form (21 outside calls)
+    @() fcn_DebugTools_breakArrayByNans(test_data, FigNum=-1)       % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    assert(isequal(callsToTry{ith_call}(), expectedCells));
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20006;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% FigNum given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_breakArrayByNans(test_data, 5, FigNum=5)), ...
+    'DebugTools:breakArrayByNans:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_breakArrayByNans(test_data, 'FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_breakArrayByNans(test_data, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_breakArrayByNans(test_data, [], 4))));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -425,3 +473,32 @@ end
 % end
 % 
 % assert(averageTimeSlow*2>averageTimeFast);
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

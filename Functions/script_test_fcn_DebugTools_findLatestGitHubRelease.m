@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_findLatestGitHubRelease
 % Tests: fcn_DebugTools_findLatestGitHubRelease
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -18,6 +20,11 @@
 %   (Source 'redirect'), printing GitHub's API count before and after;
 %   fail case for a repo that does not exist
 % - Section 20001's old commented-out placeholder replaced
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_findLatestGitHubRelease (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

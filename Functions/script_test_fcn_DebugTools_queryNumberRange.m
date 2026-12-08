@@ -3,6 +3,8 @@
 % Every answer is scripted in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025),
 % so every case runs with no person, also under matlab -batch.
 % Run from the repo root (TEST 20008 lists the Functions folder).
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 2024_10_24 by Sean Brennan, sbrennan@psu.edu
@@ -22,6 +24,14 @@
 % - In script_test_fcn_DebugTools_queryNumberRange (L018)
 %   % * DEMO 10001: the scripted-answer line says it is for automatic
 %   %   % testing only, and each input of the call is explained
+% - In script_test_fcn_DebugTools_queryNumberRange
+%   % * TESTs 20009-20011 (W026, L016): every form of the options gives
+%   %   % the same range; DirectoryFilelist in both forms; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_queryNumberRange (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -200,6 +210,82 @@ assert(flag_keepGoing==1);
 assert(isequal(indiciesSelected(:)', 6));
 assert(contains(printedText, directory_filelist(6).name), 'The file at index 6 should be listed as overwritten');
 
+%% TEST case: every form of the options gives the same result (W026, L016)
+figNum = 20009;
+fprintf(1,'Figure %.0f: TEST case: every form of the options gives the same result\n', figNum);
+
+% Each call answers S, 4, P: start at 4, proceed, so the range is 4 to 5.
+% The query text must reach the question about the starting index.
+callsToTry = {
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, ' of the files', 1, [], 1)                                   % old positional form
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, QueryEndString=' of the files', FlagConfirmOverwrite=1, FID=1) % Name=Value
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, FID=1, FlagConfirmOverwrite=1, QueryEndString=' of the files') % Name=Value in any order
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, 'QueryEndString', ' of the files', 'FID', 1)                 % 'Name',value pairs
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, "QueryEndString", ' of the files', "FID", 1)                 % "Name",value pairs
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, queryendstring=' of the files', fid=1)                         % any case
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, Query=' of the files', FlagConf=1, FID=1)                     % short prefixes of the names
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, ' of the files', FID=1)                                       % mixed forms
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, ' of the files', 1, [], -1)                                   % fast mode, old positional form
+    @() fcn_DebugTools_queryNumberRange(flags_toCheck, QueryEndString=' of the files', FID=-1)                       % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    [flag_keepGoing, indiciesSelected, printedText] = fcn_INTERNAL_answerAndCall('s|4|p', callsToTry{ith_call});
+    assert(flag_keepGoing==1);
+    assert(isequal(indiciesSelected(:)', 4:5));
+    assert(contains(printedText, 'starting index of the files'));
+end
+
+% FlagConfirmOverwrite reaches the code in both forms: with 0, a start
+% at 6 ("done") asks no Y/N
+for thisCall = {@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 0), ...
+        @() fcn_DebugTools_queryNumberRange(flags_toCheck, FlagConfirmOverwrite=0)}
+    [flag_keepGoing, indiciesSelected] = fcn_INTERNAL_answerAndCall('s|6|p', thisCall{1});
+    assert(flag_keepGoing==1);
+    assert(isequal(indiciesSelected(:)', 6));
+end
+
+%% TEST case: DirectoryFilelist in both forms lists the files to be overwritten (W026, L016)
+figNum = 20010;
+fprintf(1,'Figure %.0f: TEST case: DirectoryFilelist in both forms lists the files to be overwritten\n', figNum);
+
+directory_filelist = dir(fullfile(cd, 'Functions', 'fcn_DebugTools_*.m'));
+directory_filelist = directory_filelist(1:10);
+for thisCall = {@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, directory_filelist), ...
+        @() fcn_DebugTools_queryNumberRange(flags_toCheck, DirectoryFilelist=directory_filelist)}
+    [flag_keepGoing, indiciesSelected, printedText] = fcn_INTERNAL_answerAndCall('s|6|p|y', thisCall{1});
+    assert(flag_keepGoing==1);
+    assert(isequal(indiciesSelected(:)', 6));
+    assert(contains(printedText, directory_filelist(6).name));
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20011;
+fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+
+% A quit answer is listed, so a call that wrongly runs would quit, not wait
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','q');
+% Each input given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, ' x', QueryEndString=' x')), ...
+    'DebugTools:queryNumberRange:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, FlagConfirmOverwrite=1)), ...
+    'DebugTools:queryNumberRange:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, directory_filelist, DirectoryFilelist=directory_filelist)), ...
+    'DebugTools:queryNumberRange:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], 1, FID=1)), ...
+    'DebugTools:queryNumberRange:bothForms'));
+% An option name with no value: in the text slot, and in a later slot
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, 'FID')), ...
+    'DebugTools:queryNumberRange:nameWithoutValue'));
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, 'FID'))));
+% An unknown option name (it lands as the text and the flag)
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, Color=5)), ...
+    'DebugTools:queryNumberRange:badFlag'));
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, Color='red'))));
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_queryNumberRange(flags_toCheck, '', 1, [], [], 4))));
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -254,3 +340,48 @@ end
 %% Put back the list that was set before this script
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesBeforeTest);
 fprintf(1,'script_test_fcn_DebugTools_queryNumberRange: ALL CASES PASSED\n');
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_answerAndCall
+function [flag_keepGoing, indiciesSelected, printedText] = fcn_INTERNAL_answerAndCall(answers, callToTry) %#ok<STOUT,INUSD>
+% Lists the scripted answers, runs callToTry and keeps what it printed,
+% then clears the list again (also when the call errors). (The outputs
+% and callToTry are used inside the evalc text, which Code Analyzer
+% cannot see; hence the %#ok above.)
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', answers);
+try
+    printedText = evalc('[flag_keepGoing, indiciesSelected] = callToTry();');
+catch thisError
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+    rethrow(thisError);
+end
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+end % Ends fcn_INTERNAL_answerAndCall
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

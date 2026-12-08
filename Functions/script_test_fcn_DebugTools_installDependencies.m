@@ -1,15 +1,17 @@
 % script_test_fcn_DebugTools_installDependencies.m
 % Tests fcn_DebugTools_installDependencies
 % Written in 2023_01_25 by S.Brennan
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
-% 
+%
 % 2023_01_25 by Sean Brennan, sbrennan@psu.edu
-% - wrote the code originally, 
-% 
+% - wrote the code originally,
+%
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - Formatted revision lists to Markdown format
-% 
+%
 % 2026_10_01 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DebugTools_installDependencies
 %   % * Updated URLs to match recent versions. Old versions no longer exist
@@ -21,15 +23,39 @@
 %   %   naming DebugTools_2026_09_25 (W004). A named release breaks the
 %   %   test when that release is removed.
 %   % * Sets the install flag by a name built from the release name
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_installDependencies (W027 c)
+%   % * The template's layout: the three cases are DEMOs 10001-10003;
+%   %   % new TEST 20001 (too few inputs stop with an error, no download);
+%   %   % FAST and BUG sections shown, empty (each call downloads a release).
+%   % * Each "Verify this now ... Paused" step is now a check in code
+%   %   % (the folder is there, or not), so the test runs with no person.
+%   % * The installs go into a folder in tempdir, not the folder MATLAB
+%   %   % was in; the path and folder are put back at the end.
+%   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
- 
+
+%% Set up the workspace
+close all
+
 % Clear prior global variable flags
 clear global FLAG_*
 
-flag_show_warnings = 0; % Set to 1 to see the warnings go by. Should keep off for people who are not familiar with code.
+% The function installs under the current folder, so the cases run in a
+% folder of their own in tempdir. The folder and path are put back at the
+% end.
+originalFolder = cd;
+originalPath = path;
+workFolder = fullfile(tempdir, 'DebugTools_test_installDependencies');
+if isfolder(workFolder)
+    rmdir(workFolder, 's');
+end
+mkdir(workFolder);
+cd(workFolder);
 
 %% Find the newest release once, for all the cases below
 % Ask GitHub for the newest release, so this test never names a release
@@ -42,7 +68,28 @@ latestTag = latestReleaseStruct.tag_name;
 latestURL = cat(2,'https://github.com/',owner,'/',repoName, ...
     '/archive/refs/tags/',latestTag,'.zip');
 
-%% Basic test case
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: install the newest release into Utilities
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: install the newest release into Utilities\n', figNum);
+
 % NOTE: this installs under the current directory!
 % Define the name of subfolder to be created in "Utilities" subfolder
 dependency_name = latestTag;
@@ -64,29 +111,19 @@ dependency_url = latestURL;
 % Call the function to do the install
 fcn_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url)
 
-disp('Library installed! Verify this now, as it will be deleted to complete the demo');
-disp('Paused. Hit any key to continue...');
-pause;
+% Check: the library and its subfolders are there, and on the path
+installedFunctions = fullfile(workFolder,'Utilities',dependency_name,'Functions');
+assert(isfolder(installedFunctions));
+assert(isfolder(fullfile(workFolder,'Utilities',dependency_name,'Data')));
+assert(contains(path, installedFunctions));
 
-% Remove the folders from path, to avoid deletion warnings
-temp_path = fullfile(pwd,'Utilities',dependency_name,'Functions');
-rmpath(temp_path);
-temp_path = fullfile(pwd,'Utilities',dependency_name,'Data');
-rmpath(temp_path);
+% Put the path back, and remove the example Utilities folder
+path(originalPath);
+rmdir(fullfile(workFolder,'Utilities'),'s');
 
-% Remove the example Utilities folder and all subfolders
-[success_flag,error_message,message_ID] = rmdir('Utilities','s');
-
-% Did it work?
-if ~success_flag
-    error('Unable to remove the example Utilities directory. Reason: %s with message ID: %s\n',error_message,message_ID);
-elseif ~isempty(error_message)
-    if flag_show_warnings
-        warning('The Utilities directory was removed, but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID); %#ok<UNRCH>
-    end
-end
-
-%% Call the function again, to show that global flag blocks directory creation
+%% DEMO case: called again, the global flag stops a second install
+figNum = 10002;
+fprintf(1,'Figure %.0f: DEMO case: called again, the global flag stops a second install\n', figNum);
 
 % Define the name of subfolder to be created in "Utilities" subfolder
 dependency_name = latestTag;
@@ -115,26 +152,15 @@ dependency_subfolders = {'Functions','Data'};
 % package on GitHub:
 dependency_url = latestURL;
 
-
 % Call the function to do the install
 fcn_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url)
-disp('Library NOT installed! Verify this now, as it will be checked to complete the demo');
-disp('Paused. Hit any key to continue...');
-pause;
 
-% Remove the example Utilities folder and all subfolders
-[success_flag,error_message,message_ID] = rmdir('Utilities','s');
+% Check: nothing was installed, not even the Utilities folder
+assert(~isfolder(fullfile(workFolder,'Utilities')));
 
-% Did it work?
-if success_flag
-    error('Was unexpectedly able to delete the Utilities directory. This should NOT have happened. Reason: %s with message ID: %s\n',error_message,message_ID);
-elseif ~isempty(error_message)
-    if flag_show_warnings
-        warning('The Utilities directory was NOT removed, which is correct. We confirm this because MATLAB throws the warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID); %#ok<UNRCH>
-    end
-end
-
-%% Call the function again, with override flag
+%% DEMO case: the override flag installs even with the global flag set
+figNum = 10003;
+fprintf(1,'Figure %.0f: DEMO case: the override flag installs even with the global flag set\n', figNum);
 
 % Define the name of subfolder to be created in "Utilities" subfolder
 dependency_name = latestTag;
@@ -149,41 +175,101 @@ dependency_subfolders = {'Functions','Data'};
 % package on GitHub:
 dependency_url = latestURL;
 
-
-% Call the function to do the install, with override
+% Call the function to do the install, with override (the global flag
+% from the case above is still set)
 override = 1;
 fcn_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url,override)
 
-disp('Library installed! Verify this now, as it will be deleted to complete the demo');
-disp('Paused. Hit any key to continue...');
-pause;
+% Check: the library is there
+assert(isfolder(fullfile(workFolder,'Utilities',dependency_name,'Functions')));
 
-% Remove the folders from path, to avoid deletion warnings
-temp_path = fullfile(pwd,'Utilities',dependency_name,'Functions');
-rmpath(temp_path);
-temp_path = fullfile(pwd,'Utilities',dependency_name,'Data');
-rmpath(temp_path);
-
-% Remove the example Utilities folder and all subfolders
-[success_flag,error_message,message_ID] = rmdir('Utilities','s');
-
-% Did it work?
-if ~success_flag
-    error('Unable to remove the example Utilities directory. Reason: %s with message ID: %s\n',error_message,message_ID);
-elseif ~isempty(error_message)
-    if flag_show_warnings
-        warning('The Utilities directory was removed, but with a warning: %s\n and message ID: %s\n(continuing)\n',error_message, message_ID); %#ok<UNRCH>
-    end
-end
-
+% Put the path back, and remove the example Utilities folder
+path(originalPath);
+rmdir(fullfile(workFolder,'Utilities'),'s');
 
 % Clear prior global variable flags so that this function works in
 % future
 clear global FLAG_*
 
-%% Fail cases
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: too few inputs stop with an error (nothing is downloaded)
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: too few inputs stop with an error (nothing is downloaded)\n', figNum);
+
+errorMessage = '';
+try
+    fcn_DebugTools_installDependencies(latestTag);
+catch thisError
+    errorMessage = thisError.message;
+end
+fprintf(1,'  stopped with: %s\n', errorMessage);
+assert(~isempty(errorMessage));
+assert(~isfolder(fullfile(workFolder,'Utilities')));
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+% (none: every call downloads a release from GitHub, so the cases above
+% are kept to three downloads. The fourth input is the override flag; -1
+% in that place also skips the input checks.)
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG
+% (none yet)
+
+%% Fail conditions
 if 1==0
     % Incorrect arguments
     fcn_DebugTools_installDependencies(dependency_name);
 end
 
+%% Clean up: back to the starting folder and path, made-up folder removed
+cd(originalFolder);
+path(originalPath);
+rmdir(workFolder, 's');
+clear global FLAG_*

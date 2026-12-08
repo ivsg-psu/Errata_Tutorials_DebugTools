@@ -122,9 +122,11 @@
 %   stackCellArrayIntoMatrix fixes; DEMO cases show plain calls;
 %   Name=Value options (number2string, addStringToEnd, getTypedInput
 %   take both forms; 'Name',value tests); monitor's ShowCtrlCHint
-%
-% (release in progress)
-% (none yet)
+% 2026_12_08b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   Name=Value options for 31 more functions (old calls still work);
+%   menu code strings see responses; hashStrings, sortDirectoryListing
+%   and filenameForTestCase fixes; tests with no person; 19 tests in the
+%   template layout; template version lines
 
 % TO-DO:
 %
@@ -1326,13 +1328,13 @@ if ~isfolder(demoFolder)
 end
 cleanupObj = onCleanup(@() fcn_INTERNAL_removeDemoFolder(pwd, demoFolder));
 
-fileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', 4, '.mat', -1);
+fileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(fileName);
 fprintf(1,'First free name: %s%s\n', nameOnly, extension);
 
 % Save something under that name, then ask again
 save(fileName, 'demoFolder');
-nextFileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', 4, '.mat', -1);
+nextFileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(nextFileName);
 fprintf(1,'Next free name:  %s%s\n', nameOnly, extension);
 assert(~strcmp(fileName, nextFileName));
@@ -1381,13 +1383,13 @@ fromStructure = struct('Name', {'a','b','c','d'});
 toStructure = struct('Name', {'start'});
 
 % Copy items 2 to 4, in order
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4);
 fprintf(1,'In order:   %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 assert(isequal({toStructureAfterCopy.Name}, {'start','b','c','d'}));
 
 % Copy 2 of items 2 to 4, picked at random
 rng(1);
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4, 2, true);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4, NumToPick=2, FlagRandomizeSelections=true);
 fprintf(1,'Random two: %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 assert(numel(toStructureAfterCopy)==3);
 end % Ends fcn_INTERNAL_demoCopyStructureSelections
@@ -1455,10 +1457,12 @@ function fcn_INTERNAL_demoMenuManageSelections()
 % still there next time. (This demo menu itself is built the same way.)
 % A question's FunctionSubmission calls fcn_INTERNAL_enterData, which is
 % inside fcn_DebugTools_menuManageSelections: the menu runs each
-% FunctionSubmission in its own workspace.
+% FunctionSubmission in its own workspace. There, the answers so far are
+% named both answers and responses (the same value); the grade line below
+% uses responses.
 enterDataCommand = '[answers, numBadOptionInputs, flag_exitMain] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs)';
 gradeCommand = { ...
-    'overallScore = fcn_DebugTools_gradeAnswers(selections,answers);';
+    'overallScore = fcn_DebugTools_gradeAnswers(selections,responses);';
     'fprintf(1,''Your score: %%.2f (1 means all correct)\\n'',overallScore);';
     'fprintf(1,''Press any key to return to the quiz.\\n'');';
     'pause;'};
@@ -1472,7 +1476,7 @@ quizRows = {
 selections = struct([]);
 for ith_row = 1:size(quizRows,1)
     selections(ith_row).MenuChar = quizRows{ith_row,1};
-    selections(ith_row).Name = quizRows{ith_row,1};
+    selections(ith_row).ProblemTagString = quizRows{ith_row,1};  % a tag of our own: the menu does not read it
     selections(ith_row).Text = quizRows{ith_row,2};
     selections(ith_row).AnswerDefault = '-missing-';
     selections(ith_row).AnswerType = quizRows{ith_row,3};
@@ -1538,7 +1542,7 @@ function fcn_INTERNAL_demoGradeAnswers()
 % and how to grade it. Only the rows numbered '1', '2', ... are graded.
 selections = struct([]);
 selections(1).MenuChar = '1';
-selections(1).AnswerGradingCorrect = nan;     % the student number: must be given, no points
+selections(1).AnswerGradingCorrect = nan;     % the submission code: must be given, no points
 selections(1).AnswerGradingPoints  = 0;
 selections(1).AnswerGradingType    = 'not empty';
 selections(1).AnswerGradingOptions = {[]};

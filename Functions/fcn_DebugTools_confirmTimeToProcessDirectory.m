@@ -1,25 +1,34 @@
-function [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, varargin)
+function [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, indexRange, fid, options)
 % fcn_DebugTools_confirmTimeToProcessDirectory
 % Calculates the time it takes to process a directory listing and confirms
 % with the user that this is acceptable.
 %
 % FORMAT:
 %
-%      [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (indexRange),(fid))
+%      [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (IndexRange=indexRange), (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing,
+%      bytesPerSecond, (indexRange), (fid)), still works, for existing
+%      callers.
 %
 % INPUTS:
 %
 %      directory_listing: a structure that is the output of MATLAB's "dir"
 %      command that includes filename, bytes, etc.
 %
-%      (OPTIONAL INPUTS)
+%      bytesPerSecond: how many bytes are processed each second
 %
-%      indexRange: which indicies to include in the count. Default is to use
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
+%
+%      IndexRange: which indicies to include in the count. Default is to use
 %      all files in the directory listing.
 %
-%      fid: the fileID where to print. Default is 0, to NOT print results to
+%      FID: the fileID where to print. Default is 0, to NOT print results to
 %      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
+%      prints will be generated, and sets up code to maximize speed. (The
+%      time estimate and the Y/N question are always shown.)
 %
 % OUTPUTS:
 %
@@ -44,6 +53,8 @@ function [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToP
 %
 % This function was written on 2024_10_24 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -60,18 +71,52 @@ function [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToP
 %   % test can answer it from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES. With no
 %   % list set, a person types as before.
 % - getTypedInput is called with CallerName=... (Name=Value, Q102: A)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_confirmTimeToProcessDirectory
+%   % * Both-form inputs (W026, KIT-D031): IndexRange and FID may be given
+%   %   % as Name=Value options; the old positional inputs still work.
+%   %   % Giving one both ways is an error
+%   %   % (DebugTools:confirmTimeToProcessDirectory:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_confirmTimeToProcessDirectory (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    directory_listing                        % the output of MATLAB's dir
+    bytesPerSecond                           % bytes processed each second
+    indexRange {mustBeNumeric} = []          % OLD positional form, kept so existing calls still work
+    fid {mustBeNumeric} = []                 % OLD positional form
+    options.IndexRange {mustBeNumeric} = []  % NEW Name=Value form
+    options.FID {mustBeNumeric} = []         % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value)
+    % lands in a positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms (KIT-D031): use whichever was given for each input;
+% giving one input both ways is an error, since it is not clear which one
+% was meant
+indexRange = fcn_INTERNAL_mergeForms('IndexRange', indexRange, options.IndexRange);
+fid        = fcn_INTERNAL_mergeForms('FID',        fid,        options.FID);
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==4 && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -113,28 +158,20 @@ end
 
 if (0 == flag_max_speed)
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,4);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
     end
 end
 
 % Does user want to specify indexRange?
-indexRange = (1:length(directory_listing))';
-if 3 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        indexRange = temp;
-    end
+if isempty(indexRange)
+    indexRange = (1:length(directory_listing))'; % Default is every file
 end
 
 % Does user want to specify fid?
-fid = 0; % Default is to NOT print to console
-if (0 == flag_max_speed) && (4 <= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp;
-    end
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 0; % Default is to NOT print to console
 end
 
 flag_do_plots = 0; %#ok<NASGU> % Nothing to plot
@@ -225,4 +262,20 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_mergeForms
+function mergedValue = fcn_INTERNAL_mergeForms(inputName, positionalValue, optionValue)
+% One input given two ways (old positional, new Name=Value): use the one
+% given; both given is an error
+if ~isempty(positionalValue) && ~isempty(optionValue)
+    error('DebugTools:confirmTimeToProcessDirectory:bothForms', ...
+        '%s was given twice, as the old positional input (%s) and as %s=%s. Give it once, as %s=...', ...
+        inputName, mat2str(positionalValue), inputName, mat2str(optionValue), inputName);
+end
+if isempty(positionalValue)
+    mergedValue = optionValue;
+else
+    mergedValue = positionalValue;
+end
+end % Ends fcn_INTERNAL_mergeForms
 

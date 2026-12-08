@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_debugPrintTableToNCharacters
 % This function was written on 2021_12_12 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -25,7 +27,18 @@
 %   % under matlab -batch; and in a table printed to a file
 % - The header's first lines now name this script and its function (they
 %   % named fcn_DebugTools_debugPrintStringToNCharacters)
-
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_debugPrintTableToNCharacters
+%   % * TESTs 20002-20003 (W026, L016): FID in every form prints the same
+%   %   % table, to the console and to a file; wrong calls
+%   % * DEMO figure numbers are unique: 10010 to 10014 moved up by one
+%   %   % (two DEMOs were 10009; W027 b)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_debugPrintTableToNCharacters (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -239,7 +252,7 @@ numChars = [0, -1, -2, -3, -4]; % Use zero or negative numbers to specify paddin
 fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings,numChars);
 
 %% DEMO case: autocalculate column width for every entry with headers limiting width
-figNum = 10009;
+figNum = 10010;
 titleString = sprintf('DEMO case: autocalculate column width for every entry with headers limiting width');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -259,7 +272,7 @@ fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatte
 
 
 %% DEMO case: fixed column width for some columns, autocalculated for others
-figNum = 10010;
+figNum = 10011;
 titleString = sprintf('DEMO case: fixed column width for some columns, autocalculated for others');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -279,7 +292,7 @@ fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatte
 
 
 %% DEMO case: data overflow case, attempting prints of numbers bigger than formatting results in WRONG numbers
-figNum = 10011;
+figNum = 10012;
 titleString = sprintf('DEMO case: data overflow case, attempting prints of numbers bigger than formatting results in WRONG numbers');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -297,7 +310,7 @@ numChars = [4, 4, 4, 4, 4]; % Use zero or negative numbers to specify padding as
 fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings,numChars);
 
 %% DEMO case: autoalign at decimal place
-figNum = 10012;
+figNum = 10013;
 titleString = sprintf('DEMO case: autoalign at decimal place');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -325,7 +338,7 @@ fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatte
 
 
 %% DEMO case: pass in a cell array
-figNum = 10013;
+figNum = 10014;
 titleString = sprintf('DEMO case: data is a cell array');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -423,6 +436,69 @@ fclose(fid);
 fileText = fileread(testFile);
 delete(testFile);
 assert(contains(fileText, '50% of C:\temp') && contains(fileText, 'plain 10%') && contains(fileText, 'C:\new'));
+
+%% TEST case: every form of FID prints the same table (W026, L016)
+figNum = 20002;
+titleString = sprintf('TEST case: every form of FID prints the same table');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% No colors here, so the console print can be read back with evalc
+table_data = [1 2.5; 3 4.25];
+header_strings = {'ID', 'Value'};
+formatter_strings = {'%.0f', '%.2f'};
+numChars = 8;
+
+% To the console: every form prints the same text. FID=-1 (fast mode)
+% still prints to the console, as it always has (B017).
+expectedText = evalc('fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars)');
+assert(contains(expectedText, 'Value') && contains(expectedText, '4.25'));
+callsToTry = {
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, [])          % old positional form, empty
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, 1)           % old positional form, console
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, FID=1)       % Name=Value
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, 'FID', 1)    % 'Name',value pair
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, "FID", 1)    % "Name",value pair
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, fid=1)       % any case
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, FID=[])      % Name=Value, empty
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, -1)          % fast mode, old positional form
+    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, FID=-1)      % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    callToTry = callsToTry{ith_call};
+    printedText = evalc('callToTry()');
+    assert(strcmp(printedText, expectedText), 'Call %d printed a different table', ith_call);
+end
+
+% To a file: both forms write the same text as the console print
+fileForms = {'positional', 'Name=Value'};
+for ith_form = 1:numel(fileForms)
+    testFile = [tempname '.txt'];
+    fid = fopen(testFile, 'w');
+    if ith_form == 1
+        fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, fid);
+    else
+        fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, FID=fid);
+    end
+    fclose(fid);
+    fileText = fileread(testFile);
+    delete(testFile);
+    assert(strcmp(fileText, expectedText), 'The %s form wrote a different table to the file', fileForms{ith_form});
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20003;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% FID given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, 1, FID=1)), ...
+    'DebugTools:debugPrintTableToNCharacters:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, 'FID'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, 1, 4))));
+% Too few inputs (numChars is still required)
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings))));
 
 
 
@@ -653,6 +729,22 @@ if isfolder(standInFolder)
 	rmdir(standInFolder, 's');
 end
 end % Ends fcn_INTERNAL_removeStandInCprintf
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
 
 % 
 % 

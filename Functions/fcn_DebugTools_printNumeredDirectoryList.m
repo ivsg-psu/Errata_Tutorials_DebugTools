@@ -1,10 +1,16 @@
-function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, varargin)
+function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, directoryRoot, fid, options)
 %fcn_DebugTools_printNumeredDirectoryList
 % prints a directory file list alongside lists of flags and details.
 %
 % FORMAT:
 %
-%      fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, (directoryRoot), (fid))
+%      fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, (DirectoryRoot=directoryRoot), (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs, in any order. Any
+%      option not given takes its default. The older positional form,
+%      fcn_DebugTools_printNumeredDirectoryList(directory_filelist,
+%      cellArrayHeaders, cellArrayValues, (directoryRoot), (fid)), still
+%      works, for existing callers.
 %
 % INPUTS:
 %
@@ -18,18 +24,20 @@ function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayH
 %
 %      cellArrayValues: a cell array of the contents to be printed
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      directoryRoot: a string representing the root of the directory
+%      DirectoryRoot: a string representing the root of the directory
 %      listing. By default, this is empty. However, in some folder
 %      printings, the listing is intended for relative and not absolute
 %      folder locations. By entering a string for the "root" of the
 %      directory listing, the folders are printed in "relative to root"
 %      format which makes printing more simple.
 %
-%      fid: the fileID where to print. Default is 0, to NOT print results to
+%      FID: the fileID where to print. Default is 0, to NOT print results to
 %      the console. If set to -1, skips any input checking or debugging, no
 %      prints will be generated, and sets up code to maximize speed.
+%      (Note, 2026_12_08: the listing is in fact printed to the console
+%      whatever FID is; B017.)
 %
 % OUTPUTS:
 %
@@ -46,6 +54,8 @@ function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayH
 %
 % This function was written on 2024_10_24 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -60,19 +70,67 @@ function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayH
 % 2026_01_19 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DebugTools_printNumeredDirectoryList
 %   % * Updated cprintf formatting to be compatible with new version
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printNumeredDirectoryList
+%   % * Both-form inputs (W026, KIT-D031): DirectoryRoot and FID may be
+%   %   % given as Name=Value options; the old positional inputs still
+%   %   % work. Giving one input both ways is an error
+%   %   % (DebugTools:printNumeredDirectoryList:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * An option name with no value (a lone 'FID') stops with an error
+%   %   % (DebugTools:printNumeredDirectoryList:nameWithoutValue) instead
+%   %   % of being used as the folder root
+%   % * A folder root found in none of the listed folders gives a warning
+%   %   % (DebugTools:printNumeredDirectoryList:rootNotInListing): it is
+%   %   % how a misspelled option name such as Color=5 shows up
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printNumeredDirectoryList (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
-% 
+%
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - B017: print to fid, not always to the console (changes what callers
+%   % see; to be decided with the repo owner)
+
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    directory_filelist                  % the output of MATLAB's dir
+    cellArrayHeaders                    % the column headers
+    cellArrayValues                     % the contents to print
+    directoryRoot = []                  % OLD positional form, kept so existing calls still work
+    fid {mustBeNumeric} = []            % OLD positional form
+    options.DirectoryRoot = []          % NEW Name=Value form
+    options.FID {mustBeNumeric} = []    % NEW Name=Value form
+    % directoryRoot has no validator: it is text. Text that matches an
+    % option name and is followed by a value is read as that name; a
+    % folder path never matches. A name with no value is caught below.
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value)
+    % in the fid slot must stop with an error, not pass
+end
+
+% Merge the two forms (KIT-D031): use whichever was given for each input;
+% giving one input both ways is an error, since it is not clear which one
+% was meant
+directoryRoot = fcn_INTERNAL_mergeForms('DirectoryRoot', directoryRoot, options.DirectoryRoot);
+fid           = fcn_INTERNAL_mergeForms('FID',           fid,           options.FID);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==5 && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -114,28 +172,43 @@ end
 
 if (0 == flag_max_speed)
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(3,5);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
+        % An option name given with no value (such as a lone 'FID') lands
+        % in the text slot directoryRoot, since MATLAB reads text there as
+        % an option name only when a value follows it. A folder root is
+        % never an option name, so stop with an error.
+        optionNames = {'DirectoryRoot', 'FID'};
+        if (ischar(directoryRoot) || isstring(directoryRoot)) && isscalar(string(directoryRoot)) ...
+                && strlength(string(directoryRoot)) > 0 ...
+                && any(startsWith(optionNames, string(directoryRoot), 'IgnoreCase', true))
+            error('DebugTools:printNumeredDirectoryList:nameWithoutValue', ...
+                'The option name ''%s'' was given with no value after it. Give it as Name=Value, e.g. FID=1.', ...
+                char(directoryRoot));
+        end
+
+        % A misspelled option name with a value (such as Color=5) also
+        % lands in directoryRoot, as the text 'Color'. A real root is part
+        % of the listed folders, so warn when it is in none of them. (A
+        % warning, not an error, so that no existing caller breaks.)
+        if ~isempty(directoryRoot) && ~isempty(directory_filelist) ...
+                && ~any(contains(string({directory_filelist.folder}), string(directoryRoot)))
+            warning('DebugTools:printNumeredDirectoryList:rootNotInListing', ...
+                'The folder root ''%s'' is not part of any folder in the listing. Was an option name misspelled?', ...
+                char(string(directoryRoot)));
+        end
     end
 end
 
 % Does user want to specify directoryRoot?
-directoryRoot = ''; % Default is empty
-if (4 <= nargin)
-    temp = varargin{1};
-    if ~isempty(temp)
-        directoryRoot = temp;
-    end
+if isempty(directoryRoot)
+    directoryRoot = ''; % Default is empty
 end
 
 % Does user want to specify fid?
-fid = 0; % Default is to NOT print to console
-if (0 == flag_max_speed) && (5 <= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp;
-    end
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 0; % Default is to NOT print to console
 end
 
 flag_do_plots = 0; %#ok<NASGU> % Nothing to plot
@@ -269,3 +342,18 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_mergeForms
+function mergedValue = fcn_INTERNAL_mergeForms(inputName, positionalValue, optionValue)
+% One input given two ways (old positional, new Name=Value): use the one
+% given; both given is an error
+if ~isempty(positionalValue) && ~isempty(optionValue)
+    error('DebugTools:printNumeredDirectoryList:bothForms', ...
+        '%s was given twice, as the old positional input (%s) and as %s=%s. Give it once, as %s=...', ...
+        inputName, mat2str(positionalValue), inputName, mat2str(optionValue), inputName);
+end
+if isempty(positionalValue)
+    mergedValue = optionValue;
+else
+    mergedValue = positionalValue;
+end
+end % Ends fcn_INTERNAL_mergeForms

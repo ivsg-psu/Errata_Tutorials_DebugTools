@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_number2string.m
 % This function was written on 2021_12_12 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -31,6 +33,11 @@
 %   % * FAST 80001: normal and fast mode, both forms, timed and printed
 %   % * DEMO 10001 is the plain call a student would type, its input
 %   %   % explained (L018)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_number2string (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

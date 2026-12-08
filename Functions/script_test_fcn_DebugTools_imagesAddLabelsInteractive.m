@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_imagesAddLabelsInteractive.m
 % tests fcn_DebugTools_imagesAddLabelsInteractive.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -16,6 +18,13 @@
 %   % * The two labeling sessions on real image folders are kept as
 %   %   % MANUAL cases; each runs only when its folder is on this computer
 %   %   % and a person is at the keyboard (not under -batch)
+%   % * TESTs 20006-20007 (W026, L016): FigNum in every form gives the
+%   %   % same labels; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_imagesAddLabelsInteractive (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 
 % TO-DO:
@@ -218,6 +227,50 @@ assert(strcmp(errorID,'DebugTools:imagesAddLabelsInteractive:outOfResponses'));
 fcn_INTERNAL_closeIfOpen(figNum);
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
+%% TEST case: every form of FigNum gives the same labels (W026, L016)
+figNum = 20006;
+titleString = sprintf('TEST case: every form of FigNum gives the same labels');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','car|road|square');
+expectedLabels = fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], figNum);
+assert(isequal(expectedLabels(:,3), {'car';'road';'square'}));
+callsToTry = {
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [])                     % no option (figure 1)
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], [])                 % old positional form, empty
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], FigNum=figNum)      % Name=Value
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], 'FigNum', figNum)   % 'Name',value pair
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], "FigNum", figNum)   % "Name",value pair
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], fignum=figNum)      % any case
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], Fig=figNum)         % a short prefix of the name
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], -1)                 % fast mode, old positional form
+    @() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], FigNum=-1)          % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','car|road|square');
+    assert(isequal(callsToTry{ith_call}(), expectedLabels));
+end
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+fcn_INTERNAL_closeIfOpen(figNum);
+fcn_INTERNAL_closeIfOpen(1);
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20007;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% Each call stops before any question is asked
+% FigNum given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], 5, FigNum=5)), ...
+    'DebugTools:imagesAddLabelsInteractive:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], 'FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesAddLabelsInteractive(testFolder, [], [], 4))));
+% oldLabels is still required
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesAddLabelsInteractive(testFolder))));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -386,3 +439,19 @@ if ishandle(figNum)
 	close(figNum);
 end
 end % Ends fcn_INTERNAL_closeIfOpen
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

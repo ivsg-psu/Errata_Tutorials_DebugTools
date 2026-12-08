@@ -35,8 +35,13 @@ function [overallScore, actualScoresEachQuestion, possibleScoresEachQuestion, co
 %      selections: a structure defining inputs and function calls to the
 %      menu system
 %
-%      answers: a structure defining inputs and function calls to the
-%      menu system
+%      answers: a cell array, one answer per line of selections (the
+%      first output of fcn_DebugTools_menuManageSelections)
+%
+%      Only MenuChar, Text (for the printout) and the four AnswerGrading
+%      fields of selections are read. Any other fields (such as a ProblemTagString) and the names
+%      of the caller's own variables are the caller's choice: tags for
+%      problems and answers, not personal data (W031).
 %
 %      (OPTIONAL INPUTS)
 %
@@ -63,6 +68,8 @@ function [overallScore, actualScoresEachQuestion, possibleScoresEachQuestion, co
 %
 % This function was written on 2026_01_12 by S. Brennan.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -104,6 +111,19 @@ function [overallScore, actualScoresEachQuestion, possibleScoresEachQuestion, co
 % - In fcn_DebugTools_gradeAnswers
 %   % * Cleaned up grading structure for clarity
 %   % * Added outputs for debugging
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_gradeAnswers (W031, D078)
+%   % * Header: answers is a cell array (it said "a structure"), and only
+%   %   % MenuChar, Text and the grading fields are read; other field and
+%   %   % variable names are the caller's own tags, not personal data
+%   % * fcn_INTERNAL_menuVerifyChoice's title and closing comment name it
+%   %   % (they said verifyChoice; W027 a); comments only
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_gradeAnswers (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -490,7 +510,7 @@ end
 end % Ends fcn_INTERNAL_showSelection
 
 
-%% fcn_INTERNAL_verifyChoice
+%% fcn_INTERNAL_menuVerifyChoice
 function flagVerified = fcn_INTERNAL_menuVerifyChoice(inputToVerify, typeTest, typeTestOptions, allowableRange)
 try
 	if ~isempty(typeTestOptions)
@@ -515,7 +535,7 @@ try
 catch
 	flagVerified = false;
 end
-end % Ends fcn_INTERNAL_verifyChoice
+end % Ends fcn_INTERNAL_menuVerifyChoice
 
 %% fcn_INTERNAL_enterData
 function [answers, numBadOptionInputs, flag_exitMain] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs)

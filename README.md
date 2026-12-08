@@ -710,7 +710,11 @@ markdown file with markdown formatting.
 FORMAT:
 
 ```Matlab
-     fcn_DebugTools_printDirectoryListing(directory_filelist, (titleString), (rootDirectoryString), (fid))
+     fcn_DebugTools_printDirectoryListing(directory_filelist, (TitleString=...), (RootDirectoryString=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_printDirectoryListing(directory_filelist,
+     (titleString), (rootDirectoryString), (fid)), still works. Giving one input
+     both ways stops with the error DebugTools:printDirectoryListing:bothForms.
 
 INPUTS:
 
@@ -833,7 +837,11 @@ The function  fcn_DebugTools_makeDirectory creates a directory given a directory
 FORMAT:
 
 ```Matlab
-     fcn_DebugTools_makeDirectory(directoryPath, (fid))
+     fcn_DebugTools_makeDirectory(directoryPath, (FID=...))
+
+     The older positional form, fcn_DebugTools_makeDirectory(directoryPath, (fid)),
+     still works. Giving FID both ways stops with the error
+     DebugTools:makeDirectory:bothForms.
 
 INPUTS:
 
@@ -878,7 +886,11 @@ by date. Useful to sort bag files whose names contain dates, for example:
 ```Matlab
 FORMAT:
 
-     sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(directory_filelist, (fid))
+     sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(directory_filelist, (FID=...))
+
+     The older positional form, fcn_DebugTools_sortDirectoryListingByTime(directory_filelist,
+     (fid)), still works. Giving FID both ways stops with the error
+     DebugTools:sortDirectoryListingByTime:bothForms.
 
 INPUTS:
 
@@ -923,7 +935,11 @@ with the user that this is acceptable.
 ```Matlab
 FORMAT:
 
-     [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (indexRange),(fid))
+     [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (IndexRange=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing,
+     bytesPerSecond, (indexRange), (fid)), still works. Giving one input both ways
+     stops with the error DebugTools:confirmTimeToProcessDirectory:bothForms.
 
 INPUTS:
 
@@ -981,7 +997,12 @@ in destination directory that match the source directory.
 
 FORMAT:
 
-     flags_wasMatched = fcn_DebugTools_compareDirectoryListings(directoryListing_source, sourceRootString, destinationRootString, (flag_matchingType), (typeExtension), (fid))
+     flags_wasMatched = fcn_DebugTools_compareDirectoryListings(directoryListing_source, sourceRootString, destinationRootString, (FlagMatchingType=...), (TypeExtension=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_compareDirectoryListings(directoryListing_source,
+     sourceRootString, destinationRootString, (flag_matchingType), (typeExtension), (fid)),
+     still works. Giving one input both ways stops with the error
+     DebugTools:compareDirectoryListings:bothForms.
 
 INPUTS:
 
@@ -1206,21 +1227,27 @@ the data of a failing case for debugging. The output is the full path.
 ```Matlab
 FORMAT:
 
-     [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, (NdigitsInCount), (fileExtensionString), (fid))
+     [fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, (NdigitsInCount=...), (FileExtensionString=...), (FID=...))
 ```
+
+The options may also be given as 'Name',value pairs, or in the older
+positional form, fcn_DebugTools_filenameForTestCase(directoryToCheck,
+filePrefixString, 4, '.mat', -1). Giving one both ways stops with the error
+DebugTools:filenameForTestCase:bothForms. FID=1 prints the name found;
+FID=-1 is fast mode (no input checks, no prints).
 
 ```Matlab
 directoryToCheck = fullfile(tempdir,'DebugTools_testCaseExample');
 if ~isfolder(directoryToCheck)
     mkdir(directoryToCheck);
 end
-fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', 4, '.mat', -1);
+fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(fileName);
 fprintf(1,'First free name: %s%s\n', nameOnly, extension);
 
 % Save something under that name, then ask again
 save(fileName, 'directoryToCheck');
-fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', 4, '.mat', -1);
+fileName = fcn_DebugTools_filenameForTestCase(directoryToCheck, 'ExampleData_Case9', NdigitsInCount=4, FileExtensionString='.mat');
 [~, nameOnly, extension] = fileparts(fileName);
 fprintf(1,'Next free name:  %s%s\n', nameOnly, extension);
 ```
@@ -1404,7 +1431,12 @@ range that overlaps indicies where a flag value is equal to 1
 ```Matlab
 FORMAT:
 
-     [flag_keepGoing, startingIndex, endingIndex] = fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString), (flag_confirmOverwrite), (directory_filelist), (fid))
+     [flag_keepGoing, startingIndex, endingIndex] = fcn_DebugTools_queryNumberRange(flags_toCheck, (QueryEndString=...), (FlagConfirmOverwrite=...), (DirectoryFilelist=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_queryNumberRange(flags_toCheck,
+     (queryEndString), (flag_confirmOverwrite), (directory_filelist), (fid)), still
+     works. Giving one input both ways stops with the error
+     DebugTools:queryNumberRange:bothForms.
 
 INPUTS:
 
@@ -1518,7 +1550,11 @@ example,
 
 FORMAT:
 
-      indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, (fig_num))
+      indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, (FigNum=...))
+
+      The older positional form, fcn_DebugTools_breakArrayByNans(input_array,
+      (figNum)), still works. Giving FigNum both ways stops with the error
+      DebugTools:breakArrayByNans:bothForms.
 
 INPUTS:
 
@@ -1630,7 +1666,11 @@ Converts Nx1 of scalar 1 or 0 vectors into Nx1 cell arrays containing
 ```Matlab
 FORMAT:
 
-     cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, (fid))
+     cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, (FID=...))
+
+     The older positional form, fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary,
+     (fid)), still works. Giving FID both ways stops with the error
+     DebugTools:convertBinaryToYesNoStrings:bothForms.
 
 INPUTS:
 
@@ -1759,7 +1799,12 @@ prints a directory file list alongside lists of flags and details.
 
 FORMAT:
 
-     fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, (directoryRoot), (fid))
+     fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, (DirectoryRoot=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_printNumeredDirectoryList(directory_filelist,
+     cellArrayHeaders, cellArrayValues, (directoryRoot), (fid)), still works. Giving
+     one input both ways stops with the error
+     DebugTools:printNumeredDirectoryList:bothForms.
 
 INPUTS:
 
@@ -2195,8 +2240,13 @@ own clock. Offline, it returns NaN.
 ```Matlab
 FORMAT:
 
-     UTCdatetime = fcn_DebugTools_timeQueryNTPserver(server, (port), (timeoutSecs), (figNum))
+     UTCdatetime = fcn_DebugTools_timeQueryNTPserver(server, (Port=...), (TimeoutSecs=...), (FigNum=...))
 ```
+
+Port (default 123), TimeoutSecs (default 3) and FigNum may also be given as
+'Name',value pairs, or in the older positional form,
+fcn_DebugTools_timeQueryNTPserver('pool.ntp.org', 123, 3). Giving one both
+ways stops with the error DebugTools:timeQueryNTPserver:bothForms.
 
 ```Matlab
 UTCdatetime = fcn_DebugTools_timeQueryNTPserver('pool.ntp.org');
@@ -2226,7 +2276,11 @@ waits for typed input, unless a test gives it its answers in advance (see
 ```Matlab
 FORMAT:
 
-     [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (fid))
+     [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (FID=...))
+
+     The older positional form, fcn_DebugTools_menuManageSelections(selections, (fid)),
+     still works. Giving FID both ways stops with the error
+     DebugTools:menuManageSelections:bothForms.
 ```
 
 The outputs: answers holds one answer per line of selections; timelog the
@@ -2241,7 +2295,9 @@ The fields of each element of selections, as used in the test script:
 
 * MenuChar: the character typed to pick this line ('1', '2', ... for
   questions; letters such as 's' or 'q' for actions).
-* Name, Text: a short name, and the text shown in the menu.
+* Text: the text shown in the menu. The test script also gives each line
+  a short tag, ProblemTagString; the menu does not read it, so the field
+  name is the caller's own choice.
 * AnswerDefault: what is shown before an answer is given.
 * AnswerType, AnswerTypeOptions, AnswerConversionFunction,
   AnswerPrintFormat: how a typed answer is checked, converted (for example
@@ -2265,6 +2321,23 @@ The fields of each element of selections, as used in the test script:
   If no line is marked, the IsSubmit line is used, or else 's'.
 * MenuHeader, BreakBefore, BreakWrap (optional): header lines and question
   breaks, below.
+
+Code strings (FunctionPreMenu, FunctionSubmission, FunctionMore) run inside
+the menu, where the answers so far have two names with the same value:
+answers, and responses. Older code that says answers{1} keeps working;
+responses is a name that does not read as personal data. If one string
+changes both, answers wins. Any field names a caller adds to selections,
+and any variables its code strings make (the test script's grade line uses
+submissionCodeString for the first answer), are the caller's own choice:
+the menu does not read them. They are tags for problems and answers, not
+personal data.
+
+```Matlab
+% A grade line: the same as fcn_DebugTools_gradeAnswers(selections,answers)
+selections(5).FunctionSubmission = {
+    'overallScore = fcn_DebugTools_gradeAnswers(selections,responses);';
+    'fprintf(1,''Your score: %%.2f\\n'',overallScore);'};
+```
 
 Header lines and question breaks: three optional fields add text to a menu
 without changing its questions. They are not menu lines, so answers{k}
@@ -2435,20 +2508,25 @@ a range, a number picked from that range, and in random order.
 ```Matlab
 FORMAT:
 
-     toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, (rangeToPickFrom), (numToPick), (flagRandomizeSelections), (figNum))
+     toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, (RangeToPickFrom=...), (NumToPick=...), (FlagRandomizeSelections=...), (FigNum=...))
 ```
+
+The options may also be given as 'Name',value pairs, or in the older
+positional form, fcn_DebugTools_copyStructureSelections(toStructure,
+fromStructure, 2:4, 2, true). Giving one both ways stops with the error
+DebugTools:copyStructureSelections:bothForms.
 
 ```Matlab
 fromStructure = struct('Name', {'a','b','c','d'});
 toStructure = struct('Name', {'start'});
 
 % Copy items 2 to 4, in order
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4);
 fprintf(1,'In order:   %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 
 % Copy 2 of items 2 to 4, picked at random
 rng(1);
-toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 2:4, 2, true);
+toStructureAfterCopy = fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, RangeToPickFrom=2:4, NumToPick=2, FlagRandomizeSelections=true);
 fprintf(1,'Random two: %s\n', strjoin({toStructureAfterCopy.Name}, ' '));
 ```
 
@@ -2477,12 +2555,17 @@ graded. Each has four grading fields:
 * AnswerGradingOptions: {'IgnoreCase'} for 'contains word', or {[low high]}
   for 'within range'; {[]} otherwise.
 
+The grader reads only these fields, MenuChar, and Text (for its printout).
+Any other fields, and the
+names of the caller's own variables, are the caller's choice: tags for
+problems and answers, not personal data.
+
 ```Matlab
 % One row per question: its menu number, the correct answer, its points,
 % and how to grade it. Only the rows numbered '1', '2', ... are graded.
 selections = struct([]);
 selections(1).MenuChar = '1';
-selections(1).AnswerGradingCorrect = nan;     % the student number: must be given, no points
+selections(1).AnswerGradingCorrect = nan;     % the submission code: must be given, no points
 selections(1).AnswerGradingPoints  = 0;
 selections(1).AnswerGradingType    = 'not empty';
 selections(1).AnswerGradingOptions = {[]};
@@ -2514,6 +2597,20 @@ Produces the following result (the last answer, 7, is outside 2 to 5):
 ```Matlab
 Score: 0.67   points earned: [0 1 1 0]   possible: [0 1 1 1]
 ```
+
+Notes on the grading types: 'exact match' ignores case ('b' matches 'B');
+'contains word' counts case unless the option is {'IgnoreCase'}; 'within
+range' includes both ends. An unknown type, or 'within range' with no
+range, gives a warning and 0 points.
+
+A third input, fid, prints each problem with its correct and given answer,
+then the totals: 1 prints to the console, or give a file's fid. With no
+fid nothing is printed; -1 is fast mode (no checks, no printing).
+
+The test script, script_test_fcn_DebugTools_gradeAnswers, also shows how
+to make the grade code a student enters in Canvas, and runs a quiz
+through the menu with scripted answers, so it needs no person at the
+keyboard.
 
 <a href="#debugtools">Back to top</a>
 
@@ -2601,7 +2698,11 @@ Transparent areas become white. Other files are skipped.
 ```Matlab
 FORMAT:
 
-     fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, imageSize, (figNum))
+     fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, imageSize, (FigNum=...))
+
+     The older positional form, fcn_DebugTools_imagesConvertToJPG(sourceDirectory,
+     destinationDirectory, imageSize, (figNum)), still works. Giving FigNum both
+     ways stops with the error DebugTools:imagesConvertToJPG:bothForms.
 ```
 
 ```Matlab
@@ -2645,7 +2746,11 @@ is not cleared.
 ```Matlab
 FORMAT:
 
-     labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (figNum))
+     labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (FigNum=...))
+
+     The older positional form, fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory,
+     oldLabels, (figNum)), still works. Giving FigNum both ways stops with the
+     error DebugTools:imagesAddLabelsInteractive:bothForms.
 ```
 
 The output, labels, is a cell array with one row per image: {filename,
@@ -2763,6 +2868,27 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-08b release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No existing call needs to change:
+
+* Name=Value options for 31 more functions. Each takes its optional inputs as Name=Value (FID=1), as 'Name',value pairs ('FID',1), in any case (fid=1), or by a short start of the name (F=1), as well as in the old positional form, so no existing call breaks. Giving one input both ways stops with a ...:bothForms error. Each test script has sections for every form, fast mode, and wrong calls
+  * FigNum only: breakArrayByNans, convertVariableToCellString, currentSectionName, doStringsMatch, extractNumberFromStringCell, extractPlotFormatFromString, imagesAddLabelsInteractive, imagesConvertToJPG, parseStringIntoCells, seedFromThisComputerAndUser, stackCellArrayIntoMatrix
+  * FID only: convertBinaryToYesNoStrings, debugPrintTableToNCharacters, fileTouch, makeDirectory, menuManageSelections, printTimeStringFromSeconds, sortDirectoryListingByTime, wrapLongText
+  * More options: compareDirectoryListings (FlagMatchingType, TypeExtension, FID), confirmTimeToProcessDirectory (IndexRange, FID), copyStructureSelections (RangeToPickFrom, NumToPick, FlagRandomizeSelections, FigNum), countBytesInDirectoryListing (Indices, FID), filenameForTestCase (NdigitsInCount, FileExtensionString, FID), hashStrings (FlagOutputs), md5ForStrings (FlagOutputs), printDirectoryListing (TitleString, RootDirectoryString, FID), printNumeredDirectoryList (DirectoryRoot, FID), queryNumberRange (QueryEndString, FlagConfirmOverwrite, DirectoryFilelist, FID), time2String (TimeInput, FigNum), timeQueryNTPserver (Port, TimeoutSecs, FigNum)
+  * Where the first optional input is text (printDirectoryListing, printNumeredDirectoryList), a lone option name stops with ...:nameWithoutValue, and a root folder found in none of the listed folders gives a warning
+* In fcn_DebugTools_menuManageSelections
+  * Code strings run by the menu see the answers as responses as well as answers (the same value; answers keeps working)
+  * The help and README examples use the tag field ProblemTagString (was Name) and the variable submissionCodeString (was studentNumberString). Neither the menu nor gradeAnswers reads these names, so each caller keeps its own; they are tags, not personal data
+* Fixed
+  * fcn_DebugTools_hashStrings: fast mode (-1) stopped at a leftover check; it now scrambles as 0 does
+  * fcn_DebugTools_sortDirectoryListingByTime: any FID above 0 stopped with an error
+  * fcn_DebugTools_filenameForTestCase: a double-quoted extension or prefix ("txt") now works
+* Help text corrected where it misdescribed fid (makeDirectory prints nothing by default; menuManageSelections does not use fid)
+* Test scripts
+  * gradeAnswers' test runs with no person, as the other four tests that ask for typed input already did
+  * 19 older test scripts now follow the template layout (DEMO, TEST, FAST, BUG and fail sections; every case numbered and titled); installDependencies' test installs into a temporary folder and checks the result in code instead of pausing
+  * Repeated figure numbers fixed; internal functions end with "end % Ends fcn_INTERNAL_<name>"; 43 functions and all 53 test scripts carry the template's "IVSG template:" version line
+* Known, not changed: with fid = -1, printDirectoryListing and debugPrintTableToNCharacters still print, and printNumeredDirectoryList prints to whatever fid is given
+
 The 2026-12-08 release includes the following changes, asked for by Sean Brennan (2026-12-07 and 2026-12-08) and by the Claude kit (its request for checkPrivateFolder). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * Name=Value options, as examples for new code. Each function below takes its options as Name=Value (FigNum=5), as 'Name',value pairs ('FigNum',5), and in any case (fignum=5); each test script has one labeled section per form

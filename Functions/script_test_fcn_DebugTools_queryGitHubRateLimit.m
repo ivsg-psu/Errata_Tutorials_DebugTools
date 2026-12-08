@@ -2,11 +2,18 @@
 % Tests: fcn_DebugTools_queryGitHubRateLimit
 % Asking GitHub for the count does not use up a request, so these tests
 % use none of the 60 requests per hour.
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
 % 2026_12_04 by Sean Brennan (drafted with Claude)
 % - first write of script (W010)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_queryGitHubRateLimit (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_12_04 by Sean Brennan (drafted with Claude)
