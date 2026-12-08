@@ -44,6 +44,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - `Documents/`: release checklists (.xlsx), IVSG teaching slides (.pptx), and the usage file.
 - `Functions/script_DebugTools_changeNames.m`: a one-off utility script with no matching function.
 - No `Installer/` folder, though the release check expects one (recorded exception, D015): DebugTools' own `fcn_DebugTools_autoInstallRepos.m` sits in `Functions/` and is the source; every other repo carries a copy in its `Installer/`.
+- `.gitattributes`: marks `CLAUDE.md`, `.claude/` and `Documents/Claude/` `export-ignore`, so release zips (and so every user repo's `Utilities/`) leave Claude's working files out; they stay in the repo (W021, D058 ← Q078: A). A new tracked file or folder of Claude's outside those paths gets a line there too.
 
 ## Single sources ("one list in one place")
 - Input-check types: `fcn_DebugTools_checkInputsToFunctions`; called with no inputs, it returns the list. The README listing is a copy.
