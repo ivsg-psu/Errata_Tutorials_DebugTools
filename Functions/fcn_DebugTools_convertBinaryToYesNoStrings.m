@@ -1,18 +1,23 @@
-function cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, varargin)
+function cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, fid, options)
 % Converts Nx1 of scalar 1 or 0 vectors into Nx1 cell arrays containing
 % 'yes' or 'no' corresponding to the 1's or 0's respectively
 %
 % FORMAT:
 %
-%      cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, (fid))
+%      cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, (fid)),
+%      still works, for existing callers.
 %
 % INPUTS:
 %
 %      flags_binary: a column array, [N x 1], of 1's or 0's
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      fid: the fileID where to print. Default is 0, to NOT print results to
+%      FID: the fileID where to print. Default is 0, to NOT print results to
 %      the console. If set to -1, skips any input checking or debugging, no
 %      prints will be generated, and sets up code to maximize speed.
 %
@@ -42,18 +47,48 @@ function cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_bina
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_convertBinaryToYesNoStrings
+%   % * Both-form inputs (W026, KIT-D031): FID may be given as a Name=Value
+%   %   % option; the old positional fid still works. Giving both is an
+%   %   % error (DebugTools:convertBinaryToYesNoStrings:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    flags_binary                      % [N x 1] of 1's or 0's
+    fid {mustBeNumeric} = []          % OLD positional form, kept so existing calls still work
+    options.FID {mustBeNumeric} = []  % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value)
+    % lands in the positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms of FID (KIT-D031): use whichever was given; giving
+% both is an error, since it is not clear which one was meant
+if ~isempty(fid) && ~isempty(options.FID)
+    error('DebugTools:convertBinaryToYesNoStrings:bothForms', ...
+        'FID was given twice, as the old positional input (%s) and as FID=%s. Give it once, as FID=...', ...
+        mat2str(fid), mat2str(options.FID));
+end
+if isempty(fid)
+    fid = options.FID;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==2 && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -95,19 +130,15 @@ end
 
 if (0 == flag_max_speed)
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,2);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
     end
 end
 
 % Does user want to specify fid?
-fid = 0; % Default is to NOT print to console
-if (0 == flag_max_speed) && (2 <= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp;
-    end
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 0; % Default is to NOT print to console
 end
 
 flag_do_plots = 0; %#ok<NASGU> % Nothing to plot

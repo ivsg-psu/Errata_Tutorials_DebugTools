@@ -27,6 +27,8 @@
 %   % stop with the unknownCharacters error naming them, with checks on and
 %   % in fast mode
 % - TEST 20004: an empty format string gives []
+% - TESTs 20005-20006 (W026, L016): FigNum in every form gives the same
+%   % format; wrong calls
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -141,6 +143,36 @@ fprintf(1,'TEST 20004: an empty format string gives []\n');
 plotFormat = fcn_DebugTools_extractPlotFormatFromString('', []);
 assert(isempty(plotFormat), 'An empty format string should give []');
 
+%% TEST case: every form of FigNum gives the same result (W026, L016)
+fprintf(1,'TEST 20005: every form of FigNum gives the same result\n');
+expectedFormat = fcn_DebugTools_extractPlotFormatFromString('r--o');
+assert(isequal(expectedFormat.Color, [1 0 0]) && strcmp(expectedFormat.LineStyle,'--') && strcmp(expectedFormat.Marker,'o'));
+callsToTry = {
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', [])            % old positional form, empty
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', FigNum=[])     % Name=Value, empty
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', 'FigNum', [])  % 'Name',value pair
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', "FigNum", [])  % "Name",value pair
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', fignum=[])     % any case
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', Fig=[])        % a short prefix of the name
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', -1)            % fast mode, old positional form (every outside caller)
+    @() fcn_DebugTools_extractPlotFormatFromString('r--o', FigNum=-1)     % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    assert(isequal(callsToTry{ith_call}(), expectedFormat));
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+fprintf(1,'TEST 20006: wrong calls stop with an error\n');
+% FigNum given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_extractPlotFormatFromString('r--o', 5, FigNum=5)), ...
+    'DebugTools:extractPlotFormatFromString:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_extractPlotFormatFromString('r--o', 'FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_extractPlotFormatFromString('r--o', Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_extractPlotFormatFromString('r--o', [], 4))));
+
 %% testing speed of function
 
 
@@ -191,3 +223,32 @@ end
 % (averageTimeFast<averageTimeSlow) failed 2 of 2 runs on 2026-12-07. The
 % speed tests in breakArrayByNans and directoryStringQuery are also
 % print-only (commented out).
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

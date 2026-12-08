@@ -1,5 +1,5 @@
-function timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSeconds, varargin)
-%% fcn_DebugTools_printTimeStringFromSeconds(inputString)
+function timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSeconds, figNum, options)
+%% fcn_DebugTools_printTimeStringFromSeconds
 % Takes an input number of seconds, and prints one decimal place of seconds
 % if seconds value is less than 60, one decimal place of minutes if minutes
 % value is less than 60, one decimal place of hours if hours is less than
@@ -7,17 +7,22 @@ function timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSecon
 %
 % FORMAT:
 %
-%      timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSeconds, (figNum))
+%      timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSeconds, (FigNum=figNum))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSeconds, (figNum)),
+%      still works, for existing callers.
 %
 % INPUTS:
 %
 %      totalTimeInSeconds: a floating point value of the number of seconds
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
+%      FigNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed. 
+%      up code to maximize speed. Default is [].
 %
 % OUTPUTS:
 %
@@ -42,20 +47,50 @@ function timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSecon
 % - In fcn_DebugTools_printTimeStringFromSeconds
 %   % * wrote the code originally, using fcn_DebugTools_parseStringIntoCells as
 %   %   % a starter
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printTimeStringFromSeconds
+%   % * Both-form inputs (W026, KIT-D031): FigNum may be given as a
+%   %   % Name=Value option; the old positional figNum still works. Giving
+%   %   % both is an error
+%   %   % (DebugTools:printTimeStringFromSeconds:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
 
 % TO-DO:
-% 
+%
 % 2026_04_11 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FigNum=-1.
+arguments
+    totalTimeInSeconds                   % the number of seconds
+    figNum {mustBeNumeric} = []          % OLD positional form, kept so existing calls still work
+    options.FigNum {mustBeNumeric} = []  % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FigNum' (a name with no value)
+    % lands in the positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms of FigNum (KIT-D031): use whichever was given;
+% giving both is an error, since it is not clear which one was meant
+if ~isempty(figNum) && ~isempty(options.FigNum)
+    error('DebugTools:printTimeStringFromSeconds:bothForms', ...
+        'FigNum was given twice, as the old positional input (%s) and as FigNum=%s. Give it once, as FigNum=...', ...
+        mat2str(figNum), mat2str(options.FigNum));
+end
+if isempty(figNum)
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FigNum is given a value of
+% -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -96,8 +131,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         fcn_DebugTools_checkInputsToFunctions(totalTimeInSeconds, 'positive_1column_of_numbers');
     end
@@ -106,12 +141,8 @@ end
 
 % Check to see if user specifies figNum?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp; %#ok<NASGU>
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 %% Main code starts here

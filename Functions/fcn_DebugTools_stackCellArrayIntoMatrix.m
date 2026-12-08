@@ -1,4 +1,4 @@
-function stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, varargin)
+function stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, figNum, options)
 %% fcn_DebugTools_stackCellArrayIntoMatrix
 % 
 % Takes a cell array of matrices and "stacks" them into one matrix, with
@@ -8,18 +8,23 @@ function stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStac
 % 
 % FORMAT:
 %
-%       stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, (figNum))
+%       stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, (FigNum=figNum))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, (figNum)),
+%      still works, for existing callers.
 %
 % INPUTS:
 %
 %      cellArrayToStack: Cell array of matrices. All matrices need to be
 %      same size.
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
+%      FigNum: a figure number to plot results. If set to -1, skips any
 %      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      up code to maximize speed. Default is [] (no plot).
 %
 % OUTPUTS:
 %
@@ -66,21 +71,47 @@ function stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStac
 %   % MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS and _DO_DEBUG. The copy from
 %   % PennDOTSHP still read MATLABFLAG_PENNDOTSHP_..., so DebugTools' flags
 %   % did nothing here.
+% - In fcn_DebugTools_stackCellArrayIntoMatrix
+%   % * Both-form inputs (W026, KIT-D031): FigNum may be given as a
+%   %   % Name=Value option; the old positional figNum still works. Giving
+%   %   % both is an error (DebugTools:stackCellArrayIntoMatrix:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
 
 % TO-DO:
 %
 % 2026_03_14 bySean Brennan, sbrennan@psu.edu
 % - Add DebugTools options to check the inputs
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FigNum=-1.
+arguments
+    cellArrayToStack                     % cell array of matrices to stack
+    figNum {mustBeNumeric} = []          % OLD positional form, kept so existing calls still work
+    options.FigNum {mustBeNumeric} = []  % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FigNum' (a name with no value)
+    % lands in the positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms of FigNum (KIT-D031): use whichever was given;
+% giving both is an error, since it is not clear which one was meant
+if ~isempty(figNum) && ~isempty(options.FigNum)
+    error('DebugTools:stackCellArrayIntoMatrix:bothForms', ...
+        'FigNum was given twice, as the old positional input (%s) and as FigNum=%s. Give it once, as FigNum=...', ...
+        mat2str(figNum), mat2str(options.FigNum));
+end
+if isempty(figNum)
+    figNum = options.FigNum;
+end
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FigNum is given a value of
+% -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -121,9 +152,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
-
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
     end
 end
@@ -131,12 +161,8 @@ end
 
 % Check to see if user specifies figNum?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp; %#ok<NASGU>
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 

@@ -9,6 +9,8 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - TEST 20001 (B013): DebugTools' own debug flag turns on the debug
 %   % prints (replaces an empty placeholder copied from PennDOTSHP)
+% - TESTs 20002-20003 (W026, L016): FigNum in every form gives the same
+%   % matrix; wrong calls
 %
 
 % TO-DO:
@@ -131,8 +133,44 @@ assert(isequaln(stackedMatrix, [1 2 3; NaN NaN NaN; 4 5 6; NaN NaN NaN]));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+%% TEST case: every form of FigNum gives the same result (W026, L016)
+figNum = 20002;
+titleString = sprintf('TEST case: every form of FigNum gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+cellArrayToStack = {[1 2 3; 4 5 6]; [7 8 9]};
+expectedMatrix = [1 2 3; 4 5 6; NaN NaN NaN; 7 8 9; NaN NaN NaN];
+callsToTry = {
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack)                   % no option
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, [])               % old positional form, empty
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, FigNum=[])        % Name=Value, empty
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, 'FigNum', [])     % 'Name',value pair
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, "FigNum", [])     % "Name",value pair
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, fignum=[])        % any case
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, Fig=[])           % a short prefix of the name
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, -1)               % fast mode, old positional form
+    @() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, FigNum=-1)        % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    assert(isequaln(callsToTry{ith_call}(), expectedMatrix));
+end
+% Make sure no plot opened up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20003;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% FigNum given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, 5, FigNum=5)), ...
+    'DebugTools:stackCellArrayIntoMatrix:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, 'FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStack, [], 4))));
 
 
 %% Fast Mode Tests
@@ -320,3 +358,18 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

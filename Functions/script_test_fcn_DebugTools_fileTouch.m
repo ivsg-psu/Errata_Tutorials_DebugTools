@@ -15,6 +15,11 @@
 %   % folder whose path has spaces, two spaces in a row, '&' and an
 %   % apostrophe; checks the result and that the file's date moved forward.
 %   % They work in a folder of their own under tempdir and remove it after
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_fileTouch
+%   % * TESTs 20003-20004 (W026, L016): FID in every form touches the file;
+%   %   % FID=1 prints and no FID prints nothing; wrong calls
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
@@ -325,6 +330,58 @@ assert(~any(figHandles==figNum));
 delete(fileNameString);
 rmdir(testFolder);
 
+%% TEST case: every form of FID gives the same result (W026, L016)
+figNum = 20003;
+titleString = sprintf('TEST case: every form of FID gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = fullfile(tempdir, 'DebugTools_fileTouch_W026');
+if ~isfolder(testFolder)
+    mkdir(testFolder);
+end
+fileNameString = fullfile(testFolder, 'touched.txt');
+callsToTry = {
+    @() fcn_DebugTools_fileTouch(fileNameString)                % no option
+    @() fcn_DebugTools_fileTouch(fileNameString, [])            % old positional form, empty
+    @() fcn_DebugTools_fileTouch(fileNameString, FID=[])        % Name=Value, empty
+    @() fcn_DebugTools_fileTouch(fileNameString, -1)            % fast mode, old positional form
+    @() fcn_DebugTools_fileTouch(fileNameString, FID=-1)        % fast mode, Name=Value
+    @() fcn_DebugTools_fileTouch(fileNameString, 'FID', -1)     % 'Name',value pair
+    @() fcn_DebugTools_fileTouch(fileNameString, "FID", -1)     % "Name",value pair
+    @() fcn_DebugTools_fileTouch(fileNameString, fid=-1)        % any case
+    @() fcn_DebugTools_fileTouch(fileNameString, F=-1)          % a short prefix of the name
+    };
+for ith_call = 1:numel(callsToTry)
+    % First call makes the file; the others touch the existing file
+    flagSuccessful = callsToTry{ith_call}();
+    assert(flagSuccessful);
+    assert(isfile(fileNameString));
+end
+
+% FID=1 prints, in both forms; no FID prints nothing
+printedOld = evalc('fcn_DebugTools_fileTouch(fileNameString, 1);');
+printedNew = evalc('fcn_DebugTools_fileTouch(fileNameString, FID=1);');
+assert(contains(printedOld,'Success in touching file') && strcmp(printedOld, printedNew));
+printedNone = evalc('fcn_DebugTools_fileTouch(fileNameString);');
+assert(isempty(printedNone));
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20004;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% FID given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString, 1, FID=1)), ...
+    'DebugTools:fileTouch:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString, 'FID'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString, [], 3))));
+
+% Remove this test's file and folder
+delete(fileNameString);
+rmdir(testFolder);
 
 
 %% Fast Mode Tests
@@ -534,8 +591,24 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-% 
-% 
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
+
+%
+%
 % %% fcn_INTERNAL_loadExampleData
 % function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
 % % Call the function to fill in an array of "path" type

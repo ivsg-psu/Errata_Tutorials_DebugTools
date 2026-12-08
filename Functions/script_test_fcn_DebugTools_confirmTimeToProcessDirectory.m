@@ -23,6 +23,11 @@
 % - In script_test_fcn_DebugTools_confirmTimeToProcessDirectory (L018)
 %   % * DEMO 10001: the scripted-answer line says it is for automatic
 %   %   % testing only, and each input of the call is explained
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_confirmTimeToProcessDirectory
+%   % * TESTs 20005-20006 (W026, L016): IndexRange and FID in every form
+%   %   % give the same result; wrong calls
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -145,6 +150,57 @@ for ith = 1:size(speedsAndWords, 1)
     assert(contains(printedText, speedsAndWords{ith,2}), 'Expected the time in %s', speedsAndWords{ith,2});
 end
 
+%% TEST case: every form of the options gives the same result (W026, L016)
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: every form of the options gives the same result\n', figNum);
+
+% Files 1 and 3 (100 + 700 bytes) at 10 bytes per second: 80 s, accepted
+callsToTry = {
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [1; 3], 1)                   % old positional form
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, IndexRange=[1; 3], FID=1)    % Name=Value
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, FID=1, IndexRange=[1; 3])    % Name=Value in any order
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, 'IndexRange', [1; 3])       % 'Name',value pair
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, "IndexRange", [1; 3])       % "Name",value pair
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, indexrange=[1; 3])          % any case
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, Index=[1; 3])               % a short prefix of the name
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [1; 3], FID=1)              % mixed forms
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [1; 3], -1)                  % fast mode, old positional form
+    @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, IndexRange=[1; 3], FID=-1)   % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+    [flag_keepGoing, timeEstimateInSeconds] = callsToTry{ith_call}();
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+    assert(flag_keepGoing==1);
+    assert(timeEstimateInSeconds==80);
+end
+
+% With no options, every file counts, in every form (1000 bytes: 100 s)
+for thisCall = {@() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10), ...
+        @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], []), ...
+        @() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, IndexRange=[], FID=[])}
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
+    [~, timeEstimateInSeconds] = thisCall{1}();
+    setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+    assert(timeEstimateInSeconds==100);
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+% (Each stops before the question is asked, so no answer is needed.)
+% Each input given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [1; 3], IndexRange=[1; 3])), ...
+    'DebugTools:confirmTimeToProcessDirectory:bothForms'));
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1, FID=1)), ...
+    'DebugTools:confirmTimeToProcessDirectory:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, 'FID'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, 10, [], 1, 5))));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -199,3 +255,32 @@ end
 %% Put back the list that was set before this script
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesBeforeTest);
 fprintf(1,'script_test_fcn_DebugTools_confirmTimeToProcessDirectory: ALL CASES PASSED\n');
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

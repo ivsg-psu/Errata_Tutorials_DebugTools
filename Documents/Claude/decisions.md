@@ -350,3 +350,7 @@ Affects: W031, W040.
 ## D079 · 2026-12-08 1:4x PM ET · Sean Brennan
 Priorities list format: in the work-queue file, `[x] QUEUED` or `[ ] NEXT QUEUE | BLOCKED | HELD | SOMEDAY`, with a legend under it (rule L025, Sean's words there). ← Q111 (Sean's own answer, not a listed option)
 Affects: the work queue's Priorities section.
+
+## D080 · 2026-12-08 2:08 PM ET · Sean Brennan
+W026 group B is all 21 functions of plan section 8 (`Project_DebugTools\W026\plan_W026.md`): B1, the 12 with at most 15 calls from other repos, then B2, the 9 with 16 to 51, all in this release. Left out: gradeAnswers (changed by W025 and W031 in this batch), testRepoForRelease, and the heavy, text-in-optional-slot, installer and already-Name=Value functions. ← Q112: A ("A: all 21, B1 then B2")
+Affects: W026.

@@ -1,23 +1,28 @@
-function [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryListing(directory_listing, varargin) 
+function [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryListing(directory_listing, indicies, fid, options)
 % fcn_DebugTools_countBytesInDirectoryListing
 % Counts the number of bytes in a directory listing and as well the number
-% of folders and files in that listing, excluding degenerate folders 
+% of folders and files in that listing, excluding degenerate folders
 %
 % FORMAT:
 %
-%      [totalBytes, Nfolders, Nfiles] = fcn_INTERNAL_countBytesInDirectoryListing(directory_listing, (indicies),(fid))
+%      [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryListing(directory_listing, (Indices=indicies), (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_countBytesInDirectoryListing(directory_listing,
+%      (indicies), (fid)), still works, for existing callers.
 %
 % INPUTS:
 %
 %      directory_listing: a structure that is the output of MATLAB's "dir"
 %      command that includes filename, bytes, etc.
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      indicies: which indicies to include in the count. Default is to use
+%      Indices: which indicies to include in the count. Default is to use
 %      all files in the directory listing.
 %
-%      fid: the fileID where to print. Default is 0, to NOT print results to
+%      FID: the fileID where to print. Default is 0, to NOT print results to
 %      the console. If set to -1, skips any input checking or debugging, no
 %      prints will be generated, and sets up code to maximize speed.
 %
@@ -53,18 +58,47 @@ function [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryLi
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_countBytesInDirectoryListing
+%   % * Both-form inputs (W026, KIT-D031): Indices and FID may be given as
+%   %   % Name=Value options; the old positional inputs still work. Giving
+%   %   % one both ways is an error
+%   %   % (DebugTools:countBytesInDirectoryListing:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * Header: FORMAT named the function fcn_INTERNAL_...
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    directory_listing                     % the output of MATLAB's dir
+    indicies {mustBeNumeric} = []         % OLD positional form, kept so existing calls still work
+    fid {mustBeNumeric} = []              % OLD positional form
+    options.Indices {mustBeNumeric} = []  % NEW Name=Value form
+    options.FID {mustBeNumeric} = []      % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value)
+    % lands in a positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms (KIT-D031): use whichever was given for each input;
+% giving one input both ways is an error, since it is not clear which one
+% was meant
+indicies = fcn_INTERNAL_mergeForms('Indices', indicies, options.Indices);
+fid      = fcn_INTERNAL_mergeForms('FID',     fid,      options.FID);
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==3 && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -106,28 +140,20 @@ end
 
 if (0 == flag_max_speed)
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,3);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
     end
 end
 
 % Does user want to specify indicies?
-indicies = (1:length(directory_listing))';
-if 2 <= nargin
-    temp1 = varargin{1};
-    if ~isempty(temp1)
-        indicies = temp1;
-    end
+if isempty(indicies)
+    indicies = (1:length(directory_listing))'; % Default is every file
 end
 
 % Does user want to specify fid?
-fid = 0; % Default is to NOT print to console
-if (0 == flag_max_speed) && (3 <= nargin)
-    temp1 = varargin{end};
-    if ~isempty(temp1)
-        fid = temp1;
-    end
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 0; % Default is to NOT print to console
 end
 
 flag_do_plots = 0; % Nothing to plot
@@ -241,6 +267,22 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_mergeForms
+function mergedValue = fcn_INTERNAL_mergeForms(inputName, positionalValue, optionValue)
+% One input given two ways (old positional, new Name=Value): use the one
+% given; both given is an error
+if ~isempty(positionalValue) && ~isempty(optionValue)
+    error('DebugTools:countBytesInDirectoryListing:bothForms', ...
+        '%s was given twice, as the old positional input (%s) and as %s=%s. Give it once, as %s=...', ...
+        inputName, mat2str(positionalValue), inputName, mat2str(optionValue), inputName);
+end
+if isempty(positionalValue)
+    mergedValue = optionValue;
+else
+    mergedValue = positionalValue;
+end
+end % Ends fcn_INTERNAL_mergeForms
 
 
 function numOut = addComma(numIn)
