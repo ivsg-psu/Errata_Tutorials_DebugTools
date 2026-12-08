@@ -21,6 +21,12 @@
 %   % line style, and '-' followed by a marker
 % - The speed comparison is printed, no longer asserted: the two modes
 %   % differ by microseconds and the assert failed by chance
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20003 (B012): unknown characters ('r--q', 'q', 'r--oz', 'g-5')
+%   % stop with the unknownCharacters error naming them, with checks on and
+%   % in fast mode
+% - TEST 20004: an empty format string gives []
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -102,6 +108,38 @@ for ith_case = 1:size(lineCases, 1)
         assert(strcmp(plotFormat.Marker, lineCases{ith_case, 3}), '''%s'': marker came back as ''%s''', lineCases{ith_case, 1}, plotFormat.Marker);
     end
 end
+
+%% TEST case: unknown characters stop with an error that names them (B012)
+% Before the fix, the leftover check looked at the result of the LAST
+% marker search, so 'r--q' passed silently. Each case is run with checks on
+% ([]) and in fast mode (-1): the leftover check is part of the main code.
+fprintf(1,'TEST 20003: unknown characters stop with an error that names them\n');
+badCases = { ...
+    'r--q',  'q';
+    'q',     'q';
+    'r--oz', 'z';
+    'g-5',   '5'};
+for ith_case = 1:size(badCases, 1)
+    for figNumToUse = {[], -1}
+        errorID = '';
+        errorText = '';
+        try
+            fcn_DebugTools_extractPlotFormatFromString(badCases{ith_case, 1}, figNumToUse{1});
+        catch thisError
+            errorID = thisError.identifier;
+            errorText = thisError.message;
+        end
+        assert(strcmp(errorID, 'DebugTools:extractPlotFormatFromString:unknownCharacters'), ...
+            '''%s'': expected the unknownCharacters error, got ''%s''', badCases{ith_case, 1}, errorID);
+        assert(contains(errorText, ['''' badCases{ith_case, 2} '''']), ...
+            '''%s'': the error should name ''%s'', but says: %s', badCases{ith_case, 1}, badCases{ith_case, 2}, errorText);
+    end
+end
+
+%% TEST case: an empty format string gives [] and no error
+fprintf(1,'TEST 20004: an empty format string gives []\n');
+plotFormat = fcn_DebugTools_extractPlotFormatFromString('', []);
+assert(isempty(plotFormat), 'An empty format string should give []');
 
 %% testing speed of function
 

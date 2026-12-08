@@ -1962,6 +1962,12 @@ A marker is read too: 'r--o' also gives Marker: 'o', and 'r-o' is a solid
 line with circles. (Fixed 2026-12-07: before, every marker came back as
 '.'.)
 
+Any other character stops with an error that names it: 'r--q' gives
+"The format string 'r--q' has characters that are not a MATLAB color,
+line style or marker: 'q'." (error identifier
+DebugTools:extractPlotFormatFromString:unknownCharacters). Before
+2026-12-08 such strings passed silently.
+
 <a href="#debugtools">Back to top</a>
 
 ***

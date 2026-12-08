@@ -124,6 +124,11 @@
 % - Two TO-DO items below removed as done: square matrices (the
 %   'squarematrix_' input check, 2025_12_18) and nested installs (done in
 %   W012: a repo is never installed into its own Utilities folder)
+% - fcn_DebugTools_extractPlotFormatFromString: a format string with
+%   characters that are not a color, line style or marker (e.g. 'r--q')
+%   now stops with an error naming them; before, it passed silently
+%   (B012, Sean Brennan 2026-12-08, Q086). No IVSG caller found that
+%   passes such a string.
 
 % TO-DO:
 %

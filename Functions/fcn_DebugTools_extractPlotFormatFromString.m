@@ -8,7 +8,8 @@ function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, v
 % INPUTS:
 %
 %      formatString: a format string, e.g. 'b-', that dictates the plot
-%      style, following MATLAB's convention
+%      style, following MATLAB's convention. Any other character stops
+%      with an error that names it.
 %
 %      (OPTIONAL INPUTS)
 %
@@ -61,6 +62,13 @@ function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, v
 %   % 'o.' where 'o' was meant.
 % - Header: line 2 and OUTPUTS now say what the function does and returns
 %   % (W019)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG FIX (B012): a format string with characters that are not a color,
+%   % line style or marker (e.g. 'r--q') now stops with an error naming
+%   % them (identifier DebugTools:extractPlotFormatFromString:unknownCharacters).
+%   % The leftover check used the last marker search's result instead of
+%   % what was left of the whole string, so such strings passed silently.
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -215,10 +223,13 @@ for ith_lineType = 1:length(markerTypes)
     end
 end
 
-if ~isempty(outputString)
-    warning('on','backtrace');
-    warning('Additional formatting characters detected - throwing an error.')
-    error('Unknown formatting input detected')
+% Anything left over after taking out the line style, color and marker is
+% not a plot format character. (Before B012 this checked outputString, the
+% result of the LAST marker search only, so 'r--q' passed silently.)
+if ~isempty(formatStringRemainder)
+    error('DebugTools:extractPlotFormatFromString:unknownCharacters', ...
+        'The format string ''%s'' has characters that are not a MATLAB color, line style or marker: ''%s''.', ...
+        formatString, formatStringRemainder);
 end
 
 
