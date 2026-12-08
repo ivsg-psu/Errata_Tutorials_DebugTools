@@ -286,3 +286,7 @@ Affects: W025, W026, W027, B012, B013, CLAUDE.md (tag rule), the demo's TO-DO li
 ## D063 · 2026-12-08 2:51–3:09 AM ET · Sean Brennan
 After the restart, with branch mode back (Sean's kit update, kit Q212 A, merged as e3d9210 by Sean, 3:09 AM: "Merge complete."). All click-boxes. Q090: "A: Update both lines" (CLAUDE.md's Git "In plain words" line now says branch mode; Related repos now names the shared requests mailbox). Q091: "B: Take it, after B012" (Kit request W037, a new fcn_DebugTools_checkPrivateFolder: W028, after B012 and W025). Q092, Sean's own answer: "Before answering: open .claude\settings.local.json directly with Read (a search can skip git-ignored files) and look for //C:/ rules. None there: A (Done). Some there: write the replacement lines to scratch for Sean, as the request says." (4 were there: W029, L014). Q093: "A: Sean merges first" (Claude's branch starts from origin/main after Sean's kit update is merged). Sean, 3:09 AM: "Yes, after merge" (start the records branch then). ← Q090, Q091, Q092, Q093
 Affects: CLAUDE.md (Git, Related repos), W028, W029, L014.
+
+## D064 · 2026-12-08 3:48 AM ET · Sean Brennan
+Q094 (click-box): "A: Send it now". DebugTools asks the Kit to settle its W010 (used commit-message files: moved to `pushed\` or left in place), with this repo's L003/L011 as input, and whether human users follow the same practice; Q069/Q070 wait on the answer. Sent as REQ_DebugTools_W030. Also 3:48 AM: "Merged" (the restart records, 9cba942, PR #25). ← Q094
+Affects: W030, Q069, Q070.
