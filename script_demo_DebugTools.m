@@ -122,66 +122,11 @@
 %   stackCellArrayIntoMatrix fixes; DEMO cases show plain calls;
 %   Name=Value options (number2string, addStringToEnd, getTypedInput
 %   take both forms; 'Name',value tests); monitor's ShowCtrlCHint
-%
-% (release in progress)
-% 2026_12_08 (next release) by Claude (Anthropic's AI assistant), with
-% Sean Brennan:
-% - Both-form inputs (W026 group A, D072): ten functions take their
-%   % optional inputs as Name=Value options as well as in the old
-%   % positional form, so no existing call breaks; giving one input both
-%   % ways stops with a ...:bothForms error
-%   % * FigNum only: convertVariableToCellString, currentSectionName,
-%   %   % doStringsMatch, extractNumberFromStringCell,
-%   %   % seedFromThisComputerAndUser
-%   % * More options: time2String (TimeInput, FigNum), md5ForStrings
-%   %   % (FlagOutputs), timeQueryNTPserver (Port, TimeoutSecs, FigNum),
-%   %   % filenameForTestCase (NdigitsInCount, FileExtensionString, FID),
-%   %   % copyStructureSelections (RangeToPickFrom, NumToPick,
-%   %   % FlagRandomizeSelections, FigNum)
-%   % * Each test script gains sections for every form, fast mode, and
-%   %   % wrong calls
-% - Both-form inputs, group B (W026, D080): 21 more functions, the same
-%   % way as group A
-%   % * FID only: convertBinaryToYesNoStrings, debugPrintTableToNCharacters,
-%   %   % fileTouch, makeDirectory, menuManageSelections,
-%   %   % printTimeStringFromSeconds, sortDirectoryListingByTime,
-%   %   % wrapLongText
-%   % * FigNum only: breakArrayByNans, extractPlotFormatFromString,
-%   %   % imagesAddLabelsInteractive, imagesConvertToJPG,
-%   %   % parseStringIntoCells, stackCellArrayIntoMatrix
-%   % * More options: compareDirectoryListings (FlagMatchingType,
-%   %   % TypeExtension, FID), confirmTimeToProcessDirectory (IndexRange,
-%   %   % FID), countBytesInDirectoryListing (Indices, FID), hashStrings
-%   %   % (FlagOutputs), printDirectoryListing (TitleString,
-%   %   % RootDirectoryString, FID), printNumeredDirectoryList
-%   %   % (DirectoryRoot, FID), queryNumberRange (QueryEndString,
-%   %   % FlagConfirmOverwrite, DirectoryFilelist, FID)
-%   % * Where the first optional input is text, a misspelled option name
-%   %   % is caught: a lone name stops with ...:nameWithoutValue, and a
-%   %   % root folder found in none of the listed folders warns
-%   %   % (...:rootNotInListing)
-%   % * Headers now say what fid does where they were wrong (makeDirectory
-%   %   % prints nothing by default; menuManageSelections does not use fid)
-%   % * Open, not changed here (D081): B017 (fid=-1 still prints in
-%   %   % printDirectoryListing and debugPrintTableToNCharacters;
-%   %   % printNumeredDirectoryList prints to whatever fid is)
-% - hashStrings: -1 (fast mode) scrambles as 0 does; it stopped at a
-%   % leftover debugging assert (B018, D082)
-% - sortDirectoryListingByTime: any FID above 0 no longer stops with an
-%   % error (B016)
-% - gradeAnswers' test script runs with no person (W025, last of five):
-%   % no input() or pause; the quiz menu gets scripted answers; new cases
-%   % for each grading type, the printout and fast mode
-% - filenameForTestCase: a double-quoted extension or prefix works (B015)
-% - This demo's filenameForTestCase and copyStructureSelections cases use
-%   % Name=Value
-% - menuManageSelections: code strings see the answers as responses too,
-%   % the same value as answers, which keeps working (W031, D078). The
-%   % examples' tag field is ProblemTagString (was Name) and the grade
-%   % line's variable is submissionCodeString (was studentNumberString):
-%   % neither function reads these, so each caller picks its own names
-%   % (tags for problems and answers, not personal data). This demo's
-%   % quiz grades through responses.
+% 2026_12_08b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   Name=Value options for 31 more functions (old calls still work);
+%   menu code strings see responses; hashStrings, sortDirectoryListing
+%   and filenameForTestCase fixes; tests with no person; 19 tests in the
+%   template layout; template version lines
 
 % TO-DO:
 %

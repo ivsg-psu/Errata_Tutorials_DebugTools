@@ -44,6 +44,8 @@ function [flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, fid,
 %
 % This function was written on 2025_12_18 by S. Brennan.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -72,6 +74,11 @@ function [flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, fid,
 %   % * An arguments block names the inputs; narginchk and varargin are gone
 %   % * Header: FID's default is [] (no print), as the code has always
 %   %   % done; the header had said 1
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_fileTouch (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu

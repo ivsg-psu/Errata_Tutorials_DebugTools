@@ -46,6 +46,8 @@ function flagsStringWasFoundInFiles = ...
 %
 % This function was written on 2025_11_04 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -56,6 +58,11 @@ function flagsStringWasFoundInFiles = ...
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_directoryStringQuery (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

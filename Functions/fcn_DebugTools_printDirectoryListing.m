@@ -51,6 +51,8 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 %
 % This function was written on 2024_10_13 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -81,6 +83,11 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 %   %   % being used as the title or root. A root that is not text stops
 %   %   % (...:badRoot); a root found in none of the listed folders warns
 %   %   % (...:rootNotInListing). These catch misspelled option names.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printDirectoryListing (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

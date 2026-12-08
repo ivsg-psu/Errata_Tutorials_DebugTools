@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_imagesAddLabelsInteractive.m
 % tests fcn_DebugTools_imagesAddLabelsInteractive.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -18,6 +20,11 @@
 %   %   % and a person is at the keyboard (not under -batch)
 %   % * TESTs 20006-20007 (W026, L016): FigNum in every form gives the
 %   %   % same labels; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_imagesAddLabelsInteractive (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 
 % TO-DO:

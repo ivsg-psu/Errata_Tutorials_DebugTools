@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_currentSectionName.m
 % This function was written on 2026_09_17 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -27,6 +29,11 @@
 %   %   % 'Name',value, any case, short name), fast mode, and wrong calls
 %   %   % (both forms, a name with no value, an unknown name, too many)
 %   %   % (W026, L016)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_currentSectionName (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

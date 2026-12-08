@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_wrapLongText.m
 % tests fcn_DebugTools_wrapLongText.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -14,6 +16,11 @@
 % - In script_test_fcn_DebugTools_wrapLongText
 %   % * TESTs 20001-20002 (W026, L016): FID in every form gives the same
 %   %   % text; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_wrapLongText (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

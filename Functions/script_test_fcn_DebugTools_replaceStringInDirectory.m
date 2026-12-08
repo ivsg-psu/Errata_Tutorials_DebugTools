@@ -3,6 +3,8 @@
 % Every case works on made-up files in a folder under tempdir (never on
 % the repo's own files), and every Y/N answer is scripted in
 % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025), so no case needs a person.
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 2025_11_20 by S. Brennan
@@ -18,6 +20,11 @@
 % - In script_test_fcn_DebugTools_replaceStringInDirectory (L018)
 %   % * DEMO 10001: each input explained in a comment; the check reads
 %   %   % the files with readlines, in the open, not through a helper
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_replaceStringInDirectory (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

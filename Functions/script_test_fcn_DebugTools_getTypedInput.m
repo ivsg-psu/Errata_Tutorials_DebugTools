@@ -4,6 +4,8 @@
 % no person is needed, and clears the list afterwards. The one path that
 % needs a person (no list, in a desktop MATLAB: input() waits for typing)
 % is plain MATLAB input() and is not run here.
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -22,6 +24,11 @@
 %   %   % section per input form (L016): Name=Value, 'Name',value, any
 %   %   % case, old positional form, both forms (error), name with no
 %   %   % value (error), CallerName not text (error), FID=-1 (fast)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_getTypedInput (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

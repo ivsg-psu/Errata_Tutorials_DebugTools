@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_copyStructureSelections.m
 % tests fcn_DebugTools_copyStructureSelections.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -13,6 +15,11 @@
 %   % * TESTs 20001-20002 (W026, L016): the four options in every form give
 %   %   % the same copy (values checked, not only sizes); randomizing with
 %   %   % the same seed picks the same entries in both forms; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_copyStructureSelections (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 

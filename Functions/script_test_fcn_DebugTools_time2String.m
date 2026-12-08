@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_time2String.m
 % Tests the function: fcn_DebugTools_time2String.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -17,6 +19,11 @@
 %   %   % name), fast mode, and wrong calls (each input both ways, a time
 %   %   % that is not a datetime, a name with no value, an unknown name,
 %   %   % too many)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_time2String (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 

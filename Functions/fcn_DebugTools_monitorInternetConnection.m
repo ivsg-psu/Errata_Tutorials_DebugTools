@@ -77,6 +77,8 @@ function results = fcn_DebugTools_monitorInternetConnection(options)
 %
 % This function was written on 2026_12_03 by S. Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -103,6 +105,11 @@ function results = fcn_DebugTools_monitorInternetConnection(options)
 %   %   % other callers): false leaves "Ctrl+C also works." out of the
 %   %   % stop advice, for callers running it inside a menu or quiz,
 %   %   % where Ctrl+C ends the caller too (VDCore W084, DebugTools W037)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_monitorInternetConnection (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

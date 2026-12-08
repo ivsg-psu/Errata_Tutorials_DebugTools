@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_debugPrintTableToNCharacters
 % This function was written on 2021_12_12 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -30,6 +32,13 @@
 % - In script_test_fcn_DebugTools_debugPrintTableToNCharacters
 %   % * TESTs 20002-20003 (W026, L016): FID in every form prints the same
 %   %   % table, to the console and to a file; wrong calls
+%   % * DEMO figure numbers are unique: 10010 to 10014 moved up by one
+%   %   % (two DEMOs were 10009; W027 b)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_debugPrintTableToNCharacters (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -243,7 +252,7 @@ numChars = [0, -1, -2, -3, -4]; % Use zero or negative numbers to specify paddin
 fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings,numChars);
 
 %% DEMO case: autocalculate column width for every entry with headers limiting width
-figNum = 10009;
+figNum = 10010;
 titleString = sprintf('DEMO case: autocalculate column width for every entry with headers limiting width');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -263,7 +272,7 @@ fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatte
 
 
 %% DEMO case: fixed column width for some columns, autocalculated for others
-figNum = 10010;
+figNum = 10011;
 titleString = sprintf('DEMO case: fixed column width for some columns, autocalculated for others');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -283,7 +292,7 @@ fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatte
 
 
 %% DEMO case: data overflow case, attempting prints of numbers bigger than formatting results in WRONG numbers
-figNum = 10011;
+figNum = 10012;
 titleString = sprintf('DEMO case: data overflow case, attempting prints of numbers bigger than formatting results in WRONG numbers');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -301,7 +310,7 @@ numChars = [4, 4, 4, 4, 4]; % Use zero or negative numbers to specify padding as
 fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings,numChars);
 
 %% DEMO case: autoalign at decimal place
-figNum = 10012;
+figNum = 10013;
 titleString = sprintf('DEMO case: autoalign at decimal place');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
@@ -329,7 +338,7 @@ fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatte
 
 
 %% DEMO case: pass in a cell array
-figNum = 10013;
+figNum = 10014;
 titleString = sprintf('DEMO case: data is a cell array');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 

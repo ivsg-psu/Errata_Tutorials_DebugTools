@@ -8,6 +8,8 @@
 %
 % Written on 2026_01_12 by S. Brennan.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -61,6 +63,11 @@
 %   % * The examples' tag field is ProblemTagString (was Name), and the
 %   %   % grade line's variable is submissionCodeString (was
 %   %   % studentNumberString): the menu reads neither, so the caller picks
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_menuManageSelections (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

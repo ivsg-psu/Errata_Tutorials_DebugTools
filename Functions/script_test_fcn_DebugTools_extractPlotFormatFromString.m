@@ -1,6 +1,8 @@
 %% script_test_fcn_DebugTools_extractPlotFormatFromString.m
 % This is a script to exercise the function: fcn_DebugTools_extractPlotFormatFromString
 % This function was written on 2023_08_12 by S. Brennan, sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -29,29 +31,43 @@
 % - TEST 20004: an empty format string gives []
 % - TESTs 20005-20006 (W026, L016): FigNum in every form gives the same
 %   % format; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_extractPlotFormatFromString (W027 b, c)
+%   % * The template's layout: the two BASIC examples are DEMOs 10001 and
+%   %   % 10002 (both used figure 1 before); TESTs 20001-20006 each have a
+%   %   % figure number; the speed comparison is FAST 80001; BUG and Fail
+%   %   % sections shown
+%   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+%% Set up the workspace
+close all
 
-%% Basic Example
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%   ____            _        ______                           _
-%  |  _ \          (_)      |  ____|                         | |
-%  | |_) | __ _ ___ _  ___  | |__  __  ____ _ _ __ ___  _ __ | | ___
-%  |  _ < / _` / __| |/ __| |  __| \ \/ / _` | '_ ` _ \| '_ \| |/ _ \
-%  | |_) | (_| \__ \ | (__  | |____ >  < (_| | | | | | | |_) | |  __/
-%  |____/ \__,_|___/_|\___| |______/_/\_\__,_|_| |_| |_| .__/|_|\___|
-%                                                      | |
-%                                                      |_|
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Basic%20Example
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-% function only plots, has no outputs
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
 
-%% BASIC example 1 - simple example
-figNum = 1;
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: color, marker and line style
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: color, marker and line style\n', figNum);
 figure(figNum);
 clf;
 
@@ -65,8 +81,9 @@ assert(strcmp(plotFormat.LineStyle,'-'));
 assert(isequal(plotFormat.Color,[1 0 0]));
 assert(strcmp(plotFormat.Marker,'.'));
 
-%% BASIC example 2 - simple example
-figNum = 1;
+%% DEMO case: color only
+figNum = 10002;
+fprintf(1,'Figure %.0f: DEMO case: color only\n', figNum);
 figure(figNum);
 clf;
 
@@ -78,8 +95,28 @@ plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, (figNum));
 assert(isstruct(plotFormat));
 assert(isequal(plotFormat.Color,[0 1 0]));
 
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
 %% TEST case: every marker, alone and with a color and line style (B006)
-fprintf(1,'TEST 20001: every marker, alone and after ''r--''\n');
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: every marker, alone and after ''r--''\n', figNum);
 markerTypes = {'.','o','x','+','*','s','d','v','^','<','>','p','h'};
 for ith_marker = 1:numel(markerTypes)
     thisMarker = markerTypes{ith_marker};
@@ -92,7 +129,8 @@ for ith_marker = 1:numel(markerTypes)
 end
 
 %% TEST case: every line style, and '-' followed by a marker
-fprintf(1,'TEST 20002: line styles; ''r-o'' is a solid line with circles, not ''-.''\n');
+figNum = 20002;
+fprintf(1,'Figure %.0f: TEST case: line styles; ''r-o'' is a solid line with circles, not ''-.''\n', figNum);
 lineCases = { ...
     'b-',   '-',  '';
     'b--',  '--', '';
@@ -115,7 +153,8 @@ end
 % Before the fix, the leftover check looked at the result of the LAST
 % marker search, so 'r--q' passed silently. Each case is run with checks on
 % ([]) and in fast mode (-1): the leftover check is part of the main code.
-fprintf(1,'TEST 20003: unknown characters stop with an error that names them\n');
+figNum = 20003;
+fprintf(1,'Figure %.0f: TEST case: unknown characters stop with an error that names them\n', figNum);
 badCases = { ...
     'r--q',  'q';
     'q',     'q';
@@ -139,12 +178,14 @@ for ith_case = 1:size(badCases, 1)
 end
 
 %% TEST case: an empty format string gives [] and no error
-fprintf(1,'TEST 20004: an empty format string gives []\n');
+figNum = 20004;
+fprintf(1,'Figure %.0f: TEST case: an empty format string gives []\n', figNum);
 plotFormat = fcn_DebugTools_extractPlotFormatFromString('', []);
 assert(isempty(plotFormat), 'An empty format string should give []');
 
 %% TEST case: every form of FigNum gives the same result (W026, L016)
-fprintf(1,'TEST 20005: every form of FigNum gives the same result\n');
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: every form of FigNum gives the same result\n', figNum);
 expectedFormat = fcn_DebugTools_extractPlotFormatFromString('r--o');
 assert(isequal(expectedFormat.Color, [1 0 0]) && strcmp(expectedFormat.LineStyle,'--') && strcmp(expectedFormat.Marker,'o'));
 callsToTry = {
@@ -162,7 +203,8 @@ for ith_call = 1:numel(callsToTry)
 end
 
 %% TEST case: wrong calls stop with an error (W026, L016)
-fprintf(1,'TEST 20006: wrong calls stop with an error\n');
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
 % FigNum given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_extractPlotFormatFromString('r--o', 5, FigNum=5)), ...
     'DebugTools:extractPlotFormatFromString:bothForms'));
@@ -173,8 +215,27 @@ assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_extractPlotFormatFromStr
 % Too many inputs
 assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_extractPlotFormatFromString('r--o', [], 4))));
 
-%% testing speed of function
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
 
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% FAST case: speed of the function, with and without fast mode
+figNum = 80001;
+fprintf(1,'Figure %.0f: FAST case: speed of the function, with and without fast mode\n', figNum);
 
 formatString = 'r.-';
 
@@ -224,6 +285,28 @@ end
 % speed tests in breakArrayByNans and directoryStringQuery are also
 % print-only (commented out).
 
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG
+% (none yet: B006 and B012 are guarded by TESTs 20001-20003)
+
+%% Fail conditions
+if 1==0
+    %% ERROR for a character that is not a color, marker or line style
+    fcn_DebugTools_extractPlotFormatFromString('r--q');
+end
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

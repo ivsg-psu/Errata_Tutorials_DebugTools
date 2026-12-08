@@ -60,6 +60,8 @@ function [isSafe, problems] = fcn_DebugTools_checkPrivateFolder(folderPath, opti
 %
 % This function was written on 2026_12_08 by Sean Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -76,6 +78,11 @@ function [isSafe, problems] = fcn_DebugTools_checkPrivateFolder(folderPath, opti
 %   %   % checks as the Kit's copy.
 %   % * A Never-open line that is a note in brackets, such as DebugTools'
 %   %   % own "- (none so far: ...)", is skipped, not read as a path
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_checkPrivateFolder (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

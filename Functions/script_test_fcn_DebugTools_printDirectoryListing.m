@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_printDirectoryListing.m
 % tests fcn_DebugTools_printDirectoryListing.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 2024_10_13 by Sean Brennan, sbrennan@psu.edu
@@ -14,6 +16,14 @@
 %   % * TESTs 20001-20002 (W026, L016): TitleString, RootDirectoryString
 %   %   % and FID in every form give the same printout on a made-up
 %   %   % listing; FID to a file in both forms; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_printDirectoryListing (W027 c)
+%   % * The template's layout: Tests 1-3 are DEMOs 10001-10003; each case
+%   %   % has a figure number and title; FAST and BUG sections shown, empty
+%   % * The fail condition calls this function (it called a DataClean
+%   %   % function left from the starter code)
+%   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -22,14 +32,36 @@
 %% Set up the workspace
 close all
 
-%% Test 1: File query and simple print
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: list the current folder and print the listing
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: list the current folder and print the listing\n', figNum);
 
 directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
 
 fcn_DebugTools_printDirectoryListing(directory_filelist);
 
 
-%% Test 2: titleString set
+%% DEMO case: a title given
+figNum = 10002;
+fprintf(1,'Figure %.0f: DEMO case: a title given\n', figNum);
 
 directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
 
@@ -40,7 +72,9 @@ fid = 1;
 fcn_DebugTools_printDirectoryListing(directory_filelist, (titleString), (rootDirectoryString), (fid))
 
 
-%% Test 3: rootDirectoryString set
+%% DEMO case: a title and a root folder given (Markdown-style listing)
+figNum = 10003;
+fprintf(1,'Figure %.0f: DEMO case: a title and a root folder given\n', figNum);
 
 directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
 
@@ -50,8 +84,28 @@ rootDirectoryString = cd;
 fid = 1;
 fcn_DebugTools_printDirectoryListing(directory_filelist, (titleString), (rootDirectoryString), (fid))
 
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
 %% TEST case: every form of the options gives the same printout (W026, L016)
-fprintf(1,'Figure 20001: TEST case: every form of the options gives the same printout\n');
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: every form of the options gives the same printout\n', figNum);
 % A made-up listing: two files in one made-up folder
 madeUpListing = struct( ...
     'name',   {'a.txt', 'b.txt'}, ...
@@ -100,7 +154,8 @@ for thisCall = {'fcn_DebugTools_printDirectoryListing(madeUpListing, [], [], fil
 end
 
 %% TEST case: wrong calls stop with an error (W026, L016)
-fprintf(1,'Figure 20002: TEST case: wrong calls stop with an error\n');
+figNum = 20002;
+fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_printDirectoryListing(madeUpListing, madeUpTitle, TitleString=madeUpTitle)), ...
     'DebugTools:printDirectoryListing:bothForms'));
@@ -126,12 +181,47 @@ assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_printDirectoryListing(ma
 % Too many inputs
 assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_printDirectoryListing(madeUpListing, [], [], [], 4))));
 
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+% (none: this function's job is to print, and FID=-1 still prints the
+% listing; B017, left as is (D081). TEST 20001 checks -1 in both forms.)
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG
+% (none yet)
 
 %% Fail conditions
 if 1==0
-    %% ERROR for bad data folder
-    bagName = "badData";
-    rawdata = fcn_DataClean_loadMappingVanDataFromFile(bagName, bagName);
+    %% ERROR for no listing given
+    fcn_DebugTools_printDirectoryListing();
 end
 
 

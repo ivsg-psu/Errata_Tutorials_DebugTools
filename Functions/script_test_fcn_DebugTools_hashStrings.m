@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_hashStrings
 % This test script was written on 2026_08_25 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -17,6 +19,11 @@
 %   % * FAST 80002 and the speed comparison 80003 now call with -1 (they
 %   %   % called with [], so fast mode was never run); BUG 90001 (B018):
 %   %   % -1 scrambles as 0 does, in both forms
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_hashStrings (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu

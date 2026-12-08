@@ -56,6 +56,8 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, flagOutpu
 %
 % This function was written on 2026_08_25 by S. Brennan.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -78,6 +80,11 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, flagOutpu
 %   %   % stopped at a leftover debugging assert that expected the output
 %   %   % 'test', so -1 always errored. The assert is gone; -1 skips the
 %   %   % checks and scrambles, as 0 does
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_hashStrings (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu

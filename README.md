@@ -2868,6 +2868,27 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-08b release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No existing call needs to change:
+
+* Name=Value options for 31 more functions. Each takes its optional inputs as Name=Value (FID=1), as 'Name',value pairs ('FID',1), in any case (fid=1), or by a short start of the name (F=1), as well as in the old positional form, so no existing call breaks. Giving one input both ways stops with a ...:bothForms error. Each test script has sections for every form, fast mode, and wrong calls
+  * FigNum only: breakArrayByNans, convertVariableToCellString, currentSectionName, doStringsMatch, extractNumberFromStringCell, extractPlotFormatFromString, imagesAddLabelsInteractive, imagesConvertToJPG, parseStringIntoCells, seedFromThisComputerAndUser, stackCellArrayIntoMatrix
+  * FID only: convertBinaryToYesNoStrings, debugPrintTableToNCharacters, fileTouch, makeDirectory, menuManageSelections, printTimeStringFromSeconds, sortDirectoryListingByTime, wrapLongText
+  * More options: compareDirectoryListings (FlagMatchingType, TypeExtension, FID), confirmTimeToProcessDirectory (IndexRange, FID), copyStructureSelections (RangeToPickFrom, NumToPick, FlagRandomizeSelections, FigNum), countBytesInDirectoryListing (Indices, FID), filenameForTestCase (NdigitsInCount, FileExtensionString, FID), hashStrings (FlagOutputs), md5ForStrings (FlagOutputs), printDirectoryListing (TitleString, RootDirectoryString, FID), printNumeredDirectoryList (DirectoryRoot, FID), queryNumberRange (QueryEndString, FlagConfirmOverwrite, DirectoryFilelist, FID), time2String (TimeInput, FigNum), timeQueryNTPserver (Port, TimeoutSecs, FigNum)
+  * Where the first optional input is text (printDirectoryListing, printNumeredDirectoryList), a lone option name stops with ...:nameWithoutValue, and a root folder found in none of the listed folders gives a warning
+* In fcn_DebugTools_menuManageSelections
+  * Code strings run by the menu see the answers as responses as well as answers (the same value; answers keeps working)
+  * The help and README examples use the tag field ProblemTagString (was Name) and the variable submissionCodeString (was studentNumberString). Neither the menu nor gradeAnswers reads these names, so each caller keeps its own; they are tags, not personal data
+* Fixed
+  * fcn_DebugTools_hashStrings: fast mode (-1) stopped at a leftover check; it now scrambles as 0 does
+  * fcn_DebugTools_sortDirectoryListingByTime: any FID above 0 stopped with an error
+  * fcn_DebugTools_filenameForTestCase: a double-quoted extension or prefix ("txt") now works
+* Help text corrected where it misdescribed fid (makeDirectory prints nothing by default; menuManageSelections does not use fid)
+* Test scripts
+  * gradeAnswers' test runs with no person, as the other four tests that ask for typed input already did
+  * 19 older test scripts now follow the template layout (DEMO, TEST, FAST, BUG and fail sections; every case numbered and titled); installDependencies' test installs into a temporary folder and checks the result in code instead of pausing
+  * Repeated figure numbers fixed; internal functions end with "end % Ends fcn_INTERNAL_<name>"; 43 functions and all 53 test scripts carry the template's "IVSG template:" version line
+* Known, not changed: with fid = -1, printDirectoryListing and debugPrintTableToNCharacters still print, and printNumeredDirectoryList prints to whatever fid is given
+
 The 2026-12-08 release includes the following changes, asked for by Sean Brennan (2026-12-07 and 2026-12-08) and by the Claude kit (its request for checkPrivateFolder). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * Name=Value options, as examples for new code. Each function below takes its options as Name=Value (FigNum=5), as 'Name',value pairs ('FigNum',5), and in any case (fignum=5); each test script has one labeled section per form

@@ -48,6 +48,8 @@ function [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryLi
 %
 % This function was written on 2024_10_24 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -67,6 +69,11 @@ function [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryLi
 %   %   % (DebugTools:countBytesInDirectoryListing:bothForms).
 %   % * An arguments block names the inputs; narginchk and varargin are gone
 %   % * Header: FORMAT named the function fcn_INTERNAL_...
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_countBytesInDirectoryListing (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

@@ -1,5 +1,7 @@
 %% script_test_fcn_DebugTools_directoryStringQuery
 % Tests fcn_DebugTools_directoryStringQuery
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -11,6 +13,14 @@
 % - Formatted revision lists to Markdown format
 % - cleaned up variable naming:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The second DEMO case is figure 10002 (both were 10001; W027 b)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_directoryStringQuery (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -71,7 +81,7 @@ assert(size(flagsStringWasFoundInFiles,2)==1);
 
 %% DEMO case: Basic test case looking for ''ghglglgh (only in this file)'''
 
-figNum = 10001; 
+figNum = 10002;
 titleString = sprintf('DEMO case: Basic test case looking for ''ghglglgh (only in this file)''');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);

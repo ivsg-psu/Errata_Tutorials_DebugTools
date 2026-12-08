@@ -2,6 +2,8 @@
 % This is a script to exercise the function: fcn_DebugTools_md5ForStrings
 % This test script was written on 2026_08_25 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -16,6 +18,13 @@
 %   %   % section: FlagOutputs in every form (positional, Name=Value,
 %   %   % 'Name',value, any case, short name), the self-check (-1) in each
 %   %   % form, and wrong calls
+%   % * DEMOs are figures 10001, 10002, 10003 (all three were 10001;
+%   %   % W027 b)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_md5ForStrings (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
@@ -72,7 +81,7 @@ assert(~any(figHandles==figNum));
 
 
 %% DEMO case: basic call with self-test inputs
-figNum = 10001;
+figNum = 10002;
 titleString = sprintf('DEMO case: basic call with self-test inputs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
@@ -103,7 +112,7 @@ assert(~any(figHandles==figNum));
 
 
 %% DEMO case: basic call with array of string inputs
-figNum = 10001;
+figNum = 10003;
 titleString = sprintf('DEMO case: basic call with array of string inputs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);

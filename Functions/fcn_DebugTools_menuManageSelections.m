@@ -119,6 +119,8 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %
 % This function was written on 2026_01_12 by S. Brennan.
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -237,6 +239,9 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %   %   % fcn_INTERNAL_mergeResponses keeps whichever name a string changed
 %   % * Header: code strings, and that the names a caller adds in
 %   %   % selections are its own tags, not personal data (W031)
+%   % * fcn_INTERNAL_menuVerifyChoice and fcn_INTERNAL_prepDataForSave
+%   %   % close with "end % Ends <their name>" (W027 a); comments only
+%   % * The "IVSG template: function v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -1084,7 +1089,7 @@ end
 end % Ends fcn_INTERNAL_showSelection
 
 
-%% fcn_INTERNAL_verifyChoice
+%% fcn_INTERNAL_menuVerifyChoice
 function flagVerified = fcn_INTERNAL_menuVerifyChoice(inputToVerify, typeTest, typeTestOptions, allowableRange)
 try
 	if ~isempty(typeTestOptions)
@@ -1109,7 +1114,7 @@ try
 catch
 	flagVerified = false;
 end
-end % Ends fcn_INTERNAL_verifyChoice
+end % Ends fcn_INTERNAL_menuVerifyChoice
 
 %% fcn_INTERNAL_enterData
 function [answers, numBadOptionInputs, flag_exitMain, selections] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs)
@@ -1285,7 +1290,7 @@ fprintf(1,'You must manually copy this file into the OneDrive folder shared with
 fprintf(1,'Hit any key to continue.\n');
 pause;
 answers{end-1} = 'SUBMITTED';
-end
+end % Ends fcn_INTERNAL_prepDataForSave
 
 %% fcn_INTERNAL_getInput
 function userText = fcn_INTERNAL_getInput(promptText)

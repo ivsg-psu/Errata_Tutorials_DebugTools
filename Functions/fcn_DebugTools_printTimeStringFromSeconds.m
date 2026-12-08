@@ -40,6 +40,8 @@ function timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSecon
 %
 % This function was written on 2026_04_11 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -55,6 +57,11 @@ function timeString = fcn_DebugTools_printTimeStringFromSeconds(totalTimeInSecon
 %   %   % both is an error
 %   %   % (DebugTools:printTimeStringFromSeconds:bothForms).
 %   % * An arguments block names the inputs; narginchk and varargin are gone
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printTimeStringFromSeconds (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

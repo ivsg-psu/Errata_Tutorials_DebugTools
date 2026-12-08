@@ -1,3 +1,6 @@
+# Handoff — 2026-12-08 4:07 PM ET
+W027 DONE (a, b, c, e) on branch `claude/2026-12-08-DebugTools-records-release`, not yet committed: closing comments; repeated figNums; 19 tests in the template layout, each PASSED hidden; `% IVSG template:` lines in 43 functions and 53 tests (script `Project_DebugTools\scratch\claudeRun_addTemplateLinesW027.m`), 10 functions with MUST findings skipped → W042. New W043 (header/message mismatches seen). Survey and Code Analyzer recounts clean. Full suite (`scratch\claudeRun_allTests.m`) running hidden. Next (D076): commit, push, ONE merge request with release notes; set `thisInstallerRelease` at release time; after the merge, W040.
+
 # Handoff — 2026-12-08 3:38 PM ET
 W031 DONE on branch `claude/2026-12-08-DebugTools-records-release`: menu code strings see `responses` as well as `answers` (fcn_INTERNAL_mergeResponses; TEST 20022); examples renamed to `ProblemTagString` and `submissionCodeString`; headers and README say these names are the caller's own tags, not personal data. Menu and gradeAnswers tests, demo quiz (scripted, new helper `Project_DebugTools\scratch\claudeRun_demoMenuScripted.m`) PASSED hidden; Code Analyzer clean. W041's line break seen a second time (demo quiz). Next (D076): W027 a, b, c, e; then one merge request with release notes; after the merge, W040 (VDCore mailbox request).
 

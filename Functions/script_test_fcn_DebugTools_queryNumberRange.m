@@ -3,6 +3,8 @@
 % Every answer is scripted in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025),
 % so every case runs with no person, also under matlab -batch.
 % Run from the repo root (TEST 20008 lists the Functions folder).
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 2024_10_24 by Sean Brennan, sbrennan@psu.edu
@@ -25,6 +27,11 @@
 % - In script_test_fcn_DebugTools_queryNumberRange
 %   % * TESTs 20009-20011 (W026, L016): every form of the options gives
 %   %   % the same range; DirectoryFilelist in both forms; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_queryNumberRange (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

@@ -1,6 +1,8 @@
 % script_test_fcn_DebugTools_autoInstallRepos.m
 % Tests fcn_DebugTools_autoInstallRepos
 % Written in 2025_11_10 by S.Brennan
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -64,6 +66,15 @@
 % - The drift check (20008) now reads the files MATLAB actually runs
 %   (which), not always those in Functions, so a copy being tested
 %   elsewhere is the one checked
+%
+% 2026_12_08 by Sean Brennan (drafted with Claude)
+% - W027 a: the drift check (20008) allows the installer copies' new
+%   closing lines, "end % Ends fcn_INTERNAL_<name>"
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_autoInstallRepos (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 
@@ -934,9 +945,10 @@ copyChecks = {
         'function FCN_installDependencies(dependency_name, dependency_subfolders, dependency_url, varargin)', ...
         'debug_figNum = 3443534;', 'debug_figNum = [];', 'figNum = temp;', ...
         'fig_debug = 2343432;', 'fig_debug = []; %#ok<*NASGU>', ...
-        'if 1==1'}  % the copy always uses its own addSubdirectoriesToPath
+        'if 1==1', ...  % the copy always uses its own addSubdirectoriesToPath
+        'end % Ends FCN_installDependencies'}  % W027: the template's closing comment
     'findLatestGitHubRelease', 'fcn_DebugTools_findLatestGitHubRelease.m', { ...
-        'end % Ends the function FCN_findLatestGitHubRelease'}
+        'end % Ends FCN_findLatestGitHubRelease'}
     'tagFromReleasesPage', 'fcn_DebugTools_findLatestGitHubRelease.m', {}  % W005 helper, same in both
     'readDependencyList', 'fcn_DebugTools_readDependencyList.m', {}  % W012: the real file holds the same local function
     'queryGitHubRateLimit', 'fcn_DebugTools_queryGitHubRateLimit.m', { ...  % W010: main code only
@@ -944,9 +956,10 @@ copyChecks = {
         'end % Ends FCN_queryGitHubRateLimit'}
     'addSubdirectoriesToPath', 'fcn_DebugTools_addSubdirectoriesToPath.m', { ...
         'debug_figNum = 999978;', 'debug_figNum = [];', 'figNum = temp;', ...
-        'end % Ends the function FCN_addSubdirectoriesToPath'}
+        'end % Ends FCN_addSubdirectoriesToPath'}
     'isThisComputerOnline', 'fcn_DebugTools_isThisComputerOnline.m', { ...
         'function [isOnline] = FCN_isThisComputerOnline(varargin)', ...  % no probeResults output
+        'end % Ends FCN_isThisComputerOnline', ...  % W027: the template's closing comment
         '[isOnline_ping, pingCommand] = FCN_isOnlineByPing(''8.8.8.8'', timeout);'}
     'isOnlineByPing', 'fcn_DebugTools_isOnlineByPing.m', { ...  % positional inputs, no test-only options
         'function [isOnline, pingCommand, pingOutput] = FCN_isOnlineByPing(address, timeoutMs)', ...

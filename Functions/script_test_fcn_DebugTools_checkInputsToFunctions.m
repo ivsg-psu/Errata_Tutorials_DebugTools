@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_checkInputsToFunctions
 % Tests: fcn_DebugTools_checkInputsToFunctions
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -44,28 +46,95 @@
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DebugTools_checkInputsToFunctions
 %   % * Added char_string format check cases
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_checkInputsToFunctions (W027 c)
+%   % * The template's layout: DEMO, TEST, FAST and BUG sections with
+%   %   % their banners. The listing of every type is DEMO 10001; a new
+%   %   % DEMO 10002 shows a wrong input and the error it gives. Each
+%   %   % existing success case is a numbered TEST case (20001-20027),
+%   %   % unchanged inside. New TEST 20028 checks that a few of the fail
+%   %   % conditions below really stop with an error. New FAST 80001-80003.
+%   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (add to-do items here)
 
 
-%% Echo options
-%   ______     _            ____        _   _                 
-%  |  ____|   | |          / __ \      | | (_)                
-%  | |__   ___| |__   ___ | |  | |_ __ | |_ _  ___  _ __  ___ 
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: list every type the function can check
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: list every type the function can check\n', figNum);
+%   ______     _            ____        _   _
+%  |  ____|   | |          / __ \      | | (_)
+%  | |__   ___| |__   ___ | |  | |_ __ | |_ _  ___  _ __  ___
 %  |  __| / __| '_ \ / _ \| |  | | '_ \| __| |/ _ \| '_ \/ __|
 %  | |___| (__| | | | (_) | |__| | |_) | |_| | (_) | | | \__ \
 %  |______\___|_| |_|\___/ \____/| .__/ \__|_|\___/|_| |_|___/
-%                                | |                          
-%                                |_|                                                                
+%                                | |
+%                                |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=EchoOptions
 options = fcn_DebugTools_checkInputsToFunctions;
 fprintf(1,'Here are a listing of all active input checking options: \n');
 for ith_option = 1:length(options)
     fprintf('\t"%s"\n',options(ith_option).name)
-    fprintf('\t\t%s\n',options(ith_option).description)    
+    fprintf('\t\t%s\n',options(ith_option).description)
 end
+assert(isstruct(options) && ~isempty(options));
+assert(all(isfield(options, {'name','description'})));
+
+%% DEMO case: a right input passes quietly, a wrong one stops with an error
+figNum = 10002;
+fprintf(1,'Figure %.0f: DEMO case: a right input passes quietly, a wrong one stops with an error\n', figNum);
+
+% Two columns of numbers: passes, nothing is printed
+fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers');
+
+% Three columns where two are needed: stops with an error that says why
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions([4 1 2; 3 0 2], '2column_of_numbers'));
+assert(~isempty(errorMessage));
+
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2. The success cases below are grouped by type; the
+% matching failures are in "Fail conditions", and a few of them are run
+% in the last TEST case.
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% positive_
 %                  _ _   _
@@ -78,7 +147,9 @@ end
 % |_|                            |______|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=positive_
 
-%% Test the positive_ type (success)
+%% TEST case: positive_ type (success)
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: positive_ type (success)\n', figNum);
 column_of_numbers_test = 4;
 fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, 'positive_');
 
@@ -99,7 +170,9 @@ fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, 'positive_',3);
 %                            |___/|_|                            |______|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=strictlypositive_
 
-%% Test the strictlypositive_ type (success)
+%% TEST case: strictlypositive_ type (success)
+figNum = 20002;
+fprintf(1,'Figure %.0f: TEST case: strictlypositive_ type (success)\n', figNum);
 column_of_numbers_test = [1 2; 3 4];
 fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, 'strictlypositive_');
 
@@ -114,7 +187,9 @@ fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, 'strictlypositive_
  %         |_|                                                     
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=squarematrix&x=none&v=3&h=4&w=80&we=false
 
-%% Test the squarematrix_ type (success)
+%% TEST case: squarematrix_ type (success)
+figNum = 20003;
+fprintf(1,'Figure %.0f: TEST case: squarematrix_ type (success)\n', figNum);
 squarematrix_test = 4;
 fcn_DebugTools_checkInputsToFunctions(squarematrix_test, 'squarematrix_');
 
@@ -136,7 +211,9 @@ fcn_DebugTools_checkInputsToFunctions(squarematrix_test, 'squarematrix_',3);
 %                                    |______| |______|                                        
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 
-%% Test the column_of_numbers type (success)
+%% TEST case: column_of_numbers type (success)
+figNum = 20004;
+fprintf(1,'Figure %.0f: TEST case: column_of_numbers type (success)\n', figNum);
 column_of_numbers_test = 4;
 fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, '1column_of_numbers');
 
@@ -158,7 +235,9 @@ fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, '1column_of_number
 %  |_|                            |______|                              |______| |______|                                        
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 
-%% Test the column_of_numbers type (success)
+%% TEST case: column_of_numbers type (success)
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: column_of_numbers type (success)\n', figNum);
 column_of_numbers_test = 4;
 fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, 'positive_1column_of_numbers');
 
@@ -181,7 +260,9 @@ fcn_DebugTools_checkInputsToFunctions(column_of_numbers_test, 'positive_1column_
 %                                    |______| |______|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=2column_of_mixed&x=none&v=4&h=4&w=80&we=false
 
-%% Test the column_of_mixed type (success)
+%% TEST case: column_of_mixed type (success)
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: column_of_mixed type (success)\n', figNum);
 Twocolumn_of_numbers_test = [4 2];
 fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_numbers_test, '2column_of_mixed');
 
@@ -202,7 +283,9 @@ fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_numbers_test, '2column_of_mix
 %
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 
-%% Test the column_of_numbers type (success)
+%% TEST case: column_of_numbers type (success)
+figNum = 20007;
+fprintf(1,'Figure %.0f: TEST case: column_of_numbers type (success)\n', figNum);
 Twocolumn_of_numbers_test = [4 2];
 fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_numbers_test, '2column_of_numbers');
 
@@ -238,7 +321,9 @@ fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_numbers_test, '2column_of_num
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 
 
-%% Test the column_of_numbers type (success)
+%% TEST case: column_of_numbers type (success)
+figNum = 20008;
+fprintf(1,'Figure %.0f: TEST case: column_of_numbers type (success)\n', figNum);
 % Test 1 by 2
 TwoOrThreeColumn_of_numbers_test = [4 2];
 fcn_DebugTools_checkInputsToFunctions(TwoOrThreeColumn_of_numbers_test, '2or3column_of_numbers');
@@ -297,7 +382,9 @@ fcn_DebugTools_checkInputsToFunctions(TwoOrThreeColumn_of_numbers_test, '2or3col
 %                                                          ______   ______                                         
 %                                                         |______| |______|                                        
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=NorMcolumn_of_numbers
-%% Test the N to M column_of_numbers type (success)
+%% TEST case: N to M column_of_numbers type (success)
+figNum = 20009;
+fprintf(1,'Figure %.0f: TEST case: N to M column_of_numbers type (success)\n', figNum);
 % Test 1 by 2
 NorMColumn_of_numbers_test = [4 2];
 fcn_DebugTools_checkInputsToFunctions(NorMColumn_of_numbers_test, '2or4column_of_numbers');
@@ -319,7 +406,9 @@ fcn_DebugTools_checkInputsToFunctions(NorMColumn_of_numbers_test, '2or4column_of
 %                                                                       |______| |______|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=NorMorecolumn_of_numbers
 
-%% Test the N or more column_of_numbers type (success)
+%% TEST case: N or more column_of_numbers type (success)
+figNum = 20010;
+fprintf(1,'Figure %.0f: TEST case: N or more column_of_numbers type (success)\n', figNum);
 % Test 2 or more with 2 columns
 NorMColumn_of_numbers_test = [4 2];
 fcn_DebugTools_checkInputsToFunctions(NorMColumn_of_numbers_test, '2orMorecolumn_of_numbers');
@@ -342,7 +431,9 @@ fcn_DebugTools_checkInputsToFunctions(NorMColumn_of_numbers_test, '2orMorecolumn
 %                                     |______| |______|              |___/               
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 
-%% Test the 2column_of_integers type (success)
+%% TEST case: 2column_of_integers type (success)
+figNum = 20011;
+fprintf(1,'Figure %.0f: TEST case: 2column_of_integers type (success)\n', figNum);
 Twocolumn_of_integers_test = [4 2];
 fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_integers_test, '2column_of_integers');
 
@@ -377,7 +468,9 @@ fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_integers_test, '2column_of_in
 %
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=_of_numbers
 
-% Basic numbers test
+%% TEST case: Basic numbers test
+figNum = 20012;
+fprintf(1,'Figure %.0f: TEST case: Basic numbers test\n', figNum);
 Numbers_test = [0 1 -1 inf -inf nan];
 fcn_DebugTools_checkInputsToFunctions(Numbers_test, '_of_numbers');
 
@@ -392,7 +485,9 @@ fcn_DebugTools_checkInputsToFunctions(Numbers_test, '_of_numbers');
 %   \_____|_| |_|\__,_|_|  |___/
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Chars                              
 
-% Basic character test
+%% TEST case: Basic character test
+figNum = 20013;
+fprintf(1,'Figure %.0f: TEST case: Basic character test\n', figNum);
 Chars_test = 'abcdefg';
 fcn_DebugTools_checkInputsToFunctions(Chars_test, '_of_chars');
                               
@@ -408,7 +503,9 @@ fcn_DebugTools_checkInputsToFunctions(Chars_test, '_of_chars');
 %                           |___/     
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Strings
 
-% Basic string test
+%% TEST case: Basic string test
+figNum = 20014;
+fprintf(1,'Figure %.0f: TEST case: Basic string test\n', figNum);
 String_test = "abcdefg";
 fcn_DebugTools_checkInputsToFunctions(String_test, '_of_strings');
 
@@ -423,12 +520,16 @@ fcn_DebugTools_checkInputsToFunctions(String_test, '_of_strings');
  %                                 |______|                                    |___/    
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Char_Strings&x=none&v=3&h=0&w=80&we=false
 
-%% Basic char_string test (pass as string)
+%% TEST case: Basic char_string test (pass as string)
+figNum = 20015;
+fprintf(1,'Figure %.0f: TEST case: Basic char_string test (pass as string)\n', figNum);
 
 CharString_test = "abcdefg";
 fcn_DebugTools_checkInputsToFunctions(CharString_test, '_of_char_strings');
 
-%% Basic char_string test (pass as character)
+%% TEST case: Basic char_string test (pass as character)
+figNum = 20016;
+fprintf(1,'Figure %.0f: TEST case: Basic char_string test (pass as character)\n', figNum);
 
 CharString_test = 'abcdefg';
 fcn_DebugTools_checkInputsToFunctions(CharString_test, '_of_char_strings');
@@ -445,7 +546,9 @@ fcn_DebugTools_checkInputsToFunctions(CharString_test, '_of_char_strings');
 %                                         
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=FileExist
 
-% Basic file test
+%% TEST case: Basic file test
+figNum = 20017;
+fprintf(1,'Figure %.0f: TEST case: Basic file test\n', figNum);
 FileExist_test = 'fcn_DebugTools_checkInputsToFunctions.m';
 fcn_DebugTools_checkInputsToFunctions(FileExist_test, 'DoesFileExist');
 
@@ -463,7 +566,9 @@ fcn_DebugTools_checkInputsToFunctions(FileExist_test, 'DoesFileExist');
 %
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=DirectoryExist
 
-% Basic directory test
+%% TEST case: Basic directory test
+figNum = 20018;
+fprintf(1,'Figure %.0f: TEST case: Basic directory test\n', figNum);
 DirectoryExist_test = pwd;
 fcn_DebugTools_checkInputsToFunctions(DirectoryExist_test, 'DoesDirectoryExist');
 
@@ -478,17 +583,23 @@ fcn_DebugTools_checkInputsToFunctions(DirectoryExist_test, 'DoesDirectoryExist')
 %
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=PathLibraryTypes
 
-%% Define a test structure and compare
+%% TEST case: Define a test structure and compare
+figNum = 20019;
+fprintf(1,'Figure %.0f: TEST case: Define a test structure and compare\n', figNum);
 template_structure = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
 structure_to_test = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
 fcn_DebugTools_checkInputsToFunctions(structure_to_test, 'likestructure',template_structure);
 
-%% Test the structure type (success since more fields)
+%% TEST case: structure type (success since more fields)
+figNum = 20020;
+fprintf(1,'Figure %.0f: TEST case: structure type (success since more fields)\n', figNum);
 template_structure = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
 structure_to_test  = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{},'temp',{});
 fcn_DebugTools_checkInputsToFunctions(structure_to_test, 'likestructure',template_structure);
 
-%% Define a test structure and compare to correct structure, out of order
+%% TEST case: Define a test structure and compare to correct structure, out of order
+figNum = 20021;
+fprintf(1,'Figure %.0f: TEST case: Define a test structure and compare to correct structure, out of order\n', figNum);
 template_structure = struct('id',{},'color',{},'primitive',{},'primparams',{},'aabb',{},'pointsX',{},'pointsY',{});
 clear structure_to_test
 structure_to_test = struct;
@@ -525,7 +636,9 @@ fcn_DebugTools_checkInputsToFunctions(structure_to_test, 'likestructure',templat
 %                                     
                                     
 
-%% Test the station type (success)
+%% TEST case: station type (success)
+figNum = 20022;
+fprintf(1,'Figure %.0f: TEST case: station type (success)\n', figNum);
 station_test = 4;
 fcn_DebugTools_checkInputsToFunctions(station_test, 'station');
 
@@ -543,7 +656,9 @@ fcn_DebugTools_checkInputsToFunctions(station_test, 'station');
 %                                         
 
 
-%% Test the stations type (success)
+%% TEST case: stations type (success)
+figNum = 20023;
+fprintf(1,'Figure %.0f: TEST case: stations type (success)\n', figNum);
 station_test = [4; 2];
 fcn_DebugTools_checkInputsToFunctions(station_test, 'stations');
 
@@ -561,7 +676,9 @@ fcn_DebugTools_checkInputsToFunctions(station_test, 'stations');
 %                        
 
 
-%% Test the path type (success)
+%% TEST case: path type (success)
+figNum = 20024;
+fprintf(1,'Figure %.0f: TEST case: path type (success)\n', figNum);
  
 path_test = [4 1; 2 1];
 fcn_DebugTools_checkInputsToFunctions(path_test, 'path');
@@ -577,7 +694,9 @@ fcn_DebugTools_checkInputsToFunctions(path_test, 'path');
 %  | |                                               
 %  |_|                                               
 
-%% Test the path2or3D type (success)
+%% TEST case: path2or3D type (success)
+figNum = 20025;
+fprintf(1,'Figure %.0f: TEST case: path2or3D type (success)\n', figNum);
  
 path_test = [4 1; 2 1];
 fcn_DebugTools_checkInputsToFunctions(path_test, 'path2or3D');
@@ -595,7 +714,9 @@ fcn_DebugTools_checkInputsToFunctions(path_test, 'path2or3D');
 %  |______|_|\___| \_/ \__,_|\__\___|\__,_| |_|   \__,_|\__|_| |_|
 %                                                                 
 %                                                                 
-%% Test the elevated path type (success)
+%% TEST case: elevated path type (success)
+figNum = 20026;
+fprintf(1,'Figure %.0f: TEST case: elevated path type (success)\n', figNum);
  
 elevated_path_test = [4 1 0.1; 2 1 0.2];
 fcn_DebugTools_checkInputsToFunctions(elevated_path_test, 'elevated_path');
@@ -612,7 +733,9 @@ fcn_DebugTools_checkInputsToFunctions(elevated_path_test, 'elevated_path');
 %                            
 
 
-%% Test the paths type (success)
+%% TEST case: paths type (success)
+figNum = 20027;
+fprintf(1,'Figure %.0f: TEST case: paths type (success)\n', figNum);
  
 paths_test = [4 1; 2 1; 3 2];
 fcn_DebugTools_checkInputsToFunctions(paths_test, 'paths');
@@ -670,6 +793,95 @@ fcn_DebugTools_checkInputsToFunctions(paths_test, 'paths');
 
 
 
+
+%% TEST case: a few of the fail conditions really stop with an error
+figNum = 20028;
+fprintf(1,'Figure %.0f: TEST case: a few of the fail conditions really stop with an error\n', figNum);
+% (The full list is in "Fail conditions" below, which never runs.)
+wrongCalls = {
+    @() fcn_DebugTools_checkInputsToFunctions([4 1], 'dumb_text')                       % unknown type
+    @() fcn_DebugTools_checkInputsToFunctions(-1, 'positive_')                          % negative
+    @() fcn_DebugTools_checkInputsToFunctions([4 1 2; 3 0 2], '2column_of_numbers')     % 3 columns, not 2
+    @() fcn_DebugTools_checkInputsToFunctions([4 1; 3 0], '2column_of_numbers', 3)      % 2 rows, not 3
+    @() fcn_DebugTools_checkInputsToFunctions('noSuchFile_W027.m', 'DoesFileExist')     % no such file
+    @() fcn_DebugTools_checkInputsToFunctions(4, '_of_chars')                           % a number, not text
+    };
+for ith_call = 1:numel(wrongCalls)
+    errorMessage = fcn_INTERNAL_errorMessage(wrongCalls{ith_call});
+    assert(~isempty(errorMessage), 'Wrong call %d should have stopped with an error', ith_call);
+end
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - NO FIGURE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers', [], []);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+% Fast mode skips the checks of the function's own inputs; the variable is
+% still checked
+fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers', [], -1);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Compare speeds of normal mode and fast mode
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+Niterations = 50;
+tic;
+for ith_test = 1:Niterations
+    fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers', [], []);
+end
+slowMethod = toc;
+tic;
+for ith_test = 1:Niterations
+    fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers', [], -1);
+end
+fastMethod = toc;
+fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n', ...
+    slowMethod*1000/Niterations, fastMethod*1000/Niterations);
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG
+% (none yet)
 
 %% Fail conditions
 if 1==0
@@ -1417,4 +1629,30 @@ if 1==0
 
 
 end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|  |_|\__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_errorMessage
+function errorMessage = fcn_INTERNAL_errorMessage(callToTry)
+% Runs callToTry and returns the message of the error it stops with, or ''
+% when it runs without an error
+errorMessage = '';
+try
+    callToTry();
+catch thisError
+    errorMessage = thisError.message;
+    fprintf(1,'  stopped with: %s\n', strtok(thisError.message, newline));
+end
+end % Ends fcn_INTERNAL_errorMessage
 

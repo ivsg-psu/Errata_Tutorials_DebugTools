@@ -1,6 +1,8 @@
 % script_test_fcn_DebugTools_seedFromThisComputerAndUser
 % Tests fcn_DebugTools_seedFromThisComputerAndUser
 % Written in 2026_10_07 by S.Brennan
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -16,6 +18,11 @@
 %   %   % 'Name',value, any case, short name), fast mode, and wrong calls
 %   %   % (both forms, a name with no value, an unknown name, too many)
 %   %   % (W026, L016)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_seedFromThisComputerAndUser (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu

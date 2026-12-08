@@ -40,6 +40,8 @@ function [outputCells,outputCellsString] = fcn_DebugTools_parseStringIntoCells(i
 %
 % This function was written on 2022_11_14 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -69,6 +71,11 @@ function [outputCells,outputCellsString] = fcn_DebugTools_parseStringIntoCells(i
 %   %   % Name=Value option; the old positional figNum still works. Giving
 %   %   % both is an error (DebugTools:parseStringIntoCells:bothForms).
 %   % * An arguments block names the inputs; narginchk and varargin are gone
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_parseStringIntoCells (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

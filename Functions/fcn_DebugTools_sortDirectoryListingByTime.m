@@ -43,6 +43,8 @@ function sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(d
 %
 % This function was written on 2024_10_13 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -68,6 +70,11 @@ function sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(d
 %   % * B016: with a FID above 0 it stopped with "Unrecognized function or
 %   %   % variable 'full_path_directory_to_create'" (a line copied from
 %   %   % another function); it now prints how many files were sorted
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_sortDirectoryListingByTime (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

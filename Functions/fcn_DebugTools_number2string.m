@@ -43,6 +43,8 @@ function stringNumber = fcn_DebugTools_number2string(number, figNum, options)
 %
 % This function was written on 2022_11_14 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -76,6 +78,11 @@ function stringNumber = fcn_DebugTools_number2string(number, figNum, options)
 %   % * An arguments block names the inputs (no checks in it, for speed);
 %   %   % narginchk is gone, since MATLAB now stops a call with too many
 %   %   % inputs itself.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_number2string (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

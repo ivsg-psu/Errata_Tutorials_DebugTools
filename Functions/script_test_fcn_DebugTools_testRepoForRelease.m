@@ -1,6 +1,8 @@
 % script_test_fcn_DebugTools_testRepoForRelease.m
 % Tests fcn_DebugTools_testRepoForRelease
 % Written in 2026_01_22 by S.Brennan
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -12,6 +14,11 @@
 % - TESTs 20001-20002 guard B007: the check runs to its end on a tiny
 %   made-up repo whose dependencies.json is [], or lists a repo never
 %   called (seconds, not the full DebugTools check)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_testRepoForRelease (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 

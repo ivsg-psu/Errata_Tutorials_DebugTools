@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_timeQueryNTPserver.m
 % tests fcn_DebugTools_timeQueryNTPserver.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -19,6 +21,11 @@
 %   % * TESTs 20002-20004 (W026, L016): Port, TimeoutSecs and FigNum in
 %   %   % every form give a time; a no-answer port with a short timeout
 %   %   % stops the same way, quickly, in both forms; wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_timeQueryNTPserver (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

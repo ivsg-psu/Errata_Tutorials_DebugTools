@@ -6,6 +6,8 @@
 %
 % Written on 2026_12_04 by S. Brennan, drafted with Claude (W012).
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -24,6 +26,11 @@
 %   example file in one line; each call has a comment saying what it does
 % - W033: TEST 20015, FigNum as Name=Value, 'Name',value and any case
 %   give the same result (L016)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_readDependencyList (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

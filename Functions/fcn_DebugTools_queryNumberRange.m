@@ -76,6 +76,8 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 %
 % This function was written on 2024_10_24 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -111,6 +113,11 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 %   %   % used as the query text; FlagConfirmOverwrite must be 0 or 1
 %   %   % (DebugTools:queryNumberRange:badFlag), which also catches most
 %   %   % misspelled option names, such as Color=5
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_queryNumberRange (W027 e)
+%   % * Added the "IVSG template: function v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 %

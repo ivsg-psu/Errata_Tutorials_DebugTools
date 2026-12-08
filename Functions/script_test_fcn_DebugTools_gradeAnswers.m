@@ -3,6 +3,8 @@
 % It runs with no person at the keyboard: the one case that uses the menu
 % gives it scripted answers (MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES), so the
 % whole script also runs under matlab -batch.
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -58,6 +60,11 @@
 %   % * W031 (D078): the examples' tag field is ProblemTagString (was
 %   %   % Name) and the grade line's variable is submissionCodeString (was
 %   %   % studentNumberString); neither function reads them
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_gradeAnswers (W027 e)
+%   % * Added the "IVSG template: test script v1.0" line, as in the
+%   %   % template's example files. No change to the code
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu

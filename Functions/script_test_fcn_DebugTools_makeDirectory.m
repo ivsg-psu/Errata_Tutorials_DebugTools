@@ -1,5 +1,7 @@
 % script_test_fcn_DebugTools_makeDirectory.m
 % tests fcn_DebugTools_makeDirectory.m
+%
+% IVSG template: test script v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -14,6 +16,15 @@
 % - In script_test_fcn_DebugTools_makeDirectory
 %   % * TESTs 20001-20002 (W026, L016): FID in every form makes the
 %   %   % folder and prints the same line (or nothing); wrong calls
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_makeDirectory (W027 c)
+%   % * The template's layout: Tests 1-2 are DEMOs 10001-10002; each case
+%   %   % has a figure number and title; FAST 80001 (-1 makes the folder,
+%   %   % prints nothing); BUG section shown, empty
+%   % * The fail condition calls this function (it called a DataClean
+%   %   % function left from the starter code)
+%   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -22,7 +33,27 @@
 %% Set up the workspace
 close all
 
-%% Test 1: File query and simple print
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: make a folder three levels deep
+figNum = 10001;
+fprintf(1,'Figure %.0f: DEMO case: make a folder three levels deep\n', figNum);
 
 directoryPath = fullfile(cd,'Junk','Junk','Junk');
 assert(7~=exist(directoryPath,'dir'));
@@ -33,7 +64,9 @@ assert(7==exist(directoryPath,'dir'));
 rmdir('Junk','s');
 
 
-%% Test 2: fid set
+%% DEMO case: make a folder and print what was made (fid = 1)
+figNum = 10002;
+fprintf(1,'Figure %.0f: DEMO case: make a folder and print what was made\n', figNum);
 
 directoryPath = fullfile(cd,'Junk','Junk','Junk');
 assert(7~=exist(directoryPath,'dir'));
@@ -45,9 +78,28 @@ fcn_DebugTools_makeDirectory(directoryPath,fid);
 assert(7==exist(directoryPath,'dir'));
 rmdir('Junk','s');
 
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% TEST case: every form of FID makes the folder and prints the same (W026, L016)
-fprintf(1,'Figure 20001: TEST case: every form of FID makes the folder and prints the same\n');
+figNum = 20001;
+fprintf(1,'Figure %.0f: TEST case: every form of FID makes the folder and prints the same\n', figNum);
 % Each call makes its own new folder inside a temporary one, so no call
 % finds its folder already made by an earlier call
 testRoot = tempname;
@@ -79,7 +131,8 @@ end
 rmdir(testRoot, 's');
 
 %% TEST case: wrong calls stop with an error (W026, L016)
-fprintf(1,'Figure 20002: TEST case: wrong calls stop with an error\n');
+figNum = 20002;
+fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
 testRoot = tempname;
 thisFolder = fullfile(testRoot, 'neverMade');
 % FID given both ways
@@ -94,12 +147,55 @@ assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_makeDirectory(thisFolder
 % No wrong call made the folder
 assert(~isfolder(testRoot));
 
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% FAST case: -1 makes the folder and prints nothing
+figNum = 80001;
+fprintf(1,'Figure %.0f: FAST case: -1 makes the folder and prints nothing\n', figNum);
+testRoot = tempname;
+thisFolder = fullfile(testRoot, 'fast', 'deeper');
+printedText = evalc('fcn_DebugTools_makeDirectory(thisFolder, -1)');
+assert(isfolder(thisFolder));
+assert(isempty(printedText));
+rmdir(testRoot, 's');
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG
+% (none yet)
 
 %% Fail conditions
 if 1==0
-    %% ERROR for bad data folder
-    bagName = "badData";
-    rawdata = fcn_DataClean_loadMappingVanDataFromFile(bagName, bagName);
+    %% ERROR for no folder given
+    fcn_DebugTools_makeDirectory();
 end
 
 

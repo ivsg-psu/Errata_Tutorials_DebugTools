@@ -45,6 +45,8 @@ function stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStac
 %
 % This function was written on 2026_04_18 by Sean Brennan, sbrennan@psu.edu
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 
 % REVISION HISTORY:
@@ -76,6 +78,10 @@ function stackedMatrix = fcn_DebugTools_stackCellArrayIntoMatrix(cellArrayToStac
 %   %   % Name=Value option; the old positional figNum still works. Giving
 %   %   % both is an error (DebugTools:stackCellArrayIntoMatrix:bothForms).
 %   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * fcn_INTERNAL_removeConsecutiveNanRows has a %% title and closes
+%   %   % with "end % Ends fcn_INTERNAL_removeConsecutiveNanRows" (W027 a);
+%   %   % comments only
+%   % * The "IVSG template: function v1.0" line added (W027 e); no change to the code
 
 % TO-DO:
 %
@@ -255,6 +261,7 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_removeConsecutiveNanRows
 function B = fcn_INTERNAL_removeConsecutiveNanRows(A)
 % removeConsecutiveNanRows  Reduce consecutive rows that contain NaNs to one row
 % B = removeConsecutiveNanRows(A)
@@ -271,4 +278,4 @@ rowHasNaN = any(isnan(A), 2);           % logical per row
 % the previous row was not NaN-containing (start of a block)
 keep = ~rowHasNaN | (rowHasNaN & ~[false; rowHasNaN(1:end-1)]);
 B = A(keep, :);
-end
+end % Ends fcn_INTERNAL_removeConsecutiveNanRows
