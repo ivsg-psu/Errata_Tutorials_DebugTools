@@ -51,6 +51,11 @@
 %   %   % answers are one commented line before each call.
 %   % * The graded quiz and the four-question homework menu (the old DEMOs)
 %   %   % are now TESTs 20018 and 20019
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_menuManageSelections
+%   % * TESTs 20020-20021 (W026, L016): FID in every form gives the same
+%   %   % answers and screens; wrong calls
 
 % TO-DO:
 %
@@ -430,6 +435,51 @@ selections = fcn_INTERNAL_homeworkSelections('menuTest_homework');
 answers = fcn_INTERNAL_runMenu(selections, '1|7|2|Arthur|3|grail|4|42|q', 1);
 assert(isequal(answers(1:4), {'7'; 'Arthur'; 'grail'; '42'}));
 
+%% TEST case: every form of FID gives the same answers and screens (W026, L016)
+figNum = 20020;
+fprintf(1,'\n\nTEST %d: every form of FID gives the same answers and screens\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_forms');
+responsesText = '1|7|2|Arthur|q';
+[expectedAnswers, expectedScreens] = fcn_INTERNAL_answerAndCall(responsesText, ...
+	@() fcn_DebugTools_menuManageSelections(selections));
+assert(isequal(expectedAnswers(1:2), {'7'; 'Arthur'}));
+callsToTry = {
+	@() fcn_DebugTools_menuManageSelections(selections, [])          % old positional form, empty
+	@() fcn_DebugTools_menuManageSelections(selections, 1)           % old positional form
+	@() fcn_DebugTools_menuManageSelections(selections, FID=1)       % Name=Value
+	@() fcn_DebugTools_menuManageSelections(selections, FID=[])      % Name=Value, empty
+	@() fcn_DebugTools_menuManageSelections(selections, 'FID', 1)    % 'Name',value pair
+	@() fcn_DebugTools_menuManageSelections(selections, "FID", 1)    % "Name",value pair
+	@() fcn_DebugTools_menuManageSelections(selections, fid=1)       % any case
+	@() fcn_DebugTools_menuManageSelections(selections, -1)          % fast mode, old positional form
+	@() fcn_DebugTools_menuManageSelections(selections, FID=-1)      % fast mode, Name=Value
+	};
+for ith_call = 1:numel(callsToTry)
+	[answers, screens] = fcn_INTERNAL_answerAndCall(responsesText, callsToTry{ith_call});
+	assert(isequal(answers, expectedAnswers), 'Call %d gave different answers', ith_call);
+	% Every screen is the same after its first line, which names the
+	% calling function (here, always the same anonymous call)
+	assert(numel(screens) == numel(expectedScreens), 'Call %d showed a different number of screens', ith_call);
+	for ith_screen = 1:numel(screens)
+		assert(isequal(screens{ith_screen}(2:end), expectedScreens{ith_screen}(2:end)), ...
+			'Call %d, screen %d is different', ith_call, ith_screen);
+	end
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20021;
+fprintf(1,'\n\nTEST %d: wrong calls stop with an error\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_wrongCalls');
+% FID given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn_DebugTools_menuManageSelections(selections, 1, FID=1))), ...
+	'DebugTools:menuManageSelections:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn_DebugTools_menuManageSelections(selections, 'FID')))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn_DebugTools_menuManageSelections(selections, Color=5)))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn_DebugTools_menuManageSelections(selections, 1, 4)))));
+
 %% Fast Mode Tests
 %   ______        _     __  __           _        _______        _
 %  |  ____|      | |   |  \/  |         | |      |__   __|      | |
@@ -486,6 +536,32 @@ setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesText);
 responsesCleanup = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', ''));
 [answers, ~, screens] = fcn_DebugTools_menuManageSelections(selections, fid);
 end % Ends fcn_INTERNAL_runMenu
+
+%% fcn_INTERNAL_answerAndCall
+function [answers, screens] = fcn_INTERNAL_answerAndCall(responsesText, callToTry)
+% Like fcn_INTERNAL_runMenu, but runs a given call of the menu (any form
+% of its inputs) with these scripted answers, and clears the list
+% afterwards, even after an error
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesText);
+responsesCleanup = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', ''));
+[answers, ~, screens] = callToTry();
+end % Ends fcn_INTERNAL_answerAndCall
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+	callToTry();
+catch thisError
+	errorID = thisError.identifier;
+	if isempty(errorID)
+		errorID = 'noIdentifier';
+	end
+	fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID
 
 %% fcn_INTERNAL_firstScreen
 function tableLines = fcn_INTERNAL_firstScreen(selections, responsesText)

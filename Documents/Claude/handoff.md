@@ -1,3 +1,6 @@
+# Handoff — 2026-12-08 2:39 PM ET
+W026 group B DONE on branch `claude/2026-12-08-DebugTools-records-release` (not merged): all 21 functions of plan section 8 take both forms (B1 e92f602, B2 in the commit after it); each test PASSED hidden, Code Analyzer 0 messages on the B2 files, demo 'all' 48 of 48; README FORMAT lines and demo release-in-progress entry written. Open for Sean: B017 (fid=-1 still prints in three functions) and B018 (hashStrings with -1 stops at a leftover assert). Plan section 8.6. Next (D076): W025's gradeAnswers tests, W031 (D078), W027 a, b, c, e; then one merge request with release notes. Waiting: RepoCensus receipts (W018, W021).
+
 # Handoff — 2026-12-08 2:03 PM ET
 W026 group A DONE on branch `claude/2026-12-08-DebugTools-records-release` (not merged; the next merge request carries D076's whole set): 10 functions take both forms, each test PASSED hidden, demo 'all' 48 of 48, Code Analyzer no new messages; B015 fixed (filenameForTestCase with a "string" extension). Plan: `Project_DebugTools\W026\plan_W026.md` section 7. Queue (D076): W026 B (list outside callers first), W025's gradeAnswers tests, W031 (D078), W027 a, b, c, e; then one merge request with release notes. Waiting: RepoCensus receipts (W018, W021).
 

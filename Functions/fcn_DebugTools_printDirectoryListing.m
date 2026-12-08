@@ -1,11 +1,17 @@
-function fcn_DebugTools_printDirectoryListing(directory_filelist, varargin)
+function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, rootDirectoryString, fid, options)
 % fcn_DebugTools_printDirectoryListing
 % Prints a listing of a directory into either a console, a file, or a
 % markdown file with markdown formatting.
 %
 % FORMAT:
 %
-%      fcn_DebugTools_printDirectoryListing(directory_filelist, (titleString), (rootDirectoryString), (fid))
+%      fcn_DebugTools_printDirectoryListing(directory_filelist, (TitleString=titleString), (RootDirectoryString=rootDirectoryString), (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs, in any order. Any
+%      option not given takes its default. The older positional form,
+%      fcn_DebugTools_printDirectoryListing(directory_filelist,
+%      (titleString), (rootDirectoryString), (fid)), still works, for
+%      existing callers.
 %
 % INPUTS:
 %
@@ -13,18 +19,20 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, varargin)
 %      "dir" command. A typical output can be generated using:
 %      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      titleString: a title put at the top of the listing. The default is:
-%      "CONTENTS FOUND:" 
+%      TitleString: a title put at the top of the listing. The default is:
+%      "CONTENTS FOUND:"
 %
-%      rootDirectoryString: a string to specify the root directory of the query,
+%      RootDirectoryString: a string to specify the root directory of the query,
 %      thus forcing a MARKDOWN print style. The default is empty, to NOT
 %      print in MARKDOWN
 %
-%      fid: the fileID where to print. Default is 1, to print results to
+%      FID: the fileID where to print. Default is 1, to print results to
 %      the console. If set to -1, skips any input checking or debugging, no
 %      prints will be generated, and sets up code to maximize speed.
+%      (Note, 2026_12_08: with -1 the listing is in fact still printed to
+%      the console; B017.)
 %
 % OUTPUTS:
 %
@@ -60,20 +68,61 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, varargin)
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printDirectoryListing
+%   % * Both-form inputs (W026, KIT-D031): TitleString,
+%   %   % RootDirectoryString and FID may be given as Name=Value options;
+%   %   % the old positional inputs still work. Giving one input both ways
+%   %   % is an error (DebugTools:printDirectoryListing:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * An option name with no value (a lone 'FID') stops with an error
+%   %   % (DebugTools:printDirectoryListing:nameWithoutValue) instead of
+%   %   % being used as the title or root. A root that is not text stops
+%   %   % (...:badRoot); a root found in none of the listed folders warns
+%   %   % (...:rootNotInListing). These catch misspelled option names.
 
 % TO-DO:
-% 
+%
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - B017: with fid = -1 the listing still prints to the console (changes
+%   % what callers see; to be decided with the repo owner)
+
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    directory_filelist                      % the output of MATLAB's dir
+    titleString = []                        % OLD positional form, kept so existing calls still work
+    rootDirectoryString = []                % OLD positional form
+    fid {mustBeNumeric} = []                % OLD positional form
+    options.TitleString = []                % NEW Name=Value form
+    options.RootDirectoryString = []        % NEW Name=Value form
+    options.FID {mustBeNumeric} = []        % NEW Name=Value form
+    % titleString and rootDirectoryString have no validator: they are
+    % text. Text that matches an option name and is followed by a value
+    % is read as that name; a lone name with no value is caught below.
+    % mustBeNumeric: a lone 'FID' in the fid slot must stop with an error
+end
+
+% Merge the two forms (KIT-D031): use whichever was given for each input;
+% giving one input both ways is an error, since it is not clear which one
+% was meant
+titleString         = fcn_INTERNAL_mergeForms('TitleString',         titleString,         options.TitleString);
+rootDirectoryString = fcn_INTERNAL_mergeForms('RootDirectoryString', rootDirectoryString, options.RootDirectoryString);
+fid                 = fcn_INTERNAL_mergeForms('FID',                 fid,                 options.FID);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -114,45 +163,61 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
-        % if nargin>=2
-        %     % Check the variableTypeString input, make sure it is characters
-        %     if ~ischar(variableTypeString)
-        %         error('The variableTypeString input must be a character type, for example: ''Path'' ');
-        %     end
-        % end
+        % An option name given with no value (such as a lone 'FID') lands
+        % in a text slot (the title or the root), since MATLAB reads text
+        % there as an option name only when a value follows it. Stop with
+        % an error.
+        optionNames = {'TitleString', 'RootDirectoryString', 'FID'};
+        textSlots = {titleString, rootDirectoryString};
+        for ith_slot = 1:numel(textSlots)
+            thisText = textSlots{ith_slot};
+            if (ischar(thisText) || isstring(thisText)) && isscalar(string(thisText)) ...
+                    && strlength(string(thisText)) > 0 ...
+                    && any(startsWith(optionNames, string(thisText), 'IgnoreCase', true))
+                error('DebugTools:printDirectoryListing:nameWithoutValue', ...
+                    'The option name ''%s'' was given with no value after it. Give it as Name=Value, e.g. FID=1.', ...
+                    char(thisText));
+            end
+        end
 
+        % The root is text. (A misspelled option name with a value, such
+        % as Color=5, lands as the title 'Color' and the root 5.)
+        if ~isempty(rootDirectoryString) && ~(ischar(rootDirectoryString) || isstring(rootDirectoryString))
+            error('DebugTools:printDirectoryListing:badRoot', ...
+                'RootDirectoryString must be text, not %s. (Was an option name misspelled?)', ...
+                class(rootDirectoryString));
+        end
+
+        % A real root is part of the listed folders: warn when it is in
+        % none of them. (A warning, not an error, so that no existing
+        % caller breaks.)
+        if ~isempty(rootDirectoryString) && ~isempty(directory_filelist) ...
+                && ~any(contains(string({directory_filelist.folder}), string(rootDirectoryString)))
+            warning('DebugTools:printDirectoryListing:rootNotInListing', ...
+                'The root ''%s'' is not part of any folder in the listing. Was an option name misspelled?', ...
+                char(string(rootDirectoryString)));
+        end
     end
 end
 
-% Does user want to specify fileQueryString?
-titleString = 'CONTENTS FOUND:';
-if 2 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        titleString = temp;
-    end
+% Does user want to specify titleString?
+if isempty(titleString)
+    titleString = 'CONTENTS FOUND:';
 end
 
 % Does user want to specify rootDirectoryString?
 flag_printMarkdownReady = 0;
-if 3 <= nargin
-    temp = varargin{2};
-    if ~isempty(temp)
-        rootDirectoryString = temp;
-        flag_printMarkdownReady = 1;
-    end
+if ~isempty(rootDirectoryString)
+    flag_printMarkdownReady = 1;
 end
 
-% Does user want to specify fid?
-fid = 1; % Default is to print to console
-if (0 == flag_max_speed) && (MAX_NARGIN <= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp;
-    end
+% Does user want to specify fid? (Fast mode, -1, also prints to the
+% console, as before; B017)
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 1; % Default is to print to console
 end
 
 flag_do_plots = 0; % Nothing to plot
@@ -258,4 +323,18 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-
+%% fcn_INTERNAL_mergeForms
+function mergedValue = fcn_INTERNAL_mergeForms(inputName, positionalValue, optionValue)
+% One input given two ways (old positional, new Name=Value): use the one
+% given; both given is an error
+if ~isempty(positionalValue) && ~isempty(optionValue)
+    error('DebugTools:printDirectoryListing:bothForms', ...
+        '%s was given twice, as the old positional input (%s) and as %s=%s. Give it once, as %s=...', ...
+        inputName, mat2str(positionalValue), inputName, mat2str(optionValue), inputName);
+end
+if isempty(positionalValue)
+    mergedValue = optionValue;
+else
+    mergedValue = positionalValue;
+end
+end % Ends fcn_INTERNAL_mergeForms

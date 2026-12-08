@@ -1,4 +1,4 @@
-function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, varargin)
+function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, flagOutputs, options)
 %% fcn_DebugTools_hashStrings
 %fcn_DebugTools_hashStrings  Scramble text with a seed, and unscramble it
 %
@@ -10,7 +10,12 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, varargin)
 %
 % SYNTAX:
 %
-%      outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, (flagOutputs))
+%      outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, (FlagOutputs=flagOutputs))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_hashStrings(seedString, inStrings, (flagOutputs)),
+%      still works, for existing callers.
 %
 % INPUTS:
 %
@@ -21,9 +26,9 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, varargin)
 %      array, char array, cellstr, or cell of char vectors; several
 %      entries are joined into one text.
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      flagOutputs:
+%      FlagOutputs:
 %          if set to 0 (default): scrambles inStrings and returns the
 %          result as UPPERCASE hex, two hex characters per input
 %          character
@@ -59,19 +64,54 @@ function outHashes = fcn_DebugTools_hashStrings(seedString, inStrings, varargin)
 % - Header only (W019): the description, inputs and outputs now say what
 %   % the code does (uppercase hex, two characters per input character,
 %   % reversible with flagOutputs = 1), not 32 lowercase hex characters
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_hashStrings
+%   % * Both-form inputs (W026, KIT-D031): FlagOutputs may be given as a
+%   %   % Name=Value option; the old positional flagOutputs still works.
+%   %   % Giving both is an error (DebugTools:hashStrings:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - B018: flagOutputs = -1 turns on fast mode, then stops at a leftover
+%   % debugging assert (it expects the output 'test'), so -1 always
+%   % errors. Left as it was, for a decision: what should -1 mean here?
+
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumericOrLogical, so it adds little time to each call. The real
+% input checks are below.
+arguments
+    seedString                                      % the seed text
+    inStrings                                       % the text to scramble, or hex to unscramble
+    flagOutputs {mustBeNumericOrLogical} = []       % OLD positional form, kept so existing calls still work
+    options.FlagOutputs {mustBeNumericOrLogical} = []  % NEW Name=Value form
+    % mustBeNumericOrLogical: text such as a lone 'FlagOutputs' (a name
+    % with no value) lands in the positional slot; it must stop with an
+    % error, not pass
+end
+
+% Merge the two forms of FlagOutputs (KIT-D031): use whichever was given;
+% giving both is an error, since it is not clear which one was meant
+if ~isempty(flagOutputs) && ~isempty(options.FlagOutputs)
+    error('DebugTools:hashStrings:bothForms', ...
+        'FlagOutputs was given twice, as the old positional input (%s) and as FlagOutputs=%s. Give it once, as FlagOutputs=...', ...
+        mat2str(flagOutputs), mat2str(options.FlagOutputs));
+end
+if isempty(flagOutputs)
+    flagOutputs = options.FlagOutputs;
+end
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the fid variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if flagOutputs is given a value
+% of -1 (B018: that call then stops at a leftover assert).
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(flagOutputs,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -112,8 +152,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         % % Check the directoryToCheck input
         % fcn_DebugTools_checkInputsToFunctions(seedString, 'DoesDirectoryExist');
@@ -147,14 +187,11 @@ end
 
 
 % Does user want to specify flagOutputs?
-flagOutputs = 0; % Default is 0
-if (3 <= nargin)
-    temp = varargin{1};
-    if ~isempty(temp)
-        flagOutputs = temp;
-        % Check the flagOutputs input
-        fcn_DebugTools_checkInputsToFunctions(flagOutputs, '_1column_of_integers',[1 1]);
-    end
+if isempty(flagOutputs)
+    flagOutputs = 0; % Default is 0
+else
+    % Check the flagOutputs input
+    fcn_DebugTools_checkInputsToFunctions(flagOutputs, '_1column_of_integers',[1 1]);
 end
 
 % Check to see if user specifies fid?

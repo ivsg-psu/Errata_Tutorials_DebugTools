@@ -710,7 +710,11 @@ markdown file with markdown formatting.
 FORMAT:
 
 ```Matlab
-     fcn_DebugTools_printDirectoryListing(directory_filelist, (titleString), (rootDirectoryString), (fid))
+     fcn_DebugTools_printDirectoryListing(directory_filelist, (TitleString=...), (RootDirectoryString=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_printDirectoryListing(directory_filelist,
+     (titleString), (rootDirectoryString), (fid)), still works. Giving one input
+     both ways stops with the error DebugTools:printDirectoryListing:bothForms.
 
 INPUTS:
 
@@ -833,7 +837,11 @@ The function  fcn_DebugTools_makeDirectory creates a directory given a directory
 FORMAT:
 
 ```Matlab
-     fcn_DebugTools_makeDirectory(directoryPath, (fid))
+     fcn_DebugTools_makeDirectory(directoryPath, (FID=...))
+
+     The older positional form, fcn_DebugTools_makeDirectory(directoryPath, (fid)),
+     still works. Giving FID both ways stops with the error
+     DebugTools:makeDirectory:bothForms.
 
 INPUTS:
 
@@ -878,7 +886,11 @@ by date. Useful to sort bag files whose names contain dates, for example:
 ```Matlab
 FORMAT:
 
-     sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(directory_filelist, (fid))
+     sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(directory_filelist, (FID=...))
+
+     The older positional form, fcn_DebugTools_sortDirectoryListingByTime(directory_filelist,
+     (fid)), still works. Giving FID both ways stops with the error
+     DebugTools:sortDirectoryListingByTime:bothForms.
 
 INPUTS:
 
@@ -923,7 +935,11 @@ with the user that this is acceptable.
 ```Matlab
 FORMAT:
 
-     [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (indexRange),(fid))
+     [flag_keepGoing, timeEstimateInSeconds] = fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing, bytesPerSecond, (IndexRange=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_confirmTimeToProcessDirectory(directory_listing,
+     bytesPerSecond, (indexRange), (fid)), still works. Giving one input both ways
+     stops with the error DebugTools:confirmTimeToProcessDirectory:bothForms.
 
 INPUTS:
 
@@ -981,7 +997,12 @@ in destination directory that match the source directory.
 
 FORMAT:
 
-     flags_wasMatched = fcn_DebugTools_compareDirectoryListings(directoryListing_source, sourceRootString, destinationRootString, (flag_matchingType), (typeExtension), (fid))
+     flags_wasMatched = fcn_DebugTools_compareDirectoryListings(directoryListing_source, sourceRootString, destinationRootString, (FlagMatchingType=...), (TypeExtension=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_compareDirectoryListings(directoryListing_source,
+     sourceRootString, destinationRootString, (flag_matchingType), (typeExtension), (fid)),
+     still works. Giving one input both ways stops with the error
+     DebugTools:compareDirectoryListings:bothForms.
 
 INPUTS:
 
@@ -1410,7 +1431,12 @@ range that overlaps indicies where a flag value is equal to 1
 ```Matlab
 FORMAT:
 
-     [flag_keepGoing, startingIndex, endingIndex] = fcn_DebugTools_queryNumberRange(flags_toCheck, (queryEndString), (flag_confirmOverwrite), (directory_filelist), (fid))
+     [flag_keepGoing, startingIndex, endingIndex] = fcn_DebugTools_queryNumberRange(flags_toCheck, (QueryEndString=...), (FlagConfirmOverwrite=...), (DirectoryFilelist=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_queryNumberRange(flags_toCheck,
+     (queryEndString), (flag_confirmOverwrite), (directory_filelist), (fid)), still
+     works. Giving one input both ways stops with the error
+     DebugTools:queryNumberRange:bothForms.
 
 INPUTS:
 
@@ -1524,7 +1550,11 @@ example,
 
 FORMAT:
 
-      indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, (fig_num))
+      indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, (FigNum=...))
+
+      The older positional form, fcn_DebugTools_breakArrayByNans(input_array,
+      (figNum)), still works. Giving FigNum both ways stops with the error
+      DebugTools:breakArrayByNans:bothForms.
 
 INPUTS:
 
@@ -1636,7 +1666,11 @@ Converts Nx1 of scalar 1 or 0 vectors into Nx1 cell arrays containing
 ```Matlab
 FORMAT:
 
-     cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, (fid))
+     cellArrrayYesNo = fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, (FID=...))
+
+     The older positional form, fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary,
+     (fid)), still works. Giving FID both ways stops with the error
+     DebugTools:convertBinaryToYesNoStrings:bothForms.
 
 INPUTS:
 
@@ -1765,7 +1799,12 @@ prints a directory file list alongside lists of flags and details.
 
 FORMAT:
 
-     fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, (directoryRoot), (fid))
+     fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayHeaders, cellArrayValues, (DirectoryRoot=...), (FID=...))
+
+     The older positional form, fcn_DebugTools_printNumeredDirectoryList(directory_filelist,
+     cellArrayHeaders, cellArrayValues, (directoryRoot), (fid)), still works. Giving
+     one input both ways stops with the error
+     DebugTools:printNumeredDirectoryList:bothForms.
 
 INPUTS:
 
@@ -2237,7 +2276,11 @@ waits for typed input, unless a test gives it its answers in advance (see
 ```Matlab
 FORMAT:
 
-     [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (fid))
+     [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (FID=...))
+
+     The older positional form, fcn_DebugTools_menuManageSelections(selections, (fid)),
+     still works. Giving FID both ways stops with the error
+     DebugTools:menuManageSelections:bothForms.
 ```
 
 The outputs: answers holds one answer per line of selections; timelog the
@@ -2617,7 +2660,11 @@ Transparent areas become white. Other files are skipped.
 ```Matlab
 FORMAT:
 
-     fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, imageSize, (figNum))
+     fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, imageSize, (FigNum=...))
+
+     The older positional form, fcn_DebugTools_imagesConvertToJPG(sourceDirectory,
+     destinationDirectory, imageSize, (figNum)), still works. Giving FigNum both
+     ways stops with the error DebugTools:imagesConvertToJPG:bothForms.
 ```
 
 ```Matlab
@@ -2661,7 +2708,11 @@ is not cleared.
 ```Matlab
 FORMAT:
 
-     labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (figNum))
+     labels = fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory, oldLabels, (FigNum=...))
+
+     The older positional form, fcn_DebugTools_imagesAddLabelsInteractive(sourceDirectory,
+     oldLabels, (figNum)), still works. Giving FigNum both ways stops with the
+     error DebugTools:imagesAddLabelsInteractive:bothForms.
 ```
 
 The output, labels, is a cell array with one row per image: {filename,

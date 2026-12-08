@@ -1,22 +1,27 @@
-function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, varargin)
+function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, fid, options)
 % fcn_DebugTools_menuManageSelections
 % A powerful menu tool that allows user to define menu options that auto-execute code.
 % The settings in "selections" structure define how menu operates.
 %
 % FORMAT:
 %
-%      [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (fid))
+%      [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_menuManageSelections(selections, (fid)), still
+%      works, for existing callers.
 %
 % INPUTS:
 %
 %      selections: a structure defining inputs and function calls to the
 %      menu system
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      fid: a FID number to print results. If set to -1, skips any
-%      input checking or debugging, no prints will be generated, and sets
-%      up code to maximize speed.
+%      FID: kept for the IVSG calling pattern. The menu always prints to
+%      the console; any other value is not used today. If set to -1, skips
+%      the input checks and debugging; the menu still shows.
 %
 %      OPTIONAL FIELDS of selections (W022, from Templates' request C):
 %
@@ -203,19 +208,50 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %   % * Text is printed as a value, never as a format, so a '%' or '\' in
 %   %   % a question, answer, header or break prints as typed (B008, for
 %   %   % the menu)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_menuManageSelections
+%   % * Both-form inputs (W026, KIT-D031): FID may be given as a
+%   %   % Name=Value option; the old positional fid still works. Giving
+%   %   % both is an error (DebugTools:menuManageSelections:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * Header: FID is not used for printing (it said "a FID number to
+%   %   % print results", and that -1 stops prints); the behavior is unchanged
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+	selections                           % the menu's structure
+	fid {mustBeNumeric} = []             % OLD positional form, kept so existing calls still work
+	options.FID {mustBeNumeric} = []     % NEW Name=Value form
+	% mustBeNumeric: text such as a lone 'FID' (a name with no value)
+	% lands in the positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms of FID (KIT-D031): use whichever was given; giving
+% both is an error, since it is not clear which one was meant
+if ~isempty(fid) && ~isempty(options.FID)
+	error('DebugTools:menuManageSelections:bothForms', ...
+		'FID was given twice, as the old positional input (%s) and as FID=%s. Give it once, as FID=...', ...
+		mat2str(fid), mat2str(options.FID));
+end
+if isempty(fid)
+	fid = options.FID;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the fid variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(fid,-1)
 	flag_do_debug = 0; %     % Flag to plot the results for debugging
 	flag_check_inputs = 0; % Flag to perform input checking
 	flag_max_speed = 1;
@@ -256,8 +292,8 @@ end
 
 if 0 == flag_max_speed
 	if flag_check_inputs == 1
-		% Are there the right number of inputs?
-		narginchk(1,MAX_NARGIN);
+		% (The number of inputs is checked by MATLAB, from the arguments
+		% block above.)
 
 		% Check the table_data input
 		% fcn_DebugTools_checkInputsToFunctions(table_data, '_of_chars');
@@ -273,14 +309,10 @@ end
 
 
 % Check to see if user specifies fid?
+% (fid is not used below: the menu always prints to the console)
 flag_do_plots = 0; % Default is to NOT show plots
-fid = 1; %#ok<NASGU> % Default is to print to the console
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-	temp = varargin{end};
-	if ~isempty(temp)
-		fid = temp; %#ok<NASGU>
-		flag_do_plots = 1;
-	end
+if (0==flag_max_speed) && ~isempty(fid)
+	flag_do_plots = 1;
 end
 
 

@@ -140,6 +140,34 @@
 %   %   % FlagRandomizeSelections, FigNum)
 %   % * Each test script gains sections for every form, fast mode, and
 %   %   % wrong calls
+% - Both-form inputs, group B (W026, D080): 21 more functions, the same
+%   % way as group A
+%   % * FID only: convertBinaryToYesNoStrings, debugPrintTableToNCharacters,
+%   %   % fileTouch, makeDirectory, menuManageSelections,
+%   %   % printTimeStringFromSeconds, sortDirectoryListingByTime,
+%   %   % wrapLongText
+%   % * FigNum only: breakArrayByNans, extractPlotFormatFromString,
+%   %   % imagesAddLabelsInteractive, imagesConvertToJPG,
+%   %   % parseStringIntoCells, stackCellArrayIntoMatrix
+%   % * More options: compareDirectoryListings (FlagMatchingType,
+%   %   % TypeExtension, FID), confirmTimeToProcessDirectory (IndexRange,
+%   %   % FID), countBytesInDirectoryListing (Indices, FID), hashStrings
+%   %   % (FlagOutputs), printDirectoryListing (TitleString,
+%   %   % RootDirectoryString, FID), printNumeredDirectoryList
+%   %   % (DirectoryRoot, FID), queryNumberRange (QueryEndString,
+%   %   % FlagConfirmOverwrite, DirectoryFilelist, FID)
+%   % * Where the first optional input is text, a misspelled option name
+%   %   % is caught: a lone name stops with ...:nameWithoutValue, and a
+%   %   % root folder found in none of the listed folders warns
+%   %   % (...:rootNotInListing)
+%   % * Headers now say what fid does where they were wrong (makeDirectory
+%   %   % prints nothing by default; menuManageSelections does not use fid)
+%   % * Open, not changed here: B017 (fid=-1 still prints in
+%   %   % printDirectoryListing and debugPrintTableToNCharacters;
+%   %   % printNumeredDirectoryList prints to whatever fid is) and B018
+%   %   % (hashStrings with -1 stops at a leftover assert)
+% - sortDirectoryListingByTime: any FID above 0 no longer stops with an
+%   % error (B016)
 % - filenameForTestCase: a double-quoted extension or prefix works (B015)
 % - This demo's filenameForTestCase and copyStructureSelections cases use
 %   % Name=Value

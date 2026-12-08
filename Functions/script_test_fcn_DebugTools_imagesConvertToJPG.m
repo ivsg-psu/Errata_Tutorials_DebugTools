@@ -20,6 +20,11 @@
 %   %   yet is created, with input checks on)
 %   % * Removed commented-out asserts left from the breakDataIntoLaps
 %   %   starter
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_imagesConvertToJPG
+%   % * TESTs 20004-20005 (W026, L016): FigNum in every form gives the
+%   %   % same JPGs; wrong calls write nothing
 
 % TO-DO:
 %
@@ -197,6 +202,55 @@ setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS',previousCheckFlag);
 setenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG',previousDebugFlag);
 fcn_INTERNAL_removeTestFolder(sourceDirectory);
 
+%% TEST case: every form of FigNum gives the same JPGs (W026, L016)
+figNum = 20004;
+titleString = sprintf('TEST case: every form of FigNum gives the same JPGs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Only forms with no figure ([] or -1), so no window opens; each call
+% writes to its own destination folder
+[sourceDirectory, imageNames] = fcn_INTERNAL_makeTestImages;
+testRoot = fileparts(sourceDirectory);
+callsToTry = {
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16)               % no option
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, [])           % old positional form, empty
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, FigNum=[])    % Name=Value, empty
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, 'FigNum', []) % 'Name',value pair
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, "FigNum", []) % "Name",value pair
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, fignum=[])    % any case
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, Fig=[])       % a short prefix of the name
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, -1)           % fast mode, old positional form
+    @(destinationDirectory) fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, FigNum=-1)    % fast mode, Name=Value
+    };
+for ith_call = 1:numel(callsToTry)
+    destinationDirectory = fullfile(testRoot, sprintf('forms_%02d', ith_call));
+    callsToTry{ith_call}(destinationDirectory);
+    for ith_image = 1:numel(imageNames)
+        thisJPG = fullfile(destinationDirectory, [imageNames{ith_image} '.jpg']);
+        assert(isfile(thisJPG));
+        thisInfo = imfinfo(thisJPG);
+        assert(thisInfo.Width==16 && thisInfo.Height==16);
+    end
+end
+
+%% TEST case: wrong calls stop with an error (W026, L016)
+figNum = 20005;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+destinationDirectory = fullfile(testRoot, 'wrongCalls');
+% FigNum given both ways
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, 5, FigNum=5)), ...
+    'DebugTools:imagesConvertToJPG:bothForms'));
+% An option name with no value
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, 'FigNum'))));
+% An unknown option name
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, Color=5))));
+% Too many inputs
+assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, [], 4))));
+% None of them wrote anything
+assert(~isfolder(destinationDirectory));
+fcn_INTERNAL_removeTestFolder(sourceDirectory);
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -339,3 +393,19 @@ if startsWith(testRoot, tempdir) && startsWith(testRootName, 'DebugTools_imagesC
 	rmdir(testRoot, 's');
 end
 end % Ends fcn_INTERNAL_removeTestFolder
+
+%% fcn_INTERNAL_errorID
+function errorID = fcn_INTERNAL_errorID(callToTry)
+% Runs callToTry and returns the identifier of the error it stops with,
+% or '' when it runs without an error
+errorID = '';
+try
+    callToTry();
+catch thisError
+    errorID = thisError.identifier;
+    if isempty(errorID)
+        errorID = 'noIdentifier';
+    end
+    fprintf(1,'  stopped with: %s\n', thisError.message);
+end
+end % Ends fcn_INTERNAL_errorID

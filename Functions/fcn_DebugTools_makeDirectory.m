@@ -1,4 +1,4 @@
-function fcn_DebugTools_makeDirectory(directoryPath, varargin)
+function fcn_DebugTools_makeDirectory(directoryPath, fid, options)
 % fcn_DebugTools_makeDirectory
 % Creates a directory given a directory path, even if directory is a full
 % path, directory would not exist as a direct subfolder in current folder.
@@ -7,18 +7,24 @@ function fcn_DebugTools_makeDirectory(directoryPath, varargin)
 %
 % FORMAT:
 %
-%      fcn_DebugTools_makeDirectory(directoryPath, (fid))
+%      fcn_DebugTools_makeDirectory(directoryPath, (FID=fid))
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_makeDirectory(directoryPath, (fid)), still works,
+%      for existing callers.
 %
 % INPUTS:
 %
 %      directoryPath: a string containing the path to the directory to
 %      create
 %
-%      (OPTIONAL INPUTS)
+%      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
-%      fid: the fileID where to print. Default is 1, to print results to
-%      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
+%      FID: the fileID where to print a line saying the directory was
+%      made. Default is [] (no print); 1 prints to the console. If set to
+%      -1, skips any input checking or debugging, no prints will be
+%      generated, and sets up code to maximize speed.
 %
 % OUTPUTS:
 %
@@ -50,20 +56,51 @@ function fcn_DebugTools_makeDirectory(directoryPath, varargin)
 % - Formatted revision lists to Markdown format
 % - Fixed variable naming for clarity:
 %   % * fig_+num to figNum
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_makeDirectory
+%   % * Both-form inputs (W026, KIT-D031): FID may be given as a
+%   %   % Name=Value option; the old positional fid still works. Giving
+%   %   % both is an error (DebugTools:makeDirectory:bothForms).
+%   % * An arguments block names the inputs; narginchk and varargin are gone
+%   % * Header: the default is no print (it said the console, but the
+%   %   % code has always printed nothing unless fid is given)
 
 % TO-DO:
-% 
+%
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks beyond
+% mustBeNumeric, so it adds little time to each call. The real input
+% checks are in the gated section below, which can be skipped with
+% FID=-1.
+arguments
+    directoryPath                        % the folder to make
+    fid {mustBeNumeric} = []             % OLD positional form, kept so existing calls still work
+    options.FID {mustBeNumeric} = []     % NEW Name=Value form
+    % mustBeNumeric: text such as a lone 'FID' (a name with no value)
+    % lands in the positional slot; it must stop with an error, not pass
+end
+
+% Merge the two forms of FID (KIT-D031): use whichever was given; giving
+% both is an error, since it is not clear which one was meant
+if ~isempty(fid) && ~isempty(options.FID)
+    error('DebugTools:makeDirectory:bothForms', ...
+        'FID was given twice, as the old positional input (%s) and as FID=%s. Give it once, as FID=...', ...
+        mat2str(fid), mat2str(options.FID));
+end
+if isempty(fid)
+    fid = options.FID;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FID is given a value of -1,
+% which is not a valid file ID.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(fid,-1)
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -104,8 +141,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         % if nargin>=2
         %     % Check the variableTypeString input, make sure it is characters
@@ -118,12 +155,9 @@ if 0 == flag_max_speed
 end
 
 % Does user want to specify fid?
-fid = 0; % Default is NOT to print
-if (0 == flag_max_speed) && (2 <= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        fid = temp;
-    end
+% Default is NOT to print, and fast mode (FID=-1) never prints
+if isempty(fid) || (1 == flag_max_speed)
+    fid = 0;
 end
 
 flag_do_plots = 0; % Nothing to plot
