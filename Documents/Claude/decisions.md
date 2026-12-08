@@ -274,3 +274,7 @@ Affects: `thisInstallerRelease` in fcn_DebugTools_autoInstallRepos, README relea
 ## D060 · 2026-12-07 11:30 PM ET · Sean Brennan
 The records for release DebugTools_2026_12_07b go in on a branch of their own, now, rather than waiting for the next piece of work. Asked as a click-box (Q081): "Records branch now (Recommended)" chosen. Branch `claude/2026-12-07-DebugTools-records-after-07b`, made by Sean from main 24c4a2d at 11:32 PM. ← Q081
 Affects: work_queue.md, decisions.md, handoff.md.
+
+## D061 · 2026-12-07 11:39–11:4x PM ET · Sean Brennan
+Next item, and how to fix it. Q069 and Q070 wait for the kit's commit-message skill (Sean, 11:37 PM: "This item is also being added to the core Claude rules as a skill. It's about to be released, and once it is, we should circle back and essentially functionalize this process in a form that human users would also follow. So this is also a set of items that should wait for the kit update."). Of the items that do not wait on the kit, Sean chose the fileTouch spaces bug (Q082, click-box: "fileTouch spaces bug (Recommended)"), and, once it was reproduced, the smallest fix (Q083, click-box: "Quote the path (Recommended)") over removing the system call (Java setLastModified, which would change what cmdout holds). Branch `claude/2026-12-07-DebugTools-B011-fileTouch-spaces`, made by Sean from main 0b4718d at 11:58 PM. ← Q082, Q083
+Affects: B011, fcn_DebugTools_fileTouch and its test script, Q069, Q070.

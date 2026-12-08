@@ -9,6 +9,12 @@
 % 2025_12_18 - S. Brennan
 % - first write of the function using
 %   % script_test_fcn_DebugTools_debug+PrintStringToNCharacters as a starter
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - New TESTs 20001-20002 (B011): touching a new and an existing file in a
+%   % folder whose path has spaces, two spaces in a row, '&' and an
+%   % apostrophe; checks the result and that the file's date moved forward.
+%   % They work in a folder of their own under tempdir and remove it after
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
@@ -231,11 +237,93 @@ assert(~any(figHandles==figNum));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: This one returns nothing since there is no portion of the path in criteria
-% figNum = 20001;
-% titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
+%% TEST case: a new file in a folder whose path has spaces, '&' and an apostrophe
+figNum = 20001;
+titleString = sprintf('TEST case: a new file in a folder whose path has spaces, ''&'' and an apostrophe');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% A folder of this test's own, with the characters that need quoting on a
+% command line: a space, two spaces in a row, '&' and an apostrophe (all
+% allowed in Windows, Mac and Linux file names)
+testFolder = fullfile(tempdir, 'DebugTools fileTouch  test & it''s');
+if ~isfolder(testFolder)
+    mkdir(testFolder);
+end
+fileNameString = fullfile(testFolder, 'touch me & it''s.txt');
+if exist(fileNameString,'file')
+    delete(fileNameString);
+end
+
+% Call function
+[flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, ([]));
+
+% Check variable types
+assert(islogical(flagSuccessful));
+assert(ischar(cmdout));
+
+% Check variable values
+assert(flagSuccessful);
+assert(isempty(cmdout));
+assert(isfile(fileNameString));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+% (The file is kept for TEST 20002, which touches it again)
+
+%% TEST case: an existing file in a folder whose path has spaces, '&' and an apostrophe
+figNum = 20002;
+titleString = sprintf('TEST case: an existing file in a folder whose path has spaces, ''&'' and an apostrophe');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% The same folder and file as TEST 20001 (made again if this section is
+% run on its own)
+testFolder = fullfile(tempdir, 'DebugTools fileTouch  test & it''s');
+if ~isfolder(testFolder)
+    mkdir(testFolder);
+end
+fileNameString = fullfile(testFolder, 'touch me & it''s.txt');
+if ~isfile(fileNameString)
+    fcn_DebugTools_fileTouch(fileNameString, (-1));
+end
+assert(isfile(fileNameString));
+
+fileInfoBefore = dir(fileNameString);
+fileDateBefore = fileInfoBefore.datenum;
+
+pause(2); % Wait 2 seconds for the date to change
+
+% Call function. Before B011, this returned false on Windows with "The
+% system cannot find the file specified", and the date stayed the same
+[flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileNameString, ([]));
+
+% Check variable types
+assert(islogical(flagSuccessful));
+assert(ischar(cmdout));
+
+% Check variable values
+assert(flagSuccessful, 'Touch failed; the system said: %s', cmdout);
+assert(isfile(fileNameString));
+fileInfoAfter = dir(fileNameString);
+fileDateAfter = fileInfoAfter.datenum;
+assert(fileDateAfter > fileDateBefore, 'The file''s date did not move forward');
+
+% Only the one file is in the folder (the command made no stray files from
+% pieces of the path)
+folderContents = dir(testFolder);
+folderContents = folderContents(~[folderContents.isdir]);
+assert(isequal({folderContents.name}, {'touch me & it''s.txt'}));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+% Remove this test's file and folder
+delete(fileNameString);
+rmdir(testFolder);
 
 
 
