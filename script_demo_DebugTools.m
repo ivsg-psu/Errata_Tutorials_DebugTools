@@ -143,6 +143,10 @@
 %   its figure hidden while a scripted list is set.
 % - fcn_DebugTools_queryNumberRange: called with three inputs, it read a
 %   fourth that was not given and stopped with an error (B014)
+% - New fcn_DebugTools_checkPrivateFolder: a guard line for scripts that
+%   write private output; asks git that the folder is ignored, holds no
+%   tracked file, and is on CLAUDE.md's Never-open list (W028, written in
+%   the Kit, Kit W037, asked for by Sean Brennan, Kit Q211)
 
 % TO-DO:
 %
@@ -377,6 +381,7 @@ rows = {
     'extractPlotFormatFromString',   'Output: plot settings from a format string such as ''r--''',            @fcn_INTERNAL_demoExtractPlotFormatFromString,   false, false
     'cprintf',                       'Output: every color and style of fcn_DebugTools_cprintf',               @fcn_INTERNAL_demoCprintf,                       false, false
     'currentSectionName',            'Testing: the name of the code section being run',                       @fcn_INTERNAL_demoCurrentSectionName,            false, false
+    'checkPrivateFolder',            'Testing: is a folder safe for private output? (asks git)',              @fcn_INTERNAL_demoCheckPrivateFolder,            false, false
     'testRepoForRelease',            'Release: the release check, run on a tiny made-up repo (seconds)',      @fcn_INTERNAL_demoTestRepoForRelease,            false, false
     };
 demoList = cell2struct(rows, {'Key','Title','DemoFunction','NeedsPerson','IsSlow'}, 2);
@@ -1536,7 +1541,7 @@ function fcn_INTERNAL_demoGetTypedInput()
 % takes the answers from a scripted list, so nobody has to type. Any list
 % already set (by a test driving this demo) is put back afterwards.
 oldResponses = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
-cleanupObj = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', oldResponses)); %#ok<NASGU>
+cleanupObj = onCleanup(@() setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', oldResponses));
 
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','blue|');  % 'blue', then Enter
 favoriteColor = fcn_DebugTools_getTypedInput('Favorite color? ', 'demo');
@@ -1973,6 +1978,19 @@ sectionName = fcn_DebugTools_currentSectionName();
 assert(ischar(sectionName) || isstring(sectionName));
 fprintf(1,'Section name: "%s" (empty unless run section by section in the Editor)\n', sectionName);
 end % Ends fcn_INTERNAL_demoCurrentSectionName
+
+
+%% Demonstration of fcn_DebugTools_checkPrivateFolder
+function fcn_INTERNAL_demoCheckPrivateFolder()
+% Asks git whether a folder is safe for private output (git ignores it,
+% nothing in it is tracked, CLAUDE.md lists it under "## Never open").
+% Here: this repo's Utilities folder, which git ignores but CLAUDE.md does
+% not list, so it is reported as not safe, with one problem. (Run from a
+% copy of the repo that is not a git repository, it is safe: git cannot
+% commit it.) Only read-only git commands are run.
+[isSafe, problems] = fcn_DebugTools_checkPrivateFolder(fullfile(pwd,'Utilities'), FigNum=1);
+assert(islogical(isSafe) && iscell(problems));
+end % Ends fcn_INTERNAL_demoCheckPrivateFolder
 
 
 %% Check if repo is ready for release

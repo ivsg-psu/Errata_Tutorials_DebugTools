@@ -113,6 +113,7 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
     <li><a href="#functions-for-menus-grading-and-hashing">Functions for Menus, Grading and Hashing</a>
      <ul>
         <li><a href="#running-a-menu-of-questions">Running a menu of questions</li>
+        <li><a href="#asking-for-typed-input">Asking for typed input</li>
         <li><a href="#copying-selected-items-between-structure-arrays">Copying selected items between structure arrays</li>
         <li><a href="#grading-answers">Grading answers</li>
         <li><a href="#scrambling-strings-with-a-seed">Scrambling strings with a seed</li>
@@ -130,6 +131,7 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
      <ul>
         <li><a href="#checking-a-repo-before-a-release">Checking a repo before a release</li>
         <li><a href="#naming-the-current-code-section">Naming the current code section</li>
+        <li><a href="#checking-a-folder-is-safe-for-private-output">Checking a folder is safe for private output</li>
      </ul>
     </li>
     <li><a href="#usage">Usage</a></li>
@@ -2660,6 +2662,54 @@ fprintf(1,'Section name: "%s"\n', sectionName);
 
 Run section by section in the Editor, this prints Section name: "Load the
 data". Run without an Editor, it prints Section name: "".
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Checking a folder is safe for private output
+
+The function: fcn_DebugTools_checkPrivateFolder is a guard line for any
+script that writes private output (grades, rosters, access codes, student
+work). Before the first write, it asks git itself, rather than trusting a
+guess, that the folder is safe: git ignores it, nothing in it is already
+tracked (a tracked file is committed even in an ignored folder), and the
+repo's CLAUDE.md lists it under "## Never open". The folder need not exist
+yet. A folder outside any git repository is safe, since git cannot commit
+it. Without git on the path the folder is reported as not safe: "cannot
+verify" never counts as safe.
+
+```Matlab
+FORMAT:
+
+     [isSafe, problems] = fcn_DebugTools_checkPrivateFolder(folderPath, (FigNum=figNum))
+```
+
+Called with no outputs, it stops the script with the error
+DebugTools:checkPrivateFolder:notSafe when the folder is not safe:
+
+```Matlab
+outputFolder = fullfile(pwd, 'PrivateOutput');
+fcn_DebugTools_checkPrivateFolder(outputFolder);   % stops here if not safe
+% ... write the private files ...
+```
+
+With outputs, it returns the result and a plain-language line per
+problem; FigNum (any value but -1) prints them. Run in this repo, on its
+Utilities folder, which git ignores but CLAUDE.md does not list:
+
+```Matlab
+[isSafe, problems] = fcn_DebugTools_checkPrivateFolder(fullfile(pwd,'Utilities'), FigNum=1);
+```
+
+Produces the following result:
+
+```Matlab
+Private folder check: C:\...\DebugTools\Utilities -> safe=0
+  problem: Utilities (or a folder above it) is not listed under "## Never open" in CLAUDE.md: add a line for it.
+```
+
+See script_test_fcn_DebugTools_checkPrivateFolder.
 
 <a href="#debugtools">Back to top</a>
 
