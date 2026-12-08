@@ -115,38 +115,14 @@
 % 2026_12_07b by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   release zips leave out Claude's files; table printer prints '%';
 %   plot-format markers; time2String with no inputs; tests and headers
+% 2026_12_08 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   getTypedInput (scripted typed answers; four functions' tests run with
+%   no person); checkPrivateFolder; fileTouch paths with spaces;
+%   plot-format strings checked; queryNumberRange and
+%   stackCellArrayIntoMatrix fixes
 %
 % (release in progress)
-% (next release; date set at release) by Claude (Anthropic's AI
-%   assistant), with Sean Brennan, asked for by Sean Brennan (2026-12-07):
-% - fcn_DebugTools_fileTouch: touching an existing file whose path has a
-%   space, '&' or an apostrophe now works; it failed before (B011)
-% - Two TO-DO items below removed as done: square matrices (the
-%   'squarematrix_' input check, 2025_12_18) and nested installs (done in
-%   W012: a repo is never installed into its own Utilities folder)
-% - fcn_DebugTools_extractPlotFormatFromString: a format string with
-%   characters that are not a color, line style or marker (e.g. 'r--q')
-%   now stops with an error naming them; before, it passed silently
-%   (B012, Sean Brennan 2026-12-08, Q086). No IVSG caller found that
-%   passes such a string.
-% - fcn_DebugTools_stackCellArrayIntoMatrix: reads DebugTools' own debug
-%   flags (MATLABFLAG_DEBUGTOOLS_...); it read another repo's (B013)
-% - New fcn_DebugTools_getTypedInput: asks a person for typed text, or
-%   takes the answer from the scripted list in
-%   MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (the same list the menus read);
-%   under matlab -batch with no list it stops at once instead of waiting
-%   (W025, asked for by Sean Brennan, Q085)
-% - confirmTimeToProcessDirectory, queryNumberRange,
-%   replaceStringInDirectory and imagesAddLabelsInteractive ask through
-%   it, so their tests now run with no person; their test scripts were
-%   rewritten with made-up data (W025). imagesAddLabelsInteractive makes
-%   its figure hidden while a scripted list is set.
-% - fcn_DebugTools_queryNumberRange: called with three inputs, it read a
-%   fourth that was not given and stopped with an error (B014)
-% - New fcn_DebugTools_checkPrivateFolder: a guard line for scripts that
-%   write private output; asks git that the folder is ignored, holds no
-%   tracked file, and is on CLAUDE.md's Never-open list (W028, written in
-%   the Kit, Kit W037, asked for by Sean Brennan, Kit Q211)
+% (none yet)
 
 % TO-DO:
 %

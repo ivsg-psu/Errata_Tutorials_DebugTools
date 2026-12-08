@@ -1,14 +1,12 @@
-# Handoff — 2026-12-08 4:55 AM ET
-Was doing: the overnight batch (D065 ← Q095, Q096) in branch `claude/2026-12-08-DebugTools-B012-B013-bugs` (Claude's, from origin/main 813ae77). All of it is done and pushed, one commit per item: B012 f105285, B013 5495501, W025 52af409 (with B014), W028 0e66df0, then the records commit. ONE merge request posted for Sean (L015). W026 is staged only, in the work folder: plan `C:\Users\snb10\Desktop\Claude\Project_DebugTools\W026\plan_W026.md`, nothing in the repo.
+# Handoff — 2026-12-08 11:2x AM ET
+Was doing: release DebugTools_2026_12_08 (D068 ← Q099: A) in branch `claude/2026-12-08-DebugTools-release` (Claude's, from origin/main 1c77065 = the overnight batch, PR #27). Installer name, README release notes, demo history (release entry cut to one line); installer test PASSED hidden 89.5 s, 0 GitHub API requests. ONE merge request with the release-notes box posted for Sean.
+Sean's answers (D066–D068): Q097 the gradeAnswers data is not student data (field names → W031; Sean's two psu.edu addresses → Kit request W032); Q098/Q100 tests MUST test the Name=Value formats explicitly (L016, W033); Q099 release now.
+W033 started (staged only): the pilot tests have one labeled section per Name=Value form; found that MATLAB accepts any unambiguous start of an option name (`Fig=5`), and that a lone `'FigNum'` fell into the positional slot unchecked (now `mustBeNumeric`). W026 PILOT CHECKS PASSED again. Audit so far: the 5 repo functions with options (checkPrivateFolder, cleanPath, isOnlineByPing, monitorInternetConnection, readDependencyList) test only `Name=value`, never `'Name',value` or any case.
 Running now: nothing.
 Next step:
-1. Sean merges the branch (Squash and merge). Then a release when Sean wants one: W025 and W028 reach other repos only through it; after it, the W028 receipt (`C:\Users\snb10\Desktop\Claude\Requests\_Kit\RCPT_DebugTools_for__Kit_W037.md`) gets its `Done:` and `Check:` lines.
-2. Q097 (a question about the sample data in the gradeAnswers test script): ask Sean with click-boxes, in the chat only; it holds the gradeAnswers part of W025.
-3. W026: Sean reviews the pilot (plan section 5: the pattern, copy-in, order).
-4. W027: Sean picks the style fixes.
-5. W029: after Sean pastes the deny rules, check with a made-up path, then `Done:` on the receipt.
-Open questions: Q097. Q069/Q070 wait on the Kit (W030, Kit Q214).
-Waiting on the user: merge; Q097; W026 review; W027 picks; the deny-rule paste (W029). Waiting on the Kit: W030.
-Slip to remember: the W025 commit message said "Code Analyzer 0 messages on all 11 changed .m files"; the demo had one (an unneeded pragma Claude added). Fixed in the W028 commit, and told to Sean.
-Gotchas: a Grep or Glob skips git-ignored files: read settings files directly (L014). Read the clock before writing a time in the records: estimates written ahead of the clock had to be corrected tonight.
+1. After Sean merges and tags: check the tag (releases-page redirect, no API), add `Done:`/`Check:` to `C:\Users\snb10\Desktop\Claude\Requests\_Kit\RCPT_DebugTools_for__Kit_W037.md`.
+2. W033: add `'Name',value` and any-case sections to the 5 functions' tests, on a new branch; then ask Q098 again (copy the pilot in).
+3. W032 (Kit request), W025 gradeAnswers part, W031 plan.
+Waiting on the user: merge and tag; W027 picks; W029 deny-rule paste. Waiting on the Kit: W030.
+Gotchas: a Grep or Glob skips git-ignored files (L014). Read the clock before writing a time in the records.
 Commit messages: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\commits\DebugTools\` (used ones move to `pushed\`, L011).

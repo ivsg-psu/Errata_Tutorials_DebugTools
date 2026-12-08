@@ -289,6 +289,11 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * thisInstallerRelease set to DebugTools_2026_12_07b for the release
 %   %   % (no other change to the installer in this release; its zip no
 %   %   % longer carries Claude's working files, W021)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_08 for the release
+%   %   % (no other change to the installer in this release)
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -458,7 +463,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_07b';
+thisInstallerRelease = 'DebugTools_2026_12_08';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the
