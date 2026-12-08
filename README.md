@@ -2574,6 +2574,20 @@ Produces the following result (the last answer, 7, is outside 2 to 5):
 Score: 0.67   points earned: [0 1 1 0]   possible: [0 1 1 1]
 ```
 
+Notes on the grading types: 'exact match' ignores case ('b' matches 'B');
+'contains word' counts case unless the option is {'IgnoreCase'}; 'within
+range' includes both ends. An unknown type, or 'within range' with no
+range, gives a warning and 0 points.
+
+A third input, fid, prints each problem with its correct and given answer,
+then the totals: 1 prints to the console, or give a file's fid. With no
+fid nothing is printed; -1 is fast mode (no checks, no printing).
+
+The test script, script_test_fcn_DebugTools_gradeAnswers, also shows how
+to make the grade code a student enters in Canvas, and runs a quiz
+through the menu with scripted answers, so it needs no person at the
+keyboard.
+
 <a href="#debugtools">Back to top</a>
 
 ***

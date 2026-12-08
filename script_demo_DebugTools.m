@@ -169,6 +169,9 @@
 %   % leftover debugging assert (B018, D082)
 % - sortDirectoryListingByTime: any FID above 0 no longer stops with an
 %   % error (B016)
+% - gradeAnswers' test script runs with no person (W025, last of five):
+%   % no input() or pause; the quiz menu gets scripted answers; new cases
+%   % for each grading type, the printout and fast mode
 % - filenameForTestCase: a double-quoted extension or prefix works (B015)
 % - This demo's filenameForTestCase and copyStructureSelections cases use
 %   % Name=Value

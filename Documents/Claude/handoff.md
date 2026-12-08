@@ -1,3 +1,6 @@
+# Handoff — 2026-12-08 3:07 PM ET
+W025 DONE (all five) on branch `claude/2026-12-08-DebugTools-records-release`: `script_test_fcn_DebugTools_gradeAnswers.m` rewritten (DEMO/TEST/FAST/BUG), runs with no person, PASSED hidden; README gradeAnswers notes; demo entry. New W041 (a menu line break seen once under -batch). Next (D076): W031, then W027 a, b, c, e; then one merge request with release notes.
+
 # Handoff — 2026-12-08 2:39 PM ET
 W026 group B DONE on branch `claude/2026-12-08-DebugTools-records-release` (not merged): all 21 functions of plan section 8 take both forms (B1 e92f602, B2 in the commit after it); each test PASSED hidden, Code Analyzer 0 messages on the B2 files, demo 'all' 48 of 48; README FORMAT lines and demo release-in-progress entry written. Sean's answers 2:4x PM: B017 (fid=-1 still prints in three functions) left as is, D081; B018 (hashStrings with -1 stopped at a leftover assert) fixed, D082, test PASSED hidden, in the commit after 232e54a. Plan section 8.6. Next (D076): W025's gradeAnswers tests, W031 (D078), W027 a, b, c, e; then one merge request with release notes. Waiting: RepoCensus receipts (W018, W021).
 
