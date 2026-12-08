@@ -1,4 +1,8 @@
-# Handoff — 2026-12-08 12:50 PM ET
+# Handoff — 2026-12-08 1:01 PM ET
+RELEASED DebugTools_2026_12_08 (Sean, 1:01 PM): tag on main ecfa510 (round 1 = PR #28, round 2 = branch `claude/2026-12-08-DebugTools-release-nv`, b1e68b2, made fresh from main b97d9cd because Sean had merged round 1 before round 2 was pushed; the old branch `claude/2026-12-08-DebugTools-release` holds a now-duplicate 00a275c, Sean may delete it). Release check hidden ALL PASSED (`scratch\claudeRun_checkRelease('DebugTools_2026_12_08')`). Receipts: Done+Check written for Kit W037 (our W028) and VDCore W084 (our W037). Kit W035, W036 Done and checked in the installed skills; W038 Taken as Kit W055 (not installed yet). New rule L021: release notes start with `# <release name>`.
+Next: W032 (Kit request: Sean's two addresses), W025's gradeAnswers part, W031 plan; the rest of W026 waits on Sean's order (plan section 5).
+(Earlier entries below.)
+
 Round 2 of the release (12:4x PM, D070 ← Q102: A, D071), same branch: getTypedInput takes both forms (CallerName=, FID=; old positional still works; bothForms and nameWithoutValue errors), its 4 callers and the demo use CallerName=; the W026 pilot (number2string, addStringToEnd) copied in with plain DEMOs; W033 test sections for the 5 functions with options; W037 = VDCore W084, monitorInternetConnection ShowCtrlCHint (receipt Taken in VDCore's mailbox). 12 test scripts PASSED hidden, demo 'all' 48 of 48, Code Analyzer 0 messages on 17 files. README sections and release notes updated. Steps 2 (W033) and the Q098 ask below are now done.
 After the release: `Done:`/`Check:` lines for W028 (Kit W037 receipt) AND W037 (VDCore W084 receipt: release name, option ShowCtrlCHint).
 
