@@ -1,3 +1,6 @@
+# Handoff — 2026-12-08 4:44 PM ET
+Released DebugTools_2026_12_08b (Sean, 4:41 PM; W025, W026 A + B, W027, W031). Release check hidden (`Project_DebugTools\scratch\claudeRun_checkRelease.m`): ALL PASSED. W040 done: request sent to VDCore's mailbox, receipt Taken as VDCore W098 (low priority). Records on branch `claude/2026-12-08-DebugTools-records-after-08b` (commit only, no merge needed). Queue empty; next queue: W026 C (plan first, 1427 outside calls; its own release), W041, W042, W043. Waiting: RepoCensus receipts (W018, W021); W032 held for the Kit batch.
+
 # Handoff — 2026-12-08 4:07 PM ET
 W027 DONE (a, b, c, e) on branch `claude/2026-12-08-DebugTools-records-release`, not yet committed: closing comments; repeated figNums; 19 tests in the template layout, each PASSED hidden; `% IVSG template:` lines in 43 functions and 53 tests (script `Project_DebugTools\scratch\claudeRun_addTemplateLinesW027.m`), 10 functions with MUST findings skipped → W042. New W043 (header/message mismatches seen). Survey and Code Analyzer recounts clean. Full suite (`scratch\claudeRun_allTests.m`) running hidden. Next (D076): commit, push, ONE merge request with release notes; set `thisInstallerRelease` at release time; after the merge, W040.
 
