@@ -119,7 +119,9 @@
 %   getTypedInput (scripted typed answers; four functions' tests run with
 %   no person); checkPrivateFolder; fileTouch paths with spaces;
 %   plot-format strings checked; queryNumberRange and
-%   stackCellArrayIntoMatrix fixes; DEMO cases show plain calls
+%   stackCellArrayIntoMatrix fixes; DEMO cases show plain calls;
+%   Name=Value options (number2string, addStringToEnd, getTypedInput
+%   take both forms; 'Name',value tests); monitor's ShowCtrlCHint
 %
 % (release in progress)
 % (none yet)
@@ -1520,8 +1522,8 @@ function fcn_INTERNAL_demoGetTypedInput()
 oldResponses = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');  % any list a test already set
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','blue|');
 
-favoriteColor = fcn_DebugTools_getTypedInput('Favorite color? ', 'demo');
-keepGoing     = fcn_DebugTools_getTypedInput('Keep going? Y/N [N]: ', 'demo');
+favoriteColor = fcn_DebugTools_getTypedInput('Favorite color? ', CallerName='demo');
+keepGoing     = fcn_DebugTools_getTypedInput('Keep going? Y/N [N]: ', CallerName='demo');
 
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', oldResponses);   % back as it was
 

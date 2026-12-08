@@ -12,6 +12,11 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DebugTools_isOnlineByPing
 %   * Wrote the code originally (VDCore W068)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_isOnlineByPing
+%   % * New TEST 20011: the options as Name=Value, 'Name',value and any
+%   %   % case give the same result (W033, L016)
 
 % TO-DO:
 %
@@ -268,6 +273,19 @@ assert(startsWith(pingCommand,'ping -n 1'));
 
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
+
+%% TEST case: options as Name=Value, as 'Name',value, and in any case, give the same result
+figNum = 20011;
+titleString = sprintf('TEST case: options as Name=Value, as ''Name'',value, and in any case');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% One labeled call per way of writing the options (L016)
+[isOnlineNameValue, commandNameValue] = fcn_DebugTools_isOnlineByPing(Address='1.1.1.1', TimeoutMs=2500, OSName='mac', FakeStatus=2, FakeOutput='x', FigNum=[]);
+[isOnlinePair, commandPair] = fcn_DebugTools_isOnlineByPing('Address', '1.1.1.1', 'TimeoutMs', 2500, 'OSName', 'mac', 'FakeStatus', 2, 'FakeOutput', 'x', 'FigNum', []);
+[isOnlineLower, commandLower] = fcn_DebugTools_isOnlineByPing(address='1.1.1.1', timeoutms=2500, osname='mac', fakestatus=2, fakeoutput='x', fignum=[]);
+assert(~isOnlineNameValue && strcmp(commandNameValue, 'ping -c 1 -t 3 1.1.1.1'));
+assert(isequal(isOnlineNameValue, isOnlinePair, isOnlineLower));
+assert(isequal(commandNameValue, commandPair, commandLower));
 
 
 %% Fast Mode Tests

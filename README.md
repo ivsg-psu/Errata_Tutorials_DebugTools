@@ -1573,6 +1573,11 @@ assert(isequal(stringNumber,'2.33'));
 fprintf(1,'%s\n',stringNumber);
 ```
 
+Its one option, FigNum, may be given as FigNum=-1 (fast mode: no input
+checks), as 'FigNum',-1, or in the older positional form,
+fcn_DebugTools_number2string(2.333333333, -1). Giving it both ways stops
+with the error DebugTools:number2string:bothForms.
+
 Produces the following result:
 
 ```Matlab
@@ -1593,6 +1598,18 @@ value_to_add = 2;
 output_string = fcn_DebugTools_addStringToEnd(input_string,value_to_add);
 assert(isequal(output_string,'test 2'));
 ```
+
+When value_to_add is a cell array, Index=... picks which cell to add:
+
+```Matlab
+outputString = fcn_DebugTools_addStringToEnd('Speed is', {'slow','fast'}, Index=2);
+assert(isequal(outputString,'Speed is fast'));
+```
+
+Index and FigNum may be given as Name=Value (Index=2), as 'Index',2, or in
+the older positional form, fcn_DebugTools_addStringToEnd('Speed is',
+{'slow','fast'}, 2). Giving one both ways stops with the error
+DebugTools:addStringToEnd:bothForms.
 
 Produces the following result:
 
@@ -2096,7 +2113,10 @@ red. Left running while settings are changed one at a time (Wi-Fi, cable,
 VPN, OneDrive), it shows which change fools the online check. With no
 inputs it runs until STOP is clicked in its small window (or a key is
 pressed in it, or Ctrl+C). Its inputs are Name=Value: URL, TimeoutMs,
-PauseSeconds, MaxChecks, FigNum (a plot of the results).
+PauseSeconds, MaxChecks, ShowCtrlCHint, FigNum (a plot of the results).
+Called from inside another program (a menu, a quiz), where Ctrl+C would
+end that program too, give ShowCtrlCHint=false: the stop advice then leaves
+out "Ctrl+C also works."
 
 ```Matlab
 % Three checks, one second apart, then stop by itself
@@ -2364,8 +2384,18 @@ answered from one list.
 ```Matlab
 FORMAT:
 
-     userText = fcn_DebugTools_getTypedInput(promptText, (callerName), (fid))
+     userText = fcn_DebugTools_getTypedInput(promptText, CallerName=..., FID=...)
 ```
+
+* CallerName (optional): a short name used in the error identifiers, usually
+  the calling function's name. Default 'getTypedInput'.
+* FID (optional): where a scripted answer is printed. Default 1 (the
+  Command Window); -1 is fast mode (no checks, no prints).
+* The options may also be written 'CallerName','myScript', and in any case
+  (callername=...). The older positional form,
+  fcn_DebugTools_getTypedInput(promptText, callerName, fid), still works.
+  Giving one input both ways stops with the error
+  DebugTools:getTypedInput:bothForms.
 
 * List set: the next answer is taken, printed after the prompt as a person
   would see it, and removed from the list. An empty answer ('y||n') is the
@@ -2377,7 +2407,7 @@ FORMAT:
 
 ```Matlab
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
-answer = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', 'myScript');
+answer = fcn_DebugTools_getTypedInput('Continue? Y/N [N]:', CallerName='myScript');
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 ```
 
@@ -2735,7 +2765,12 @@ Distributed under the MIT License. See `LICENSE` for more information.
 This code is still in development (alpha testing).
 The 2026-12-08 release includes the following changes, asked for by Sean Brennan (2026-12-07 and 2026-12-08) and by the Claude kit (its request for checkPrivateFolder). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
-* New fcn_DebugTools_getTypedInput: asks a person for typed text, or takes the answer from the scripted list in the environment variable MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (the same list the menus read). Under matlab -batch with no list it stops at once with a clear error instead of waiting for a person who is not there
+* Name=Value options, as examples for new code. Each function below takes its options as Name=Value (FigNum=5), as 'Name',value pairs ('FigNum',5), and in any case (fignum=5); each test script has one labeled section per form
+  * fcn_DebugTools_number2string and fcn_DebugTools_addStringToEnd accept FigNum=... (and addStringToEnd Index=...) as well as their old positional inputs, so no existing call breaks. Giving one input both ways stops with a ...:bothForms error
+  * fcn_DebugTools_checkPrivateFolder, fcn_DebugTools_cleanPath, fcn_DebugTools_isOnlineByPing, fcn_DebugTools_monitorInternetConnection and fcn_DebugTools_readDependencyList (already Name=Value): new test sections for the 'Name',value form and any case
+* New fcn_DebugTools_getTypedInput: asks a person for typed text, or takes the answer from the scripted list in the environment variable MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (the same list the menus read). Under matlab -batch with no list it stops at once with a clear error instead of waiting for a person who is not there. Options CallerName=... and FID=...; the positional form (promptText, callerName, fid) also works
+* In fcn_DebugTools_monitorInternetConnection
+  * New option ShowCtrlCHint (default true): false leaves "Ctrl+C also works." out of the stop advice, for callers that run the monitor inside a menu or quiz, where Ctrl+C would end that program too (asked for by VDCore)
 * fcn_DebugTools_confirmTimeToProcessDirectory, fcn_DebugTools_queryNumberRange, fcn_DebugTools_replaceStringInDirectory and fcn_DebugTools_imagesAddLabelsInteractive ask through getTypedInput, so they can be driven by a script. Their test scripts were rewritten with made-up data and run with no person. imagesAddLabelsInteractive keeps its figure hidden while a scripted list is set
 * New fcn_DebugTools_checkPrivateFolder: one guard line for scripts that write private output. It asks git that the folder is ignored, holds no tracked file, and is on the repo's CLAUDE.md "Never open" list, and stops with an error if not
 * In fcn_DebugTools_extractPlotFormatFromString
@@ -2748,7 +2783,7 @@ The 2026-12-08 release includes the following changes, asked for by Sean Brennan
   * Fixed: touching an existing file whose path has a space, '&' or an apostrophe failed
 * In script_demo_DebugTools
   * Demos for getTypedInput and checkPrivateFolder (48 demos run with no person)
-* Test scripts: the DEMO cases of the new and rewritten test scripts show each call exactly as a student would type it, ready to copy, with each input explained (getTypedInput, checkPrivateFolder, menuManageSelections, replaceStringInDirectory, readDependencyList, confirmTimeToProcessDirectory, queryNumberRange). A line that gives an answer in advance, so the tests run with nobody typing, is marked "for automatic testing only"
+* Test scripts: the DEMO cases of the new and rewritten test scripts show each call exactly as a student would type it, ready to copy, with each input explained (getTypedInput, checkPrivateFolder, menuManageSelections, replaceStringInDirectory, readDependencyList, confirmTimeToProcessDirectory, queryNumberRange, number2string, addStringToEnd). A line that gives an answer in advance, so the tests run with nobody typing, is marked "for automatic testing only"
 
 The 2026-12-07b release includes the following changes, asked for by Sean Brennan (2026-12-07). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 

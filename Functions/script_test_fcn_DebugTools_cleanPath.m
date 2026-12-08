@@ -19,6 +19,11 @@
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Moved into DebugTools as script_test_fcn_DebugTools_cleanPath (W011);
 %   "course" became "repo". The cases are unchanged.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_cleanPath
+%   % * New TEST 20005: the options as Name=Value, 'Name',value and any
+%   %   % case give the same result (W033, L016)
 
 % TO-DO:
 %
@@ -132,6 +137,17 @@ rmdir(tempRoot,'s');
 % folders are checked)
 assert(any(strcmp(removedFolders, strayFolder)) && ~any(strcmp(removedFolders, plainFolder)) && ~any(strcmp(removedFolders, repoFolder)));
 assert(~contains(pathAfter, strayFolder) && contains(pathAfter, plainFolder) && contains(pathAfter, repoFolder));
+
+%% TEST case: options as Name=Value, as 'Name',value, and in any case, give the same result
+figNum = 20005;
+fprintf(1,'\n\nTEST %d: options as Name=Value, as ''Name'',value, and in any case\n', figNum);
+% One labeled call per way of writing the options (L016), on TEST 20002's path
+[removedNameValue, reasonsNameValue] = fcn_DebugTools_cleanPath(RepoRoot=repoRoot, PathList=crowdedPath, ListFunctions=fakeList, FlagApply=false, FlagVerbose=false);
+[removedPair, reasonsPair] = fcn_DebugTools_cleanPath('RepoRoot', repoRoot, 'PathList', crowdedPath, 'ListFunctions', fakeList, 'FlagApply', false, 'FlagVerbose', false);
+[removedLower, reasonsLower] = fcn_DebugTools_cleanPath(reporoot=repoRoot, pathlist=crowdedPath, listfunctions=fakeList, flagapply=false, FLAGVERBOSE=false);
+assert(numel(removedNameValue)==5);
+assert(isequal(removedNameValue, removedPair, removedLower));
+assert(isequal(reasonsNameValue, reasonsPair, reasonsLower));
 
 %% Fast Mode Tests
 %  ______        _     __  __           _        _______        _

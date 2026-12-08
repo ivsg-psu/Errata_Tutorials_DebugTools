@@ -35,6 +35,8 @@
 %   % * The throwaway repositories are removed at the end
 %   % * DEMO 10001 written out in the open instead of inside a local
 %   %   % function, so the call is visible (Sean Brennan, 11:51 AM, L018)
+%   % * New TEST 20010: FigNum as Name=Value, 'Name',value and any case
+%   %   % give the same result (W033, L016)
 
 % TO-DO:
 %
@@ -125,6 +127,9 @@ fcn_INTERNAL_testGuardLineErrors(20008);
 
 %% TEST case: a Never-open note in brackets, "- (none so far: ...)", is not read as a path
 fcn_INTERNAL_testBracketNoteSkipped(20009);
+
+%% TEST case: FigNum as Name=Value, as 'Name',value, and in any case, gives the same result
+fcn_INTERNAL_testOptionForms(20010);
 
 
 %% Fast Mode Tests
@@ -314,6 +319,22 @@ mkdir(outputFolder);
 assert(~isSafe);
 assert(isscalar(problems) && contains(problems{1}, 'Never open'));
 end % Ends fcn_INTERNAL_testBracketNoteSkipped
+
+%% fcn_INTERNAL_testOptionForms
+function fcn_INTERNAL_testOptionForms(figNum)
+fcn_INTERNAL_printCaseTitle(figNum, 'TEST case: FigNum as Name=Value, as ''Name'',value, and in any case, gives the same result');
+% One labeled check per way of writing the option (L016). An unsafe
+% folder (not on the Never-open list), so there is a problem to compare.
+repoRoot = fcn_INTERNAL_makeRepo(figNum, {'PrivateOutput/'}, {});
+outputFolder = fullfile(repoRoot, 'PrivateOutput');
+[isSafeNameValue, problemsNameValue] = fcn_DebugTools_checkPrivateFolder(outputFolder, FigNum=figNum);      % Name=Value
+[isSafePair,      problemsPair]      = fcn_DebugTools_checkPrivateFolder(outputFolder, 'FigNum', figNum);   % 'Name',value
+[isSafeLower,     problemsLower]     = fcn_DebugTools_checkPrivateFolder(outputFolder, fignum=figNum);      % any case
+[isSafeFastPair,  problemsFastPair]  = fcn_DebugTools_checkPrivateFolder(outputFolder, 'FigNum', -1);       % fast mode, 'Name',value
+assert(~isSafeNameValue && ~isempty(problemsNameValue));
+assert(isequal(isSafeNameValue, isSafePair, isSafeLower, isSafeFastPair));
+assert(isequal(problemsNameValue, problemsPair, problemsLower, problemsFastPair));
+end % Ends fcn_INTERNAL_testOptionForms
 
 %% fcn_INTERNAL_fastModeSameResult
 function fcn_INTERNAL_fastModeSameResult(figNum)
