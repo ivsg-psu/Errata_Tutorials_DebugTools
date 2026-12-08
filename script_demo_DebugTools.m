@@ -112,22 +112,11 @@
 % 2026_12_07 by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   menu header lines, question breaks and a screens output; '%' prints
 %   in menus; demo menu grouped under headings
+% 2026_12_07b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   release zips leave out Claude's files; table printer prints '%';
+%   plot-format markers; time2String with no inputs; tests and headers
 %
 % (release in progress)
-% (next release; date set at release) by Claude (Anthropic's AI
-%   assistant), with Sean Brennan, asked for by Sean Brennan (2026-12-07):
-% - Release zips leave out Claude's working files (CLAUDE.md, .claude,
-%   Documents/Claude): the new .gitattributes marks them export-ignore.
-%   They stay in the repo; nothing that runs uses them (W021)
-% - fcn_DebugTools_debugPrintTableToNCharacters prints '%' and '\' as
-%   typed (B008)
-% - fcn_DebugTools_extractPlotFormatFromString: marker fix (B006)
-% - fcn_DebugTools_time2String works again with no inputs (B010)
-% - cprintf's test checks the same things in the desktop as under
-%   matlab -batch, with no skip (W024)
-% - Help headers completed: md5ForStrings, hashStrings, fileTouch,
-%   filenameForTestCase, time2String, wrapLongText (W019)
-% - menuManageSelections' test script: a stray "scriclear" removed
 
 % TO-DO:
 %
