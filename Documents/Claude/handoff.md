@@ -1,5 +1,5 @@
 # Handoff — 2026-12-08 3:5x AM ET
-Was doing: starting B012 in branch `claude/2026-12-08-DebugTools-B012-extractPlotFormat` (Claude's, from origin/main 9cba942). Its first commit holds records only: W030 (request to the Kit, Q094: A, D064). Before that: the restart records (D063 ← Q090–Q093) merged as 9cba942, PR #25; branch mode is back (e3d9210, PR #24).
+Was doing: starting B012 and B013 in branch `claude/2026-12-08-DebugTools-B012-B013-bugs` (Claude's, from origin/main 813ae77; first commit 6075f9d = L015, carried over from the earlier branch, whose W030 records Sean merged as 813ae77, PR #26). One merge request when both bugs are fixed and tested (L015). Before that: the restart records (D063 ← Q090–Q093) merged as 9cba942, PR #25; branch mode is back (e3d9210, PR #24).
 Kit requests answered (receipts in `C:\Users\snb10\Desktop\Claude\Requests\_Kit\`): REQ__Kit_W037 → W028, Taken, after B012 and W025 (Q091: B); REQ__Kit_W041 → W029, Taken: 4 `//C:/` deny rules found in the git-ignored `.claude\settings.local.json` (a Grep had missed them, L014); replacement lines for Sean to paste in `C:\Users\snb10\Desktop\Claude\Project_DebugTools\scratch\neveropen_deny_rules_2026-12-08.md`.
 Running now: nothing.
 Next step:

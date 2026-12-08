@@ -4,7 +4,7 @@ Next IDs: Q095 · S001 · W031 · D065 · T009 · B014 · L016 · R001
 
 ## Now
 *What Claude is actively doing; at most two items, each with what "done" looks like.*
-- B012, in branch `claude/2026-12-08-DebugTools-B012-extractPlotFormat` (Claude's, from origin/main 9cba942; its first commits hold records: W030, D064, L015). B013 (stackCellArrayIntoMatrix flags, small) joins this branch (L015: one merge for both). The restart records (D063) are merged, 9cba942, PR #25 — done when: B012 and B013 fixed and tested; then one merge request. Then, in order: B012 (Q086), W025 (Q085), W028 (Q091: B), W026 (Q087), then W027 as Sean picks. Branch mode: Claude makes a `claude/` branch per item from origin/main (L007 still holds: Sean does not switch branches while Claude writes).
+- B012 and B013 (stackCellArrayIntoMatrix flags, small), in branch `claude/2026-12-08-DebugTools-B012-B013-bugs` (Claude's, from origin/main 813ae77; first commit 6075f9d = L015, carried over). Records so far merged: D063 (9cba942, PR #25), W030/D064 (813ae77, PR #26) — done when: B012 and B013 fixed and tested; then ONE merge request (L015). Then, in order: W025 (Q085), W028 (Q091: B), W026 (Q087), then W027 as Sean picks. Branch mode: Claude makes a `claude/` branch per item from origin/main (L007 still holds: Sean does not switch branches while Claude writes).
 - (G3, the template v1.2 migration of 2026-12-03, was finished and released long ago; its old "Now" entry is removed. History: decisions D012–D023.)
 
 ## Next
