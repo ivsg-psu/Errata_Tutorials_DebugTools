@@ -1,3 +1,6 @@
+# Handoff — 2026-12-08 9:4x PM ET
+W026 C + W044 merged by Sean (PR #31, main 68ff12d). Sean reported the release DebugTools_2026_12_08c at 9:38 PM, but the hidden check (`Project_DebugTools\scratch\claudeRun_checkRelease.m 'DebugTools_2026_12_08c'`) found no such tag on GitHub; newest is still 08b. Asked Sean (Q119; likely a draft). Records on branch `claude/2026-12-08-DebugTools-records-after-08c`. Next: recheck after publish; W041, W042 (9 left), W043; W045 waits on Sean.
+
 # Handoff — 2026-12-08 7:5x PM ET
 W026 C + W044 DONE on branch `claude/2026-12-08-DebugTools-records-after-08b` (records of 4:44 PM ride along): checkInputsToFunctions takes both forms (RequiredLength=, LikeStructure=, FigNum=; D083–D086), 2.7× faster (W044), B019 fixed. Proof: old-vs-new replay 35,904 cases 0 differences (`Project_DebugTools\scratch\claudeRun_replayW026C.m`), test PASSED, full suite 52/0, demo 48/48. Plan and findings: `Project_DebugTools\W026C\plan_W026C.md`. Next: merge request + release notes, its own release; then W041, W042 (9 left), W043, W045 (typo type texts, new).
 
