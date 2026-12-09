@@ -130,26 +130,10 @@
 % 2026_12_08c by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   checkInputsToFunctions takes options by name (RequiredLength=,
 %   LikeStructure=, FigNum=), 2.7x faster; type list via ([], '')
-%
-% (release in progress) by Sean Brennan, drafted with Claude:
-% - fcn_DebugTools_cprintf (W041, B020):
-%   % * With no desktop (matlab -batch), the text prints plainly to the
-%   %   % normal output. cprintf sent red and error styles to stderr, so
-%   %   % in saved logs those pieces landed out of place (a menu answer
-%   %   % at the start of the next line). Colors were never shown there.
-%   % * A style that is not text or a number (e.g. a cell array) stops
-%   %   % with DebugTools:cprintf:badStyle (W042)
-% - IVSG layout in 9 functions (W042; no input or output changes):
-%   % * Title lines name the file exactly: autoInstallRepos,
-%   %   % installDependencies, queryGitHubRateLimit, breakArrayByNans,
-%   %   % extractPlotFormatFromString
-%   % * Gated input checks: cprintf, isOnlineByPing (its OSName check
-%   %   % is now skipped in fast mode, FigNum=-1)
-%   % * Plot sections gated by flag_do_plots: cleanPath,
-%   %   % readDependencyList, cprintf (empty: they make no plots)
-%   % * breakArrayByNans no longer returns early, so its debug exit
-%   %   % print runs; the outputs are unchanged
-%   % * The "IVSG template: function v1.0" line in all 9
+% 2026_12_09 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   cprintf prints in order with no desktop (B020); 9 functions in the
+%   template layout; help text and messages that disagreed with the code
+%   (full notes in README.md, "Major release versions")
 
 % TO-DO:
 %
@@ -719,9 +703,10 @@ function fcn_INTERNAL_demoMakeDirectory()
 %
 %      (OPTIONAL INPUTS)
 %
-%      fid: the fileID where to print. Default is 1, to print results to
-%      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
+%      fid: the fileID where to print a line saying the directory was
+%      made. Default is [] (no print); 1 prints to the console. If set to
+%      -1, skips any input checking or debugging, no prints will be
+%      generated, and sets up code to maximize speed.
 
 directoryPath = fullfile(cd,'Junk','Junk','Junk');
 assert(7~=exist(directoryPath,'dir'));
@@ -754,9 +739,10 @@ function fcn_INTERNAL_demoSortDirectoryListingByTime()
 %
 %      (OPTIONAL INPUTS)
 %
-%      fid: the fileID where to print. Default is 1, to print results to
-%      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
+%      fid: the fileID where to print (1 prints to the console). Default
+%      is [], which prints nothing. If set to -1, skips any input checking
+%      or debugging, no prints will be generated, and sets up code to
+%      maximize speed.
 %
 % OUTPUTS:
 %

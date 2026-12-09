@@ -68,6 +68,12 @@
 %   %   % 20034: the error names the caller's variable and starts at the
 %   %   % caller; 20035: replay of results recorded from the old copy
 %   % * New FAST 80004 (FigNum=-1 by name); BUG 90001 guards B019
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_checkInputsToFunctions (W043)
+%   % * New TEST 20036: an input passed as a value is called "the given
+%   %   % input" in the message (the name was blank); a named variable is
+%   %   % still named
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -1059,6 +1065,19 @@ for ith_row = 1:size(replayTable, 1)
 end
 fprintf(1,'  %d rows x %d variables replayed, %d mismatches\n', size(replayTable, 1), size(replayVariables, 1), nMismatch);
 assert(nMismatch == 0);
+
+%% TEST case: an input passed as a value is called "the given input"
+figNum = 20036;
+fprintf(1,'Figure %.0f: TEST case: an input passed as a value is called "the given input" (W043)\n', figNum);
+% MATLAB gives no name for a value or an expression (inputname is ''), so
+% the messages read "The  input must ..." with the name missing
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions([4 1 2; 3 0 2], '2column_of_numbers'));
+assert(contains(errorMessage, 'The given input must'), 'A value with no name must be called "the given input"');
+assert(~contains(errorMessage, 'The  input'), 'No message may leave the name blank');
+% A variable passed by name is still named
+threeColumns = [4 1 2; 3 0 2];
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(threeColumns, '2column_of_numbers'));
+assert(contains(errorMessage, 'The threeColumns input must'), 'A named variable must be named in the message');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

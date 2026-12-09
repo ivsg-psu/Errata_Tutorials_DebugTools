@@ -850,9 +850,10 @@ INPUTS:
 
      (OPTIONAL INPUTS)
 
-     fid: the fileID where to print. Default is 1, to print results to
-     the console. If set to -1, skips any input checking or debugging, no
-     prints will be generated, and sets up code to maximize speed.
+     FID: the fileID where to print a line saying the directory was
+     made. Default is [] (no print); 1 prints to the console. If set to
+     -1, skips any input checking or debugging, no prints will be
+     generated, and sets up code to maximize speed.
 
 ```
 
@@ -900,9 +901,10 @@ INPUTS:
 
      (OPTIONAL INPUTS)
 
-     fid: the fileID where to print. Default is 1, to print results to
-     the console. If set to -1, skips any input checking or debugging, no
-     prints will be generated, and sets up code to maximize speed.
+     FID: the fileID where to print (1 prints to the console). Default
+     is [], which prints nothing. If set to -1, skips any input checking
+     or debugging, no prints will be generated, and sets up code to
+     maximize speed.
 
 OUTPUTS:
 
@@ -2893,6 +2895,17 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-09 release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed:
+
+* In fcn_DebugTools_cprintf
+  * With no desktop (matlab -batch, a terminal, a deployed app), the text now prints plainly, in order, to the normal output. cprintf sent red and error-styled text to the error stream, so in a saved log those pieces could land out of place (for example a menu answer at the start of the next line). Colors were never shown there
+  * A style that is neither text nor a number (for example a cell array) stops with the error DebugTools:cprintf:badStyle
+* In fcn_DebugTools_checkInputsToFunctions: when the input checked is a value or an expression rather than a named variable, the error message says "The given input must ..." (the name was left blank: "The  input must ...")
+* In fcn_DebugTools_isOnlineByPing: the check of OSName is skipped in fast mode (FigNum=-1), like every other input check
+* Nine functions follow the IVSG function template (title line, input checks, plot section, template version line): autoInstallRepos, installDependencies, queryGitHubRateLimit, breakArrayByNans, cleanPath, cprintf, extractPlotFormatFromString, isOnlineByPing, readDependencyList. Every function in the toolbox now carries the template version line
+* Help text that disagreed with the code: listDirectoryContents prints nothing by default (fid 0); debugPrintStringToNCharacters takes a char ('abc'), not a string ("abc"); this README's makeDirectory and sortDirectoryListingByTime sections now give their real default (print nothing)
+* Tests: directoryStringQuery's first test checks known files; checkInputsToFunctions and cprintf have new test cases
+
 The 2026-12-08c release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No existing call needs to change, except the call that lists the input types:
 
 * In fcn_DebugTools_checkInputsToFunctions

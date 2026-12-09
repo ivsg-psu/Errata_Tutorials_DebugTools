@@ -11,7 +11,9 @@ function fixed_length_string = fcn_DebugTools_debugPrintStringToNCharacters(inpu
 %
 % INPUTS:
 %
-%      input_sequence: a string type of variable length
+%      input_sequence: text of any length, as a character array in single
+%      quotes ('abc'). A MATLAB string in double quotes ("abc") stops with
+%      an error when inputs are checked; give char("abc") instead.
 %
 %      N: an integeter saying how long the output string should be
 %
@@ -62,6 +64,12 @@ function fixed_length_string = fcn_DebugTools_debugPrintStringToNCharacters(inpu
 % - In fcn_DebugTools_debugPrintStringToNCharacters (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_debugPrintStringToNCharacters (W043)
+%   % * Header: input_sequence is a character array ('abc'); a MATLAB
+%   %   % string ("abc") is refused, as the code and TEST 20002 have it.
+%   %   % The header said "a string type". No change to the code
 
 
 % TO-DO:

@@ -25,6 +25,11 @@
 % - In script_test_fcn_DebugTools_md5ForStrings (W027 e)
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_md5ForStrings (W043)
+%   % * TESTs 20001-20003 set figNum and titleString like every other
+%   %   % case (they printed their numbers as fixed text). No check changed
 
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
@@ -164,7 +169,9 @@ close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% TEST case: every form of FlagOutputs gives the same result (W026, L016)
-fprintf(1,'Figure 20001: TEST case: every form of FlagOutputs gives the same result\n');
+figNum = 20001;
+titleString = sprintf('TEST case: every form of FlagOutputs gives the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 inStrings = {"Example", 'test'};
 expected = ["0a52730597fb4ffa01fc117d9e71e3a9" "098f6bcd4621d373cade4e832627b4f6"];
 assert(isequal(fcn_DebugTools_md5ForStrings(inStrings), expected));                      % no FlagOutputs
@@ -178,14 +185,18 @@ assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, 'flagoutputs', 0), expect
 assert(isequal(fcn_DebugTools_md5ForStrings(inStrings, Flag=0), expected));             % a short start of the name
 
 %% TEST case: the self-check in every form, FlagOutputs=-1 (W026, L016)
-fprintf(1,'Figure 20002: TEST case: the self-check in every form\n');
+figNum = 20002;
+titleString = sprintf('TEST case: the self-check in every form');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % -1 runs the internal check and returns NaN instead of hashes
 assert(isnan(fcn_DebugTools_md5ForStrings("Example", -1)));               % old positional form
 assert(isnan(fcn_DebugTools_md5ForStrings("Example", FlagOutputs=-1)));   % Name=Value
 assert(isnan(fcn_DebugTools_md5ForStrings("Example", 'FlagOutputs', -1)));% 'Name',value pair
 
 %% TEST case: wrong calls stop with an error (W026, L016)
-fprintf(1,'Figure 20003: TEST case: wrong calls stop with an error\n');
+figNum = 20003;
+titleString = sprintf('TEST case: wrong calls stop with an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % FlagOutputs given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_md5ForStrings("a", 0, FlagOutputs=0)), ...
     'DebugTools:md5ForStrings:bothForms'));

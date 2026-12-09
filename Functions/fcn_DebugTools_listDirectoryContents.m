@@ -30,9 +30,10 @@ function directory_filelist  = fcn_DebugTools_listDirectoryContents(rootdirs, va
 %
 %         set to 2 to return both files and directories (default)
 %
-%      fid: the fileID where to print. Default is 1, to print results to
-%      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
+%      fid: the fileID where to print. Default is 0: nothing is printed.
+%      Give 1 to print results to the console. If set to -1, skips any
+%      input checking or debugging, no prints will be generated, and sets
+%      up code to maximize speed.
 %
 % OUTPUTS:
 %
@@ -72,6 +73,11 @@ function directory_filelist  = fcn_DebugTools_listDirectoryContents(rootdirs, va
 % - In fcn_DebugTools_listDirectoryContents (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_listDirectoryContents (W043)
+%   % * Header: fid's default is 0 (nothing printed), as the code has
+%   %   % always done; the header said 1. No change to the code
 
 % TO-DO:
 % 
