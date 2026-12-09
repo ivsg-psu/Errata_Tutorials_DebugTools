@@ -364,3 +364,21 @@ Affects: B017.
 `fcn_DebugTools_hashStrings` with flagOutputs = -1 is fast mode: it skips the checks and scrambles as 0 does; the leftover debugging assert that made -1 always error is removed. ← Q114: A ("A: fast mode, like 0")
 Why: -1 is the IVSG fast mode; none of the 48 outside calls passes -1, so none changes.
 Affects: B018, `Functions/fcn_DebugTools_hashStrings.m` and its test (BUG 90001, FAST 80002).
+
+## D083 · 2026-12-08 6:3x PM ET · Sean Brennan
+checkInputsToFunctions' 3rd input gets two Name=Value names: `RequiredLength=` for a row count (N or [A B]) and `LikeStructure=` for the 'likestructure' template; giving both, or one input both ways, is an error. Positional calls unchanged. ← Q115: A ("A: Two names")
+Affects: W026 C.
+
+## D084 · 2026-12-08 6:3x PM ET · Sean Brennan
+checkInputsToFunctions takes both forms through an `arguments` block, the pattern of the 31 functions already converted (KIT-D031), at about +5 µs a call. ← Q116: A ("A: arguments block")
+Affects: W026 C.
+
+## D085 · 2026-12-08 6:3x PM ET · Sean Brennan
+W044 (the speed of checkInputsToFunctions, ~85 µs a call, likely its `dbstack` on every check) goes into the same release as W026 C. ← Q117: B ("B: In the same release")
+Why (Claude's reading): one review of the most-used function; the speed-up more than pays back the arguments block's cost.
+Affects: W026 C, W044, D072 (W026 C's release was to carry nothing else; now it carries W044 too).
+
+## D086 · 2026-12-08 7:0x PM ET · Sean Brennan
+checkInputsToFunctions' first two inputs (variable, variableTypeString) are required in the arguments block; the list of types comes from any call with an output, e.g. `fcn_DebugTools_checkInputsToFunctions([], '')`. The no-input call ends. ← Q118: A ("A: Required; list via ([], '')")
+Why: the old-vs-new replay showed MATLAB reads text in an optional input as an option name when it matches the start of one: with optional first inputs, the type 'likestructure' became LikeStructure=... (45 outside calls would break), and a text variable such as 'F' could become FigNum=... Required inputs are always taken by position (probe `scratch\claudeRun_probeW026C_req.m`). Only DebugTools' own test called it with no inputs.
+Affects: W026 C, D084 (kept, with this change), the test script, README, CLAUDE.md "Single sources".

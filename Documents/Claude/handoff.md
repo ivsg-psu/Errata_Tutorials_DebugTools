@@ -1,3 +1,6 @@
+# Handoff — 2026-12-08 7:5x PM ET
+W026 C + W044 DONE on branch `claude/2026-12-08-DebugTools-records-after-08b` (records of 4:44 PM ride along): checkInputsToFunctions takes both forms (RequiredLength=, LikeStructure=, FigNum=; D083–D086), 2.7× faster (W044), B019 fixed. Proof: old-vs-new replay 35,904 cases 0 differences (`Project_DebugTools\scratch\claudeRun_replayW026C.m`), test PASSED, full suite 52/0, demo 48/48. Plan and findings: `Project_DebugTools\W026C\plan_W026C.md`. Next: merge request + release notes, its own release; then W041, W042 (9 left), W043, W045 (typo type texts, new).
+
 # Handoff — 2026-12-08 4:44 PM ET
 Released DebugTools_2026_12_08b (Sean, 4:41 PM; W025, W026 A + B, W027, W031). Release check hidden (`Project_DebugTools\scratch\claudeRun_checkRelease.m`): ALL PASSED. W040 done: request sent to VDCore's mailbox, receipt Taken as VDCore W098 (low priority). Records on branch `claude/2026-12-08-DebugTools-records-after-08b` (commit only, no merge needed). Queue empty; next queue: W026 C (plan first, 1427 outside calls; its own release), W041, W042, W043. Waiting: RepoCensus receipts (W018, W021); W032 held for the Kit batch.
 
