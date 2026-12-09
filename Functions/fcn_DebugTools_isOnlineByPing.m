@@ -56,6 +56,8 @@ function [isOnline, pingCommand, pingOutput] = fcn_DebugTools_isOnlineByPing(opt
 %
 % This function was written on 2026_12_02 by S. Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -64,6 +66,13 @@ function [isOnline, pingCommand, pingOutput] = fcn_DebugTools_isOnlineByPing(opt
 %   % * First write (VDCore W068): the ping probe of
 %   %   fcn_DebugTools_isThisComputerOnline, made right on Windows, macOS
 %   %   and Linux.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_isOnlineByPing (W042)
+%   % * Layout: the OSName check is now a gated input check
+%   %   % (flag_check_inputs, from MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS),
+%   %   % skipped in fast mode (FigNum=-1) like every other check, and
+%   %   % the "IVSG template" line is added
 
 % TO-DO:
 %
@@ -82,13 +91,17 @@ end
 
 %% Debugging and Input checks
 flag_max_speed = isequal(options.FigNum,-1);
+flag_check_inputs = 1;
 flag_do_debug = 0;
 if ~flag_max_speed
 	MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
 	MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
 	if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
 		flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
 	end
+else
+	flag_check_inputs = 0;
 end
 
 if flag_do_debug
@@ -109,9 +122,13 @@ if isempty(options.OSName)
 	end
 end
 options.OSName = lower(options.OSName);
-if ~any(strcmp(options.OSName, {'windows','mac','linux'}))
-	error('fcn_DebugTools_isOnlineByPing:badOS', ...
-		'OSName must be ''windows'', ''mac'' or ''linux'', not ''%s''.', options.OSName);
+
+% Input checks (skipped in fast mode, FigNum=-1)
+if flag_check_inputs
+	if ~any(strcmp(options.OSName, {'windows','mac','linux'}))
+		error('fcn_DebugTools_isOnlineByPing:badOS', ...
+			'OSName must be ''windows'', ''mac'' or ''linux'', not ''%s''.', options.OSName);
+	end
 end
 flag_fake = ~isempty(options.FakeStatus) && ~isempty(options.FakeOutput);
 

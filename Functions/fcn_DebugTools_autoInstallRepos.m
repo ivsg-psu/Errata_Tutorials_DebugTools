@@ -1,8 +1,9 @@
 function fcn_DebugTools_autoInstallRepos(...
 	dependencyURLs, dependencySubfolders, varargin)
-%% FCN_DEBUGTOOLS_AUTOINSTALLREPOS - MATLAB package installer from URL
+%% fcn_DebugTools_autoInstallRepos
+% MATLAB package installer from URL
 %
-% FCN_DEBUGTOOLS_AUTOINSTALLREPOS automatically installs GitHub repos. Each
+% fcn_DebugTools_autoInstallRepos automatically installs GitHub repos. Each
 % repo is specified by a URL pointing to the GitHub site.
 %
 % For each repo, GitHub is queried to determine the latest version of that
@@ -108,6 +109,8 @@ function fcn_DebugTools_autoInstallRepos(...
 %
 % This function was written on 2023_01_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -307,6 +310,12 @@ function fcn_DebugTools_autoInstallRepos(...
 % - In fcn_DebugTools_autoInstallRepos
 %   % * thisInstallerRelease set to DebugTools_2026_12_08c for the release
 %   %   % of W026 C and W044 (checkInputsToFunctions). No other change
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W042)
+%   % * Header: the title line names the file exactly (it was in capital
+%   %   % letters), and the "IVSG template: function v1.0" line is added.
+%   %   % No change to the code
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are

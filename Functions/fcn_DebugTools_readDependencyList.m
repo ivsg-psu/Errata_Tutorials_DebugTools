@@ -70,6 +70,8 @@ function dependencyList = fcn_DebugTools_readDependencyList(repoFolder, options)
 % This function was written on 2026_12_04 by S. Brennan, drafted with
 % Claude (W012, D027, D031).
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -83,6 +85,12 @@ function dependencyList = fcn_DebugTools_readDependencyList(repoFolder, options)
 %   one Name given to two different repos stops, naming both. Fields the
 %   reader does not know are ignored, and no field ever changes its
 %   meaning, so older installers read newer files safely (D044)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_readDependencyList (W042)
+%   % * Layout: a plot section gated by flag_do_plots (empty: this
+%   %   % function makes no plots), and the "IVSG template" line. No
+%   %   % change to what the function does
 
 % TO-DO:
 %
@@ -120,10 +128,19 @@ if flag_check_inputs
 	end
 end
 
+% Check to see if user specifies FigNum? (This function makes no plots, so
+% the plot section below is empty.)
+flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
+
 %% Main code starts here
 % The work is done in fcn_INTERNAL_readDependencyList, so that the
 % installer's copy of it can be checked line by line against this file
 dependencyList = fcn_INTERNAL_readDependencyList(repoFolder);
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	% Nothing to plot: the list is returned as dependencyList
+end % Ends the flag_do_plots if statement
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

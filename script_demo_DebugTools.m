@@ -137,6 +137,19 @@
 %   %   % normal output. cprintf sent red and error styles to stderr, so
 %   %   % in saved logs those pieces landed out of place (a menu answer
 %   %   % at the start of the next line). Colors were never shown there.
+%   % * A style that is not text or a number (e.g. a cell array) stops
+%   %   % with DebugTools:cprintf:badStyle (W042)
+% - IVSG layout in 9 functions (W042; no input or output changes):
+%   % * Title lines name the file exactly: autoInstallRepos,
+%   %   % installDependencies, queryGitHubRateLimit, breakArrayByNans,
+%   %   % extractPlotFormatFromString
+%   % * Gated input checks: cprintf, isOnlineByPing (its OSName check
+%   %   % is now skipped in fast mode, FigNum=-1)
+%   % * Plot sections gated by flag_do_plots: cleanPath,
+%   %   % readDependencyList, cprintf (empty: they make no plots)
+%   % * breakArrayByNans no longer returns early, so its debug exit
+%   %   % print runs; the outputs are unchanged
+%   % * The "IVSG template: function v1.0" line in all 9
 
 % TO-DO:
 %

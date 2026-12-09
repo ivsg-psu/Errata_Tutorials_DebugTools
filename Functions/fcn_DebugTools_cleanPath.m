@@ -75,6 +75,8 @@ function [removedFolders, reasonList] = fcn_DebugTools_cleanPath(options)
 % Claude, as fcn_VDCore_cleanPath in VDCore (VDCore W088, Q119 A), and moved
 % into DebugTools on 2026_12_04 (DebugTools W011, VDCore's change request).
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -87,6 +89,12 @@ function [removedFolders, reasonList] = fcn_DebugTools_cleanPath(options)
 % - Moved into DebugTools as fcn_DebugTools_cleanPath (W011), so every
 %   IVSG demo can call it: "course" became "repo" in names and messages,
 %   and the debug flags are DebugTools' own. The logic is unchanged.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_cleanPath (W042)
+%   % * Layout: a plot section gated by flag_do_plots (empty: this
+%   %   % function makes no plots; FlagVerbose prints the folders), and
+%   %   % the "IVSG template" line. No change to what the function does
 
 % TO-DO:
 %
@@ -131,6 +139,10 @@ if flag_check_inputs
 		error('fcn_DebugTools_cleanPath:badListFunctions','ListFunctions must be a function handle.');
 	end
 end
+
+% Check to see if user specifies FigNum? (This function makes no plots, so
+% the plot section below is empty.)
+flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 
 pathList = options.PathList;
 if isempty(pathList)
@@ -216,6 +228,12 @@ if options.FlagVerbose && ~isempty(removedFolders)
 	end
 	fprintf(1,'(Restarting MATLAB gives back your usual path.)\n\n');
 end
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	% Nothing to plot: the folders taken off the path are printed above
+	% when FlagVerbose is true
+end % Ends the flag_do_plots if statement
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

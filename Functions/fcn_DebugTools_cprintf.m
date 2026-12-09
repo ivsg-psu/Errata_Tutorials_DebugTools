@@ -54,6 +54,8 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 % This function was written on 2023_01_29 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
+% IVSG template: function v1.0 (2026-11-29)
+%
 % ----- The original cprintf help follows -----
 %
 % FCN_DEBUGTOOLS_CPRINTF displays styled formatted text in the Command
@@ -240,6 +242,15 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 %   %   landed out of place (a menu answer at the start of the next
 %   %   line). With no desktop the text now prints plainly to stdout, in
 %   %   order; colors were never shown there
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_cprintf (W042)
+%   % * Layout: gated input checks (flag_check_inputs, from
+%   %   % MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS): a style that is not
+%   %   % text or a number stops with DebugTools:cprintf:badStyle, in the
+%   %   % desktop and with no desktop alike (with no desktop the style is
+%   %   % not used, so a wrong one passed silently)
+%   % * Layout: an empty plot section gated by flag_do_plots (this
+%   %   % function has no figNum input), and the "IVSG template" line
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -247,12 +258,15 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 
 %% Debugging and Input checks
 
-% Check to see if we are externally setting debug mode to be "on"
+% Check to see if we are externally setting debug mode to be "on". (No
+% fast mode here: see the NOTE in the header.)
 flag_do_debug = 0; % Flag to print debugging messages
+flag_check_inputs = 1; % Flag to perform input checking
 MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
 MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
 if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
     flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG);
+    flag_check_inputs = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
 end
 
 % flag_do_debug = 1;
@@ -261,6 +275,23 @@ if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
     fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
+
+%% check input arguments
+if flag_check_inputs
+    % With two or more inputs, the first is the style: a name such as
+    % 'Red' or '*Blue', or a color such as [1 0.5 0]. With no desktop the
+    % style is not used, so a wrong one would otherwise pass silently.
+    if nargin >= 2
+        styleGiven = varargin{1};
+        if ~(ischar(styleGiven) || (isstring(styleGiven) && isscalar(styleGiven)) || isnumeric(styleGiven))
+            error('DebugTools:cprintf:badStyle', ...
+                'The style (first input) must be a name such as ''Red'' or a color such as [1 0 0], not a %s.', class(styleGiven));
+        end
+    end
+end
+
+% This function has no figNum input, so it never plots
+flag_do_plots = 0;
 
 %% Main code starts here
 % With no desktop (matlab -batch, a terminal, a deployed app) cprintf
@@ -294,6 +325,11 @@ else
         cprintf(varargin{:});
     end
 end
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+    % Nothing to plot: this function only prints
+end % Ends the flag_do_plots if statement
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

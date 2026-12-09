@@ -317,7 +317,7 @@ updates the MATLAB path to point to selected folders within the install.
 ```Matlab
 
 
-FCN_DEBUGTOOLS_AUTOINSTALLREPOS automatically installs GitHub repos. Each
+fcn_DebugTools_autoInstallRepos automatically installs GitHub repos. Each
 repo is specified by a URL pointing to the GitHub site. 
 
 For each repo, GitHub is queried to determine the latest version of that

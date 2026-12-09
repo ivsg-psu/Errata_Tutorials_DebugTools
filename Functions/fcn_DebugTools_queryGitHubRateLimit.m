@@ -1,5 +1,6 @@
 function [remaining, resetTime, limit] = fcn_DebugTools_queryGitHubRateLimit(varargin)
-% FCN_DEBUGTOOLS_QUERYGITHUBRATELIMIT How many GitHub API requests are left?
+%% fcn_DebugTools_queryGitHubRateLimit
+% How many GitHub API requests are left?
 %
 %   GitHub's REST API allows only 60 requests per hour to computers that
 %   are not signed in, counted per network address. Every computer behind
@@ -51,6 +52,8 @@ function [remaining, resetTime, limit] = fcn_DebugTools_queryGitHubRateLimit(var
 % Claude), for W010.
 %
 % Questions or comments? contact sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -58,6 +61,11 @@ function [remaining, resetTime, limit] = fcn_DebugTools_queryGitHubRateLimit(var
 % - first write of function (W010). A copy of its main code is in
 %   fcn_DebugTools_autoInstallRepos (fcn_INTERNAL_queryGitHubRateLimit),
 %   which checks the count before contacting GitHub.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_queryGitHubRateLimit (W042)
+%   % * Header: the title line names the file exactly, and the "IVSG
+%   %   % template: function v1.0" line is added. No change to the code
 
 % TO-DO:
 % 2026_12_04 by Sean Brennan (drafted with Claude)

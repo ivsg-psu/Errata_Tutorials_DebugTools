@@ -45,6 +45,11 @@
 %   %   % (cprintf sent red pieces to stderr, out of order in saved logs)
 %   % * TESTs 20001-20003 check the printed text on either path: through
 %   %   % the stand-in cprintf in the desktop, through evalc with no desktop
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_cprintf (W042)
+%   % * New TEST 20005 and a fail condition: a style that is not text or
+%   %   % a number stops with DebugTools:cprintf:badStyle
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -232,6 +237,21 @@ countPrinted = 0;
 evalc('countPrinted = fcn_DebugTools_cprintf(''Keywords'',''abc\n'');');
 assert(isnumeric(countPrinted) && isscalar(countPrinted));
 
+%% TEST case: a style that is not text or a number stops with an error
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: a style that is not text or a number stops with an error\n', figNum);
+% With no desktop the style is not used, so without this input check a
+% wrong one would pass silently there and fail only in the desktop (W042)
+didError = false;
+try
+	evalc('fcn_DebugTools_cprintf({''Red''},''abc\n'');');
+catch errorInfo
+	didError = strcmp(errorInfo.identifier, 'DebugTools:cprintf:badStyle');
+end
+assert(didError, 'A cell array as the style must stop with DebugTools:cprintf:badStyle');
+% A string scalar is allowed, as cprintf takes one
+evalc('fcn_DebugTools_cprintf("Keywords",''abc\n'');');
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -313,6 +333,9 @@ end
 if 1==0
     %% A style that is not a style or a color
     fcn_DebugTools_cprintf('notAStyle','abc\n');
+
+    %% A style that is not text or a number (TEST 20005)
+    fcn_DebugTools_cprintf({'Red'},'abc\n');
 end
 
 %% Functions follow
@@ -354,7 +377,8 @@ function [styleUsed, textPrinted, pathUsed] = fcn_INTERNAL_callThroughStandIn(va
 recorded = [];
 printedText = evalc('recorded = fcn_DebugTools_cprintf(varargin{:});');
 if iscell(recorded)
-	styleUsed   = recorded{1};
+	% (Reached: evalc sets recorded, which the Code Analyzer cannot see)
+	styleUsed   = recorded{1}; %#ok<UNRCH>
 	textPrinted = recorded{2};
 	pathUsed    = 'cprintf';
 else
