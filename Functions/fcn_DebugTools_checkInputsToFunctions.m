@@ -159,6 +159,15 @@ function varargout = fcn_DebugTools_checkInputsToFunctions(...
 %   %   % flags are built once and kept
 %   % * Header names the file on the first line, and has the
 %   %   % "IVSG template: function v1.0" line (W042)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_checkInputsToFunctions (W043)
+%   % * Error messages name the input "given" when the caller passed a
+%   %   % value or an expression, not a variable: they read "The  input
+%   %   % must be ..." with the name missing. A named variable is still
+%   %   % named. The two "Need to set ... number of columns" messages say
+%   %   % "for the <name> input" (they said "variable type", but gave the
+%   %   % name)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -320,8 +329,14 @@ if nargout>0
     return
 end
 
-% Grab the variable name
+% Grab the variable name. inputname gives '' when the caller passed a
+% value or an expression (5, varargin{1}, options.X) rather than a variable;
+% the messages then say "The given input ..." rather than "The  input ..."
+% with the name missing (W043)
 variable_name = inputname(1);
+if isempty(variable_name)
+    variable_name = 'given';
+end
 
 % Set default flags all to "off" mode
 flags = INTERNAL_fcn_setDefaultFlagsToOff;
@@ -772,11 +787,11 @@ end
 % Column length?
 if flags.check_required_columns    
     if flags.minNrequiredcolumns==0
-        errorStruct.message =sprintf('Need to set minimum number of columns for variable type: %s.',variable_name);
+        errorStruct.message =sprintf('Need to set minimum number of columns for the %s input.',variable_name);
         fcn_INTERNAL_throwError(errorStruct);
     end
     if flags.maxNrequiredcolumns==0
-        errorStruct.message =sprintf('Need to set maximum number of columns for variable type: %s.',variable_name);
+        errorStruct.message =sprintf('Need to set maximum number of columns for the %s input.',variable_name);
         fcn_INTERNAL_throwError(errorStruct);
     end
     

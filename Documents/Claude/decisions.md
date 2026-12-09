@@ -382,3 +382,8 @@ Affects: W026 C, W044, D072 (W026 C's release was to carry nothing else; now it 
 checkInputsToFunctions' first two inputs (variable, variableTypeString) are required in the arguments block; the list of types comes from any call with an output, e.g. `fcn_DebugTools_checkInputsToFunctions([], '')`. The no-input call ends. ← Q118: A ("A: Required; list via ([], '')")
 Why: the old-vs-new replay showed MATLAB reads text in an optional input as an option name when it matches the start of one: with optional first inputs, the type 'likestructure' became LikeStructure=... (45 outside calls would break), and a text variable such as 'F' could become FigNum=... Required inputs are always taken by position (probe `scratch\claudeRun_probeW026C_req.m`). Only DebugTools' own test called it with no inputs.
 Affects: W026 C, D084 (kept, with this change), the test script, README, CLAUDE.md "Single sources".
+
+## D087 · 2026-12-08 9:4x PM ET · Sean Brennan
+W045 (type texts with typos in 13 outside calls to checkInputsToFunctions): DebugTools is unchanged; each repo holding such calls gets a mailbox request to fix its texts. Sean: "A, but check which repos do NOT yet have kits installed. Keep a list of those so Sean can prioritize these in the setup order." ← Q120: A
+Found: VDClass (11 calls; has the kit) gets REQ_DebugTools_W045; ExtremaRoadEdge (1) and MapGenClassLibrary (1) have no kit, so they go on the list (W046). Proposed texts checked hidden: `scratch\claudeRun_checkW045Fixes.m`, 0 FAILED of 6.
+Affects: W045, W046.

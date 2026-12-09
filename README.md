@@ -317,7 +317,7 @@ updates the MATLAB path to point to selected folders within the install.
 ```Matlab
 
 
-FCN_DEBUGTOOLS_AUTOINSTALLREPOS automatically installs GitHub repos. Each
+fcn_DebugTools_autoInstallRepos automatically installs GitHub repos. Each
 repo is specified by a URL pointing to the GitHub site. 
 
 For each repo, GitHub is queried to determine the latest version of that
@@ -850,9 +850,10 @@ INPUTS:
 
      (OPTIONAL INPUTS)
 
-     fid: the fileID where to print. Default is 1, to print results to
-     the console. If set to -1, skips any input checking or debugging, no
-     prints will be generated, and sets up code to maximize speed.
+     FID: the fileID where to print a line saying the directory was
+     made. Default is [] (no print); 1 prints to the console. If set to
+     -1, skips any input checking or debugging, no prints will be
+     generated, and sets up code to maximize speed.
 
 ```
 
@@ -900,9 +901,10 @@ INPUTS:
 
      (OPTIONAL INPUTS)
 
-     fid: the fileID where to print. Default is 1, to print results to
-     the console. If set to -1, skips any input checking or debugging, no
-     prints will be generated, and sets up code to maximize speed.
+     FID: the fileID where to print (1 prints to the console). Default
+     is [], which prints nothing. If set to -1, skips any input checking
+     or debugging, no prints will be generated, and sets up code to
+     maximize speed.
 
 OUTPUTS:
 
@@ -1964,6 +1966,12 @@ Orange, given as an RGB color.
 
 Called with no inputs, fcn_DebugTools_cprintf shows a demo of its styles.
 
+Without the MATLAB desktop (matlab -batch, a terminal, a compiled app),
+colors cannot be shown, so the text is printed plainly with fprintf. All
+of it goes to the normal output, in order, so a line made of several
+colored pieces (a menu row, for example) reads correctly in a saved log
+(in releases after DebugTools_2026_12_08c).
+
 <a href="#debugtools">Back to top</a>
 
 ***
@@ -2887,6 +2895,26 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-09 release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed:
+
+* In fcn_DebugTools_cprintf
+  * With no desktop (matlab -batch, a terminal, a deployed app), the text now prints plainly, in order, to the normal output. cprintf sent red and error-styled text to the error stream, so in a saved log those pieces could land out of place (for example a menu answer at the start of the next line). Colors were never shown there
+  * A style that is neither text nor a number (for example a cell array) stops with the error DebugTools:cprintf:badStyle
+* In fcn_DebugTools_checkInputsToFunctions: when the input checked is a value or an expression rather than a named variable, the error message says "The given input must ..." (the name was left blank: "The  input must ...")
+* In fcn_DebugTools_isOnlineByPing: the check of OSName is skipped in fast mode (FigNum=-1), like every other input check
+* Nine functions follow the IVSG function template (title line, input checks, plot section, template version line): autoInstallRepos, installDependencies, queryGitHubRateLimit, breakArrayByNans, cleanPath, cprintf, extractPlotFormatFromString, isOnlineByPing, readDependencyList. Every function in the toolbox now carries the template version line
+* Help text that disagreed with the code: listDirectoryContents prints nothing by default (fid 0); debugPrintStringToNCharacters takes a char ('abc'), not a string ("abc"); this README's makeDirectory and sortDirectoryListingByTime sections now give their real default (print nothing)
+* Tests: directoryStringQuery's first test checks known files; checkInputsToFunctions and cprintf have new test cases
+
+The 2026-12-08c release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No existing call needs to change, except the call that lists the input types:
+
+* In fcn_DebugTools_checkInputsToFunctions
+  * Optional inputs by name: RequiredLength=... (a row count, N or [A B]), LikeStructure=... (the template for 'likestructure') and FigNum=... The old positional calls work as before: they were replayed against the previous copy in 35,904 cases, with no difference
+  * About 2.7 times faster per check (86 to 32 µs), with the same checks and messages: the error stack is read only when an error is thrown, the type text is read with regexp, and the default flags are kept between calls
+  * The list of input types needs two inputs now: fcn_DebugTools_checkInputsToFunctions([], ''). The call with no inputs stops with "Function requires 2 more input(s)"
+  * Fixed: a row count given as the 3rd input was ignored when a 4th input followed
+  * A misspelled option name (for example RequiredLenght=3) now stops with a message that says so
+
 The 2026-12-08b release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No existing call needs to change:
 
 * Name=Value options for 31 more functions. Each takes its optional inputs as Name=Value (FID=1), as 'Name',value pairs ('FID',1), in any case (fid=1), or by a short start of the name (F=1), as well as in the old positional form, so no existing call breaks. Giving one input both ways stops with a ...:bothForms error. Each test script has sections for every form, fast mode, and wrong calls

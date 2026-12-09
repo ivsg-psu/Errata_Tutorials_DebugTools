@@ -1,8 +1,9 @@
 function fcn_DebugTools_installDependencies(...
     dependency_name, dependency_subfolders, dependency_url,varargin)
-%% FCN_DEBUGTOOLS_INSTALLDEPENDENCIES - MATLAB package installer from URL
+%% fcn_DebugTools_installDependencies
+% MATLAB package installer from URL
 %
-% FCN_DEBUGTOOLS_INSTALLDEPENDENCIES installs code packages that are
+% fcn_DebugTools_installDependencies installs code packages that are
 % specified by a URL pointing to a zip file into a default local subfolder,
 % "Utilities", under the root folder. It also adds either the package
 % subfoder or any specified sub-subfolders to the MATLAB path.
@@ -85,6 +86,8 @@ function fcn_DebugTools_installDependencies(...
 %
 % This function was written on 2023_01_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -114,6 +117,12 @@ function fcn_DebugTools_installDependencies(...
 % - In fcn_DebugTools_installDependencies
 %   % * BUG FIX: dependency_name(1:10) errored for a release name shorter
 %   %   % than 10 characters; now startsWith(dependency_name,'DebugTools')
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_installDependencies (W042)
+%   % * Header: the title line names the file exactly (it was in capital
+%   %   % letters), and the "IVSG template: function v1.0" line is added.
+%   %   % No change to the code
 
 
 % TO-DO:

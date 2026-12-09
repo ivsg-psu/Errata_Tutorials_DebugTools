@@ -1,5 +1,7 @@
 function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, figNum, options)
-%fcn_DebugTools_extractPlotFormatFromString    reads the color, line style and marker from a plot format string such as 'r--o'
+%% fcn_DebugTools_extractPlotFormatFromString
+% Reads the color, line style and marker from a plot format string such as
+% 'r--o'.
 %
 % FORMAT:
 %
@@ -43,6 +45,8 @@ function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, f
 %
 % This function was written on 2024_08_12 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -80,6 +84,12 @@ function plotFormat = fcn_DebugTools_extractPlotFormatFromString(formatString, f
 %   %   % both is an error
 %   %   % (DebugTools:extractPlotFormatFromString:bothForms).
 %   % * An arguments block names the inputs; narginchk and varargin are gone
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_extractPlotFormatFromString (W042)
+%   % * Layout: the title line names the file, the main code is under
+%   %   % "Start of main code" (it was "Solve for the Maxs and Mins"), and
+%   %   % the "IVSG template" line is added. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -173,7 +183,7 @@ if (0==flag_max_speed) && ~isempty(figNum)
 end
 
 
-%% Solve for the Maxs and Mins
+%% Start of main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)

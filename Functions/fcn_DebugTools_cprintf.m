@@ -24,6 +24,11 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 %      value1, value2, ...: the values that fill the % codes in format,
 %      exactly as in fprintf. Every value given is used.
 %
+%      NOTE: with no desktop (matlab -batch, a terminal, a deployed app),
+%      colors cannot be shown, and the text is printed plainly with
+%      fprintf to the normal output, so every piece of a line stays in
+%      order in a saved log (B020).
+%
 %      NOTE: this function has no "fast mode" -1 input, unlike most
 %      DebugTools functions: a last input of -1 is a value to print (as
 %      in fprintf(' %d', -1)), not a speed flag.
@@ -48,6 +53,8 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 %
 % This function was written on 2023_01_29 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 %
 % ----- The original cprintf help follows -----
 %
@@ -228,6 +235,22 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 %   % * Removed the "-1 = fast mode" test on the 4th input: a -1 there
 %   %   is a value to print. It only switched debug prints off
 %   % * Header moved above the code, in the IVSG function layout
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_cprintf
+%   % * Fixed B020 (W041): with no desktop (matlab -batch), cprintf sends
+%   %   red and error styles to stderr, so in a saved log those pieces
+%   %   landed out of place (a menu answer at the start of the next
+%   %   line). With no desktop the text now prints plainly to stdout, in
+%   %   order; colors were never shown there
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_cprintf (W042)
+%   % * Layout: gated input checks (flag_check_inputs, from
+%   %   % MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS): a style that is not
+%   %   % text or a number stops with DebugTools:cprintf:badStyle, in the
+%   %   % desktop and with no desktop alike (with no desktop the style is
+%   %   % not used, so a wrong one passed silently)
+%   % * Layout: an empty plot section gated by flag_do_plots (this
+%   %   % function has no figNum input), and the "IVSG template" line
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -235,12 +258,15 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 
 %% Debugging and Input checks
 
-% Check to see if we are externally setting debug mode to be "on"
+% Check to see if we are externally setting debug mode to be "on". (No
+% fast mode here: see the NOTE in the header.)
 flag_do_debug = 0; % Flag to print debugging messages
+flag_check_inputs = 1; % Flag to perform input checking
 MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
 MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
 if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
     flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG);
+    flag_check_inputs = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
 end
 
 % flag_do_debug = 1;
@@ -250,14 +276,60 @@ if flag_do_debug
     fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
-%% Main code starts here
-% Every input goes to cprintf unchanged, so the % codes in the format are
-% filled exactly as fprintf would fill them (B004)
-if nargout > 0
-    varargout{1} = cprintf(varargin{:});
-else
-    cprintf(varargin{:});
+%% check input arguments
+if flag_check_inputs
+    % With two or more inputs, the first is the style: a name such as
+    % 'Red' or '*Blue', or a color such as [1 0.5 0]. With no desktop the
+    % style is not used, so a wrong one would otherwise pass silently.
+    if nargin >= 2
+        styleGiven = varargin{1};
+        if ~(ischar(styleGiven) || (isstring(styleGiven) && isscalar(styleGiven)) || isnumeric(styleGiven))
+            error('DebugTools:cprintf:badStyle', ...
+                'The style (first input) must be a name such as ''Red'' or a color such as [1 0 0], not a %s.', class(styleGiven));
+        end
+    end
 end
+
+% This function has no figNum input, so it never plots
+flag_do_plots = 0;
+
+%% Main code starts here
+% With no desktop (matlab -batch, a terminal, a deployed app) cprintf
+% cannot show colors, and since its 2025 version it sends red and error
+% styles to the error stream (stderr) while all other text goes to the
+% normal output (stdout). Where both streams are saved together, as in a
+% -batch log, the red pieces then land out of place: a menu row's answer
+% moved to the start of the next line (B020). So with no desktop the text
+% is printed plainly to the normal output, in order. Input count 0 is left
+% to cprintf, which shows its demo.
+flagPrintPlain = (nargin >= 1) && ~usejava('desktop');
+
+if flagPrintPlain
+    if nargin == 1
+        % One input is the text itself, as in fprintf('text')
+        countPrinted = fprintf(1, varargin{1});
+    else
+        % The style is dropped; the format and its values go to fprintf
+        % unchanged, so the % codes are filled as cprintf would fill them
+        countPrinted = fprintf(1, varargin{2:end});
+    end
+    if nargout > 0
+        varargout{1} = countPrinted;
+    end
+else
+    % Every input goes to cprintf unchanged, so the % codes in the format
+    % are filled exactly as fprintf would fill them (B004)
+    if nargout > 0
+        varargout{1} = cprintf(varargin{:});
+    else
+        cprintf(varargin{:});
+    end
+end
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+    % Nothing to plot: this function only prints
+end % Ends the flag_do_plots if statement
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

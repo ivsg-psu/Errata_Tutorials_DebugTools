@@ -127,17 +127,13 @@
 %   menu code strings see responses; hashStrings, sortDirectoryListing
 %   and filenameForTestCase fixes; tests with no person; 19 tests in the
 %   template layout; template version lines
-%
-% (release in progress) by Sean Brennan, drafted with Claude:
-% - fcn_DebugTools_checkInputsToFunctions (W026 C, W044, B019):
-%   % * Optional inputs by name: RequiredLength=..., LikeStructure=...,
-%   %   % FigNum=... The old positional calls work as before: replayed
-%   %   % against the old copy, 35904 cases, 0 differences.
-%   % * About 2.7 times faster per check (86 to 32 us), same checks and
-%   %   % messages: the error stack is read only when an error is thrown,
-%   %   % the type text is read with regexp, default flags kept.
-%   % * The list of types needs two inputs now: ([], '').
-%   % * B019: the 3rd input is used when a 4th is given.
+% 2026_12_08c by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   checkInputsToFunctions takes options by name (RequiredLength=,
+%   LikeStructure=, FigNum=), 2.7x faster; type list via ([], '')
+% 2026_12_09 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   cprintf prints in order with no desktop (B020); 9 functions in the
+%   template layout; help text and messages that disagreed with the code
+%   (full notes in README.md, "Major release versions")
 
 % TO-DO:
 %
@@ -707,9 +703,10 @@ function fcn_INTERNAL_demoMakeDirectory()
 %
 %      (OPTIONAL INPUTS)
 %
-%      fid: the fileID where to print. Default is 1, to print results to
-%      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
+%      fid: the fileID where to print a line saying the directory was
+%      made. Default is [] (no print); 1 prints to the console. If set to
+%      -1, skips any input checking or debugging, no prints will be
+%      generated, and sets up code to maximize speed.
 
 directoryPath = fullfile(cd,'Junk','Junk','Junk');
 assert(7~=exist(directoryPath,'dir'));
@@ -742,9 +739,10 @@ function fcn_INTERNAL_demoSortDirectoryListingByTime()
 %
 %      (OPTIONAL INPUTS)
 %
-%      fid: the fileID where to print. Default is 1, to print results to
-%      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
+%      fid: the fileID where to print (1 prints to the console). Default
+%      is [], which prints nothing. If set to -1, skips any input checking
+%      or debugging, no prints will be generated, and sets up code to
+%      maximize speed.
 %
 % OUTPUTS:
 %

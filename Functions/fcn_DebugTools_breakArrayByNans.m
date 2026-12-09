@@ -1,6 +1,6 @@
 function indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, figNum, options)
-%fcn_DebugTools_breakArrayByNans   
-% 
+%% fcn_DebugTools_breakArrayByNans
+%
 % breaks data separated by nan into subdata organized into cell arrays. For
 % example, 
 %    test_data = [2; 3; 4; nan; 6; 7];
@@ -45,7 +45,8 @@ function indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, figN
 %
 % This function was written on 2023_07_14 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
-
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 % 
@@ -78,6 +79,13 @@ function indicies_cell_array = fcn_DebugTools_breakArrayByNans(input_array, figN
 %   %   % Name=Value option; the old positional figNum still works. Giving
 %   %   % both is an error (DebugTools:breakArrayByNans:bothForms).
 %   % * An arguments block names the inputs; narginchk and varargin are gone
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_breakArrayByNans (W042)
+%   % * Layout: the title line names the file, the main code is under
+%   %   % "Start of main code", and the "IVSG template" line is added
+%   % * The main code no longer returns early from each case, so the
+%   %   % debug section at the end runs too. The outputs are unchanged
 
 
 % TO-DO:
@@ -176,8 +184,7 @@ else
     fig_debug = []; %#ok<*NASGU>
 end
 
-% no plotting in this
-%% Write main code for plotting
+%% Start of main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -193,17 +200,14 @@ good_indicies = find(~isnan(input_array(:,1)));
 if isempty(good_indicies)
     % There is nothing but Nans
     indicies_cell_array = {[]};
-    return
 elseif isequal(length(good_indicies),1)
     % Everything but 1 value is Nan
     indicies_cell_array = {good_indicies};
-    return
 else
     jumps = find(diff(good_indicies)>1);
     if isempty(jumps)
         % Good indicies strictly increasing
         indicies_cell_array = {good_indicies};
-        return
     else
         % Initialize the array
         indicies_cell_array{length(jumps)+1} = [];
@@ -225,8 +229,6 @@ else
         else
             indicies_cell_array{length(jumps)+1} = [];
         end
-        return
-
     end
 end
 
