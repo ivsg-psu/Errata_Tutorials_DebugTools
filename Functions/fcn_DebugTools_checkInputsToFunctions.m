@@ -1,13 +1,8 @@
-function [ ...
-varargout...
-] = ...
-fcn_DebugTools_checkInputsToFunctions( ...
-variable, ...
-variableTypeString, ...
-varargin...
-) %#ok<*STOUT,*INUSD>
+function varargout = fcn_DebugTools_checkInputsToFunctions(...
+    variable, variableTypeString, requiredLength, figNum, options)
+
 % fcn_DebugTools_checkInputsToFunctions
-% Checks the variable types commonly used in the codes to ensure 
+% Checks the variable types commonly used in the codes to ensure
 % they are correctly formed.
 % 
 % This is a template function which is built for each class of functions. 
@@ -23,40 +18,53 @@ varargin...
 % it would send out an error warning.
 % 
 % FORMAT:
-% 
-%    [ ...
-%    (AllowableInputs) ...
-%    ] = ...
-%    fcn_DebugTools_checkInputsToFunctions( ...
-%    variable, ...
-%    variableTypeString, ...
-%    (required_length), ...
-%    (figNum) ...
-%    )
-% 
-% INPUTS:
-% 
-%     variable: the variable to check
-% 
-%     variableTypeString: a string representing the variable type to 
-%     check. Call the function with any figure number to see allowable 
-%     options.
-% 
-%     (optional inputs)
 %
-%     required_length: an integer forcing the value of N, giving an error 
-%     if the input variable does not have length N. Another optional input 
-%     is a rwo vector [A B] where, if B is greater than A, then the vector 
-%     must be A or longer. If B is less than A, then the vector must be A 
-%     or shorter. If B = A, then the vector must be length A, and no 
-%     shorter or greater - note: if B==A then [A B] gives the same result
-%     as [A].
-% 
-%     figNum: any number that acts somewhat like a figure number output. 
-%     If given, this forces the variable types to be displayed as output 
-%     and as well makes the input check process verbose.
-% 
-% 
+%    fcn_DebugTools_checkInputsToFunctions(variable, variableTypeString, ...
+%        (RequiredLength=requiredLength), (LikeStructure=templateStructure), ...
+%        (FigNum=figNum))
+%
+%    AllowableInputs = fcn_DebugTools_checkInputsToFunctions([], '')
+%
+%      Any call with an output returns the list of allowable types and
+%      checks nothing; ([], '') is the shortest such call. (Before
+%      2026-12-08 it could be called with no inputs; the first two inputs
+%      are now required, D086.)
+%
+%      Optional inputs are given as Name=Value pairs. Any option not given
+%      takes its default. The older positional form,
+%      fcn_DebugTools_checkInputsToFunctions(variable, variableTypeString,
+%      (requiredLength or templateStructure), (figNum)), still works, for
+%      existing callers: there the 3rd input is the row count, or the
+%      template structure for the 'likestructure' type.
+%
+% INPUTS:
+%
+%     variable: the variable to check
+%
+%     variableTypeString: a character array naming the variable type to
+%     check, for example '2column_of_numbers'. Call the function with an
+%     output to get the list of allowable types (see FORMAT).
+%
+%     (OPTIONAL INPUTS, given as Name=Value pairs)
+%
+%     RequiredLength: an integer N, giving an error if the input variable
+%     does not have N rows. Or a row vector [A B]: if B is greater than A,
+%     the variable must have A rows or more; if B is less than A, A rows
+%     or fewer; if B = A, exactly A rows (the same as giving A). Default
+%     is [], no row check.
+%
+%     LikeStructure: for the 'likestructure' type only, the template
+%     structure whose fields the variable must have. Default is [].
+%     Give RequiredLength or LikeStructure, not both.
+%
+%     FigNum: if set to -1, skips the checks of this function's own
+%     inputs (the check asked for still runs). Nothing is plotted.
+%     Default is [].
+%
+%     Giving the same input both ways (by position and by name) is an
+%     error (DebugTools:checkInputsToFunctions:bothForms).
+%
+%
 % OUTPUTS:
 % 
 %     (optional outputs)
@@ -80,8 +88,10 @@ varargin...
 % similar function from the MapGen class.
 %
 % Questions or comments? contact sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
-% 
+%
 % REVISION HISTORY:
 % 
 % 2021_12_12 by Sean Brennan, sbrennan@psu.edu
@@ -128,19 +138,87 @@ varargin...
 %   % * Added char_string format checks
 %   % * Added squarematrix format checks
 %   % * Fixed bug in integer checking where not all elements were tested
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_checkInputsToFunctions (W026 C, W044, B019)
+%   % * Both-form inputs (KIT-D031, D083, D084): the 3rd input may be
+%   %   % given as RequiredLength=... (a row count) or LikeStructure=...
+%   %   % (the 'likestructure' template), and figNum as FigNum=...; the
+%   %   % old positional inputs still work. Giving one both ways, or
+%   %   % RequiredLength and LikeStructure together, is an error
+%   %   % (DebugTools:checkInputsToFunctions:bothForms). A misspelled
+%   %   % option name stops with ...:textThirdInput, which says so
+%   % * An arguments block names the inputs; narginchk and varargin are gone.
+%   %   % The first two inputs are required (D086), so the list of types
+%   %   % is now got with an output and two inputs: ([], '')
+%   % * B019 fixed: the 3rd input is used whether or not a 4th is given
+%   %   % (before, only 3-input calls used it); [] means no row check
+%   % * Faster (W044, D085), with the same checks and messages: the error
+%   %   % stack (dbstack) is read only when an error is thrown; the type
+%   %   % text is read with regexp instead of digitsPattern; the default
+%   %   % flags are built once and kept
+%   % * Header names the file on the first line, and has the
+%   %   % "IVSG template: function v1.0" line (W042)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+% Declare the inputs. This block only names the inputs and sets the
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call (about 5 us, measured 2026-12-08).
+% The first two inputs are REQUIRED on purpose (D086): MATLAB reads text
+% in an optional input as an option name when it matches the start of one,
+% so an optional type 'likestructure' would be read as LikeStructure=...,
+% and a text variable such as 'F' as FigNum=... Required inputs are always
+% taken by position.
+arguments
+    variable                      % the variable to check
+    variableTypeString            % the type to check it against
+    requiredLength = []           % OLD positional 3rd input: row count, or the 'likestructure' template
+    figNum = []                   % OLD positional 4th input
+    options.RequiredLength = []   % NEW Name=Value form: row count, N or [A B]
+    options.LikeStructure = []    % NEW Name=Value form: the 'likestructure' template
+    options.FigNum = []           % NEW Name=Value form
+end
+
+% Merge the two forms (KIT-D031): use whichever was given. Giving one
+% input both ways is an error, since it is not clear which was meant.
+% RequiredLength and LikeStructure both fill the old 3rd input, so only
+% one of them may be given. "Given" means anything but the numeric []
+% default: an EMPTY structure array, such as struct('id',{}), is a real
+% 'likestructure' template and counts as given.
+if fcn_INTERNAL_isGiven(options.RequiredLength) && fcn_INTERNAL_isGiven(options.LikeStructure)
+    error('DebugTools:checkInputsToFunctions:bothForms', ...
+        'RequiredLength and LikeStructure were both given. Give one: RequiredLength for a row count, LikeStructure for the ''likestructure'' template.');
+end
+if fcn_INTERNAL_isGiven(options.RequiredLength)
+    thirdInputByName = options.RequiredLength;
+else
+    thirdInputByName = options.LikeStructure;
+end
+if fcn_INTERNAL_isGiven(requiredLength) && fcn_INTERNAL_isGiven(thirdInputByName)
+    error('DebugTools:checkInputsToFunctions:bothForms', ...
+        'The 3rd input was given twice, by position and as RequiredLength=... or LikeStructure=... Give it once, by name.');
+end
+if ~fcn_INTERNAL_isGiven(requiredLength)
+    requiredLength = thirdInputByName;
+end
+if ~isempty(figNum) && ~isempty(options.FigNum)
+    error('DebugTools:checkInputsToFunctions:bothForms', ...
+        'FigNum was given twice, as the old positional input (%s) and as FigNum=%s. Give it once, as FigNum=...', ...
+        mat2str(figNum), mat2str(options.FigNum));
+end
+if isempty(figNum)
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if FigNum is given a value of
+% -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -180,8 +258,8 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(0,MAX_NARGIN);
+        % (The number of inputs is checked by MATLAB, from the arguments
+        % block above.)
 
         if nargin>=2
             % Check the variableTypeString input, make sure it is characters
@@ -190,17 +268,30 @@ if 0 == flag_max_speed
             end
         end
 
+        % The 3rd input is never text. Text there means an option name
+        % MATLAB did not recognise (misspelled, e.g. RequiredLenght=3, or
+        % a name with no value): MATLAB then passes the name itself as
+        % the 3rd input and its value as the 4th (W026 plan 8.6.2).
+        if ischar(requiredLength) || isstring(requiredLength)
+            error('DebugTools:checkInputsToFunctions:textThirdInput', ...
+                'The 3rd input is the text ''%s''. It must be a row count (RequiredLength=...) or a template structure (LikeStructure=...). Is an option name misspelled, or given without a value?', ...
+                char(requiredLength));
+        end
+
+        % LikeStructure= is only for the 'likestructure' type
+        if fcn_INTERNAL_isGiven(options.LikeStructure) && ~strcmpi(variableTypeString,'likestructure')
+            error('DebugTools:checkInputsToFunctions:likeStructureType', ...
+                'LikeStructure=... is only used with the ''likestructure'' type, not ''%s''. For a row count, use RequiredLength=...', ...
+                variableTypeString);
+        end
+
     end
 end
 
 % Check to see if user specifies figNum?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 % Setup figures if there is debugging
@@ -235,13 +326,15 @@ variable_name = inputname(1);
 % Set default flags all to "off" mode
 flags = INTERNAL_fcn_setDefaultFlagsToOff;
 
-% See if special inputs, for example if there are 3 inputs and user is
-% using 3rd input to specify greater than, less than, equal conditions,
-% etc.
-if nargin == 3
-    flags.third_input = varargin{1};
+% See if special inputs, for example if the user is using the 3rd input
+% (RequiredLength or LikeStructure) to specify greater than, less than,
+% equal conditions, etc. Used whether or not a 4th input follows (B019:
+% before 2026-12-08 only 3-input calls used it). The numeric [] means no
+% row check; an empty structure array is still a template.
+if fcn_INTERNAL_isGiven(requiredLength)
+    flags.third_input = requiredLength;
     flags.check_requiredRowLength = 1;     % Must check for required length
-    flags.rowLengthRangeRequired = varargin{1}; % Set to [x y]. Variable must be x or greater if y>x, =x if y=x, x or less if y<x
+    flags.rowLengthRangeRequired = requiredLength; % Set to [x y]. Variable must be x or greater if y>x, =x if y=x, x or less if y<x
 end
 
 % Grab flag settings for current input
@@ -292,7 +385,14 @@ end % Ends the function
 
 
 function flags = INTERNAL_fcn_setDefaultFlagsToOff %#ok<*DEFNU>
-% Set default flags all to "off" mode
+% Set default flags all to "off" mode. The defaults never change, so they
+% are built on the first call and kept (W044: building them took about
+% 13% of each call).
+persistent defaultFlags
+if ~isempty(defaultFlags)
+    flags = defaultFlags;
+    return
+end
 flags.check_if_isnumeric = 0; % Check to see if isnumeric
 flags.check_if_positive = 0; % Check to see if number is greater than or equal to zero
 flags.check_if_strictly_positive = 0; % Check to see if number is greater than zero, and not zero
@@ -323,12 +423,20 @@ template_structure = ...
 flags.structureToBeLike = template_structure;
 flags.structureToBeLikeName = 'polytopes';
 flags.third_input = [];
-end
+defaultFlags = flags;
+end % Ends INTERNAL_fcn_setDefaultFlagsToOff
 
 %%
 function flags = INTERNAL_fcn_setFlagsByType(flags, variableTypeString)
 
 flag_pattern_was_matched = 0;
+
+% A string type ("...") is read as characters, so that the digit of
+% "2column_of" can be taken out below. (Only reachable in fast mode: in
+% normal mode a string type is refused before this.)
+if isstring(variableTypeString)
+    variableTypeString = char(variableTypeString);
+end
 
 % Convert path library variable types into regular queries
 if strcmp(variableTypeString,'station')
@@ -399,18 +507,16 @@ end
 % End of special cases - start of general cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Check the "Ncolumn_of" pattern, where N is a digit
-pattern = digitsPattern(1)+"column_of";
-if contains(variableTypeString,pattern)
-    match = extract(variableTypeString,pattern);
-    match_result = match{1};
+% Check the "Ncolumn_of" pattern, where N is a digit. Read with regexp,
+% which finds the same text as the digitsPattern used before 2026-12-08
+% but takes a fraction of the time (W044).
+match_result = regexp(variableTypeString,'\dcolumn_of','match','once');
+if ~isempty(match_result)
     ncols_max = str2double(match_result(1));
 
     % Check for NorMcolumn_of format
-    pattern = digitsPattern(1)+"or"+digitsPattern(1)+"column_of";
-    if contains(variableTypeString,pattern)
-        match = extract(variableTypeString,pattern);
-        match_result = match{1};
+    match_result = regexp(variableTypeString,'\dor\dcolumn_of','match','once');
+    if ~isempty(match_result)
         ncols_min = str2double(match_result(1));
     else
         ncols_min = ncols_max;
@@ -426,11 +532,9 @@ if contains(variableTypeString,pattern)
 end
 
 % Check the "NorMorecolumn_of" pattern, where N is a digit
-pattern = digitsPattern(1)+"orMorecolumn_of";
-if contains(variableTypeString,pattern)
-    
-    match = extract(variableTypeString,pattern);
-    match_result = match{1};
+match_result = regexp(variableTypeString,'\dorMorecolumn_of','match','once');
+if ~isempty(match_result)
+
     ncols_min = str2double(match_result(1));
     ncols_max = inf;
 
@@ -560,10 +664,10 @@ end % Ends INTERNAL_fcn_setFlagsByType
 %% 
 function INTERNAL_confirmVariable(flags,variable,variable_name)
 
-
-
-st = dbstack(2);
-errorStruct.stack = st;
+% The error's stack (dbstack) is read only when an error is thrown, in
+% fcn_INTERNAL_throwError, so the error still points at the function that
+% asked for the check (W044: reading it on every call took about 13% of
+% the time).
 errorStruct.message = 'MyComponent:incorrectType';
 errorStruct.identifier = 'MyFunction:fileNotFound';
 
@@ -571,7 +675,7 @@ errorStruct.identifier = 'MyFunction:fileNotFound';
 if flags.check_if_isnumeric   
     if ~isnumeric(variable)
         errorStruct.message =sprintf('The %s input must be numeric.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -579,7 +683,7 @@ end
 if flags.check_if_positive   
     if any(variable<0,'all')
         errorStruct.message =sprintf('The %s input must be positive, e.g. greater than or equal to zero.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -587,7 +691,7 @@ end
 if flags.check_if_strictly_positive   
     if any(variable<=0,'all')
         errorStruct.message =sprintf('The %s input must be strictly positive, e.g. greater than zero and not equal to zero.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -595,7 +699,7 @@ end
 if flags.check_if_squarematrix  
     if size(variable,1)~=size(variable,2)
         errorStruct.message =sprintf('The %s input must be square, e.g. the number of rows must equal the number of columns.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -603,7 +707,7 @@ end
 if flags.check_if_noNaN   
     if any(isnan(variable),'all')        
         errorStruct.message =sprintf('The %s input must have no NaN values.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -611,7 +715,7 @@ end
 if flags.check_if_numeric
     if any(~isnumeric(variable),'all')        
         errorStruct.message =sprintf('The %s input must be numeric.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -619,7 +723,7 @@ end
 if flags.check_if_integer   
     if ~all(round(variable)==variable, 'all')        
         errorStruct.message =sprintf('The %s input must be an integer.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -627,7 +731,7 @@ end
 if flags.check_if_char   
     if ~ischar(variable)
         errorStruct.message =sprintf('The %s input must be a character.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -635,7 +739,7 @@ end
 if flags.check_if_string   
     if ~isstring(variable)
         errorStruct.message =sprintf('The %s input must be a string.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -643,7 +747,7 @@ end
 if flags.check_if_char_string   
     if ~isstring(variable) && ~ischar(variable)
         errorStruct.message =sprintf('The %s input must be either a string or a character type.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -652,7 +756,7 @@ end
 if flags.check_if_doesFileExist
     if 0==exist(variable,'file')
         errorStruct.message =sprintf('The %s input, %s, must be an existing file.',variable_name,variable);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -660,7 +764,7 @@ end
 if flags.check_if_doesDirectoryExist
     if 0==exist(variable,'dir')
         errorStruct.message =sprintf('The %s input, %s, must be an existing directory.',variable_name,variable);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 end
 
@@ -669,31 +773,31 @@ end
 if flags.check_required_columns    
     if flags.minNrequiredcolumns==0
         errorStruct.message =sprintf('Need to set minimum number of columns for variable type: %s.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
     if flags.maxNrequiredcolumns==0
         errorStruct.message =sprintf('Need to set maximum number of columns for variable type: %s.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
     
     % Exactly a number of columns?
     if flags.minNrequiredcolumns==flags.maxNrequiredcolumns
         if length(variable(1,:))~=flags.minNrequiredcolumns
             errorStruct.message =sprintf('The %s input must have exactly %.0d columns.',variable_name,flags.minNrequiredcolumns);
-            error(errorStruct);
+            fcn_INTERNAL_throwError(errorStruct);
         end
     end
     
     % A minimum number of columns
     if length(variable(1,:))<flags.minNrequiredcolumns
         errorStruct.message =sprintf('The %s input must have at least %.0d columns.',variable_name,flags.minNrequiredcolumns);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
 
     % A maximum number of columns
     if length(variable(1,:))>flags.maxNrequiredcolumns
         errorStruct.message =sprintf('The %s input must have no more than %.0d columns.',variable_name,flags.maxNrequiredcolumns);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
     
 end
@@ -704,26 +808,26 @@ if flags.check_requiredRowLength
     if length(required_length(1,:))==1  % Exact, given number of rows
         if length(variable(:,1))~=required_length
             errorStruct.message =sprintf('The %s input must have exactly %.0d rows',variable_name,required_length);
-            error(errorStruct);
+            fcn_INTERNAL_throwError(errorStruct);
         end
     else
         if required_length(1,2)>required_length(1,1) % Must be at least given number of rows, or more
             min_length = required_length(1,1);
             if length(variable(:,1))<min_length
                 errorStruct.message =sprintf('The %s input must have %.0d rows or more',variable_name,min_length);
-                error(errorStruct);
+                fcn_INTERNAL_throwError(errorStruct);
             end
         elseif required_length(1,2)<required_length(1,1) % Must be no more than given number of rows
             max_length = required_length(1,1);
             if length(variable(:,1))>max_length
                 errorStruct.message =sprintf('The %s input must have no more than %.0d rows',variable_name,max_length);
-                error(errorStruct);
+                fcn_INTERNAL_throwError(errorStruct);
             end
         else % It has to be equal
             required_length = required_length(1,1);
             if length(variable(:,1))~=required_length
                 errorStruct.message =sprintf('The %s input must have %.0d rows or more',variable_name,required_length);
-                error(errorStruct);
+                fcn_INTERNAL_throwError(errorStruct);
             end
         end
     end
@@ -742,7 +846,7 @@ if flags.check_likeStructure
             fprintf(1,'\t %s\n',string(template_fields(ith_field)));
         end
         errorStruct.message =sprintf('The %s input must be a structure type. It it not. It should have the same form as the type: %s. See the listing of fields above.',variable_name,flags.structureToBeLikeName);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
     
     % Make sure all the fields are where they should be
@@ -757,7 +861,7 @@ if flags.check_likeStructure
             fprintf(1,'\t %s\n',string(variable_fields(ith_field)));
         end
         errorStruct.message =sprintf('The %s input must be a structure type. All the fields must be match the reference structure.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
     
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -771,13 +875,13 @@ if flags.check_likeStructure
         % Check that all are numeric
         if  ~isnumeric(X_central) ||  ~isnumeric(Y_central) ||  ~isnumeric(Z_central) ||  ~isnumeric(Station_central)           
             errorStruct.message =sprintf('The %s input must be a traversal type, namely a structure with fields X, Y, Z, and Station, each N x 1 numeric arrays. At least one data field is non-numeric.',variable_name);
-            error(errorStruct);
+            fcn_INTERNAL_throwError(errorStruct);
         end
         
         % Check that all are 1-dimensional columns
         if (length(X_central(1,:))~=1) || (length(Y_central(1,:))~=1) || (length(Z_central(1,:))~=1) ||  (length(Station_central(1,:))~=1)            
             errorStruct.message =sprintf('The %s input must be a traversal type, namely a structure with fields X, Y, Z, and Station, each N x 1 numeric arrays. At least one data field has multiple columns.',variable_name);
-            error(errorStruct);
+            fcn_INTERNAL_throwError(errorStruct);
         end
         
         % Check that their lengths are all the same
@@ -789,13 +893,13 @@ if flags.check_likeStructure
             fprintf(1,'\tStation length is: %.0d.\n',length(Station_central(:,1)));
             
             errorStruct.message =sprintf('The %s input must be a traversal type, namely a structure with fields X, Y, Z, and Station, each N x 1 numeric arrays. The lengths do not match.',variable_name);
-            error(errorStruct);
+            fcn_INTERNAL_throwError(errorStruct);
         end
         
         % Make sure the station field is sorted
         if ~issorted(Station_central,'strictascend')
             errorStruct.message =sprintf('The Station field on the %s input must be strictly increasing',variable_name);
-            error(errorStruct);
+            fcn_INTERNAL_throwError(errorStruct);
         end
     end    
 end
@@ -809,7 +913,7 @@ if strcmpi(flags.structureToBeLikeName,'traversals')
         test = variable.traversal{1}; %#ok<NASGU>
     catch
         errorStruct.message =sprintf('The variable: %s is expected to be a traversals type, and must a subfield called traversal which is a cell array (e.g. variable.traversal{2}). An array was not found.',variable_name);
-        error(errorStruct);
+        fcn_INTERNAL_throwError(errorStruct);
     end
     
     for i_traversal = 1:length(variable.traversal)
@@ -818,13 +922,34 @@ if strcmpi(flags.structureToBeLikeName,'traversals')
                 variable.traversal{i_traversal},'traversal');
         catch ME            
             errorStruct.message =sprintf('The variable: %s is expected to be a traversals type, and must have a subfield called traversal which is a cell array; for eexample: variable.traversal{2}. An error in structure type was found in the %.0d index. The detail is: %s',variable_name,i_traversal,ME.message);
-            error(errorStruct);
+            fcn_INTERNAL_throwError(errorStruct);
         end
     end
 end
 
 
 end % Ends INTERNAL_confirmVariable
+
+%% fcn_INTERNAL_throwError
+function fcn_INTERNAL_throwError(errorStruct)
+% Throws the error, with a stack that starts at the function that called
+% fcn_DebugTools_checkInputsToFunctions. dbstack(3) leaves out three
+% levels: this function, INTERNAL_confirmVariable and
+% fcn_DebugTools_checkInputsToFunctions itself. (Before 2026-12-08 the
+% same stack was read with dbstack(2) inside INTERNAL_confirmVariable, on
+% every call.)
+errorStruct.stack = dbstack(3);
+error(errorStruct);
+end % Ends fcn_INTERNAL_throwError
+
+%% fcn_INTERNAL_isGiven
+function flagIsGiven = fcn_INTERNAL_isGiven(inputValue)
+% True when an optional input was given: anything but the numeric []
+% default. An empty structure array (a 'likestructure' template with no
+% rows) or empty text counts as given, as it did in the positional form
+% before 2026-12-08.
+flagIsGiven = ~(isnumeric(inputValue) && isempty(inputValue));
+end % Ends fcn_INTERNAL_isGiven
 
 function allowable_inputs = INTERNAL_fcn_showPossibleFields
 num_inputs = 0;

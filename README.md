@@ -1276,10 +1276,29 @@ Twocolumn_of_integers_test = [4 1; 3 9; 2 7];
 fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_integers_test, '2column_of_integers',[5 4]);
 ```
 
-This function is quite flexible. To see all options, run the script file. An output option is also available that lists all possible inputs. To see these, run the following code:
+In releases after DebugTools_2026_12_08b, the optional inputs can also be given by name. The call above is the same as:
 
 ```Matlab
-options = fcn_DebugTools_checkInputsToFunctions;
+fcn_DebugTools_checkInputsToFunctions(Twocolumn_of_integers_test, '2column_of_integers', RequiredLength=[5 4]);
+```
+
+The FORMAT is:
+
+```Matlab
+fcn_DebugTools_checkInputsToFunctions(variable, variableTypeString, ...
+    (RequiredLength=requiredLength), (LikeStructure=templateStructure), (FigNum=figNum))
+```
+
+* `RequiredLength`: the number of rows N, or [A B]: A rows or more if B > A, A rows or fewer if B < A, exactly A rows if B = A.
+* `LikeStructure`: for the `'likestructure'` type, the template structure whose fields the variable must have.
+* `FigNum`: -1 skips the checks of the function's own inputs (the check asked for still runs).
+
+The older form, with the row count or the template as the 3rd input and figNum as the 4th, still works. Giving the same input both ways is an error.
+
+This function is quite flexible. To see all options, run the script file. An output option is also available that lists all possible inputs. To see these, run the following code (the two inputs `[], ''` are needed in releases after DebugTools_2026_12_08b; any call with an output returns the list):
+
+```Matlab
+options = fcn_DebugTools_checkInputsToFunctions([], '');
 fprintf(1,'Here are a listing of all active input checking options: \n');
 for ith_option = 1:length(options)
     fprintf('\t"%s"\n',options(ith_option).name)

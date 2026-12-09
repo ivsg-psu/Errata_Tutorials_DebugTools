@@ -127,6 +127,17 @@
 %   menu code strings see responses; hashStrings, sortDirectoryListing
 %   and filenameForTestCase fixes; tests with no person; 19 tests in the
 %   template layout; template version lines
+%
+% (release in progress) by Sean Brennan, drafted with Claude:
+% - fcn_DebugTools_checkInputsToFunctions (W026 C, W044, B019):
+%   % * Optional inputs by name: RequiredLength=..., LikeStructure=...,
+%   %   % FigNum=... The old positional calls work as before: replayed
+%   %   % against the old copy, 35904 cases, 0 differences.
+%   % * About 2.7 times faster per check (86 to 32 us), same checks and
+%   %   % messages: the error stack is read only when an error is thrown,
+%   %   % the type text is read with regexp, default flags kept.
+%   % * The list of types needs two inputs now: ([], '').
+%   % * B019: the 3rd input is used when a 4th is given.
 
 % TO-DO:
 %

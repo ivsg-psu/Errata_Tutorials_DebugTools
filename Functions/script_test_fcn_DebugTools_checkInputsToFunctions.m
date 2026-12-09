@@ -56,6 +56,18 @@
 %   %   % unchanged inside. New TEST 20028 checks that a few of the fail
 %   %   % conditions below really stop with an error. New FAST 80001-80003.
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_checkInputsToFunctions (W026 C, W044, B019)
+%   % * DEMO 10001 gets the list with ([], ''): the first two inputs are
+%   %   % now required (D086). New DEMO 10003: RequiredLength= and
+%   %   % LikeStructure= given by name
+%   % * New TEST 20029-20031: positional, Name=Value, 'Name',value and any
+%   %   % case give the same result; 20032: wrong ways stop with an error;
+%   %   % 20033: text in the first two inputs is never read as an option;
+%   %   % 20034: the error names the caller's variable and starts at the
+%   %   % caller; 20035: replay of results recorded from the old copy
+%   % * New FAST 80004 (FigNum=-1 by name); BUG 90001 guards B019
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -95,7 +107,8 @@ fprintf(1,'Figure %.0f: DEMO case: list every type the function can check\n', fi
 %                                | |
 %                                |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=EchoOptions
-options = fcn_DebugTools_checkInputsToFunctions;
+% Any call with an output returns the list; ([], '') is the shortest one
+options = fcn_DebugTools_checkInputsToFunctions([], '');
 fprintf(1,'Here are a listing of all active input checking options: \n');
 for ith_option = 1:length(options)
     fprintf('\t"%s"\n',options(ith_option).name)
@@ -114,6 +127,19 @@ fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers');
 % Three columns where two are needed: stops with an error that says why
 errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions([4 1 2; 3 0 2], '2column_of_numbers'));
 assert(~isempty(errorMessage));
+
+%% DEMO case: optional inputs given by name
+figNum = 10003;
+fprintf(1,'Figure %.0f: DEMO case: optional inputs given by name\n', figNum);
+
+% Two columns of numbers, with 2 rows or more
+pathPoints = [4 1; 3 9; 2 7];
+fcn_DebugTools_checkInputsToFunctions(pathPoints, '2column_of_numbers', RequiredLength=[2 3]);
+
+% A structure that must have the fields of a template (extra fields are fine)
+templateStructure = struct('id', [], 'color', []);
+myStructure = struct('id', 1, 'color', 'red', 'size', 3);
+fcn_DebugTools_checkInputsToFunctions(myStructure, 'likestructure', LikeStructure=templateStructure);
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -811,6 +837,229 @@ for ith_call = 1:numel(wrongCalls)
     assert(~isempty(errorMessage), 'Wrong call %d should have stopped with an error', ith_call);
 end
 
+%% TEST case: RequiredLength, by position and by name, gives the same result
+figNum = 20029;
+fprintf(1,'Figure %.0f: TEST case: RequiredLength, by position and by name, gives the same result\n', figNum);
+% Each row: a variable, a type, a row requirement. Each is called by
+% position, as RequiredLength=..., as 'RequiredLength',... and with the
+% name in other cases; all four must pass, or all four stop with the same
+% message.
+threeRows = [4 1; 3 9; 2 7];
+requirementCases = {
+    threeRows, '2column_of_numbers', 3        % passes: exactly 3 rows
+    threeRows, '2column_of_numbers', 2        % stops: 3 rows, not 2
+    threeRows, '2column_of_numbers', [2 3]    % passes: 2 rows or more
+    threeRows, '2column_of_numbers', [4 5]    % stops: fewer than 4 rows
+    threeRows, '2column_of_numbers', [5 4]    % passes: 5 rows or fewer
+    threeRows, '2column_of_numbers', [2 1]    % stops: more than 2 rows
+    [1; 2; 3], '1column_of_numbers', [3 3]    % passes: exactly 3 rows
+    };
+for ith_case = 1:size(requirementCases, 1)
+    thisVariable = requirementCases{ith_case, 1};
+    thisType = requirementCases{ith_case, 2};
+    thisLength = requirementCases{ith_case, 3};
+    byPosition = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisVariable, thisType, thisLength));
+    byName = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisVariable, thisType, RequiredLength=thisLength));
+    byPair = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisVariable, thisType, 'RequiredLength', thisLength));
+    byOtherCase = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisVariable, thisType, 'requiredlength', thisLength));
+    assert(isequal(byPosition, byName, byPair, byOtherCase), 'RequiredLength case %d: the forms differ', ith_case);
+    assert(isempty(byPosition) == ismember(ith_case, [1 3 5 7]), 'RequiredLength case %d: wrong outcome', ith_case);
+end
+
+%% TEST case: LikeStructure, by position and by name, gives the same result
+figNum = 20030;
+fprintf(1,'Figure %.0f: TEST case: LikeStructure, by position and by name, gives the same result\n', figNum);
+templateStructure = struct('id', [], 'color', []);
+goodStructure = struct('id', 1, 'color', 'red', 'size', 3);   % has the template's fields
+badStructure = struct('id', 1, 'size', 3);                    % no color field
+for structureCell = {goodStructure, badStructure}
+    thisStructure = structureCell{1};
+    byPosition = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisStructure, 'likestructure', templateStructure));
+    byName = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisStructure, 'likestructure', LikeStructure=templateStructure));
+    byPair = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisStructure, 'likestructure', 'LikeStructure', templateStructure));
+    assert(isequal(byPosition, byName, byPair));
+end
+assert(isempty(fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(goodStructure, 'likestructure', LikeStructure=templateStructure))));
+assert(~isempty(fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(badStructure, 'likestructure', LikeStructure=templateStructure))));
+
+% An EMPTY structure array is a real template too (as in TEST 20019), by
+% position and by name
+emptyTemplate = struct('id', {}, 'color', {});
+fcn_DebugTools_checkInputsToFunctions(goodStructure, 'likestructure', emptyTemplate);
+fcn_DebugTools_checkInputsToFunctions(goodStructure, 'likestructure', LikeStructure=emptyTemplate);
+assert(~isempty(fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(badStructure, 'likestructure', LikeStructure=emptyTemplate))));
+
+%% TEST case: FigNum, by position and by name, gives the same result
+figNum = 20031;
+fprintf(1,'Figure %.0f: TEST case: FigNum, by position and by name, gives the same result\n', figNum);
+threeRows = [4 1; 3 9; 2 7];
+for figNumCell = {[], -1, 5}
+    thisFigNum = figNumCell{1};
+    for variableCell = {threeRows, [4 1 2]}
+        thisVariable = variableCell{1};
+        byPosition = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisVariable, '2column_of_numbers', [], thisFigNum));
+        byName = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisVariable, '2column_of_numbers', FigNum=thisFigNum));
+        byPair = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(thisVariable, '2column_of_numbers', 'fignum', thisFigNum));
+        assert(isequal(byPosition, byName, byPair));
+    end
+end
+% Nothing is plotted
+assert(~any(get(groot, 'Children') == 5));
+
+%% TEST case: wrong ways to give the optional inputs stop with an error
+figNum = 20032;
+fprintf(1,'Figure %.0f: TEST case: wrong ways to give the optional inputs stop with an error\n', figNum);
+threeRows = [4 1; 3 9; 2 7];
+templateStructure = struct('id', [], 'color', []);
+wrongCalls = {
+    @() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', 3, RequiredLength=3),  'DebugTools:checkInputsToFunctions:bothForms'          % 3rd input twice
+    @() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', RequiredLength=3, LikeStructure=templateStructure), 'DebugTools:checkInputsToFunctions:bothForms'  % both names
+    @() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', [], 5, FigNum=5),     'DebugTools:checkInputsToFunctions:bothForms'          % FigNum twice
+    @() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', LikeStructure=templateStructure), 'DebugTools:checkInputsToFunctions:likeStructureType'  % template with another type
+    @() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', RequiredLenght=3),    'DebugTools:checkInputsToFunctions:textThirdInput'     % misspelled name: MATLAB passes it as the 3rd input
+    @() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', 'RequiredLength'),   'DebugTools:checkInputsToFunctions:textThirdInput'     % a name with no value
+    @() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', 3, [], 7),          ''                                                     % too many inputs (MATLAB's own error)
+    };
+for ith_call = 1:size(wrongCalls, 1)
+    try
+        wrongCalls{ith_call, 1}();
+        error('Wrong call %d did not stop', ith_call);
+    catch thisError
+        fprintf(1,'  stopped with: %s\n', strtok(thisError.message, newline));
+        assert(~startsWith(thisError.message, 'Wrong call'), thisError.message);
+        if ~isempty(wrongCalls{ith_call, 2})
+            assert(strcmp(thisError.identifier, wrongCalls{ith_call, 2}), 'Wrong call %d gave %s', ith_call, thisError.identifier);
+        end
+    end
+end
+
+%% TEST case: the first two inputs are always taken by position (D086)
+figNum = 20033;
+fprintf(1,'Figure %.0f: TEST case: the first two inputs are always taken by position\n', figNum);
+% Text that is the start of an option name is still the variable or the
+% type, never an option: the first two inputs are required
+oneLetter = 'F';                                     % the start of FigNum
+fcn_DebugTools_checkInputsToFunctions(oneLetter, '_of_chars');
+optionLikeText = 'RequiredLength';
+fcn_DebugTools_checkInputsToFunctions(optionLikeText, '_of_chars');
+templateStructure = struct('id', [], 'color', []);
+myStructure = struct('id', 1, 'color', 'red');
+fcn_DebugTools_checkInputsToFunctions(myStructure, 'likestructure', templateStructure);  % 'likestructure' is also the name LikeStructure
+% So a call with no inputs stops; the list needs an output and ([], '')
+try
+    fcn_DebugTools_checkInputsToFunctions;
+    error('The call with no inputs did not stop');
+catch thisError
+    assert(strcmp(thisError.identifier, 'MATLAB:minrhs'), thisError.message);
+end
+
+%% TEST case: an error names the caller's variable and points at the caller
+figNum = 20034;
+fprintf(1,'Figure %.0f: TEST case: an error names the caller''s variable and points at the caller\n', figNum);
+thisError = fcn_INTERNAL_checkFromHere([4 1 2; 3 0 2]);
+assert(contains(thisError.message, 'myPoints'), thisError.message);            % the variable name in fcn_INTERNAL_checkFromHere
+assert(contains(thisError.stack(1).name, 'fcn_INTERNAL_checkFromHere'), thisError.stack(1).name);
+
+%% TEST case: replay of results recorded from the copy before 2026-12-08
+figNum = 20035;
+fprintf(1,'Figure %.0f: TEST case: replay of results recorded from the copy before 2026-12-08\n', figNum);
+% W026 C and W044 changed how the inputs and the type text are read. Each
+% row: a type, a 3rd input, and for each sample variable (in the order of
+% fcn_INTERNAL_replayVariables) '1' if the copy before 2026-12-08 passed
+% it and '0' if it stopped with an error. Recorded by
+% Project_DebugTools\scratch\claudeRun_makeReplayTableW026C.m. Some rows keep
+% odd old results on purpose (types with typos, such as '1columns_of_numbers',
+% check fewer things): the replay proves nothing changed, not that the
+% old results are right.
+replayTable = {
+    '1column_of_numbers', [], '1100000011100000'
+    '1column_of_numbers', 3, '1000000011100000'
+    '1column_of_numbers', [2 3], '1000000011100000'
+    '2column_of_numbers', [], '0011100000000000'
+    '2column_of_numbers', 3, '0001000000000000'
+    '2column_of_numbers', [2 3], '0001100000000000'
+    '2or3column_of_numbers', [], '0011110000000000'
+    '2or3column_of_numbers', 3, '0001010000000000'
+    '2or3column_of_numbers', [2 3], '0001110000000000'
+    '2orMorecolumn_of_numbers', [], '0011111000000000'
+    '2orMorecolumn_of_numbers', 3, '0001010000000000'
+    '2orMorecolumn_of_numbers', [2 3], '0001111000000000'
+    'positive_1column_of_integers', [], '1100000001000000'
+    'positive_1column_of_integers', 3, '1000000001000000'
+    'positive_1column_of_integers', [2 3], '1000000001000000'
+    'strictlypositive_1column_of_numbers', [], '1100000000100000'
+    'strictlypositive_1column_of_numbers', 3, '1000000000100000'
+    'strictlypositive_1column_of_numbers', [2 3], '1000000000100000'
+    '1column_of_mixed', [], '1100000111100000'
+    '1column_of_mixed', 3, '1000000111100000'
+    '1column_of_mixed', [2 3], '1000000111100000'
+    'squarematrix_', [], '0100110000001011'
+    'squarematrix_', 3, '0000010000000000'
+    'squarematrix_', [2 3], '0000110000000000'
+    '_of_chars', [], '0000000000010100'
+    '_of_chars', 3, '0000000000000000'
+    '_of_chars', [2 3], '0000000000000000'
+    '_of_strings', [], '0000000000001000'
+    '_of_strings', 3, '0000000000000000'
+    '_of_strings', [2 3], '0000000000000000'
+    '_of_char_strings', [], '0000000000011100'
+    '_of_char_strings', 3, '0000000000000000'
+    '_of_char_strings', [2 3], '0000000000000000'
+    'DoesDirectoryExist', [], '0000000000000100'
+    'DoesDirectoryExist', 3, '0000000000000000'
+    'DoesDirectoryExist', [2 3], '0000000000000000'
+    'station', [], '1100000011100000'
+    'station', 3, '1000000011100000'
+    'station', [2 3], '1000000011100000'
+    'stations', [], '1000000011100000'
+    'stations', 3, '1000000011100000'
+    'stations', [2 3], '1000000011100000'
+    'path', [], '0001100000000000'
+    'path', 3, '0001100000000000'
+    'path', [2 3], '0001100000000000'
+    'paths', [], '0001000000000000'
+    'paths', 3, '0001000000000000'
+    'paths', [2 3], '0001000000000000'
+    'elevated_path', [], '0000010000000000'
+    'elevated_path', 3, '0000010000000000'
+    'elevated_path', [2 3], '0000010000000000'
+    'path2or3D', [], '0001110000000000'
+    'path2or3D', 3, '0001110000000000'
+    'path2or3D', [2 3], '0001110000000000'
+    '12column_of_numbers', [], '0011100000000000'
+    '12column_of_numbers', 3, '0001000000000000'
+    '12column_of_numbers', [2 3], '0001100000000000'
+    '1columns_of_numbers', [], '1111111111100001'
+    '1columns_of_numbers', 3, '1001010111100000'
+    '1columns_of_numbers', [2 3], '1001111111100000'
+    'positive_2ormorecolumn_of_numbers', [], '1111111101100001'
+    'positive_2ormorecolumn_of_numbers', 3, '1001010101100000'
+    'positive_2ormorecolumn_of_numbers', [2 3], '1001111101100000'
+    'nonzero_1columns_of_integers', [], '1111111011010101'
+    'nonzero_1columns_of_integers', 3, '1001010011000000'
+    'nonzero_1columns_of_integers', [2 3], '1001111011000000'
+    };
+replayVariables = fcn_INTERNAL_replayVariables;
+nMismatch = 0;
+for ith_row = 1:size(replayTable, 1)
+    for ith_variable = 1:size(replayVariables, 1)
+        replayValue = replayVariables{ith_variable, 2};
+        try
+            evalc('fcn_DebugTools_checkInputsToFunctions(replayValue, replayTable{ith_row, 1}, replayTable{ith_row, 2})');
+            outcome = '1';
+        catch
+            outcome = '0';
+        end
+        if outcome ~= replayTable{ith_row, 3}(ith_variable)
+            nMismatch = nMismatch + 1;
+            fprintf(1,'  MISMATCH: type %s, 3rd input %s, variable %s: now %s, before %s\n', replayTable{ith_row, 1}, ...
+                mat2str(replayTable{ith_row, 2}), replayVariables{ith_variable, 1}, outcome, replayTable{ith_row, 3}(ith_variable));
+        end
+    end
+end
+fprintf(1,'  %d rows x %d variables replayed, %d mismatches\n', size(replayTable, 1), size(replayVariables, 1), nMismatch);
+assert(nMismatch == 0);
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -866,6 +1115,19 @@ fastMethod = toc;
 fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n', ...
     slowMethod*1000/Niterations, fastMethod*1000/Niterations);
 
+%% Fast mode given by name - NO FIGURE, FAST MODE
+figNum = 80004;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1 given by name\n',figNum);
+% The same as 80002, with the Name=Value form; the variable is still checked
+fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers', FigNum=-1);
+fcn_DebugTools_checkInputsToFunctions([4 1; 3 0; 2 5], '2column_of_numbers', RequiredLength=3, FigNum=-1);
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions([4 1 2], '2column_of_numbers', FigNum=-1));
+assert(~isempty(errorMessage));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -880,8 +1142,18 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n', ...
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
 
-%% BUG
-% (none yet)
+%% BUG 90001: B019, the 3rd input was ignored when a 4th was given (fixed 2026-12-08)
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: B019, the 3rd input is used when a 4th is given\n', figNum);
+% Before 2026-12-08 only 3-input calls used the 3rd input, so the row check
+% below was skipped and 'likestructure' stopped with "A structure type is
+% expected". No caller in any IVSG repo gave 4 inputs.
+threeRows = [4 1; 3 9; 2 7];
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(threeRows, '2column_of_numbers', 5, []));
+assert(~isempty(errorMessage), 'B019: the row check was skipped');
+templateStructure = struct('id', [], 'color', []);
+myStructure = struct('id', 1, 'color', 'red');
+fcn_DebugTools_checkInputsToFunctions(myStructure, 'likestructure', templateStructure, []);
 
 %% Fail conditions
 if 1==0
@@ -1655,4 +1927,41 @@ catch thisError
     fprintf(1,'  stopped with: %s\n', strtok(thisError.message, newline));
 end
 end % Ends fcn_INTERNAL_errorMessage
+
+%% fcn_INTERNAL_checkFromHere
+function thisError = fcn_INTERNAL_checkFromHere(myPoints)
+% Checks myPoints as 2 columns of numbers from inside this function, and
+% returns the error it stops with (TEST 20034: the message must name
+% myPoints, and the stack must start here)
+thisError = [];
+try
+    fcn_DebugTools_checkInputsToFunctions(myPoints, '2column_of_numbers');
+catch thisError
+end
+assert(~isempty(thisError), 'fcn_INTERNAL_checkFromHere: expected an error');
+end % Ends fcn_INTERNAL_checkFromHere
+
+%% fcn_INTERNAL_replayVariables
+function replayVariables = fcn_INTERNAL_replayVariables
+% The sample variables of TEST 20035, name and value, in the order the
+% recorded results use (the same list as
+% Project_DebugTools\scratch\claudeRun_makeReplayTableW026C.m)
+replayVariables = { ...
+    'col3', [1;2;3]; ...
+    'scalar', 4; ...
+    'row2', [1 2]; ...
+    'mat3x2', [1 2; 3 4; 5 6]; ...
+    'mat2x2', [1 2; 3 4]; ...
+    'mat3x3', magic(3); ...
+    'mat5x4', reshape(1:20, 5, 4); ...
+    'withNaN', [1; NaN; 3]; ...
+    'negative', [-1; 2; 3]; ...
+    'zeroIn', [0; 1; 2]; ...
+    'nonInteger', [1.5; 2; 3]; ...
+    'chars', 'abc'; ...
+    'stringScalar', "abc"; ...
+    'existingDir', tempdir; ...
+    'structAB', struct('a', 1, 'b', 2); ...
+    'emptyValue', []};
+end % Ends fcn_INTERNAL_replayVariables
 

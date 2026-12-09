@@ -48,7 +48,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - `.gitattributes`: marks `CLAUDE.md`, `.claude/` and `Documents/Claude/` `export-ignore`, so release zips (and so every user repo's `Utilities/`) leave Claude's working files out; they stay in the repo (W021, D058 ← Q078: A). A new tracked file or folder of Claude's outside those paths gets a line there too.
 
 ## Single sources ("one list in one place")
-- Input-check types: `fcn_DebugTools_checkInputsToFunctions`; called with no inputs, it returns the list. The README listing is a copy.
+- Input-check types: `fcn_DebugTools_checkInputsToFunctions`; any call with an output returns the list, e.g. `fcn_DebugTools_checkInputsToFunctions([], '')` (its first two inputs are required since W026 C, D086). The README listing is a copy.
 - Release-check rules (expected folders; required, forbidden and warning strings): `fcn_DebugTools_testRepoForRelease`.
 - Which repos use which functions: the usage file (`Documents/Documentation_DebugTools_usageAcrossRepos.md`), rebuilt by a rescan, not edited by hand.
 
