@@ -38,6 +38,13 @@
 %   % * The fail condition calls this function (it called a function
 %   %   % left from an older script)
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_cprintf (W041, B020)
+%   % * New BUG case 90001: with no desktop the wrapper prints plainly
+%   %   % (cprintf sent red pieces to stderr, out of order in saved logs)
+%   % * TESTs 20001-20003 check the printed text on either path: through
+%   %   % the stand-in cprintf in the desktop, through evalc with no desktop
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -189,9 +196,13 @@ try
 	% TEST 20001: one number fills %d
 	figNum = 20001;
 	fprintf(1,'Figure %.0f: TEST case: one number fills %%d\n', figNum);
-	[styleUsed, textPrinted] = fcn_INTERNAL_callThroughStandIn('Keywords', '%d colored\n', 4);
-	assert(strcmp(styleUsed, 'Keywords'), 'The style must reach cprintf');
-	assert(strcmp(textPrinted, sprintf('4 colored\n')), 'The value after the format must reach cprintf');
+	[styleUsed, textPrinted, pathUsed] = fcn_INTERNAL_callThroughStandIn('Keywords', '%d colored\n', 4);
+	if strcmp(pathUsed, 'cprintf')
+		% In the desktop: the style must reach cprintf. (With no desktop
+		% there is no style to pass: BUG 90001 checks that path.)
+		assert(strcmp(styleUsed, 'Keywords'), 'The style must reach cprintf');
+	end
+	assert(strcmp(textPrinted, sprintf('4 colored\n')), 'The value after the format must be printed');
 
 	% TEST 20002: a string fills %s (as in the release scripts of other repos)
 	figNum = 20002;
@@ -255,8 +266,48 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
 
-%% BUG
-% (none yet)
+%% BUG case 90001: with no desktop, red pieces stayed out of order (B020)
+% Under matlab -batch, cprintf sent red and error styles to stderr and the
+% rest to stdout, so in a saved log a menu row's red answer moved to the
+% start of the next line (W041). The wrapper now prints plainly with
+% fprintf when there is no desktop. This case checks the wrapper takes the
+% right path for where it runs: plain with no desktop, cprintf in the
+% desktop. (Which stream text went to cannot be seen from inside MATLAB:
+% evalc captures both. The stream order itself was checked by running 160
+% styled rows under matlab -batch and reading the saved output: before the
+% fix 18 rows were out of place, after it none.)
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: with no desktop the text prints plainly, in order (B020)\n', figNum);
+standInFolder = fcn_INTERNAL_makeStandInCprintf();
+pathBeforeStandIn = addpath(standInFolder);
+try
+	expectedPath = 'cprintf';
+	if ~usejava('desktop')
+		expectedPath = 'plain';
+	end
+	stylesToCheck = {'Red', '*Red', 'Errors', 'Green', [1 0 0]};
+	for ith_style = 1:numel(stylesToCheck)
+		[~, textPrinted, pathUsed] = fcn_INTERNAL_callThroughStandIn(stylesToCheck{ith_style}, '%s|', 'answer');
+		assert(strcmp(pathUsed, expectedPath), 'With no desktop the wrapper must print plainly; in the desktop it must use cprintf');
+		assert(strcmp(textPrinted, 'answer|'), 'The text must be printed as given');
+	end
+	% One input: the text itself, as fprintf('text') prints it
+	[~, textPrinted] = fcn_INTERNAL_callThroughStandIn('just text\n');
+	if strcmp(expectedPath, 'plain')
+		assert(strcmp(textPrinted, sprintf('just text\n')), 'One input must print as fprintf prints it');
+	end
+catch ME
+	fcn_INTERNAL_removeStandInCprintf(pathBeforeStandIn, standInFolder);
+	rethrow(ME);
+end
+fcn_INTERNAL_removeStandInCprintf(pathBeforeStandIn, standInFolder);
+
+% With no desktop, the count output is the number of characters printed
+if ~usejava('desktop')
+	countPrinted = 0;
+	evalc('countPrinted = fcn_DebugTools_cprintf(''Red'',''abc\n'');');
+	assert(isequal(countPrinted, 4), 'The count must be the characters printed');
+end
 
 %% Fail conditions
 if 1==0
@@ -293,12 +344,24 @@ fclose(fileID);
 end % Ends fcn_INTERNAL_makeStandInCprintf
 
 %% fcn_INTERNAL_callThroughStandIn
-function [styleUsed, textPrinted] = fcn_INTERNAL_callThroughStandIn(varargin)
+function [styleUsed, textPrinted, pathUsed] = fcn_INTERNAL_callThroughStandIn(varargin)
 % Calls fcn_DebugTools_cprintf with these inputs while the stand-in is on
-% the path, and returns what reached the stand-in
-recorded = fcn_DebugTools_cprintf(varargin{:});
-styleUsed = recorded{1};
-textPrinted = recorded{2};
+% the path. In the desktop the wrapper passes the inputs to cprintf (the
+% stand-in), and this returns what reached it, with pathUsed 'cprintf'.
+% With no desktop (matlab -batch) the wrapper prints plainly with fprintf
+% (B020); then this returns the text printed, captured with evalc, no
+% style, and pathUsed 'plain'.
+recorded = [];
+printedText = evalc('recorded = fcn_DebugTools_cprintf(varargin{:});');
+if iscell(recorded)
+	styleUsed   = recorded{1};
+	textPrinted = recorded{2};
+	pathUsed    = 'cprintf';
+else
+	styleUsed   = '';
+	textPrinted = printedText;
+	pathUsed    = 'plain';
+end
 end % Ends fcn_INTERNAL_callThroughStandIn
 
 %% fcn_INTERNAL_removeStandInCprintf

@@ -39,6 +39,12 @@
 % - In script_test_fcn_DebugTools_debugPrintTableToNCharacters (W027 e)
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_debugPrintTableToNCharacters (B020)
+%   % * TEST 20001 reads the colored cells back with evalc when there is
+%   %   % no desktop: fcn_DebugTools_cprintf now prints plainly there, so
+%   %   % the stand-in cprintf is reached only in the desktop
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -409,7 +415,10 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % Colored text printed in the MATLAB desktop cannot be read back by a
 % test. So a stand-in cprintf, on the path for this case only, prints
 % nothing and writes the text it would have printed to a file. The check
-% is then the same in the desktop and under matlab -batch (L012).
+% is then the same in the desktop and under matlab -batch (L012). With no
+% desktop (matlab -batch), fcn_DebugTools_cprintf prints plainly instead
+% of calling cprintf (B020), so the stand-in is not reached: the printed
+% text is then read back with evalc.
 table_data = {'50% of C:\temp', 'plain 10%'; 'second row', 'C:\new'};
 header_strings = {'Colored', 'Plain'};
 formatter_strings = {'Red %s', '%s'};
@@ -417,8 +426,13 @@ numChars = [-1, -1];
 [standInFolder, printedFile] = fcn_INTERNAL_makeStandInCprintf();
 pathBeforeStandIn = addpath(standInFolder);   % first on the path: the stand-in wins
 try
-	fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars);
-	coloredText = fileread(printedFile);
+	consoleText = evalc('fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars);');
+	if isfile(printedFile)
+		coloredText = fileread(printedFile);   % the desktop: through the stand-in
+	else
+		assert(~usejava('desktop'), 'In the desktop the colored cells must go to cprintf');
+		coloredText = consoleText;             % no desktop: printed plainly
+	end
 	assert(contains(coloredText, '50% of C:\temp'), 'A ''%%'' or ''\\'' in a colored cell must print as typed; got: %s', coloredText);
 	assert(contains(coloredText, 'second row'), 'Every colored cell must print');
 catch ME

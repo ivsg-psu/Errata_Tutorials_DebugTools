@@ -24,6 +24,11 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 %      value1, value2, ...: the values that fill the % codes in format,
 %      exactly as in fprintf. Every value given is used.
 %
+%      NOTE: with no desktop (matlab -batch, a terminal, a deployed app),
+%      colors cannot be shown, and the text is printed plainly with
+%      fprintf to the normal output, so every piece of a line stays in
+%      order in a saved log (B020).
+%
 %      NOTE: this function has no "fast mode" -1 input, unlike most
 %      DebugTools functions: a last input of -1 is a value to print (as
 %      in fprintf(' %d', -1)), not a speed flag.
@@ -228,6 +233,13 @@ function varargout = fcn_DebugTools_cprintf(varargin) %#ok<*JAPIMATHWORKS>
 %   % * Removed the "-1 = fast mode" test on the 4th input: a -1 there
 %   %   is a value to print. It only switched debug prints off
 %   % * Header moved above the code, in the IVSG function layout
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_cprintf
+%   % * Fixed B020 (W041): with no desktop (matlab -batch), cprintf sends
+%   %   red and error styles to stderr, so in a saved log those pieces
+%   %   landed out of place (a menu answer at the start of the next
+%   %   line). With no desktop the text now prints plainly to stdout, in
+%   %   order; colors were never shown there
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -251,12 +263,36 @@ if flag_do_debug
 end
 
 %% Main code starts here
-% Every input goes to cprintf unchanged, so the % codes in the format are
-% filled exactly as fprintf would fill them (B004)
-if nargout > 0
-    varargout{1} = cprintf(varargin{:});
+% With no desktop (matlab -batch, a terminal, a deployed app) cprintf
+% cannot show colors, and since its 2025 version it sends red and error
+% styles to the error stream (stderr) while all other text goes to the
+% normal output (stdout). Where both streams are saved together, as in a
+% -batch log, the red pieces then land out of place: a menu row's answer
+% moved to the start of the next line (B020). So with no desktop the text
+% is printed plainly to the normal output, in order. Input count 0 is left
+% to cprintf, which shows its demo.
+flagPrintPlain = (nargin >= 1) && ~usejava('desktop');
+
+if flagPrintPlain
+    if nargin == 1
+        % One input is the text itself, as in fprintf('text')
+        countPrinted = fprintf(1, varargin{1});
+    else
+        % The style is dropped; the format and its values go to fprintf
+        % unchanged, so the % codes are filled as cprintf would fill them
+        countPrinted = fprintf(1, varargin{2:end});
+    end
+    if nargout > 0
+        varargout{1} = countPrinted;
+    end
 else
-    cprintf(varargin{:});
+    % Every input goes to cprintf unchanged, so the % codes in the format
+    % are filled exactly as fprintf would fill them (B004)
+    if nargout > 0
+        varargout{1} = cprintf(varargin{:});
+    else
+        cprintf(varargin{:});
+    end
 end
 
 if flag_do_debug
