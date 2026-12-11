@@ -387,3 +387,7 @@ Affects: W026 C, D084 (kept, with this change), the test script, README, CLAUDE.
 W045 (type texts with typos in 13 outside calls to checkInputsToFunctions): DebugTools is unchanged; each repo holding such calls gets a mailbox request to fix its texts. Sean: "A, but check which repos do NOT yet have kits installed. Keep a list of those so Sean can prioritize these in the setup order." ← Q120: A
 Found: VDClass (11 calls; has the kit) gets REQ_DebugTools_W045; ExtremaRoadEdge (1) and MapGenClassLibrary (1) have no kit, so they go on the list (W046). Proposed texts checked hidden: `scratch\claudeRun_checkW045Fixes.m`, 0 FAILED of 6.
 Affects: W045, W046.
+
+## D088 · 2026-12-10 10:30 PM ET · Sean Brennan
+Do W047 now (the Kit's request: this repo's project code becomes DEBUG); W048 waits. Sean: "Yes, please do W047 now. Kit's bugging me. I'll nudge Kit about W030." ← Q121 (answered as B: only W047)
+Affects: W047 (done), W048 (still Next queue), W030 (Sean nudges the Kit).

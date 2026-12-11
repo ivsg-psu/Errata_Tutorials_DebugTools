@@ -1,5 +1,5 @@
 # Work queue: DebugTools   (updated 2026-12-10 9:5x PM)
-Next IDs: Q121 · S001 · W049 · D088 · T009 · B021 · L026 · R001
+Next IDs: Q122 · S001 · W049 · D089 · T009 · B021 · L026 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (redrawn 2026-12-10 9:5x PM: blocked items get sub-bullets naming who acts next (Sean, 2026-12-10 9:52 PM: "Some of the repo agents need to be prodded, and some of these still need to be set up by Sean"); full entries below)
@@ -11,7 +11,6 @@ Next IDs: Q121 · S001 · W049 · D088 · T009 · B021 · L026 · R001
 ### Medium
 - [ ] NEXT QUEUE · W048 VDClass request REQ_VDClass_W081 (received 12-09 10:10 AM, not yet answered): checkInputsToFunctions refuses NaN for every `_of_numbers` type; NaN is common in IVSG data (path separators, "no solution" cells), so a natural `'1column_of_numbers'` stops valid calls. Asked: (1) at least a message that says to use `_of_mixed` when NaN is expected, with the first NaN row; (2) maybe a decision on whether `_of_numbers` allows NaN by default (changes every repo: **Sean** decides); (3) the header and type list say plainly that `_of_numbers` refuses NaN. Found through W045's proposed text for VDClass's distance tables — **Claude** (receipt Taken, then (1) and (3); (2) to Sean as a question)
   - **Then:** Claude writes the Taken receipt into `Requests\VDClass\`; VDClass's session is not open, so no doorbell
-- [ ] NEXT QUEUE · W047 Kit request REQ__Kit_W067 (received 12-10 2:43 PM): this repo's project code becomes `DEBUG` (it was `KT`, the kit README's example; Sean chose codes in Kit Q225): `CLAUDE.md` line 1 and `Documents\Claude\claude_app_project_instructions.md` line 8; any `KT-` ID prefix of this repo's own becomes `DEBUG-`; past decision records stay as written — **Claude** (small; receipt Taken, then Done with the commit)
 - [ ] BLOCKED · W046 Repos without the kit that wait on a DebugTools request (D087; Sean orders the kit setup by this list; when a repo gets the kit, Claude sends its request): (1) `FeatureExtraction\LaneBoundary\ExtremaRoadEdge`: 1 call, `'5columns_of_mixed'` → `'5column_of_mixed'` (W045); (2) `PathPlanning\MapTools\MapGenClassLibrary`: 1 call, `'positive_2ormorecolumn_of_numbers'` → `'positive_2orMorecolumn_of_numbers'` (W045). Call sites: `Project_DebugTools\W026\callers_all_calls.tsv` — on **Sean** (kit setup)
   - **Set up (Sean):** run `add_kit_to_repo.ps1` for `C:\Users\snb10\Desktop\GitHubRepos\IVSG\FeatureExtraction\LaneBoundary\ExtremaRoadEdge`
   - **Set up (Sean):** run `add_kit_to_repo.ps1` for `C:\Users\snb10\Desktop\GitHubRepos\IVSG\PathPlanning\MapTools\MapGenClassLibrary`
@@ -27,6 +26,7 @@ Next IDs: Q121 · S001 · W049 · D088 · T009 · B021 · L026 · R001
 ### Low
 - [ ] BLOCKED · W030 Where used commit-message files go (`pushed\` or left in place); Q069/Q070 wait on it — on **Kit**
   - **Set up (Sean):** answer Kit Q214 in the Kit session (open now): the Kit's KIT-D054 says used commit files are never moved; this repo's L003/L011 say Claude moves them to `pushed\`. The global rules installed now already say "leave each used PASTE_THIS file where it is", so the two disagree today
+  - Sean nudges the Kit about W030 (Sean, 10:30 PM 12-10: "I'll nudge Kit about W030")
   - **Prod:** the Kit session, once Q214 is answered, to write its Done receipt (`Requests\DebugTools\RCPT__Kit_for_DebugTools_W030.md`)
   - **Then:** Claude follows the answer: either stops moving files (and updates L003/L011 and `CLAUDE.md`'s Git section), or keeps moving them
 ### Someday
@@ -34,6 +34,7 @@ Next IDs: Q121 · S001 · W049 · D088 · T009 · B021 · L026 · R001
 - [ ] SOMEDAY · Goal 2: rescan the IVSG repos to make work items (D002); Goal 3: bring the repo fully to the IVSG rules
 - [ ] SOMEDAY · GitHub token for Sean's own auto-testing (Parked, below)
 ### Finished (newest first)
+- [x] ~~W047~~ Kit request REQ__Kit_W067 (Sean, 10:30 PM 12-10, answering Q121: "Yes, please do W047 now"): project code `KT` → `DEBUG` in `CLAUDE.md` line 1 and `Documents\Claude\claude_app_project_instructions.md` line 8; a repo search found no other `KT` or `KT-` prefix. Receipt Taken 10:30 PM, Done with the commit
 - [x] ~~Release DebugTools_2026_12_09~~ (Sean, 12:42 AM 12-09; main e6276e5; release check hidden ALL PASSED: redirect finds 09, zip leaves Claude's files out, its installer names 09), carrying ~~B020/W041~~ (cprintf in order under -batch), ~~W042~~ (9 functions in the template layout; 0 MUST findings, template line 53 of 53), ~~W043~~ (help text and messages match the code). Full suite 52 passed, demo 48 of 48
 - [x] ~~W032~~ Kit request (Sean's own addresses are authorship): Kit receipt Done, checked 11:58 PM
 - [x] ~~Release DebugTools_2026_12_08c~~ (9:4x PM, Q119: C; check ALL PASSED), carrying ~~W026 C~~, ~~W044~~ (86 → 32 µs a check), ~~B019~~

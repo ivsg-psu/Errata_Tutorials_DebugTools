@@ -1,4 +1,4 @@
-# DebugTools   (project code KT)
+# DebugTools   (project code DEBUG)
 <!-- Kit v0.9 (DRAFT), roles per KIT-D029. Made from Claude_BrennanStarterKit profiles: core, matlab on 2026-12-02. Filled in by Claude on 2026-12-02 from README.md, script_demo_DebugTools.m, the Functions folder and the usage scan (Documents/Documentation_DebugTools_usageAcrossRepos.md). Keep under ~100 lines: this file loads in every session in this repo. -->
 
 **Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): creates branches, merges into main, approves exceptions, deletions and copies between repos. -->
