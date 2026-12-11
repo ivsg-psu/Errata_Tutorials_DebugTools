@@ -134,6 +134,15 @@
 %   cprintf prints in order with no desktop (B020); 9 functions in the
 %   template layout; help text and messages that disagreed with the code
 %   (full notes in README.md, "Major release versions")
+% (next release, in progress) by Claude (Anthropic's AI assistant), with
+%   Sean Brennan:
+%   - fcn_DebugTools_checkInputsToFunctions: the NaN error now says which
+%     row holds the first NaN and which type text allows NaN, e.g. "use
+%     the '_of_mixed' form of this type: '1column_of_mixed'" (W048, asked
+%     by VDClass). The check itself is unchanged: every column type still
+%     refuses NaN except '_of_mixed'. The header, the list of types and
+%     the README now say so plainly. New TEST 20037
+%   - CLAUDE.md: project code DEBUG (was KT, the kit's example; W047)
 
 % TO-DO:
 %

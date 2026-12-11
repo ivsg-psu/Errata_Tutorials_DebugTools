@@ -1,3 +1,6 @@
+# Handoff — 2026-12-10 10:4x PM ET
+W047 DONE (project code DEBUG, d6cedec; Kit receipt Done). W048 in progress (Sean: "GO W048"), branch `claude/2026-12-09-DebugTools-records-after-09`: parts 1 and 3 done (clearer NaN message naming the row and the `_of_mixed` text; header, type list, README; TEST 20037 passes). Part 2 (NaN allowed by default?) is Q122 to Sean. Then a merge request with release notes. Blocked items have who-acts sub-bullets in the work queue.
+
 # Handoff — 2026-12-09 12:4x AM ET
 Released DebugTools_2026_12_09 (Sean merged, main e6276e5, tag DebugTools_2026_12_09): B020 + W042 + W043. Hidden release check ALL PASSED. New records branch `claude/2026-12-09-DebugTools-records-after-09` (records only, not yet committed). Queue: nothing Claude can do alone except W039 (Someday); waiting on VDClass (W045 Done), Sean (W046 kit setup order), RepoCensus (W018/W021), Kit (W030/Q214).
 

@@ -45,6 +45,12 @@ function varargout = fcn_DebugTools_checkInputsToFunctions(...
 %     check, for example '2column_of_numbers'. Call the function with an
 %     output to get the list of allowable types (see FORMAT).
 %
+%     NaN: every column type ('Ncolumn_of_...', 'NorMcolumn_of_...',
+%     'NorMorecolumn_of_...') REFUSES NaN values, '_of_numbers' included,
+%     except the '_of_mixed' form. Where NaN is expected (NaN rows that
+%     separate pieces of a path, "no value" cells in a table), use for
+%     example '1column_of_mixed' or '2column_of_mixed'.
+%
 %     (OPTIONAL INPUTS, given as Name=Value pairs)
 %
 %     RequiredLength: an integer N, giving an error if the input variable
@@ -168,6 +174,14 @@ function varargout = fcn_DebugTools_checkInputsToFunctions(...
 %   %   % named. The two "Need to set ... number of columns" messages say
 %   %   % "for the <name> input" (they said "variable type", but gave the
 %   %   % name)
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_checkInputsToFunctions (W048, VDClass W081)
+%   % * The NaN error names the first row holding a NaN and the type
+%   %   % text that allows NaN, e.g. "use the '_of_mixed' form of this
+%   %   % type: '1column_of_mixed'". The check itself is unchanged
+%   % * The header and the list of types say plainly that every column
+%   %   % type refuses NaN except the '_of_mixed' form
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -438,6 +452,7 @@ template_structure = ...
 flags.structureToBeLike = template_structure;
 flags.structureToBeLikeName = 'polytopes';
 flags.third_input = [];
+flags.typeText = ''; % The type text checked (Path aliases already turned into column types), for messages
 defaultFlags = flags;
 end % Ends INTERNAL_fcn_setDefaultFlagsToOff
 
@@ -674,6 +689,9 @@ if 0==flag_pattern_was_matched
     error('The variable type: %s is not defined in context of error checking.',variableTypeString);
 end
 
+% Keep the type text, so an error message can suggest a fix (W048)
+flags.typeText = variableTypeString;
+
 end % Ends INTERNAL_fcn_setFlagsByType
 
 %% 
@@ -719,9 +737,21 @@ if flags.check_if_squarematrix
 end
 
 % NaN?
-if flags.check_if_noNaN   
-    if any(isnan(variable),'all')        
-        errorStruct.message =sprintf('The %s input must have no NaN values.',variable_name);
+% Every column type ("Ncolumn_of_...") refuses NaN, except the "_of_mixed"
+% form. NaN is often wanted in IVSG data (rows that separate pieces of a
+% path, "no value" cells in a table), so the message says which row holds
+% the first NaN and which type text allows it (W048, VDClass W081).
+if flags.check_if_noNaN
+    if any(isnan(variable),'all')
+        firstNaNRow = find(any(isnan(variable(:,:)),2),1);
+        mixedTypeText = regexprep(flags.typeText,'_of_[A-Za-z_]+$','_of_mixed');
+        if strcmp(mixedTypeText, flags.typeText) || ~contains(mixedTypeText,'_of_mixed')
+            mixedTypeText = '1column_of_mixed';  % e.g. for a type with no "_of_" ending
+        end
+        errorStruct.message =sprintf(['The %s input must have no NaN values, but row %d holds one. ' ...
+            'If NaN is expected here (gaps, separators, ''no value'' cells), ' ...
+            'use the ''_of_mixed'' form of this type: ''%s''.'], ...
+            variable_name, firstNaNRow, mixedTypeText);
         fcn_INTERNAL_throwError(errorStruct);
     end
 end
@@ -997,7 +1027,7 @@ allowable_inputs(num_inputs).description = 'checks that the input has the same n
 
 num_inputs = num_inputs+1;
 allowable_inputs(num_inputs).name = '_of_numbers...';
-allowable_inputs(num_inputs).description = 'checks that the input type is numeric (uses isnumeric)...';
+allowable_inputs(num_inputs).description = 'checks that the input type is numeric (uses isnumeric). With a column count (e.g. 1column_of_numbers) it also REFUSES NaN: use _of_mixed where NaN is expected...';
 
 num_inputs = num_inputs+1;
 allowable_inputs(num_inputs).name = '_of_integers...';
@@ -1005,7 +1035,7 @@ allowable_inputs(num_inputs).description = 'checks that the input type is of_int
 
 num_inputs = num_inputs+1;
 allowable_inputs(num_inputs).name = '_of_mixed...';
-allowable_inputs(num_inputs).description = 'checks that the input type is numeric but can include NaN..';
+allowable_inputs(num_inputs).description = 'checks that the input type is numeric but can include NaN (gaps, separators, ''no value'' cells), e.g. 1column_of_mixed. Every other column type refuses NaN..';
 
 num_inputs = num_inputs+1;
 allowable_inputs(num_inputs).name = '_of_chars...';

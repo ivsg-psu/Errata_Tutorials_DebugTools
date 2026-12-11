@@ -1297,6 +1297,13 @@ fcn_DebugTools_checkInputsToFunctions(variable, variableTypeString, ...
 
 The older form, with the row count or the template as the 3rd input and figNum as the 4th, still works. Giving the same input both ways is an error.
 
+**NaN values:** every column type (`'1column_of_numbers'`, `'2or3column_of_numbers'`, `'2orMorecolumn_of_numbers'`, ...) refuses NaN, except the `_of_mixed` form. Where NaN is expected (NaN rows that separate pieces of a path, "no value" cells in a table), use for example `'1column_of_mixed'`. The error names the first row holding a NaN and the type text to use:
+
+```Matlab
+fcn_DebugTools_checkInputsToFunctions([1; NaN; 3], '1column_of_numbers');  % error: row 2 holds a NaN; use '1column_of_mixed'
+fcn_DebugTools_checkInputsToFunctions([1; NaN; 3], '1column_of_mixed');    % passes
+```
+
 This function is quite flexible. To see all options, run the script file. An output option is also available that lists all possible inputs. To see these, run the following code (the two inputs `[], ''` are needed in releases after DebugTools_2026_12_08b; any call with an output returns the list):
 
 ```Matlab
@@ -1318,10 +1325,12 @@ Here are a listing of all active input checking options:
   checks that the input type is of minimum K x M or maximum K x N of ...
  "positive_..."
   checks that the input type is positive ...
+ "_of_numbers..."
+  checks that the input type is numeric (uses isnumeric). With a column count (e.g. 1column_of_numbers) it also REFUSES NaN: use _of_mixed where NaN is expected...
  "_of_integers..."
   checks that the input type is of_integers...
  "_of_mixed..."
-  checks that the input type is numeric but can include NaN..
+  checks that the input type is numeric but can include NaN (gaps, separators, 'no value' cells), e.g. 1column_of_mixed. Every other column type refuses NaN..
  "_of_chars..."
   checks that the input type is a char type (uses ischar)
  "_of_strings..."

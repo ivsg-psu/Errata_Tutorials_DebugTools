@@ -1,16 +1,19 @@
-# Work queue: DebugTools   (updated 2026-12-10 9:5x PM)
-Next IDs: Q122 · S001 · W049 · D089 · T009 · B021 · L026 · R001
+# Work queue: DebugTools   (updated 2026-12-10 10:4x PM)
+Next IDs: Q123 · S001 · W049 · D089 · T009 · B021 · L026 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (redrawn 2026-12-10 9:5x PM: blocked items get sub-bullets naming who acts next (Sean, 2026-12-10 9:52 PM: "Some of the repo agents need to be prodded, and some of these still need to be set up by Sean"); full entries below)
 *Open W-items, highest first, each `[box] TAG`; legend under the list (L025). Who acts: **Sean**, **Claude**, **Kit**, or another repo's session. **→ merge** = reaches `main`, and so other repos, at the next merge and release. Under each BLOCKED item: **Prod** = a session to nudge, **Set up** = Sean's own step, **Then** = what Claude does once it moves.*
 
-**Queued now: nothing.** Last release DebugTools_2026_12_09 (Sean, 12:42 AM 12-09; check ALL PASSED). Records on branch `claude/2026-12-09-DebugTools-records-after-09`. Open sessions at 9:52 PM 12-10: Kit, VDCore, AnimateCar3D (no VDClass, no RepoCensus).
+**Queued now: W048** (Sean, 10:44 PM 12-10: "GO W048"), on branch `claude/2026-12-09-DebugTools-records-after-09`. Last release DebugTools_2026_12_09 (Sean, 12:42 AM 12-09; check ALL PASSED). Open sessions at 9:52 PM 12-10: Kit, VDCore, AnimateCar3D (no VDClass, no RepoCensus).
 ### High
 - (none open)
 ### Medium
-- [ ] NEXT QUEUE · W048 VDClass request REQ_VDClass_W081 (received 12-09 10:10 AM, not yet answered): checkInputsToFunctions refuses NaN for every `_of_numbers` type; NaN is common in IVSG data (path separators, "no solution" cells), so a natural `'1column_of_numbers'` stops valid calls. Asked: (1) at least a message that says to use `_of_mixed` when NaN is expected, with the first NaN row; (2) maybe a decision on whether `_of_numbers` allows NaN by default (changes every repo: **Sean** decides); (3) the header and type list say plainly that `_of_numbers` refuses NaN. Found through W045's proposed text for VDClass's distance tables — **Claude** (receipt Taken, then (1) and (3); (2) to Sean as a question)
-  - **Then:** Claude writes the Taken receipt into `Requests\VDClass\`; VDClass's session is not open, so no doorbell
+- [x] QUEUED → merge · W048 VDClass request REQ_VDClass_W081 (received 12-09 10:10 AM): checkInputsToFunctions refuses NaN for every `_of_numbers` type; NaN is common in IVSG data (path separators, "no solution" cells), so a natural `'1column_of_numbers'` stops valid calls. Asked: (1) at least a message that says to use `_of_mixed` when NaN is expected, with the first NaN row; (2) maybe a decision on whether `_of_numbers` allows NaN by default (changes every repo: **Sean** decides); (3) the header and type list say plainly that `_of_numbers` refuses NaN. Found through W045's proposed text for VDClass's distance tables — **Claude**
+  - Receipt Taken 10:44 PM (`Requests\VDClass\RCPT_DebugTools_for_VDClass_W081.md`); VDClass's session is not open, so no doorbell
+  - (1) and (3) DONE 10:4x PM: the NaN error names the first NaN row and the `_of_mixed` type text (keeping prefixes such as `positive_`; Path aliases name their column type); header, type list and README say every column type refuses NaN except `_of_mixed`. Check itself unchanged. New TEST 20037; test script PASSED hidden (0.049 ms a call, as before). No outside repo matches the old message text (11 hits are old forked copies of the checker and one comment)
+  - (2) **Sean** decides: Q122 (keep NaN refused by default, or allow it)
+  - **Then:** merge request with release notes once Q122 is answered (and done, if it changes the default)
 - [ ] BLOCKED · W046 Repos without the kit that wait on a DebugTools request (D087; Sean orders the kit setup by this list; when a repo gets the kit, Claude sends its request): (1) `FeatureExtraction\LaneBoundary\ExtremaRoadEdge`: 1 call, `'5columns_of_mixed'` → `'5column_of_mixed'` (W045); (2) `PathPlanning\MapTools\MapGenClassLibrary`: 1 call, `'positive_2ormorecolumn_of_numbers'` → `'positive_2orMorecolumn_of_numbers'` (W045). Call sites: `Project_DebugTools\W026\callers_all_calls.tsv` — on **Sean** (kit setup)
   - **Set up (Sean):** run `add_kit_to_repo.ps1` for `C:\Users\snb10\Desktop\GitHubRepos\IVSG\FeatureExtraction\LaneBoundary\ExtremaRoadEdge`
   - **Set up (Sean):** run `add_kit_to_repo.ps1` for `C:\Users\snb10\Desktop\GitHubRepos\IVSG\PathPlanning\MapTools\MapGenClassLibrary`
