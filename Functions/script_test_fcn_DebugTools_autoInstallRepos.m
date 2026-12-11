@@ -75,6 +75,12 @@
 % - In script_test_fcn_DebugTools_autoInstallRepos (W027 e)
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_autoInstallRepos (W039)
+%   % * fcn_INTERNAL_normalizeCode also drops a Code Analyzer pragma at
+%   %   % the end of a line (%#ok<...>), so the internal copies are
+%   %   % compared by their code alone
 
 % TO-DO:
 % 
@@ -944,7 +950,7 @@ copyChecks = {
     'installDependencies', 'fcn_DebugTools_installDependencies.m', { ...
         'function FCN_installDependencies(dependency_name, dependency_subfolders, dependency_url, varargin)', ...
         'debug_figNum = 3443534;', 'debug_figNum = [];', 'figNum = temp;', ...
-        'fig_debug = 2343432;', 'fig_debug = []; %#ok<*NASGU>', ...
+        'fig_debug = 2343432;', 'fig_debug = [];', ...  % its %#ok pragma is dropped before comparing (W039)
         'if 1==1', ...  % the copy always uses its own addSubdirectoriesToPath
         'end % Ends FCN_installDependencies'}  % W027: the template's closing comment
     'findLatestGitHubRelease', 'fcn_DebugTools_findLatestGitHubRelease.m', { ...
@@ -1796,8 +1802,12 @@ end % Ends fcn_INTERNAL_codeOfLocalFunction
 function codeLines = fcn_INTERNAL_normalizeCode(rawLines)
 % Keeps only code lines, so that two copies of a function can be compared:
 % drops blank lines and whole-line comments, squeezes spaces, and makes the
-% name prefixes fcn_INTERNAL_ and fcn_DebugTools_ the same (FCN_)
+% name prefixes fcn_INTERNAL_ and fcn_DebugTools_ the same (FCN_). A
+% Code Analyzer pragma at the end of a line (%#ok<NASGU>) is dropped too:
+% it is not code, and a copy inside a file with a file-wide pragma does
+% not need the line's own one (W039)
 codeLines = strtrim(regexprep(rawLines, '\s+', ' '));
+codeLines = strtrim(regexprep(codeLines, '%#ok<[^>]*>$', ''));
 codeLines = codeLines(~(cellfun(@isempty, codeLines) | startsWith(codeLines, '%')));
 codeLines = regexprep(codeLines, 'fcn_(INTERNAL|DebugTools)_', 'FCN_');
 codeLines = unique(codeLines, 'stable');

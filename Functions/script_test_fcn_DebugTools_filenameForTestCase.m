@@ -22,6 +22,11 @@
 % - In script_test_fcn_DebugTools_filenameForTestCase (W027 e)
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_filenameForTestCase (W039, Q128)
+%   % * Two outputs that were never used are taken as ~, clearing Code
+%   %   % Analyzer messages. No change to the checks
 
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
@@ -139,14 +144,14 @@ for ith_call = 1:9
         (NdigitsInCount), (fileExtensionString), (fid));
     assert(flagSuccessful);
 
-    [flagSuccessful,cmdout] = fcn_DebugTools_fileTouch(fileName, (fid));
+    [flagSuccessful,~] = fcn_DebugTools_fileTouch(fileName, (fid));
     assert(flagSuccessful);
 
 end
 
 
 % 10th CALL - NOT successful because 10 takes up 2 digits
-[fileName, flagSuccessful] = fcn_DebugTools_filenameForTestCase( directoryToCheck, filePrefixString, ...
+[~, flagSuccessful] = fcn_DebugTools_filenameForTestCase( directoryToCheck, filePrefixString, ...
          (NdigitsInCount), (fileExtensionString), (fid));
 assert(~flagSuccessful);
 

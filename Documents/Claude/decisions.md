@@ -400,3 +400,16 @@ Affects: W048 part 2 (closed), VDClass request W081 (answer), the next release.
 ## D090 · 2026-12-10 11:4x PM ET · Sean Brennan
 The release of W048 is made after midnight, as DebugTools_2026_12_11, and also carries the README's list of input types brought in line with the code. Sean (Q123, 11:4x PM): "Waiting to finish work in DebugTools before releasing a draft, and waiting for date to change so date isn't confusing if crossing the midnight boundary during release. Are there any other items that may need to go into the release?" ← Q124: B ("B: Rename + README type list")
 Affects: installer release name, README, demo, new TEST 20038 (README list checked against the code).
+
+## D091 · 2026-12-11 ~1:15 AM ET · Sean Brennan
+checkInputsToFunctions warns (once per type text, not in fast mode) when part of a type text is read by no rule; the same inputs still pass and fail. ← Q127: A ("A: Warn (Recommended)"; first answer, a question: "Are you able to fix?")
+Why: misspelled type texts ('1columns_of_numbers', 'nonzero_') silently checked less; a warning tells the caller without stopping their code.
+Affects: W045 (built: warning DebugTools:checkInputsToFunctions:unknownTypePart, TEST 20039; hidden check of the 52 outside literal texts: only the 6 known typo texts warn, 13 calls of 1401), the next release.
+
+## D092 · 2026-12-11 ~1:15 AM ET · Sean Brennan
+Claude may fix the Code Analyzer messages (W039) while Sean is away, on a claude/ branch, no input or output change, full suite run hidden; the merge waits for Sean. ← Q128: A ("A: Yes, unattended (Recommended)")
+Affects: W039 (Someday → done in the next merge request).
+
+## D093 · 2026-12-11 ~1:15 AM ET · Sean Brennan
+Three requests go out for the two installed library copies that hold Claude files: CarMesh3D (export-ignore lines), AnimateCar3D (update its CarMesh3D install after a clean release), CollectStudentSubmissions (update its DebugTools install). ← Q129: A ("A: Three requests (Recommended)")
+Affects: W049 (sent 1:1x AM 12-11; AnimateCar3D Taken as its W014, 1:17 AM).

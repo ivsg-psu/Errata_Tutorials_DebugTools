@@ -138,6 +138,9 @@
 %   checkInputsToFunctions' NaN error names the row and the '_of_mixed'
 %   type to use; NaN still refused by default (W048, D089); README's
 %   list of input types matches the code
+% 2026_12_11b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   checkInputsToFunctions warns once when part of a type text is read
+%   by no rule (W045, D091); Code Analyzer messages cleared (W039)
 %   (full notes in README.md, "Major release versions")
 
 % TO-DO:

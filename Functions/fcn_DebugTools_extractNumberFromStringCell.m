@@ -70,6 +70,11 @@ function outputNumberCell = fcn_DebugTools_extractNumberFromStringCell(inputStri
 % - In fcn_DebugTools_extractNumberFromStringCell (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_extractNumberFromStringCell (W039, Q128)
+%   % * {numberCell{1}} written as numberCell(1): the same one-cell
+%   %   % result, as Code Analyzer suggests. No change to the results
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -202,7 +207,7 @@ if ~isempty(StudentAnswer_string)
 
         % Did we get more than one cell? If so, only keep the first hit
         if length(numberCell)>1
-            numberCell = {numberCell{1}};
+            numberCell = numberCell(1);
         end
 
         % Did we get an empty result? If not, check for leading decimals,

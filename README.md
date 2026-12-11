@@ -1304,6 +1304,8 @@ fcn_DebugTools_checkInputsToFunctions([1; NaN; 3], '1column_of_numbers');  % err
 fcn_DebugTools_checkInputsToFunctions([1; NaN; 3], '1column_of_mixed');    % passes
 ```
 
+**Misspelled type texts:** a part of the type text that no rule reads is ignored, so it checks less than it seems to (`'1columns_of_numbers'`, with an extra "s", checks no column count). The function warns once per such text (warning `DebugTools:checkInputsToFunctions:unknownTypePart`, not in fast mode), naming the part it could not read.
+
 This function is quite flexible. To see all options, run the script file. An output option is also available that lists all possible inputs. To see these, run the following code (the two inputs `[], ''` are needed in releases after DebugTools_2026_12_08b; any call with an output returns the list):
 
 ```Matlab
@@ -2912,6 +2914,13 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-11b release includes the following changes, decided by Sean Brennan (2026-12-11). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed, and the same inputs pass and fail as before:
+
+* In fcn_DebugTools_checkInputsToFunctions
+  * A type text with a part that no rule reads now gives a warning (DebugTools:checkInputsToFunctions:unknownTypePart) naming that part, for example the "s" in '1columns_of_numbers' (which checks no column count) or 'nonzero_' (which checks nothing). The part is still ignored, as before; the warning only says so. It is given once per type text in a MATLAB session, and never in fast mode (figNum -1). Fix the call by using the type text the warning suggests; the list of types is printed by fcn_DebugTools_checkInputsToFunctions([], '')
+* Code Analyzer messages cleared in 6 functions and 1 test script, with no change to what they do (for example, fcn_DebugTools_timeQueryNTPserver names its Java classes in full instead of importing them mid-function)
+* Tests: a new checkInputsToFunctions test case for the warning
+
 The 2026-12-11 release includes the following changes, asked for by the VDClass project and decided by Sean Brennan (2026-12-10). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed, and the same inputs pass and fail as before:
 
 * In fcn_DebugTools_checkInputsToFunctions
