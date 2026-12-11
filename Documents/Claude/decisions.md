@@ -391,3 +391,8 @@ Affects: W045, W046.
 ## D088 · 2026-12-10 10:30 PM ET · Sean Brennan
 Do W047 now (the Kit's request: this repo's project code becomes DEBUG); W048 waits. Sean: "Yes, please do W047 now. Kit's bugging me. I'll nudge Kit about W030." ← Q121 (answered as B: only W047)
 Affects: W047 (done), W048 (still Next queue), W030 (Sean nudges the Kit).
+
+## D089 · 2026-12-10 11:29 PM ET · Sean Brennan
+checkInputsToFunctions keeps refusing NaN in every column type except '_of_mixed'; no new type. ← Q122: A ("A: Keep refusing (Recommended)")
+Why: allowing NaN in '_of_numbers' would make the ~1400 existing calls in other repos quietly check less. The clearer NaN message (W048 part 1) points callers to '_of_mixed' instead.
+Affects: W048 part 2 (closed), VDClass request W081 (answer), the next release.

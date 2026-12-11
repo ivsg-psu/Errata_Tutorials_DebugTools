@@ -2904,6 +2904,13 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-10 release includes the following change, asked for by the VDClass project and decided by Sean Brennan (2026-12-10). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed, and the same inputs pass and fail as before:
+
+* In fcn_DebugTools_checkInputsToFunctions
+  * The NaN error now says how to fix it: it names the first row holding a NaN and the type text that allows NaN, for example "The withNaN input must have no NaN values, but row 2 holds one. If NaN is expected here (gaps, separators, 'no value' cells), use the '_of_mixed' form of this type: '1column_of_mixed'." A prefix such as positive_ is kept in the suggested text
+  * The help text, the list of types and this README say plainly that every column type ('1column_of_numbers', '2orMorecolumn_of_numbers', ...) refuses NaN, except the '_of_mixed' form. This stays the rule (Sean Brennan, 2026-12-10)
+* Tests: a new checkInputsToFunctions test case for the NaN message
+
 The 2026-12-09 release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed:
 
 * In fcn_DebugTools_cprintf
