@@ -134,6 +134,10 @@
 %   cprintf prints in order with no desktop (B020); 9 functions in the
 %   template layout; help text and messages that disagreed with the code
 %   (full notes in README.md, "Major release versions")
+% 2026_12_10 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   checkInputsToFunctions' NaN error names the row and the '_of_mixed'
+%   type to use; NaN still refused by default (W048, D089)
+%   (full notes in README.md, "Major release versions")
 
 % TO-DO:
 %

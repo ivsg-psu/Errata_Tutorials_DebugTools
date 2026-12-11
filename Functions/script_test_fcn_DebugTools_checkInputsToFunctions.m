@@ -74,6 +74,11 @@
 %   % * New TEST 20036: an input passed as a value is called "the given
 %   %   % input" in the message (the name was blank); a named variable is
 %   %   % still named
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_checkInputsToFunctions (W048)
+%   % * New TEST 20037: the NaN error names the first row holding a NaN
+%   %   % and the '_of_mixed' type text to use; that text then passes
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -1078,6 +1083,28 @@ assert(~contains(errorMessage, 'The  input'), 'No message may leave the name bla
 threeColumns = [4 1 2; 3 0 2];
 errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(threeColumns, '2column_of_numbers'));
 assert(contains(errorMessage, 'The threeColumns input must'), 'A named variable must be named in the message');
+
+%% TEST case: the NaN error names the row and the type text that allows NaN
+figNum = 20037;
+fprintf(1,'Figure %.0f: TEST case: the NaN error names the row and the _of_mixed type (W048)\n', figNum);
+% NaN is common in IVSG data (path separators, "no value" cells), so the
+% message must say what to use instead of failing silently on valid data
+withNaN = [1; NaN; 3];
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(withNaN, '1column_of_numbers'));
+assert(contains(errorMessage, 'The withNaN input must have no NaN values'), 'The NaN message must still start the same way');
+assert(contains(errorMessage, 'row 2 holds one'), 'The NaN message must name the first row holding a NaN');
+assert(contains(errorMessage, '''1column_of_mixed'''), 'The NaN message must name the _of_mixed type text');
+% A prefix is kept: positive_2column_of_numbers -> positive_2column_of_mixed
+pathWithGap = [0 0; 1 1; NaN NaN; 2 2];
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(pathWithGap, 'positive_2column_of_numbers'));
+assert(contains(errorMessage, 'row 3 holds one'), 'The row must be found in a 2-column input');
+assert(contains(errorMessage, '''positive_2column_of_mixed'''), 'The suggested type must keep the positive_ prefix');
+% A Path library alias names the column type it stands for
+errorMessage = fcn_INTERNAL_errorMessage(@() fcn_DebugTools_checkInputsToFunctions(pathWithGap, 'path'));
+assert(contains(errorMessage, '''2column_of_mixed'''), 'The ''path'' type must suggest 2column_of_mixed');
+% The suggested text really passes, and the check itself is unchanged
+fcn_DebugTools_checkInputsToFunctions(withNaN, '1column_of_mixed');
+fcn_DebugTools_checkInputsToFunctions(pathWithGap, 'positive_2column_of_mixed');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
