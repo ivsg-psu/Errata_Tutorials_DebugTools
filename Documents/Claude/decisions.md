@@ -396,3 +396,7 @@ Affects: W047 (done), W048 (still Next queue), W030 (Sean nudges the Kit).
 checkInputsToFunctions keeps refusing NaN in every column type except '_of_mixed'; no new type. ← Q122: A ("A: Keep refusing (Recommended)")
 Why: allowing NaN in '_of_numbers' would make the ~1400 existing calls in other repos quietly check less. The clearer NaN message (W048 part 1) points callers to '_of_mixed' instead.
 Affects: W048 part 2 (closed), VDClass request W081 (answer), the next release.
+
+## D090 · 2026-12-10 11:4x PM ET · Sean Brennan
+The release of W048 is made after midnight, as DebugTools_2026_12_11, and also carries the README's list of input types brought in line with the code. Sean (Q123, 11:4x PM): "Waiting to finish work in DebugTools before releasing a draft, and waiting for date to change so date isn't confusing if crossing the midnight boundary during release. Are there any other items that may need to go into the release?" ← Q124: B ("B: Rename + README type list")
+Affects: installer release name, README, demo, new TEST 20038 (README list checked against the code).

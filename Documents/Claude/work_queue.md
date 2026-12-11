@@ -1,11 +1,11 @@
-# Work queue: DebugTools   (updated 2026-12-10 11:3x PM)
-Next IDs: Q123 · S001 · W049 · D090 · T009 · B021 · L026 · R001
+# Work queue: DebugTools   (updated 2026-12-10 11:4x PM)
+Next IDs: Q125 · S001 · W049 · D091 · T009 · B021 · L026 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (redrawn 2026-12-10 9:5x PM: blocked items get sub-bullets naming who acts next (Sean, 2026-12-10 9:52 PM: "Some of the repo agents need to be prodded, and some of these still need to be set up by Sean"); full entries below)
 *Open W-items, highest first, each `[box] TAG`; legend under the list (L025). Who acts: **Sean**, **Claude**, **Kit**, or another repo's session. **→ merge** = reaches `main`, and so other repos, at the next merge and release. Under each BLOCKED item: **Prod** = a session to nudge, **Set up** = Sean's own step, **Then** = what Claude does once it moves.*
 
-**Queued now: W048** (Sean, 10:44 PM 12-10: "GO W048"), on branch `claude/2026-12-09-DebugTools-records-after-09`. Last release DebugTools_2026_12_09 (Sean, 12:42 AM 12-09; check ALL PASSED). Open sessions at 9:52 PM 12-10: Kit, VDCore, AnimateCar3D (no VDClass, no RepoCensus).
+**Queued now: release DebugTools_2026_12_11** (W048 + the README type list, D090 ← Q124: B), on branch `claude/2026-12-10-DebugTools-release-12-11`. W047 + W048 merged as 4d77783 (PR #33, Sean 11:36 PM); Sean holds the release until after midnight so its date is not confusing (Q123). Last release DebugTools_2026_12_09 (Sean, 12:42 AM 12-09; check ALL PASSED). Open sessions at 9:52 PM 12-10: Kit, VDCore, AnimateCar3D (no VDClass, no RepoCensus).
 ### High
 - (none open)
 ### Medium
@@ -13,7 +13,7 @@ Next IDs: Q123 · S001 · W049 · D090 · T009 · B021 · L026 · R001
   - Receipt Taken 10:44 PM (`Requests\VDClass\RCPT_DebugTools_for_VDClass_W081.md`); VDClass's session is not open, so no doorbell
   - (1) and (3) DONE 10:4x PM: the NaN error names the first NaN row and the `_of_mixed` type text (keeping prefixes such as `positive_`; Path aliases name their column type); header, type list and README say every column type refuses NaN except `_of_mixed`. Check itself unchanged. New TEST 20037; test script PASSED hidden (0.049 ms a call, as before). No outside repo matches the old message text (11 hits are old forked copies of the checker and one comment)
   - (2) DECIDED 11:29 PM: keep refusing NaN by default (Q122: A, D089); no code change
-  - Release prep 11:3x PM: installer names DebugTools_2026_12_10; README notes; demo one line. Merge request posted; VDClass receipt Done after the release
+  - Release prep 11:3x PM: installer names DebugTools_2026_12_10; README notes; demo one line. Merged as 4d77783 (PR #33). Not released yet: Sean waits for midnight (Q123), so the name becomes DebugTools_2026_12_11 (Q124: B, D090), with the README's list of types brought in line with the code (5 types missing, one wrong description) and TEST 20038 guarding it. VDClass receipt Done after the release
 - [ ] BLOCKED · W046 Repos without the kit that wait on a DebugTools request (D087; Sean orders the kit setup by this list; when a repo gets the kit, Claude sends its request): (1) `FeatureExtraction\LaneBoundary\ExtremaRoadEdge`: 1 call, `'5columns_of_mixed'` → `'5column_of_mixed'` (W045); (2) `PathPlanning\MapTools\MapGenClassLibrary`: 1 call, `'positive_2ormorecolumn_of_numbers'` → `'positive_2orMorecolumn_of_numbers'` (W045). Call sites: `Project_DebugTools\W026\callers_all_calls.tsv` — on **Sean** (kit setup)
   - **Set up (Sean):** run `add_kit_to_repo.ps1` for `C:\Users\snb10\Desktop\GitHubRepos\IVSG\FeatureExtraction\LaneBoundary\ExtremaRoadEdge`
   - **Set up (Sean):** run `add_kit_to_repo.ps1` for `C:\Users\snb10\Desktop\GitHubRepos\IVSG\PathPlanning\MapTools\MapGenClassLibrary`

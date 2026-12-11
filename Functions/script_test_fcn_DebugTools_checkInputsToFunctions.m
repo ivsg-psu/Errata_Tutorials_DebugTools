@@ -79,6 +79,8 @@
 % - In script_test_fcn_DebugTools_checkInputsToFunctions (W048)
 %   % * New TEST 20037: the NaN error names the first row holding a NaN
 %   %   % and the '_of_mixed' type text to use; that text then passes
+%   % * New TEST 20038: every type the function lists, name and
+%   %   % description, appears in the README's copy of the list (Q124)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -1105,6 +1107,30 @@ assert(contains(errorMessage, '''2column_of_mixed'''), 'The ''path'' type must s
 % The suggested text really passes, and the check itself is unchanged
 fcn_DebugTools_checkInputsToFunctions(withNaN, '1column_of_mixed');
 fcn_DebugTools_checkInputsToFunctions(pathWithGap, 'positive_2column_of_mixed');
+
+%% TEST case: the README's list of types matches the function's own list
+figNum = 20038;
+fprintf(1,'Figure %.0f: TEST case: the README lists every type the function lists (Q124)\n', figNum);
+% The function is the source of the list; the README holds a copy for
+% students. This guards the copy: it had drifted (5 types missing, one
+% wrong description, found 2026-12-10).
+readmeFile = fullfile(fileparts(fileparts(which('fcn_DebugTools_checkInputsToFunctions'))), 'README.md');
+if ~isfile(readmeFile)
+    fprintf(1,'  skipped: no README.md beside the Functions folder\n');
+else
+    readmeText = fileread(readmeFile);
+    allowableInputs = fcn_DebugTools_checkInputsToFunctions([], '');
+    nMissing = 0;
+    for ith_type = 1:length(allowableInputs)
+        if ~contains(readmeText, ['"' allowableInputs(ith_type).name '"']) || ...
+                ~contains(readmeText, allowableInputs(ith_type).description)
+            nMissing = nMissing + 1;
+            fprintf(1,'  NOT IN README (name or description): %s\n', allowableInputs(ith_type).name);
+        end
+    end
+    fprintf(1,'  %d types listed by the function, %d missing from the README\n', length(allowableInputs), nMissing);
+    assert(nMissing == 0, 'The README''s list of types must match the function''s list');
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
