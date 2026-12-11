@@ -1322,9 +1322,15 @@ Here are a listing of all active input checking options:
  "Mcolumn_of..."
   checks that the input type is K x M of ...
  "NorMcolumn..."
-  checks that the input type is of minimum K x M or maximum K x N of ...
+  checks that the input type is of minimum K x N to maximum K x M of ...
+ "NorMorecolumn..."
+  checks that the input type is of minimum K x N or maximum K x inf of ...
  "positive_..."
   checks that the input type is positive ...
+ "strictlypositive_..."
+  checks that the input type is strictlypositive ...
+ "squarematrix_..."
+  checks that the input has the same number of rows and columns ...
  "_of_numbers..."
   checks that the input type is numeric (uses isnumeric). With a column count (e.g. 1column_of_numbers) it also REFUSES NaN: use _of_mixed where NaN is expected...
  "_of_integers..."
@@ -1335,16 +1341,20 @@ Here are a listing of all active input checking options:
   checks that the input type is a char type (uses ischar)
  "_of_strings..."
   checks that the input type is a string type (uses isstring)
+ "_of_char_strings..."
+  checks that the input type is either a char or a string type (uses isstring and ischar)
  "DoesFileExist..."
   checks that the input type is an existing file
  "DoesDirectoryExist..."
   checks that the input type is an existing directory
+ "likestructure..."
+  checks that the input structure has same fields as a template structure, even if out of order
  "polytopes..."
   checks that the input type is a polytope type, e.g. a structure with fields: vertices, xv, yv, distances, mean, area, max_radius.
  "mixedset..."
   checks that the input type is a structure matching a given template..
  "1column_of_numbers"
-  checks that the input type is a structure with fields: name, settings, AABB.
+  checks that the input type is N x 1. Optional input: an integer forcing the value of N, giving an error if the input variable does not have length N.
  "positive_1column_of_numbers"
   checks that the input type is N x 1 and is a strictly positive number. Optional input: an integer forcing the value of N, giving an error if the input variable does not have length N.
  "2column_of_numbers"
@@ -1355,8 +1365,6 @@ Here are a listing of all active input checking options:
   checks that the input type is N x 2 or N x 3 and is a number. Optional input: an integer forcing the value of N, giving an error if the input variable does not have length N. Another optional input is a rwo vector [A B] where, if B is greater than A, then the vector must be A or longer. If B is less than A, then the vector must be A or shorter. If B = A, then the vector must be length A, and no shorter or greater.
  "2column_of_integers"
   checks that the input type is N x 2 and is an integer. Optional input: an integer forcing the value of N, giving an error if the input variable does not have length N. Another optional input is a rwo vector [A B] where, if B is greater than A, then the vector must be A or longer. If B is less than A, then the vector must be A or shorter. If B = A, then the vector must be length A, and no shorter or greater.
- "polytopes"
-  a 1-by-n seven field structure of polytopes within the boundaries, where n <= number of polytopes with fields:  vertices: a m+1-by-2 matrix of xy points with row1 = rowm+1, where m is the number of the individual polytope vertices  xv: a 1-by-m vector of vertice x-coordinates  yv: a 1-by-m vector of vertice y-coordinates  distances: a 1-by-m vector of perimeter distances from one point to the next point, distances(i) = distance from vertices(i) to vertices(i+1) mean: centroid xy coordinate of the polytope area: area of the polytope max_radius: the largest distance from the centroid to any vertex
  "station"
   Path library type: checks that the station type is N x 1 and is a number.
  "stations"
@@ -1369,13 +1377,13 @@ Here are a listing of all active input checking options:
   Path library type: checks that the elevated path type is N x 3 with N>=2
  "paths"
   Path library type: checks that the path type is N x 2 with N>=3
- "traversal"
+ "traversal (DEPRECATED)"
   Path library type: checks if a structure with X, Y, and Station, and that each has an N x 1 vector within all of same length. Further, the Station field must be strictly increasing.
- "traversals"
+ "traversals (DEPRECATED)"
   Path library type: checks if a structure containing a subfield that is a cell array of traveral{i}, e.g. "data.traversal{3}", with each traversal also meeting traversal requirements.
- "likestructure"
-  Takes a structure input as the 3rd argument to serve as a template. Ensures that the input has the same structure fields.
 ```
+
+This listing is a copy of the function's own list; a test case (TEST 20038 in the function's test script) checks that every type the function lists appears here.
 
 <a href="#debugtools">Back to top</a>
 
@@ -2904,12 +2912,13 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
-The 2026-12-10 release includes the following change, asked for by the VDClass project and decided by Sean Brennan (2026-12-10). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed, and the same inputs pass and fail as before:
+The 2026-12-11 release includes the following changes, asked for by the VDClass project and decided by Sean Brennan (2026-12-10). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed, and the same inputs pass and fail as before:
 
 * In fcn_DebugTools_checkInputsToFunctions
   * The NaN error now says how to fix it: it names the first row holding a NaN and the type text that allows NaN, for example "The withNaN input must have no NaN values, but row 2 holds one. If NaN is expected here (gaps, separators, 'no value' cells), use the '_of_mixed' form of this type: '1column_of_mixed'." A prefix such as positive_ is kept in the suggested text
   * The help text, the list of types and this README say plainly that every column type ('1column_of_numbers', '2orMorecolumn_of_numbers', ...) refuses NaN, except the '_of_mixed' form. This stays the rule (Sean Brennan, 2026-12-10)
-* Tests: a new checkInputsToFunctions test case for the NaN message
+  * This README's list of input types now matches the function's own list: it was missing NorMorecolumn, strictlypositive_, squarematrix_, _of_char_strings and likestructure, and gave a wrong description for '1column_of_numbers'
+* Tests: new checkInputsToFunctions test cases for the NaN message, and one that checks every type the function lists appears in this README
 
 The 2026-12-09 release includes the following changes, asked for by Sean Brennan (2026-12-08). Most of the work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed:
 
