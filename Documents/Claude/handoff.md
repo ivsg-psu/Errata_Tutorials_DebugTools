@@ -1,3 +1,6 @@
+# Handoff — 2026-12-09 12:4x AM ET
+Released DebugTools_2026_12_09 (Sean merged, main e6276e5, tag DebugTools_2026_12_09): B020 + W042 + W043. Hidden release check ALL PASSED. New records branch `claude/2026-12-09-DebugTools-records-after-09` (records only, not yet committed). Queue: nothing Claude can do alone except W039 (Someday); waiting on VDClass (W045 Done), Sean (W046 kit setup order), RepoCensus (W018/W021), Kit (W030/Q214).
+
 # Handoff — 2026-12-09 12:3x AM ET
 W043 DONE (Sean: "GO W043"), same branch: checkInputsToFunctions calls an unnamed input "the given input" (TEST 20036); listDirectoryContents' header fid default 0 (and README/demo copies for makeDirectory, sortDirectoryListingByTime); debugPrintStringToNCharacters' header says char, not string; directoryStringQuery TEST 20001 real (temp files, exact answer); md5ForStrings TESTs set figNum. 5 test scripts PASSED hidden (`scratch\claudeRun_W043tests.m`). Full suite + demo hidden, then commit and ONE merge request (B020 + W042 + W043) with release notes.
 
