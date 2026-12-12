@@ -1,3 +1,6 @@
+# Handoff — 2026-12-12 4:01 AM ET
+Sean (D098, L027): no searches over other repos in DebugTools or from this session; RepoCensus does them and passes on only the results. W050 closed unbuilt; W053 asks RepoCensus to take it over; VDClass told. W054: what already exists here, waiting on Q141 (the usage file, in the repo and its release zips), Q142 (general folder tools), Q143 (cleanPath). Do not run the old scan scripts in `Project_DebugTools\scratch` again.
+
 # Handoff — 2026-12-12 3:50 AM ET
 DebugTools_2026_12_12 merged and released by Sean (main 2bea178, PR #35), carrying W051, W045 and W039; release check hidden ALL PASSED. VDClass receipts W099 and W100 Done; Templates told of W052 (the bootstrap must ask for a report, or repos print nothing). Records branch: `claude/2026-12-12-DebugTools-records-after-12`. Next: W050 (`fcn_DebugTools_findCallers`), plan updated from RepoCensus's answers, waits on Q139 (home) and Q140 (when). T009: Sean looks at the first menu in a real Command Window.
 

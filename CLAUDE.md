@@ -50,9 +50,10 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 ## Single sources ("one list in one place")
 - Input-check types: `fcn_DebugTools_checkInputsToFunctions`; any call with an output returns the list, e.g. `fcn_DebugTools_checkInputsToFunctions([], '')` (its first two inputs are required since W026 C, D086). The README listing is a copy.
 - Release-check rules (expected folders; required, forbidden and warning strings): `fcn_DebugTools_testRepoForRelease`.
-- Which repos use which functions: the usage file (`Documents/Documentation_DebugTools_usageAcrossRepos.md`), rebuilt by a rescan, not edited by hand.
+- Which repos use which functions: the usage file (`Documents/Documentation_DebugTools_usageAcrossRepos.md`, as of 2026-12-02). It is not rebuilt here: newer answers come from RepoCensus (D098); whether the file stays is Q141.
 
 ## Conventions for this repo
+- **No searches over other repos** (Sean Brennan, 2026-12-12, D098, L027): DebugTools is public, and such a search can turn up private material by accident. No function here searches other repos, and Claude runs no such search from this session. Ask RepoCensus through its requests mailbox; it passes on only the results.
 - Units and coordinates: none (no physical quantities).
 - Every function's last optional input is `figNum` or `fid`; `-1` means fast mode (no input checks, no plots or prints). Arguments are positional today; adding name-value arguments is a planned change, to be discussed function by function.
 - `clc` and `clear all` are forbidden in `Functions/`; `fig_num` is a warning string (use `figNum`). The release check enforces both.
