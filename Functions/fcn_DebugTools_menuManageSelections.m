@@ -1,11 +1,11 @@
-function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, fid, options)
+function [answers, timelog, screens, flagsScreenCleared] = fcn_DebugTools_menuManageSelections(selections, fid, options)
 % fcn_DebugTools_menuManageSelections
 % A powerful menu tool that allows user to define menu options that auto-execute code.
 % The settings in "selections" structure define how menu operates.
 %
 % FORMAT:
 %
-%      [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (FID=fid))
+%      [answers, timelog, screens, flagsScreenCleared] = fcn_DebugTools_menuManageSelections(selections, (FID=fid), (ClearScreen="afterFirst"))
 %
 %      Optional inputs are given as Name=Value pairs. Any option not given
 %      takes its default. The older positional form,
@@ -22,6 +22,15 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %      FID: kept for the IVSG calling pattern. The menu always prints to
 %      the console; any other value is not used today. If set to -1, skips
 %      the input checks and debugging; the menu still shows.
+%
+%      ClearScreen: when the Command Window is cleared (in any case):
+%        "afterFirst"  (the default) not before the menu's first screen, so
+%                      what a demo printed while it started (the installs,
+%                      the path clean-up) can still be read above the menu;
+%                      then before every later screen
+%        "always"      before every screen, the first included
+%        "never"       not at all: each screen prints below the last
+%      A menu opened from another menu's line has a first screen of its own.
 %
 %      OPTIONAL FIELDS of selections (W022, from Templates' request C):
 %
@@ -104,6 +113,11 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %      they read on screen. A test checks the menu's layout here, the same
 %      way in the MATLAB desktop and under matlab -batch, because colored
 %      text cannot be read back from the desktop's Command Window (B009).
+%
+%      flagsScreenCleared: a logical column, one per entry of screens: true
+%      where the Command Window was cleared before that screen. With
+%      scripted answers nothing is cleared, and it says where it would have
+%      been, so a test can check ClearScreen.
 %
 % DEPENDENCIES:
 %
@@ -242,6 +256,13 @@ function [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selec
 %   % * fcn_INTERNAL_menuVerifyChoice and fcn_INTERNAL_prepDataForSave
 %   %   % close with "end % Ends <their name>" (W027 a); comments only
 %   % * The "IVSG template: function v1.0" line added (W027 e); no change to the code
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_menuManageSelections (W051, VDClass's request W100)
+%   % * New option ClearScreen="always", "afterFirst" or "never". The
+%   %   % default, "afterFirst", no longer clears the Command Window before
+%   %   % the first screen, which wiped what a demo had printed before it
+%   % * New fourth output, flagsScreenCleared
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -258,6 +279,7 @@ arguments
 	options.FID {mustBeNumeric} = []     % NEW Name=Value form
 	% mustBeNumeric: text such as a lone 'FID' (a name with no value)
 	% lands in the positional slot; it must stop with an error, not pass
+	options.ClearScreen {mustBeTextScalar} = 'afterFirst'
 end
 
 % Merge the two forms of FID (KIT-D031): use whichever was given; giving
@@ -270,6 +292,15 @@ end
 if isempty(fid)
 	fid = options.FID;
 end
+
+% Which of the ClearScreen choices was given, in any case?
+clearScreenChoices = {'always','afterFirst','never'};
+isClearScreenChoice = strcmpi(char(options.ClearScreen), clearScreenChoices);
+if ~any(isClearScreenChoice)
+	error('DebugTools:menuManageSelections:badClearScreen', ...
+		'ClearScreen must be one of: "%s".', strjoin(clearScreenChoices, '", "'));
+end
+clearScreen = clearScreenChoices{isClearScreenChoice};
 
 %% Debugging and Input checks
 
@@ -468,6 +499,7 @@ menuHeaderLines = fcn_INTERNAL_menuHeaderLines(selections);
 
 % Every screen shown, as plain text lines (the third output)
 screens = cell(0,1);
+flagsScreenCleared = false(0,1);
 
 flag_exitMain = 0;
 while 0==flag_exitMain
@@ -543,9 +575,16 @@ while 0==flag_exitMain
 
 	%%%%%
 	% Show user choices
+	flagIsFirstScreen = isempty(screens);
+	flagClearNow = strcmp(clearScreen,'always') || (strcmp(clearScreen,'afterFirst') && ~flagIsFirstScreen);
+	flagsScreenCleared(end+1,1) = flagClearNow; %#ok<AGROW>
 	if ~flag_scriptedAnswers
 		% (Not when scripted, so a test's printed output is kept.)
-		eval(cat(2,'cl','c')); % Make cl+c command hidden so will not throw warnings
+		if flagClearNow
+			eval(cat(2,'cl','c')); % Make cl+c command hidden so will not throw warnings
+		else
+			fprintf(1,'\n'); % a blank line between the menu and what is above it
+		end
 	end
 	% Build the screen as data (each line as plain text, with a color for
 	% each piece), then print it. The same data is kept in "screens", so

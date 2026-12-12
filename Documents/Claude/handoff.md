@@ -1,3 +1,21 @@
+# Handoff — 2026-12-12 3:30 AM ET
+W051 (urgent, Sean 3:09 AM; VDClass W099 and W100) built on `claude/2026-12-11-DebugTools-records-after-11`: B021 fixed (cleanPath takes off every other repo's folders, zip copies included, and libraries with digits in their names); `Report=` sets what it prints, silent by default; the menu's `ClearScreen=` defaults to "afterFirst" (D097). It goes to main in one merge with W045's warning and W039 (D094), proposed release DebugTools_2026_12_12 (installer, README, demo carry that name). After the release: run `scratch\claudeRun_checkRelease.m`, then `Done:` in the two VDClass receipts. W052 waits on Templates: the bootstrap must ask for a report, or repos print nothing. RepoCensus answered most of W050's questions (its receipt); the plan update and Sean's choices on home and order come after W051.
+
+# Handoff — 2026-12-11 7:33 PM ET
+W046 closed and W045's outside part closed (both repos' fixes checked). Priorities list redrawn (Sean, 7:30 PM). Kit W078 done: L003/L011 retired, used commit files are renamed `COMMITTED_` by the kit's hook (D095); W030 closed. VDClass W004 taken as W050 (`fcn_DebugTools_findCallers`), plan `Project_DebugTools\W050\plan_W050.md`, scope agreed (all six kinds, Q132: A), but no code until RepoCensus answers REQ_DebugTools_W050 (Q133: B, Q134; D096). Held: W045 warning + W039 on `claude/2026-12-11-DebugTools-records-after-11` (6f5c630), for the next major task's merge (D094). CollectStudentSubmissions Taken W049.
+
+# Handoff — 2026-12-11 2:55 AM ET
+MRG3 withdrawn (D094 ← Q131: A, L026): W045's warning and W039 stay HELD on `claude/2026-12-11-DebugTools-records-after-11` (6f5c630, pushed) and join the next major task's merge; rename the installer's DebugTools_2026_12_11b to that release's date then. W049: CarMesh3D and AnimateCar3D Done, each checked here (release zip; installed copy); CollectStudentSubmissions waits for a session. Records since 6f5c630 are uncommitted on the branch (ride along).
+
+# Handoff — 2026-12-11 1:2x AM ET
+Sean answered Q127–Q129: A (D091–D093). Built unattended on branch `claude/2026-12-11-DebugTools-records-after-11`: W045's warning for unknown type-text parts (TEST 20039; only the 6 known typo texts warn; +1.3 µs a call) and W039 (Code Analyzer 0 messages in the 6 functions and 2 tests; the installer test now ignores end-of-line pragmas). W049 requests sent (AnimateCar3D Taken). Receipts read: RepoCensus W018 Done, W021 Taken; ExtremaRoadEdge and MapGen W046 Taken. Kit W064 survey answered. Next: full suite result, installer name DebugTools_2026_12_11b (proposed), commit, MRG3 with release notes.
+
+# Handoff — 2026-12-11 1:1x AM ET
+Sean asked for staged questions so work can finish unattended (Q125–Q129 in the work queue, "Waiting on the user"). Done tonight: W046 requests sent to ExtremaRoadEdge and MapGenClassLibrary (texts checked against their data, `scratch\claudeRun_checkW046Data.m`); W021 search done here (2 copies in 2 repos, `Project_DebugTools\W021\utilities_claude_copies.md`); RepoCensus prodded about W018. Waiting on Sean: Q127 (warn on unknown type-text parts?), Q128 (W039 unattended?), Q129 (requests for the 2 copies?).
+
+# Handoff — 2026-12-11 12:2x AM ET
+Released DebugTools_2026_12_11 (W048 + README type list; main 0933f5c). Hidden release check ALL PASSED; VDClass receipt Done. Records on branch `claude/2026-12-11-DebugTools-records-after-11`. Queue: nothing Claude can do alone except W039 (Someday); waiting on Sean (W046 kit setup, RepoCensus session), RepoCensus (W018/W021), Kit (W030/Q214).
+
 # Handoff — 2026-12-10 11:4x PM ET
 W047 + W048 merged (4d77783, PR #33). Release held by Sean until after midnight (Q123) → DebugTools_2026_12_11, on branch `claude/2026-12-10-DebugTools-release-12-11`: installer name, README notes, demo line, README type list matching the code (D090 ← Q124: B), TEST 20038. After the release: hidden release check, VDClass receipt Done (REQ_VDClass_W081), records.
 
@@ -59,4 +77,4 @@ Next step:
 3. W032 (Kit request), W025 gradeAnswers part, W031 plan.
 Waiting on the user: merge and tag; W027 picks; W029 deny-rule paste. Waiting on the Kit: W030.
 Gotchas: a Grep or Glob skips git-ignored files (L014). Read the clock before writing a time in the records.
-Commit messages: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\commits\DebugTools\` (used ones move to `pushed\`, L011).
+Commit messages: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\commits\DebugTools\` (used ones are renamed `COMMITTED_` by the kit's hook; never by hand, D095).

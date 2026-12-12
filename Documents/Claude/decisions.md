@@ -400,3 +400,38 @@ Affects: W048 part 2 (closed), VDClass request W081 (answer), the next release.
 ## D090 · 2026-12-10 11:4x PM ET · Sean Brennan
 The release of W048 is made after midnight, as DebugTools_2026_12_11, and also carries the README's list of input types brought in line with the code. Sean (Q123, 11:4x PM): "Waiting to finish work in DebugTools before releasing a draft, and waiting for date to change so date isn't confusing if crossing the midnight boundary during release. Are there any other items that may need to go into the release?" ← Q124: B ("B: Rename + README type list")
 Affects: installer release name, README, demo, new TEST 20038 (README list checked against the code).
+
+## D091 · 2026-12-11 ~1:15 AM ET · Sean Brennan
+checkInputsToFunctions warns (once per type text, not in fast mode) when part of a type text is read by no rule; the same inputs still pass and fail. ← Q127: A ("A: Warn (Recommended)"; first answer, a question: "Are you able to fix?")
+Why: misspelled type texts ('1columns_of_numbers', 'nonzero_') silently checked less; a warning tells the caller without stopping their code.
+Affects: W045 (built: warning DebugTools:checkInputsToFunctions:unknownTypePart, TEST 20039; hidden check of the 52 outside literal texts: only the 6 known typo texts warn, 13 calls of 1401), the next release.
+
+## D092 · 2026-12-11 ~1:15 AM ET · Sean Brennan
+Claude may fix the Code Analyzer messages (W039) while Sean is away, on a claude/ branch, no input or output change, full suite run hidden; the merge waits for Sean. ← Q128: A ("A: Yes, unattended (Recommended)")
+Affects: W039 (Someday → done in the next merge request).
+
+## D093 · 2026-12-11 ~1:15 AM ET · Sean Brennan
+Three requests go out for the two installed library copies that hold Claude files: CarMesh3D (export-ignore lines), AnimateCar3D (update its CarMesh3D install after a clean release), CollectStudentSubmissions (update its DebugTools install). ← Q129: A ("A: Three requests (Recommended)")
+Affects: W049 (sent 1:1x AM 12-11; AnimateCar3D Taken as its W014, 1:17 AM).
+
+## D094 · 2026-12-11 2:55 AM ET · Sean Brennan
+MRG3 (W045 warning + W039) is withdrawn and held on its claude/ branch; it joins the next major task's merge request. Sean (2:54 AM): "We just did a merge and release, so why is another one being requested?" ← Q131: A ("A: Hold it (Recommended)")
+Why: L015, merges only for completed major tasks, never two back to back.
+Affects: W045, W039 (HELD); the installer's proposed release name DebugTools_2026_12_11b is renamed to the later release's date; lesson L026.
+
+## D095 · 2026-12-11 7:31 PM ET · Sean Brennan
+Used commit-message files are renamed COMMITTED_<name> in place by the kit's hook after each of Claude's commits; Claude never renames, moves or recycles them by hand. DebugTools' L003 and L011 (move them to pushed\ with a MATLAB script) are retired. Decided by Sean in the Kit (Kit Q245 A: "rename is fine, and perhaps safer than making a rule for deletion"; Q251 A), sent as REQ__Kit_W078 and the Done receipt for REQ_DebugTools_W030; applied here on Sean's word (7:30 PM): "go ahead with the new requests".
+Affects: CLAUDE.md Git section, L003, L011, W030 (closed); Q069/Q070 still wait on the Kit's part 2 (people's practice).
+
+## D096 · 2026-12-11 7:36 PM ET · Sean Brennan
+W050 (fcn_DebugTools_findCallers, VDClass request W004): the first version finds all six kinds of use, Simulink models included, read from the model file's own text without Simulink (← Q132: A, "A: All six (Recommended)"). RepoCensus is asked first what its census already covers (← Q133: B, "B: Ask RepoCensus first"). No code until it answers (← Q134: "Hold for response from RepoCensus.").
+Affects: W050 (BLOCKED on RepoCensus, REQ_DebugTools_W050); W045's warning and W039 stay HELD (D094).
+
+## D097 · 2026-12-12, between 3:12 and 3:25 AM ET · Sean Brennan
+fcn_DebugTools_cleanPath and the menu (W051):
+- The amount printed is set by Report="none", "oneLine", "summary" or "everyFolder" ← Q135: A.
+- Nothing is printed by default; the Templates bootstrap must ask for a report ← Q136: B (Sean, 3:09 AM: "the default would be that the summary is silent").
+- The menu's new option is ClearScreen="always", "afterFirst" or "never"; the default is "afterFirst", so a demo's start-up lines stay readable above its first menu ← Q137: A.
+- A repo downloaded as a zip (no .git) counts as a repo when it holds a script_demo_*.m file next to a Functions folder, so its folders come off the path too ← Q138: A.
+Why: after another course repo was used in the same MATLAB, its folders stayed on the path, and the menu wiped the message that would have shown it (VDClass requests W099 and W100).
+Affects: W051, B021, W052 (request to Templates); release DebugTools_2026_12_12 (proposed), which also carries W045's warning and W039 (D094).

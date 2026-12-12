@@ -182,6 +182,16 @@ function varargout = fcn_DebugTools_checkInputsToFunctions(...
 %   %   % type: '1column_of_mixed'". The check itself is unchanged
 %   % * The header and the list of types say plainly that every column
 %   %   % type refuses NaN except the '_of_mixed' form
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_checkInputsToFunctions (W045, Q127)
+%   % * A warning (DebugTools:checkInputsToFunctions:unknownTypePart)
+%   %   % when part of the type text is read by no rule, e.g. the "s" in
+%   %   % '1columns_of_numbers' or 'nonzero_': that part was, and still
+%   %   % is, ignored. Once per type text per MATLAB session; skipped in
+%   %   % fast mode. The same inputs pass and fail as before
+%   % * Code Analyzer messages cleared (W039): isscalar for the exact-row
+%   %   % test; a line pragma the file-wide one already covers taken out
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -368,6 +378,13 @@ end
 
 % Grab flag settings for current input
 flags = INTERNAL_fcn_setFlagsByType(flags,variableTypeString);
+
+% Warn (once per type text) when part of the type text is read by no rule,
+% e.g. the "s" in '1columns_of_numbers': that part is then silently not
+% checked (W045). Skipped in fast mode and when input checks are off.
+if (0==flag_max_speed) && (1==flag_check_inputs)
+    fcn_INTERNAL_warnUnknownTypePart(variableTypeString);
+end
 
 % Check that variable meets requirements
 INTERNAL_confirmVariable(flags,variable,variable_name);
@@ -850,7 +867,7 @@ end
 % Row length?
 if flags.check_requiredRowLength    
     required_length = flags.rowLengthRangeRequired;
-    if length(required_length(1,:))==1  % Exact, given number of rows
+    if isscalar(required_length(1,:))  % Exact, given number of rows
         if length(variable(:,1))~=required_length
             errorStruct.message =sprintf('The %s input must have exactly %.0d rows',variable_name,required_length);
             fcn_INTERNAL_throwError(errorStruct);
@@ -955,7 +972,7 @@ end
 if strcmpi(flags.structureToBeLikeName,'traversals')
     % Check the all_traversals variables
     try
-        test = variable.traversal{1}; %#ok<NASGU>
+        test = variable.traversal{1}; % (the file-wide %#ok<*NASGU> covers it)
     catch
         errorStruct.message =sprintf('The variable: %s is expected to be a traversals type, and must a subfield called traversal which is a cell array (e.g. variable.traversal{2}). An array was not found.',variable_name);
         fcn_INTERNAL_throwError(errorStruct);
@@ -995,6 +1012,42 @@ function flagIsGiven = fcn_INTERNAL_isGiven(inputValue)
 % before 2026-12-08.
 flagIsGiven = ~(isnumeric(inputValue) && isempty(inputValue));
 end % Ends fcn_INTERNAL_isGiven
+
+function fcn_INTERNAL_warnUnknownTypePart(variableTypeString)
+% Warns when part of the type text is read by no rule of this function
+% (W045). A misspelled part is otherwise silently ignored: for example
+% '1columns_of_numbers' (an extra "s") checks no column count, and
+% 'nonzero_' checks nothing. The same inputs still pass and fail; this
+% only says so. Each type text is examined once per MATLAB session (kept
+% in a persistent list), so a check in a loop warns once and stays fast.
+persistent typeTextsSeen
+if isempty(typeTextsSeen)
+    typeTextsSeen = {};
+end
+if any(strcmp(variableTypeString, typeTextsSeen))
+    return
+end
+typeTextsSeen{end+1} = variableTypeString;
+
+% Whole-text types first, then take away every part a rule reads (in the
+% same way INTERNAL_fcn_setFlagsByType reads them); what is left is unknown
+exactTypes = {'station','stations','path','path2or3D','elevated_path','paths', ...
+    'likestructure','traversal','traversals','polytopes','mixedset'};
+if any(strcmpi(variableTypeString, exactTypes))
+    return
+end
+unknownPart = regexprep(variableTypeString, '(strictlypositive_|positive_|squarematrix_)', '');
+unknownPart = regexprep(unknownPart, '(_of_char_strings|_of_numbers|_of_integers|_of_mixed|_of_chars|_of_strings)', '');
+unknownPart = regexprep(unknownPart, '(\dor\dcolumn|\dorMorecolumn|\dcolumn)', '');
+unknownPart = regexprep(unknownPart, '(DoesFileExist|DoesDirectoryExist)', '');
+if ~isempty(unknownPart)
+    warning('DebugTools:checkInputsToFunctions:unknownTypePart', ...
+        ['The type text ''%s'' has a part that fcn_DebugTools_checkInputsToFunctions does not read: ''%s''. ' ...
+        'That part is ignored, so what it names is not checked (for example, ''1columns_of_numbers'' checks no column count: ' ...
+        'use ''1column_of_numbers''). To list the types: fcn_DebugTools_checkInputsToFunctions([], '''').'], ...
+        variableTypeString, unknownPart);
+end
+end % Ends fcn_INTERNAL_warnUnknownTypePart
 
 function allowable_inputs = INTERNAL_fcn_showPossibleFields
 num_inputs = 0;

@@ -115,6 +115,12 @@ function [isOnline, probeResults] = fcn_DebugTools_isThisComputerOnline(varargin
 % - In fcn_DebugTools_isThisComputerOnline (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_isThisComputerOnline (W039, Q128)
+%   % * Four starting values that are always replaced are marked as on
+%   %   % purpose (%#ok<NASGU>), clearing Code Analyzer's messages. No
+%   %   % change to the code
 
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
@@ -223,10 +229,12 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Initialize variables
+% Initialize variables. (The first two checks always run, so their
+% starting values are always replaced; they are set here anyway, so every
+% result has a value in one place. The %#ok pragmas say this is on purpose.)
 isOnline = false;
-isOnline_JavaIsReachable = -1;
-isOnline_webreadSecure = -1;
+isOnline_JavaIsReachable = -1; %#ok<NASGU>
+isOnline_webreadSecure = -1; %#ok<NASGU>
 isOnline_webreadUnsecure = -1;
 isOnline_ping = -1;
 pingCommand = '';
@@ -234,8 +242,8 @@ pingOutput = '';
 decidedBy = 'none';
 % Seconds each check took (NaN = not run), to find a check that hangs
 % (B002: with Wi-Fi off, one whole check took 20 s)
-seconds_Java = NaN;
-seconds_webreadSecure = NaN;
+seconds_Java = NaN; %#ok<NASGU>
+seconds_webreadSecure = NaN; %#ok<NASGU>
 seconds_webreadUnsecure = NaN;
 seconds_ping = NaN;
 

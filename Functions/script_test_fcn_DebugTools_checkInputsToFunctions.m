@@ -81,6 +81,11 @@
 %   %   % and the '_of_mixed' type text to use; that text then passes
 %   % * New TEST 20038: every type the function lists, name and
 %   %   % description, appears in the README's copy of the list (Q124)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_checkInputsToFunctions (W045)
+%   % * New TEST 20039: a type text with a part no rule reads warns once,
+%   %   % naming the part; fast mode and the listed types never warn
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -1131,6 +1136,58 @@ else
     fprintf(1,'  %d types listed by the function, %d missing from the README\n', length(allowableInputs), nMissing);
     assert(nMissing == 0, 'The README''s list of types must match the function''s list');
 end
+
+%% TEST case: a type text with a part no rule reads gives a warning, once
+figNum = 20039;
+fprintf(1,'Figure %.0f: TEST case: an unknown part of a type text warns, once (W045)\n', figNum);
+% A misspelled part is ignored, so it checks less than it seems to (the
+% "s" in '1columns_of_numbers' means no column count is checked). The
+% function remembers which texts it has examined; clearing it resets that.
+clear('fcn_DebugTools_checkInputsToFunctions');
+warnID = 'DebugTools:checkInputsToFunctions:unknownTypePart';
+typoCases = {
+    '1columns_of_numbers',               [1; 2; 3], 's'
+    'nonzero_1columns_of_integers',      2,         'nonzero_s'
+    'positive_2ormorecolumn_of_numbers', [1 2; 3 4], '2ormorecolumn'
+    };
+for ith_case = 1:size(typoCases, 1)
+    typeText = typoCases{ith_case, 1};
+    typoValue = typoCases{ith_case, 2};
+    lastwarn('');
+    evalc('fcn_DebugTools_checkInputsToFunctions(typoValue, typeText)');
+    [warnMessage, warnIdentifier] = lastwarn;
+    assert(strcmp(warnIdentifier, warnID), 'The text %s must warn', typeText);
+    assert(contains(warnMessage, ['''' typoCases{ith_case, 3} '''']), 'The warning must name the unknown part of %s', typeText);
+    fprintf(1,'  warned: %s\n', warnMessage);
+    % The same text again: no second warning
+    lastwarn('');
+    evalc('fcn_DebugTools_checkInputsToFunctions(typoValue, typeText)');
+    [~, warnIdentifier] = lastwarn;
+    assert(~strcmp(warnIdentifier, warnID), 'The text %s must warn only once', typeText);
+end
+% Fast mode never warns
+clear('fcn_DebugTools_checkInputsToFunctions');
+lastwarn('');
+evalc('fcn_DebugTools_checkInputsToFunctions([1; 2; 3], ''1columns_of_numbers'', [], -1)');
+[~, warnIdentifier] = lastwarn;
+assert(~strcmp(warnIdentifier, warnID), 'Fast mode must not warn');
+% No listed type warns
+allowableInputs = fcn_DebugTools_checkInputsToFunctions([], '');
+for ith_type = 1:length(allowableInputs)
+    typeText = allowableInputs(ith_type).name;
+    if contains(typeText, '...') || contains(typeText, '(DEPRECATED)')
+        continue % a pattern description, not a type text
+    end
+    lastwarn('');
+    try
+        evalc('fcn_DebugTools_checkInputsToFunctions([1 2 3], typeText)'); % the value may fail the check: only the warning matters
+    catch
+    end
+    [~, warnIdentifier] = lastwarn;
+    assert(~strcmp(warnIdentifier, warnID), 'The listed type %s must not warn', typeText);
+end
+% The check itself is unchanged: the typo text still lets a wrong value through
+fcn_DebugTools_checkInputsToFunctions([1 2; 3 4], '1columns_of_numbers');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

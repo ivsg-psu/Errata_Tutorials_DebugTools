@@ -74,6 +74,11 @@ function [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryLi
 % - In fcn_DebugTools_countBytesInDirectoryListing (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_countBytesInDirectoryListing (W039, Q128)
+%   % * flag_do_plots marked as kept on purpose (%#ok<NASGU>), clearing a
+%   %   % Code Analyzer message. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -163,7 +168,7 @@ if isempty(fid) || (1 == flag_max_speed)
     fid = 0; % Default is to NOT print to console
 end
 
-flag_do_plots = 0; % Nothing to plot
+flag_do_plots = 0; %#ok<NASGU> % Nothing to plot (kept for the template layout)
 
 
 %% Main code starts here

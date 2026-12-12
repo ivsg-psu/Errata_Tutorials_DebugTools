@@ -72,6 +72,12 @@ function UTCdatetime = fcn_DebugTools_timeQueryNTPserver(server, port, timeoutSe
 % - In fcn_DebugTools_timeQueryNTPserver (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_timeQueryNTPserver (W039, Q128)
+%   % * The Java classes are named in full (java.net.DatagramSocket...)
+%   %   % instead of an import in the middle of the function, clearing a
+%   %   % Code Analyzer message. No change to the results
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -188,21 +194,22 @@ if fcn_DebugTools_isThisComputerOnline
 	req = uint8(zeros(48,1));
 	req(1) = uint8(0x23);
 
-	% Java UDP socket (portable across platforms)
-	import java.net.DatagramPacket java.net.DatagramSocket java.net.InetAddress
-	addr = InetAddress.getByName(server);
-	sock = DatagramSocket();
+	% Java UDP socket (portable across platforms). Full class names are
+	% used instead of an import, which MATLAB runs at the start of the
+	% function wherever it is written (W039)
+	addr = java.net.InetAddress.getByName(server);
+	sock = java.net.DatagramSocket();
 	sock.setSoTimeout(int32(ceil(timeoutSecs*1000)));
 
 	try
 		% send request
-		outPacket = DatagramPacket(req, numel(req), addr, int32(port));
+		outPacket = java.net.DatagramPacket(req, numel(req), addr, int32(port));
 		sock.send(outPacket);
 
 		% receive response (48 bytes)
 		buffer = javaArray('java.lang.Byte', 48); %#ok<NASGU>
 		recvBuf = zeros(48,1,'int8');
-		respPacket = DatagramPacket(recvBuf, int32(48));
+		respPacket = java.net.DatagramPacket(recvBuf, int32(48));
 		sock.receive(respPacket);
 		data = typecast(int8(respPacket.getData()), 'uint8');  % 1x48 uint8
 
