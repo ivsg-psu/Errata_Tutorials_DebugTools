@@ -1,5 +1,5 @@
-# Work queue: DebugTools   (updated 2026-12-12 5:49 AM)
-Next IDs: Q144 · S001 · W058 · D100 · T010 · B022 · L030 · R001
+# Work queue: DebugTools   (updated 2026-12-12 2:53 PM)
+Next IDs: Q144 · S001 · W059 · D100 · T010 · B022 · L030 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (redrawn 2026-12-11 7:32 PM, Sean 7:30 PM: "Please update the work_queue doc (priority list) and then go ahead with the new requests"; full entries below)
@@ -7,7 +7,6 @@ Next IDs: Q144 · S001 · W058 · D100 · T010 · B022 · L030 · R001
 
 **Queued now: W056 (plan).** Newest release: DebugTools_2026_12_12b (main b9eab2b, PR #36), checked. Records branch: `claude/2026-12-12-DebugTools-records-after-12b`.
 ### High
-- [ ] BLOCKED (Blocked) · W052 Waiting on Templates: `Requests\Templates\REQ_DebugTools_W052.md` (3:30 AM 12-12, doorbell 3:50 AM): the bootstrap asks cleanPath for a report, with a fallback for an older DebugTools; until then repos print nothing; **Taken** as its W027 (3:51 AM) — on **Templates**
 - [ ] BLOCKED (Blocked) · W055 Move `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory` to RepoCensus (D099 ← Q142): `Requests\RepoCensus\REQ_DebugTools_W055.md` (5:35 AM 12-12). They keep working here until its Done receipt — on **RepoCensus**
   - **Then:** first give `testRepoForRelease` (uses tools 2 and 3) and `countBytesInDirectoryListing` (uses tool 1) internal copies, and change the tests and demos that call the tools; then each tool becomes a shell that says it is deprecated and moved, names the new function, and throws an error
   - **Taken** as its W022 (5:40 AM 12-12; RepoCensus D038). Its receipt says Sean chose who can get the tools: users are given access to RepoCensus. It lists the public repos that call the three tools first (its W019), then builds; callers in private repos will not be on that list
@@ -20,12 +19,24 @@ Next IDs: Q144 · S001 · W058 · D100 · T010 · B022 · L030 · R001
   - **Set up (Sean):** run CollectStudentSubmissions' demo online (or ask its session to), so its DebugTools install moves past 2026_12_04
   - **Then:** close W049 on its Done receipt
 ### Low
-- (none open)
+- [ ] HELD (Sean light) · W058 New function: is this MATLAB new enough for the calling code? (Sean, 2:52 PM 12-12: "make a W item for this, but do not proceed") → merge
+  - **Asked for (Sean's words):** "the user (a repos script_demo function for example) specifies a minimum compatibility version of MATLAB, and this helper function ... returns pass/fail as an output. As an optional input argument, the caller can specify how verbose":
+    - None: "default mode, the output flag is simply passed back as pass/fail and caller decides how to message themselves"
+    - simpleWarning: "a one-line warning is given stating clearly what version is desired, and what version was detected"
+    - simpleError: "same as simpleWarning, but errors instead of warns. Stops code."
+    - detailedWarning: "a multi-line warning ... It also lists which features are the blocking ones, e.g. which features will not work with the version detected. NOTE: this flag requires a secondary input, a cell array of strings perhaps?, from the caller that specifies exactly which function calls (one per cell) are "blocking", e.g. that constrain the version requirement to the level given."
+    - detailedError: "same as detailedWarning, but errors instead of warns. Stops code."
+  - **Found 2:53 PM:** nothing here does this; `script_demo_DebugTools.m` sets `repoSettings.ExpectedRelease = '2025b'` and never reads it. The template's bootstrap (v1.4, "Set up warnings") does a different check: it warns and waits for a key whenever the release is not exactly the tested one, older or newer. Tested release and minimum release are two different settings
+  - **Must hold:** the function has to run on the old releases it reports on, so no `arguments` block, no Name=Value calls (R2021a) and no newer function inside it, or it fails before it can give its message. That breaks the template's `arguments` rule: ask Sean for a recorded exception. The calling file has the same limit: MATLAB reads a whole script before running it, so a script with newer syntax anywhere in it never reaches the check. Call it with `'Name',value` pairs, from a file that uses only old syntax
+  - **Claude's defaults, Sean may change any of them:** (1) name `fcn_DebugTools_checkMATLABRelease` ("release check" already means `testRepoForRelease`); (2) option `Report`, as in cleanPath, with Sean's five values, any case; (3) the minimum release itself and anything newer pass, and a pass prints nothing at any level; (4) '2025b' and 'R2025b' both accepted, anything else is always an error; (5) second output: the release detected; (6) option `BlockingFeatures`, a cell array of text, printed as given; a detailed level without it stops with an error naming the missing input; (7) toolboxes are not checked
+  - **To settle in the plan:** may a blocking feature carry its own first release, e.g. `{'dictionary','R2022b'}`, so that only the ones missing from the detected release are listed? With names only, all of them are listed. How is an older or newer MATLAB tested, when only R2025b is here (a made-up detected release as a test-only input)? DebugTools is on the path only after the bootstrap's install, so an earlier check needs a request to Templates; should the bootstrap's own check use this function?
+  - **Then (on Sean's GO):** short plan, function, test script, README section, demo entry
 ### Someday
 - [ ] SOMEDAY · W057 `cleanPath` decides what to take off the path from RepoCensus's data instead of looking at folders (Sean, Q143, D099), once RepoCensus works. To settle then: cleanPath also runs on students' computers, so the data it needs would have to be public, and a folder the census does not know would need a rule
 - [ ] SOMEDAY · Goal 2: make work items from how the IVSG repos use DebugTools (D002), from RepoCensus's results only (D098); Goal 3: bring the repo fully to the IVSG rules
 - [ ] SOMEDAY · GitHub token for Sean's own auto-testing (Parked, below)
 ### Finished (newest first)
+- [x] ~~W052~~ (closed 2:53 PM 12-12) Templates **Done**: release Templates_2026_12_12, bootstrap v1.4 calls cleanPath with Report="oneLine" (Sean's choice there), with a fallback for an older DebugTools; both seen in its demo file here. Repos get it when they move to v1.4
 - [x] ~~W054~~ + ~~release DebugTools_2026_12_12b~~ (Sean, told 5:48 AM 12-12; main b9eab2b, PR #36; D099 ← Q141: A) The list of other repos' use of DebugTools is out of the repo and the release zip. Release check hidden: zip and installer name PASSED; "newest release" FAILED at first (GitHub's latest link still led to 12) and was right at 5:49 AM. Full suite 52 passed, 0 failed, 2 skipped. Git history and older zips still hold the file. 27 old scan scripts and results are on `delete_ready.txt` for Sean's review; `Project_DebugTools\W054\` and `W026\callers_by_function.md` stay until RepoCensus has its own list (W053)
 - [x] ~~W050~~ (closed 4:01 AM 12-12, not built; D098 ← Q139, Q140) `fcn_DebugTools_findCallers` does not belong in DebugTools: searches over other repos live only in RepoCensus. Replaced by W053; VDClass's receipt for its W004 says so
 - [x] ~~Release DebugTools_2026_12_12~~ (Sean, told 3:50 AM 12-12; main 2bea178, PR #35; release check hidden ALL PASSED: redirect finds 12, zip leaves Claude's files out, its installer names 12), carrying ~~W051~~ (B021; `Report=` in cleanPath, silent by default; `ClearScreen=` in the menu, "afterFirst" by default; D097; plan `Project_DebugTools\W051\plan_W051.md`), ~~W045~~ and ~~W039~~ (below). Full suite 52 passed, 0 failed, 2 skipped; demo 48 of 48. VDClass receipts W099 and W100 Done. Left: T009, W052

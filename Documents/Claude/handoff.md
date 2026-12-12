@@ -1,3 +1,6 @@
+# Handoff — 2026-12-12 2:53 PM ET
+Paused since 5:55 AM at Sean's ask (another agent needs the computer): no MATLAB runs until Sean says RESUME. Added W058 (a function that checks the MATLAB release against a minimum), HELD: do not start without Sean's GO; everything needed is in its entry. W052 closed (Templates Done, bootstrap v1.4). Next after RESUME: plan W056.
+
 # Handoff — 2026-12-12 5:49 AM ET
 DebugTools_2026_12_12b merged and released by Sean (main b9eab2b, PR #36), checked; W054 closed. 27 old scan files are on `Project_DebugTools\delete_ready.txt` for Sean's review. Release titles are exactly the tag (L029), notes in Markdown (L028). Records branch: `claude/2026-12-12-DebugTools-records-after-12b`. Next: plan W056 (VDClass's release-check warning). W055 and W053 wait on RepoCensus; the three folder tools stay unchanged until its Done receipt.
 
