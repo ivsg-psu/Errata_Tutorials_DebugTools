@@ -1,18 +1,22 @@
-# Work queue: DebugTools   (updated 2026-12-12 4:01 AM)
-Next IDs: Q144 · S001 · W055 · D099 · T010 · B022 · L028 · R001
+# Work queue: DebugTools   (updated 2026-12-12 5:35 AM)
+Next IDs: Q144 · S001 · W058 · D100 · T010 · B022 · L028 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (redrawn 2026-12-11 7:32 PM, Sean 7:30 PM: "Please update the work_queue doc (priority list) and then go ahead with the new requests"; full entries below)
 *Open W-items, highest first, each `[box] TAG (who it needs)`; legend under the list (L025). Who it needs (Kit W072): **Blocked**, **Sean heavy**, **Sean light**, **Unattended**. **→ merge** = reaches `main`, and so other repos, at the next merge and release. Under each BLOCKED item: **Prod** = a session to nudge, **Set up** = Sean's own step, **Then** = what Claude does once it moves.*
 
-**Queued now: W054, waiting on Q141 to Q143.** Newest release: DebugTools_2026_12_12 (main 2bea178, PR #35), checked. Records branch: `claude/2026-12-12-DebugTools-records-after-12`.
+**Queued now: W054 (Sean's merge, MRG5, and release DebugTools_2026_12_12b), then W056.** Newest release: DebugTools_2026_12_12 (main 2bea178, PR #35), checked. Records branch: `claude/2026-12-12-DebugTools-records-after-12`.
 ### High
-- [ ] BLOCKED (Blocked) · W052 Waiting on Templates: `Requests\Templates\REQ_DebugTools_W052.md` (3:30 AM 12-12, doorbell 3:50 AM): the bootstrap asks cleanPath for a report, with a fallback for an older DebugTools; until then repos print nothing — on **Templates**
-- [ ] QUEUED (Sean light) · W054 Take searches over other repos, and their results, out of DebugTools (Sean, about 4:00 AM 12-12, D098) → merge
-  - FOUND 4:01 AM: no function here names or looks for other repos by itself. (1) `Documents/Documentation_DebugTools_usageAcrossRepos.md`, the result of a scan of other repos, is in this repo and its release zips. (2) General folder tools (`listDirectoryContents`, `directoryStringQuery`, `replaceStringInDirectory`) work on any folder the caller gives them. (3) `cleanPath` looks at folders already on MATLAB's path, and since 12-12 at the folders above them, for signs of a repo
-  - **Set up (Sean):** Q141 (the usage file), Q142 (the folder tools), Q143 (cleanPath)
-- [ ] BLOCKED (Blocked) · W053 Waiting on RepoCensus: `Requests\RepoCensus\REQ_DebugTools_W053.md` (4:01 AM 12-12; D098, replaces W050): RepoCensus owns "find every use of a function" and the "who uses DebugTools" list, and passes on only the results — on **RepoCensus**
+- [ ] BLOCKED (Blocked) · W052 Waiting on Templates: `Requests\Templates\REQ_DebugTools_W052.md` (3:30 AM 12-12, doorbell 3:50 AM): the bootstrap asks cleanPath for a report, with a fallback for an older DebugTools; until then repos print nothing; **Taken** as its W027 (3:51 AM) — on **Templates**
+- [ ] QUEUED (Sean light) · W054 Take the list of other repos' use of DebugTools out of this public repo (D099 ← Q141: A) → merge
+  - Removed from `Documents/`; copy kept in `Project_DebugTools\W054\`; CLAUDE.md points to RepoCensus instead; installer, README and demo name the release DebugTools_2026_12_12b. Git history and older zips still hold the file
+  - **Set up (Sean):** merge MRG5, then make the release. **Then:** Claude runs `scratch\claudeRun_checkRelease.m` (now fails if the file is in the zip) and lists the old scan scripts and results for deletion
+- [ ] BLOCKED (Blocked) · W055 Move `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory` to RepoCensus (D099 ← Q142): `Requests\RepoCensus\REQ_DebugTools_W055.md` (5:35 AM 12-12). They keep working here until its Done receipt — on **RepoCensus**
+  - **Then:** first give `testRepoForRelease` (uses tools 2 and 3) and `countBytesInDirectoryListing` (uses tool 1) internal copies, and change the tests and demos that call the tools; then each tool becomes a shell that says it is deprecated and moved, names the new function, and throws an error
+  - Open with RepoCensus and Sean: RepoCensus is private, so users without access to it would have no replacement
+- [ ] BLOCKED (Blocked) · W053 Waiting on RepoCensus: `Requests\RepoCensus\REQ_DebugTools_W053.md` (4:01 AM 12-12; D098, replaces W050): RepoCensus owns "find every use of a function" and the "who uses DebugTools" list, and passes on only the results; **Taken** as its W019 (4:05 AM), not built yet; private repos are not searched, so its answer never proves that no private repo uses a function — on **RepoCensus**
 ### Medium
+- [ ] NEXT QUEUE (Sean light) · W056 VDClass request REQ_VDClass_W102 (Taken 5:35 AM 12-12): `testRepoForRelease` warns when the main demo still holds full history entries for releases already made, or the README has no release notes. Plan first: how the last release's date is found, what counts as one line → merge
 - [ ] BLOCKED (Blocked) · W049 (D093 ← Q129: A) Requests for the 2 installed library copies with Claude files (W021) — on CollectStudentSubmissions' Done
   - CarMesh3D **Done** (release CarMesh3D_2026_12_11_alpha; its zip checked here, Q130: A, 0 Claude entries) and AnimateCar3D **Done** (install moved to it; checked here, PASSED)
   - CollectStudentSubmissions: **Taken** as its W009 (2:26 AM): its CLAUDE.md now treats `Utilities\DebugTools_*` as library code (commit f150813); updating the install waits on **Sean** (the installer downloads from GitHub)
@@ -21,6 +25,7 @@ Next IDs: Q144 · S001 · W055 · D099 · T010 · B022 · L028 · R001
 ### Low
 - (none open)
 ### Someday
+- [ ] SOMEDAY · W057 `cleanPath` decides what to take off the path from RepoCensus's data instead of looking at folders (Sean, Q143, D099), once RepoCensus works. To settle then: cleanPath also runs on students' computers, so the data it needs would have to be public, and a folder the census does not know would need a rule
 - [ ] SOMEDAY · Goal 2: make work items from how the IVSG repos use DebugTools (D002), from RepoCensus's results only (D098); Goal 3: bring the repo fully to the IVSG rules
 - [ ] SOMEDAY · GitHub token for Sean's own auto-testing (Parked, below)
 ### Finished (newest first)
@@ -111,7 +116,7 @@ Next IDs: Q144 · S001 · W055 · D099 · T010 · B022 · L028 · R001
 - W003 [P3] (DONE 2026-12-04 02:31: Sean decided "no", D028; Classes is a tutorial and stays off the path. Where it lives and how the rules tag it: Q037)
 *Scan findings are not W-items yet, by Sean's instruction (D002: "Do not yet make any tasking items from the scan"; D009). Sean's goals, in his order:*
 - Goal 1 (after G3): the staged skill fixes, which include the installer's old online check (D008).
-- Goal 2: rescan the IVSG repos with the same scripts, "this time to identify work items" (D002); then make W-items from `Documents/Documentation_DebugTools_usageAcrossRepos.md` section 7 and the rescan.
+- Goal 2: "this time to identify work items" (D002): W-items from RepoCensus's results; no rescan from here (D098).
 - Goal 3: "bring the repo into consistent usage with the rulesets ... creating test cases, formatting, etc." (D002).
 - Goal 4: "redo argument handling in all functions to allow either positional arguments ... or name-value arguments", to be discussed function by function (D002); with it, the MATLAB-version (versioning) documentation (D009).
 - Later: README content (W001); its layout stays (D012, KIT-D050).
@@ -120,10 +125,7 @@ Next IDs: Q144 · S001 · W055 · D099 · T010 · B022 · L028 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**Open (W054, D098), asked 2026-12-12 about 4:05 AM as clickable questions:**
-- Q141 What should happen to `Documents/Documentation_DebugTools_usageAcrossRepos.md`, the list of other repos that use DebugTools, in this public repo and its release zips? A (recommended): remove it from the repo now; Claude keeps a copy in its work folder for RepoCensus; one small merge and release. B: keep a short version with counts only, no repo names. C: leave it until RepoCensus has its own list.
-- Q142 What should happen to the general folder tools (`fcn_DebugTools_listDirectoryContents`, `_directoryStringQuery`, `_replaceStringInDirectory`), which search any folder the caller gives them? A (recommended): keep them, since data repos use them on data folders, and add a guard that stops when the folder is another repo or holds several repos. B: keep them as they are. C: move them to RepoCensus; the repos that use them must change first.
-- Q143 Is `fcn_DebugTools_cleanPath`'s look at other repos' folders acceptable? It reads file names in folders already on MATLAB's path, and checks the folders above them for `.git` or a demo script; it opens no file. A (recommended): yes, it only serves to take them off the path. B: look at the path's folder names only; then other repos with no name in common stay on the path again.
+**None open.** (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.

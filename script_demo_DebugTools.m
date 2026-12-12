@@ -146,6 +146,9 @@
 %   checkInputsToFunctions warns once when part of a type text is read
 %   by no rule (W045, D091); Code Analyzer messages cleared (W039)
 %   (full notes in README.md, "Major release versions")
+% 2026_12_12b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   one reference document taken out of Documents (W054, D099); no
+%   function changed what it does
 
 % TO-DO:
 %

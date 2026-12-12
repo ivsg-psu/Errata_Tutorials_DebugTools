@@ -2940,6 +2940,10 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-12b release includes the following change, decided by Sean Brennan (2026-12-12). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No function changed what it does:
+
+* Removed a reference document from the Documents folder that does not belong in this toolbox. No function used it
+
 The 2026-12-12 release includes the following changes, asked for by the VDClass project and decided by Sean Brennan (2026-12-11 and 2026-12-12). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work; what two functions do by default changed, as marked:
 
 * In fcn_DebugTools_cleanPath

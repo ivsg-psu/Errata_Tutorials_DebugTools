@@ -1,3 +1,6 @@
+# Handoff — 2026-12-12 5:35 AM ET
+Sean answered Q141 to Q143 (D099). W054: the list of repos that use DebugTools is out of `Documents/` (copy in `Project_DebugTools\W054\`), on `claude/2026-12-12-DebugTools-records-after-12`, proposed release DebugTools_2026_12_12b; waits on Sean's merge (MRG5) and release, then run `scratch\claudeRun_checkRelease.m`. W055: RepoCensus asked to take the three folder tools; do NOT make them shells here before its Done receipt, and give testRepoForRelease and countBytesInDirectoryListing internal copies first. W056: VDClass's release-check warning, plan next. W057 (Someday): cleanPath from census data.
+
 # Handoff — 2026-12-12 4:01 AM ET
 Sean (D098, L027): no searches over other repos in DebugTools or from this session; RepoCensus does them and passes on only the results. W050 closed unbuilt; W053 asks RepoCensus to take it over; VDClass told. W054: what already exists here, waiting on Q141 (the usage file, in the repo and its release zips), Q142 (general folder tools), Q143 (cleanPath). Do not run the old scan scripts in `Project_DebugTools\scratch` again.
 
