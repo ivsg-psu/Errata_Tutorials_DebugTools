@@ -1,5 +1,5 @@
 # DebugTools   (project code DEBUG)
-<!-- Kit v0.9 (DRAFT), roles per KIT-D029. Made from Claude_BrennanStarterKit profiles: core, matlab on 2026-12-02. Filled in by Claude on 2026-12-02 from README.md, script_demo_DebugTools.m, the Functions folder and the usage scan (Documents/Documentation_DebugTools_usageAcrossRepos.md). Keep under ~100 lines: this file loads in every session in this repo. -->
+<!-- Kit v0.9 (DRAFT), roles per KIT-D029. Made from Claude_BrennanStarterKit profiles: core, matlab on 2026-12-02. Filled in by Claude on 2026-12-02 from README.md, script_demo_DebugTools.m, the Functions folder and a usage scan of 2026-12-02. Keep under ~100 lines: this file loads in every session in this repo. -->
 
 **Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): creates branches, merges into main, approves exceptions, deletions and copies between repos. -->
 
@@ -17,7 +17,7 @@
 - **Commit messages in the chat** (Sean Brennan, 2026-12-03 02:40: "make it a project rule to provide copy/paste box each time a commit needs to occur"): every time a commit is due, Claude posts the full commit message in the chat in one code block, ready to paste into GitHub Desktop (summary line first, then the description). The message file in `Project_DebugTools\commits\DebugTools\` stays as the backup (L002). After each of Claude's commits the kit's hook renames the used file `COMMITTED_<name>` in place; Claude never renames, moves or recycles these files by hand, and never asks Sean to (Kit W078/W030, Sean's Kit Q245 A and Q251 A, 2026-12-11; D095). Files already in the old `pushed\` and `superseded\` subfolders stay there. (L003/L011, moving used files to `pushed\`, are retired.)
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). This repo has no large data.
 - `Utilities/` is git-ignored: packages installed by the installers, never edited here.
-- Release tags: `DebugTools_YYYY_MM_DD`, with a letter suffix for a second release on the same day (`DebugTools_2026_12_07b`); the tag must equal `thisInstallerRelease` in the installer. Decided 2026-12-08 (Q088: A, D062). Older tags use `DebugTools_vYYYY_MM_DD` or `vYYYY.MM.DD` (usage file, section 6); the installer ranks all three by the date in the name. Only the repo owner tags.
+- Release tags: `DebugTools_YYYY_MM_DD`, with a letter suffix for a second release on the same day (`DebugTools_2026_12_07b`); the tag must equal `thisInstallerRelease` in the installer. Decided 2026-12-08 (Q088: A, D062). Older tags use `DebugTools_vYYYY_MM_DD` or `vYYYY.MM.DD`; the installer ranks all three by the date in the name. Only the repo owner tags.
 
 ## Purpose
 DebugTools holds the helper functions that the other IVSG MATLAB repos share: basic input/output and input checking, installing a repo's dependencies (other IVSG repos) into its `Utilities/` folder, simple menu interfaces, and the checks run before a release. 52 of the 120 IVSG repos on Sean's computer use it (scan of 2026-12-02), so a change here reaches all of them at their next install.
@@ -26,7 +26,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
-- **Who uses what:** `Documents/Documentation_DebugTools_usageAcrossRepos.md`: every repo that uses DebugTools, its setup style, installed version and the functions it calls. Check it before changing any function's name, inputs or outputs.
+- **Who uses what:** ask RepoCensus (a request in its mailbox, naming the function) before changing any function's name, inputs or outputs. No list of other repos is kept in this public repo (D098, D099).
 - Paths on this computer (this repo, Claude's work folder `Project_DebugTools`, approved folders): `CLAUDE.local.md`, not committed.
 - User-facing docs: `README.md`, one section per function, read by students on GitHub. Keep its layout and voice; change its content only (D012, KIT-D050). Some functions have no section yet.
 - Release history: past releases one line each in the REVISION HISTORY of `script_demo_DebugTools.m`, full notes in `README.md`, "Major release versions"; the release in progress is written in full in the demo (newest last).
@@ -42,7 +42,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 ## Layout (only what differs from the profile's standard)
 - `Classes/`: a tutorial on MATLAB classes, using debugging tools as its example (`class_DebugFlags` and its test script). Teaching material: not part of the toolbox, not on the path, not checked by the release check (D028, Q037: A).
 - `Example Code Snippets/`: teaching examples (classes, env vars, unit tests, logging) copied from other repos; not part of the toolbox.
-- `Documents/`: release checklists (.xlsx), IVSG teaching slides (.pptx), and the usage file.
+- `Documents/`: release checklists (.xlsx), and IVSG teaching slides (.pptx).
 - `Functions/script_DebugTools_changeNames.m`: a one-off utility script with no matching function.
 - No `Installer/` folder, though the release check expects one (recorded exception, D015): DebugTools' own `fcn_DebugTools_autoInstallRepos.m` sits in `Functions/` and is the source; every other repo carries a copy in its `Installer/`.
 - `.gitattributes`: marks `CLAUDE.md`, `.claude/` and `Documents/Claude/` `export-ignore`, so release zips (and so every user repo's `Utilities/`) leave Claude's working files out; they stay in the repo (W021, D058 ← Q078: A). A new tracked file or folder of Claude's outside those paths gets a line there too.
@@ -50,9 +50,10 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 ## Single sources ("one list in one place")
 - Input-check types: `fcn_DebugTools_checkInputsToFunctions`; any call with an output returns the list, e.g. `fcn_DebugTools_checkInputsToFunctions([], '')` (its first two inputs are required since W026 C, D086). The README listing is a copy.
 - Release-check rules (expected folders; required, forbidden and warning strings): `fcn_DebugTools_testRepoForRelease`.
-- Which repos use which functions: the usage file (`Documents/Documentation_DebugTools_usageAcrossRepos.md`), rebuilt by a rescan, not edited by hand.
+- Which repos use which functions: RepoCensus, on request (D098); never kept here.
 
 ## Conventions for this repo
+- **No searches over other repos** (Sean Brennan, 2026-12-12, D098, L027): DebugTools is public, and such a search can turn up private material by accident. No function here searches other repos, and Claude runs no such search from this session. Ask RepoCensus through its requests mailbox; it passes on only the results.
 - Units and coordinates: none (no physical quantities).
 - Every function's last optional input is `figNum` or `fid`; `-1` means fast mode (no input checks, no plots or prints). Arguments are positional today; adding name-value arguments is a planned change, to be discussed function by function.
 - `clc` and `clear all` are forbidden in `Functions/`; `fig_num` is a warning string (use `figNum`). The release check enforces both.
@@ -61,7 +62,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- **All IVSG MATLAB repos that use DebugTools:** listed in the usage file, by their path under the IVSG root folder (where that folder is on this computer, and that Claude may only read it: CLAUDE.local.md). Renaming a function or changing its inputs or outputs breaks them: list their callers first. Their change requests come to this repo's mailbox, `%USERPROFILE%\Desktop\Claude\Requests\DebugTools\` (KIT-D052; the start-up hook lists new ones): each is answered with a receipt and becomes a W-item of this repo. Older requests in `Documents/Claude/requests/` (KIT-D049) are all answered.
+- **All IVSG MATLAB repos that use DebugTools:** renaming a function or changing its inputs or outputs breaks them: ask RepoCensus for the callers first. Their change requests come to this repo's mailbox, `%USERPROFILE%\Desktop\Claude\Requests\DebugTools\` (KIT-D052; the start-up hook lists new ones): each is answered with a receipt and becomes a W-item of this repo. Older requests in `Documents/Claude/requests/` (KIT-D049) are all answered.
 - **Errata/MATLAB/Templates:** the template that new repos start from (IVSG BOOTSTRAP v1.2, `Installer/` folder). DebugTools follows its demo layout without the bootstrap block or `Installer/` (D014, D015). VDCore is an up-to-date example of a repo that uses the bootstrap (Sean, 2026-12-03).
 - **VDCore:** holds temporary copies of `fcn_DebugTools_isThisComputerOnline` and `fcn_DebugTools_isOnlineByPing` until this repo's next release (VDCore W072).
 
