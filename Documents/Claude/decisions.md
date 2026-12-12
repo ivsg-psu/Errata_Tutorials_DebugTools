@@ -413,3 +413,12 @@ Affects: W039 (Someday → done in the next merge request).
 ## D093 · 2026-12-11 ~1:15 AM ET · Sean Brennan
 Three requests go out for the two installed library copies that hold Claude files: CarMesh3D (export-ignore lines), AnimateCar3D (update its CarMesh3D install after a clean release), CollectStudentSubmissions (update its DebugTools install). ← Q129: A ("A: Three requests (Recommended)")
 Affects: W049 (sent 1:1x AM 12-11; AnimateCar3D Taken as its W014, 1:17 AM).
+
+## D094 · 2026-12-11 2:55 AM ET · Sean Brennan
+MRG3 (W045 warning + W039) is withdrawn and held on its claude/ branch; it joins the next major task's merge request. Sean (2:54 AM): "We just did a merge and release, so why is another one being requested?" ← Q131: A ("A: Hold it (Recommended)")
+Why: L015, merges only for completed major tasks, never two back to back.
+Affects: W045, W039 (HELD); the installer's proposed release name DebugTools_2026_12_11b is renamed to the later release's date; lesson L026.
+
+## D095 · 2026-12-11 7:31 PM ET · Sean Brennan
+Used commit-message files are renamed COMMITTED_<name> in place by the kit's hook after each of Claude's commits; Claude never renames, moves or recycles them by hand. DebugTools' L003 and L011 (move them to pushed\ with a MATLAB script) are retired. Decided by Sean in the Kit (Kit Q245 A: "rename is fine, and perhaps safer than making a rule for deletion"; Q251 A), sent as REQ__Kit_W078 and the Done receipt for REQ_DebugTools_W030; applied here on Sean's word (7:30 PM): "go ahead with the new requests".
+Affects: CLAUDE.md Git section, L003, L011, W030 (closed); Q069/Q070 still wait on the Kit's part 2 (people's practice).
