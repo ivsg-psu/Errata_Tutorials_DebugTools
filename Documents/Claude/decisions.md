@@ -422,3 +422,16 @@ Affects: W045, W039 (HELD); the installer's proposed release name DebugTools_202
 ## D095 · 2026-12-11 7:31 PM ET · Sean Brennan
 Used commit-message files are renamed COMMITTED_<name> in place by the kit's hook after each of Claude's commits; Claude never renames, moves or recycles them by hand. DebugTools' L003 and L011 (move them to pushed\ with a MATLAB script) are retired. Decided by Sean in the Kit (Kit Q245 A: "rename is fine, and perhaps safer than making a rule for deletion"; Q251 A), sent as REQ__Kit_W078 and the Done receipt for REQ_DebugTools_W030; applied here on Sean's word (7:30 PM): "go ahead with the new requests".
 Affects: CLAUDE.md Git section, L003, L011, W030 (closed); Q069/Q070 still wait on the Kit's part 2 (people's practice).
+
+## D096 · 2026-12-11 7:36 PM ET · Sean Brennan
+W050 (fcn_DebugTools_findCallers, VDClass request W004): the first version finds all six kinds of use, Simulink models included, read from the model file's own text without Simulink (← Q132: A, "A: All six (Recommended)"). RepoCensus is asked first what its census already covers (← Q133: B, "B: Ask RepoCensus first"). No code until it answers (← Q134: "Hold for response from RepoCensus.").
+Affects: W050 (BLOCKED on RepoCensus, REQ_DebugTools_W050); W045's warning and W039 stay HELD (D094).
+
+## D097 · 2026-12-12, between 3:12 and 3:25 AM ET · Sean Brennan
+fcn_DebugTools_cleanPath and the menu (W051):
+- The amount printed is set by Report="none", "oneLine", "summary" or "everyFolder" ← Q135: A.
+- Nothing is printed by default; the Templates bootstrap must ask for a report ← Q136: B (Sean, 3:09 AM: "the default would be that the summary is silent").
+- The menu's new option is ClearScreen="always", "afterFirst" or "never"; the default is "afterFirst", so a demo's start-up lines stay readable above its first menu ← Q137: A.
+- A repo downloaded as a zip (no .git) counts as a repo when it holds a script_demo_*.m file next to a Functions folder, so its folders come off the path too ← Q138: A.
+Why: after another course repo was used in the same MATLAB, its folders stayed on the path, and the menu wiped the message that would have shown it (VDClass requests W099 and W100).
+Affects: W051, B021, W052 (request to Templates); release DebugTools_2026_12_12 (proposed), which also carries W045's warning and W039 (D094).

@@ -68,6 +68,11 @@
 % - In script_test_fcn_DebugTools_menuManageSelections (W027 e)
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_menuManageSelections (W051)
+%   % * TEST 20023: which screens ClearScreen clears, in every form of the
+%   %   % option, and the error for a value that is not one of the three
 
 % TO-DO:
 %
@@ -508,6 +513,36 @@ assert(isequal(answers{1}, 'set by answers'), 'When both names change, answers s
 selections(1).FunctionPreMenu = 'if isempty(responses{3}), responses{3} = ''set before the menu''; end';
 answers = fcn_INTERNAL_runMenu(selections, 'q', 1);
 assert(isequal(answers{3}, 'set before the menu'));
+
+%% TEST case: ClearScreen sets which screens the Command Window is cleared before (W051)
+figNum = 20023;
+fprintf(1,'\n\nTEST %d: ClearScreen sets which screens are cleared\n', figNum);
+% Each of these shows three screens (after the start, the 7, and the name).
+% With scripted answers nothing is really cleared: the fourth output says
+% where the Command Window would have been
+selections = fcn_INTERNAL_homeworkSelections('menuTest_clearScreen');
+callsToTry = {
+	@() fcn_DebugTools_menuManageSelections(selections),                              [false; true; true]    % the default
+	@() fcn_DebugTools_menuManageSelections(selections, 1),                           [false; true; true]    % the default, old form of FID
+	@() fcn_DebugTools_menuManageSelections(selections, ClearScreen="afterFirst"),    [false; true; true]
+	@() fcn_DebugTools_menuManageSelections(selections, ClearScreen="always"),        [true; true; true]
+	@() fcn_DebugTools_menuManageSelections(selections, ClearScreen="never"),         [false; false; false]
+	@() fcn_DebugTools_menuManageSelections(selections, 'ClearScreen', 'never'),      [false; false; false]  % 'Name',value pair
+	@() fcn_DebugTools_menuManageSelections(selections, clearscreen='ALWAYS'),        [true; true; true]     % any case
+	@() fcn_DebugTools_menuManageSelections(selections, 1, ClearScreen="never"),      [false; false; false]  % with the old form of FID
+	@() fcn_DebugTools_menuManageSelections(selections, FID=-1, ClearScreen="always"),[true; true; true]     % fast mode
+	};
+for ith_call = 1:size(callsToTry,1)
+	setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','1|7|2|Arthur|q');
+	[answers, ~, screens, flagsScreenCleared] = callsToTry{ith_call,1}();
+	setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
+	assert(isequal(answers(1:2), {'7'; 'Arthur'}));
+	assert(numel(screens)==3);
+	assert(isequal(flagsScreenCleared, callsToTry{ith_call,2}), 'Call %d cleared the wrong screens', ith_call);
+end
+% A value that is not one of the three stops with a clear error
+assert(strcmp(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn_DebugTools_menuManageSelections(selections, ClearScreen="sometimes"))), ...
+	'DebugTools:menuManageSelections:badClearScreen'));
 
 %% Fast Mode Tests
 %   ______        _     __  __           _        _______        _

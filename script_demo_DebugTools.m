@@ -138,7 +138,11 @@
 %   checkInputsToFunctions' NaN error names the row and the '_of_mixed'
 %   type to use; NaN still refused by default (W048, D089); README's
 %   list of input types matches the code
-% 2026_12_11b by Claude (Anthropic's AI assistant), with Sean Brennan:
+% 2026_12_12 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   cleanPath takes off every other repo's folders, and libraries with a
+%   digit in their name (B021); its new option Report= sets how much is
+%   printed, nothing by default (W051); menus keep what was printed before
+%   their first screen, new option ClearScreen= (W051);
 %   checkInputsToFunctions warns once when part of a type text is read
 %   by no rule (W045, D091); Code Analyzer messages cleared (W039)
 %   (full notes in README.md, "Major release versions")
@@ -218,8 +222,9 @@ if ~exist('flag_DebugTools_Folders_Initialized','var') || 0==flag_DebugTools_Fol
 
     % Take off the path any folder that could hide one of this repo's
     % functions (other repos' copies of DebugTools, for example), so this
-    % demo always runs this repo's own code. Each folder removed is printed.
-    fcn_DebugTools_cleanPath();
+    % demo always runs this repo's own code. One line says what was removed;
+    % Report="everyFolder" lists every folder.
+    fcn_DebugTools_cleanPath(Report="oneLine");
 
     % Environment flags for input checking and debugging in this library
     setenv('MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS','1');
@@ -1314,12 +1319,10 @@ function fcn_INTERNAL_demoCleanPath()
 % Lists the folders on the path that could hide one of this repo's
 % functions (other repos' copies of DebugTools, for example). FlagApply =
 % false only lists them: the path is not changed. The demo's setup has
-% already cleaned the path, so the list is usually empty.
-[removedFolders, reasonList] = fcn_DebugTools_cleanPath(FlagApply=false);
-fprintf(1,'%d folders would be removed from the path.\n', numel(removedFolders));
-for ith_folder = 1:numel(removedFolders)
-    fprintf(1,'\t%s (%s)\n', removedFolders{ith_folder}, reasonList{ith_folder});
-end
+% already cleaned the path, so there is usually nothing to take off.
+fcn_DebugTools_cleanPath(FlagApply=false, Report="oneLine");
+fprintf(1,'\nThe longest report also lists the folders kept, and why:\n');
+fcn_DebugTools_cleanPath(FlagApply=false, Report="everyFolder");
 end % Ends fcn_INTERNAL_demoCleanPath
 
 

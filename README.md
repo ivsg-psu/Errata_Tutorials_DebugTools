@@ -648,17 +648,33 @@ end
 fcn_DebugTools_cleanPath.m : This function takes off the MATLAB path any folder that could hide one of the repo's own functions, so the repo always runs its own code. MATLAB keeps every folder that any project put on the path until MATLAB is closed, and when two folders hold a function with the same name, MATLAB quietly uses whichever it finds first. The function removes:
 
 * installed library folders (`...\Utilities\<Name>_<release>\...`) that belong to another repo, and older releases of the repo's own libraries (only the newest of each stays)
+* every folder that belongs to another repo, whether it was cloned (it holds `.git`) or downloaded from GitHub as a zip (it holds a `script_demo_*.m` file next to a `Functions` folder)
 * any other folder holding a function with the same name as one of the repo's
 
-MATLAB's own folders and the repo's own folders are never removed. Each folder removed is printed with its reason. The path is changed for this MATLAB session only (savepath is never called), so restarting MATLAB gives back the usual path. It is meant to be called in a demo script right after the repo's folders are added to the path:
+MATLAB's own folders and the repo's own folders are never removed. MATLAB add-ons and personal folders that belong to no repo are kept too, unless they hold a function with the same name as one of the repo's. The path is changed for this MATLAB session only (savepath is never called), so restarting MATLAB gives back the usual path. It is meant to be called in a demo script right after the repo's folders are added to the path:
 
 ```Matlab
 %% Take off the path anything that could hide this repo's functions
-fcn_DebugTools_cleanPath;                   % RepoRoot defaults to pwd
+fcn_DebugTools_cleanPath(Report="oneLine");   % RepoRoot defaults to pwd
 
 % Only list what would be removed, without changing the path
-[removedFolders, reasonList] = fcn_DebugTools_cleanPath(FlagApply=false);
+[removedFolders, reasonList] = fcn_DebugTools_cleanPath(FlagApply=false, Report="everyFolder");
 ```
+
+Report sets how much is printed:
+
+* `"none"` (the default): nothing
+* `"oneLine"`: how many folders came off, from which repos, and how many outside folders were kept
+* `"summary"`: the same, with why, in three lines
+* `"everyFolder"`: every folder that came off, grouped by its repo, with why and any function names it shares with this repo; then the folders that were kept, and why
+
+For example, after working in two other repos, `"oneLine"` prints:
+
+```
+Path clean-up: 43 folders taken off (VDCore 31, CarMesh3D 12); 2 outside folders kept. Restarting MATLAB restores the usual path.
+```
+
+When there is nothing to take off, every report but `"none"` says so, so a clean path does not look as if the clean-up did not run. The older option FlagVerbose still works: true is `Report="summary"`, false is `Report="none"`.
 
 <a href="#debugtools">Back to top</a>
 
@@ -2322,7 +2338,7 @@ waits for typed input, unless a test gives it its answers in advance (see
 ```Matlab
 FORMAT:
 
-     [answers, timelog, screens] = fcn_DebugTools_menuManageSelections(selections, (FID=...))
+     [answers, timelog, screens, flagsScreenCleared] = fcn_DebugTools_menuManageSelections(selections, (FID=...), (ClearScreen=...))
 
      The older positional form, fcn_DebugTools_menuManageSelections(selections, (fid)),
      still works. Giving FID both ways stops with the error
@@ -2335,7 +2351,17 @@ screens every screen the menu showed, each as a column of its lines in
 plain text, exactly as they read on screen (without the colors). A test
 checks the menu's layout with screens: it works the same in the MATLAB
 desktop and under matlab -batch, where printed colored text cannot always
-be read back.
+be read back. flagsScreenCleared says, for each screen, whether the Command
+Window was cleared before it (with scripted answers, whether it would have
+been).
+
+ClearScreen sets when the Command Window is cleared:
+
+* "afterFirst" (the default): not before the menu's first screen, so what a
+  demo printed while it started (the installs, the path clean-up) can still
+  be read above the menu; then before every later screen.
+* "always": before every screen, the first included.
+* "never": not at all; each screen prints below the last.
 
 The fields of each element of selections, as used in the test script:
 
@@ -2914,12 +2940,21 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
-The 2026-12-11b release includes the following changes, decided by Sean Brennan (2026-12-11). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed, and the same inputs pass and fail as before:
+The 2026-12-12 release includes the following changes, asked for by the VDClass project and decided by Sean Brennan (2026-12-11 and 2026-12-12). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work; what two functions do by default changed, as marked:
 
+* In fcn_DebugTools_cleanPath
+  * Fixed bug where another repo's folders stayed on the path if none of its functions had the same name as one of this repo's. Every folder of another repo now comes off, for that MATLAB session only, also when the repo was downloaded as a zip
+  * Fixed bug where a library with a digit in its name (CarMesh3D), or a release name with an ending (2026_12_11_alpha), was not recognized as a library, so old copies of it stayed on the path
+  * New option Report="none", "oneLine", "summary" or "everyFolder" sets how much is printed, with the same wording in every repo
+  * CHANGED DEFAULT: nothing is printed unless Report is given (the folders removed were printed before). To see the clean-up in a demo, call fcn_DebugTools_cleanPath(Report="oneLine")
+* In fcn_DebugTools_menuManageSelections
+  * New option ClearScreen="afterFirst", "always" or "never" sets when the Command Window is cleared
+  * CHANGED DEFAULT: the Command Window is no longer cleared before a menu's first screen, so what a demo printed before its menu can still be read. ClearScreen="always" gives the old behavior
+  * New fourth output, flagsScreenCleared, for tests
 * In fcn_DebugTools_checkInputsToFunctions
   * A type text with a part that no rule reads now gives a warning (DebugTools:checkInputsToFunctions:unknownTypePart) naming that part, for example the "s" in '1columns_of_numbers' (which checks no column count) or 'nonzero_' (which checks nothing). The part is still ignored, as before; the warning only says so. It is given once per type text in a MATLAB session, and never in fast mode (figNum -1). Fix the call by using the type text the warning suggests; the list of types is printed by fcn_DebugTools_checkInputsToFunctions([], '')
 * Code Analyzer messages cleared in 6 functions and 1 test script, with no change to what they do (for example, fcn_DebugTools_timeQueryNTPserver names its Java classes in full instead of importing them mid-function)
-* Tests: a new checkInputsToFunctions test case for the warning
+* Tests: new test cases for the path clean-up (made-up repos, each report, both bugs), for ClearScreen and for the type-text warning
 
 The 2026-12-11 release includes the following changes, asked for by the VDClass project and decided by Sean Brennan (2026-12-10). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No input or output of any function changed, and the same inputs pass and fail as before:
 

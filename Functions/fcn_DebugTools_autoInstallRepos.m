@@ -334,8 +334,11 @@ function fcn_DebugTools_autoInstallRepos(...
 %   %   % of isThisComputerOnline: the file-wide %#ok<*NASGU> already
 %   %   % covers them, and Code Analyzer reported them as no longer needed.
 %   %   % No change to the code
-%   % * thisInstallerRelease set to DebugTools_2026_12_11b (proposed) for
-%   %   % the release of W045 and W039
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W051)
+%   % * thisInstallerRelease set to DebugTools_2026_12_12, the release of
+%   %   % W051, W045 and W039. No other change
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -505,7 +508,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_11b';
+thisInstallerRelease = 'DebugTools_2026_12_12';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the
