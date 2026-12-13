@@ -19,6 +19,12 @@
 % - In script_test_fcn_DebugTools_testRepoForRelease (W027 e)
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_13 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_testRepoForRelease (W060, D100)
+%   % * Took out commented-out fast-mode cases copied from another
+%   %   % library's tests, which named that library's functions. No test
+%   %   % that runs changed
 
 % TO-DO:
 % 
@@ -144,141 +150,8 @@ assert(flagFinished);
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% %% Basic example - NO FIGURE
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% % convex polytope
-% convex_polytope(1).vertices = [0 0; 1 1; -1 2; -2 1; -1 0; 0 0];
-% convex_polytope(2).vertices = [1.5 1.5; 2 0.5; 3 3; 1.5 2; 1.5 1.5];
-% polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(convex_polytope);
-% 
-% % generate pointsWithData table
-% startXY = [-2.5, 1];
-% finishXY = [4 1];
-% 
-% pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, startXY, finishXY,-1);
-% 
-% % Calculate visibility graph
-% isConcave = [];
-% [visibilityMatrix, visibilityDetailsEachFromPoint] = ...
-%     fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave),([]));
-% 
-% % Check variable types
-% assert(isnumeric(visibilityMatrix));
-% assert(isstruct(visibilityDetailsEachFromPoint));
-% 
-% % Check variable sizes
-% NpolyVertices = length([polytopes.xv]);
-% assert(size(visibilityMatrix,1)==NpolyVertices+2);
-% assert(size(visibilityMatrix,2)==NpolyVertices+2);
-% assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
-% 
-% % Check variable values
-% % Check this manually
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic fast mode - NO FIGURE, FAST MODE
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% % convex polytope
-% convex_polytope(1).vertices = [0 0; 1 1; -1 2; -2 1; -1 0; 0 0];
-% convex_polytope(2).vertices = [1.5 1.5; 2 0.5; 3 3; 1.5 2; 1.5 1.5];
-% polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(convex_polytope);
-% 
-% % generate pointsWithData table
-% startXY = [-2.5, 1];
-% finishXY = [4 1];
-% 
-% pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, startXY, finishXY,-1);
-% 
-% % Calculate visibility graph
-% isConcave = [];
-% [visibilityMatrix, visibilityDetailsEachFromPoint] = ...
-%     fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave),(-1));
-% 
-% % Check variable types
-% assert(isnumeric(visibilityMatrix));
-% assert(isstruct(visibilityDetailsEachFromPoint));
-% 
-% % Check variable sizes
-% NpolyVertices = length([polytopes.xv]);
-% assert(size(visibilityMatrix,1)==NpolyVertices+2);
-% assert(size(visibilityMatrix,2)==NpolyVertices+2);
-% assert(size(visibilityDetailsEachFromPoint,2)==NpolyVertices+2);
-% 
-% % Check variable values
-% % Check this manually
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum);
-% close(figNum);
-% 
-% % convex polytope
-% convex_polytope(1).vertices = [0 0; 1 1; -1 2; -2 1; -1 0; 0 0];
-% convex_polytope(2).vertices = [1.5 1.5; 2 0.5; 3 3; 1.5 2; 1.5 1.5];
-% polytopes = fcn_MapGen_polytopesFillFieldsFromVertices(convex_polytope);
-% 
-% % generate pointsWithData table
-% startXY = [-2.5, 1];
-% finishXY = [4 1];
-% isConcave = [];
-% 
-% pointsWithData = fcn_VGraph_polytopesGenerateAllPtsTable(polytopes, startXY, finishXY,-1);
-% 
-% Niterations = 10;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [visibilityMatrix, visibilityDetailsEachFromPoint] = ...
-%         fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave),([]));
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [visibilityMatrix, visibilityDetailsEachFromPoint] = ...
-%         fcn_VGraph_clearAndBlockedPointsGlobal(polytopes, pointsWithData, pointsWithData, (isConcave),(-1));
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+% (No fast-mode cases yet. Commented-out cases copied from another
+% library's tests were taken out, 2026_12_13, W060.)
 
 
 %% BUG cases

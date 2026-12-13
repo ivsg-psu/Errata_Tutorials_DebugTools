@@ -1,27 +1,31 @@
-# Work queue: DebugTools   (updated 2026-12-13 11:46 AM)
-Next IDs: Q145 · S001 · W061 · D100 · T010 · B022 · L031 · R001
+# Work queue: DebugTools   (updated 2026-12-13 11:58 AM)
+Next IDs: Q145 · S001 · W061 · D101 · T010 · B022 · L031 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
-## Priorities   (redrawn 2026-12-11 7:32 PM, Sean 7:30 PM: "Please update the work_queue doc (priority list) and then go ahead with the new requests"; full entries below)
-*Open W-items, highest first, each `[box] TAG (who it needs)`; legend under the list (L025). Who it needs (Kit W072): **Blocked**, **Sean heavy**, **Sean light**, **Unattended**. **→ merge** = reaches `main`, and so other repos, at the next merge and release. Under each BLOCKED item: **Prod** = a session to nudge, **Set up** = Sean's own step, **Then** = what Claude does once it moves.*
+## Priorities   (redrawn 2026-12-13 11:58 AM in plain words, Sean 11:56 AM: "use plain language to list specifically at the end of each item what needs to be done to unblock")
+*Open items, most important first. Each item ends with **Next step:** what has to happen, and who does it. The word in brackets says who it needs now: (Claude) Claude can do it alone; (Sean) it waits for Sean; (other session) it waits for another repo's session; (on hold) parked on purpose. **→ release** = it reaches other repos only through the next merge and release.*
 
-**Queued now: W056 (plan).** Newest release: DebugTools_2026_12_12b (main b9eab2b, PR #36), checked. Records branch: `claude/2026-12-12-DebugTools-records-after-12b`.
+**Working on now: W060.** Newest release: DebugTools_2026_12_12b. Records branch: `claude/2026-12-12-DebugTools-records-after-12b`.
 ### High
-- [ ] BLOCKED (Blocked) · W055 Move `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory` to RepoCensus (D099 ← Q142): `Requests\RepoCensus\REQ_DebugTools_W055.md` (5:35 AM 12-12). They keep working here until its Done receipt — **Done arrived** (read 11:46 AM 12-13): new names `fcn_RepoCensus_listDirectoryContents`, `_directoryStringQuery`, `_replaceStringInDirectory` (the replace tool now changes nothing without DoReplace=true); RepoCensus commit 7ab8fbf, not yet on its main. Not acted on yet
-  - **Then:** first give `testRepoForRelease` (uses tools 2 and 3) and `countBytesInDirectoryListing` (uses tool 1) internal copies, and change the tests and demos that call the tools; then each tool becomes a shell that says it is deprecated and moved, names the new function, and throws an error
-  - **Taken** as its W022 (5:40 AM 12-12; RepoCensus D038). Its receipt says Sean chose who can get the tools: users are given access to RepoCensus. It lists the public repos that call the three tools first (its W019), then builds; callers in private repos will not be on that list
-- [ ] BLOCKED (Blocked) · W053 Waiting on RepoCensus: `Requests\RepoCensus\REQ_DebugTools_W053.md` (4:01 AM 12-12; D098, replaces W050): RepoCensus owns "find every use of a function" and the "who uses DebugTools" list, and passes on only the results; **Done arrived** (read 11:46 AM 12-13): reports `Requests\DebugTools\RepoCensus_Uses_2026-12-13_040301.md` and `..._040229.md`, not yet read here; private repos are not searched, so its answer never proves that no private repo uses a function — on **RepoCensus**
+- [ ] (Claude) · W060 Take other libraries' function names out of DebugTools' test scripts (RepoCensus request W010; Sean chose to delete them, Q144: A, D100) → release
+  - Done 11:58 AM 12-13: 9 never-run code lines and the commented-out copies of another library's tests deleted; the traversal tests now use made-up data and run (TEST 20040, 20041); names in revision notes reworded. No `fcn_MapGen_`, `fcn_VGraph_`, `fcn_Path_` or `fcn_DataClean_` name is left in `Functions\`. Code Analyzer: 0 messages in the 15 changed files
+  - **Next step:** Claude reads the full test suite's result (running now), commits and pushes. Then it waits for the next release; after that release, Claude tells RepoCensus its name in the receipt
+- [ ] (Sean) · W055 Move the three folder tools (`listDirectoryContents`, `directoryStringQuery`, `replaceStringInDirectory`) to RepoCensus (D099) → release
+  - RepoCensus has built its versions: `fcn_RepoCensus_listDirectoryContents`, `fcn_RepoCensus_directoryStringQuery`, `fcn_RepoCensus_replaceStringInDirectory` (the replace tool now changes nothing unless told `DoReplace=true`). They are on a RepoCensus branch, not yet on its main
+  - Who calls them today, by RepoCensus's report: 3 data repos call them in real code (DataCleanClassLibrary, DataPipe, LoadRawDataToMATLAB), and about 11 repos carry an old copy of DebugTools' `script_test_all_functions.m` that calls two of them. Those copies would stop working when the tools here become error-only shells
+  - **Next step:** Sean merges RepoCensus's branch, so the new tools are really available. Then Claude: (1) gives DebugTools' own release check and byte counter their own internal copies; (2) turns the three tools into shells that say where they moved and stop with an error; (3) asks Sean what to do about the old `script_test_all_functions.m` copies before the release
 ### Medium
-- [ ] QUEUED (Sean light) · W060 RepoCensus request REQ_RepoCensus_W010 (Taken 11:46 AM 12-13): DebugTools' test scripts mention other libraries (MapGen, VGraph, Path, DataClean), so RepoCensus keeps DebugTools' dependency row at SKIP. Found: only 6 code lines would call one, all inside `if 1==0` "Fail conditions" blocks that never run (autoInstallRepos test 4, checkInputsToFunctions test 2); the rest are comments or text. **Set up (Sean):** Q144. **Then:** answer RepoCensus in the receipt `Requests\RepoCensus\RCPT_DebugTools_for_RepoCensus_W010.md`
-- [ ] NEXT QUEUE (Sean light) · W056 VDClass request REQ_VDClass_W102 (Taken 5:35 AM 12-12): `testRepoForRelease` warns when the main demo still holds full history entries for releases already made, or the README has no release notes. Plan first: how the last release's date is found, what counts as one line → merge
-- [ ] BLOCKED (Blocked) · W049 (D093 ← Q129: A) Requests for the 2 installed library copies with Claude files (W021) — on CollectStudentSubmissions' Done
-  - CarMesh3D **Done** (release CarMesh3D_2026_12_11_alpha; its zip checked here, Q130: A, 0 Claude entries) and AnimateCar3D **Done** (install moved to it; checked here, PASSED)
-  - CollectStudentSubmissions: **Taken** as its W009 (2:26 AM): its CLAUDE.md now treats `Utilities\DebugTools_*` as library code (commit f150813); updating the install waits on **Sean** (the installer downloads from GitHub)
-  - **Set up (Sean):** run CollectStudentSubmissions' demo online (or ask its session to), so its DebugTools install moves past 2026_12_04
-  - **Then:** close W049 on its Done receipt
+- [ ] (Claude, then Sean) · W056 Release check warns when a demo's history still has full notes for past releases (VDClass request W102) → release
+  - **Next step:** Claude writes a short plan (how the date of the last release is found, what counts as "one line"); Sean answers its 2 or 3 questions; Claude builds and tests
+- [ ] (Sean) · W049 Old DebugTools copies holding Claude's files, inside other repos' `Utilities` folders (D093). CarMesh3D and AnimateCar3D are fixed and checked
+  - **Next step:** Sean runs CollectStudentSubmissions' demo once while online (or asks its session to), so its installed DebugTools updates. Then that session tells DebugTools it is done, and Claude closes this item
+- [ ] (Sean) · T009 Look at the menus in a real MATLAB window (release DebugTools_2026_12_12; hidden tests cannot see the screen)
+  - **Next step:** Sean, in one MATLAB: run another repo's demo, then VDClass's demo online. Are the install lines still readable above the first menu, and does the screen look right when the second menu comes up? Tell Claude "T009 passes" or what looked wrong
 ### Low
-- [ ] BLOCKED (Blocked) · W059 Waiting on the Kit: `Requests\_Kit\REQ_DebugTools_W059.md` (3:07 PM 12-12, sent at once at Sean's ask): is the 30-second gap between git network operations required? Sean: 1 or 2 seconds is more realistic, and the number is probably not needed. **Then:** match CLAUDE.md's line (L030) to the answer — on the **Kit**
-- [ ] HELD (Sean light) · W058 New function: is this MATLAB new enough for the calling code? (Sean, 2:52 PM 12-12: "make a W item for this, but do not proceed") → merge
+- [ ] (other session) · W059 Is the 30-second wait between a git fetch and a push really needed? Asked of the Kit at Sean's request (3:07 PM 12-12); Sean thinks 1 or 2 seconds is enough. Until it answers, DebugTools waits no extra time (L030)
+  - **Next step:** the Kit's session answers when it next opens (nothing for Sean to do unless he wants to open it). Then Claude matches CLAUDE.md to the answer
+- [ ] (on hold) · W058 New function: is this MATLAB new enough for the calling code? (Sean, 2:52 PM 12-12: "make a W item for this, but do not proceed") → release
+  - **Next step:** Sean says GO. Then Claude writes a short plan from the details below
   - **Asked for (Sean's words):** "the user (a repos script_demo function for example) specifies a minimum compatibility version of MATLAB, and this helper function ... returns pass/fail as an output. As an optional input argument, the caller can specify how verbose":
     - None: "default mode, the output flag is simply passed back as pass/fail and caller decides how to message themselves"
     - simpleWarning: "a one-line warning is given stating clearly what version is desired, and what version was detected"
@@ -32,12 +36,16 @@ Next IDs: Q145 · S001 · W061 · D100 · T010 · B022 · L031 · R001
   - **Must hold:** the function has to run on the old releases it reports on, so no `arguments` block, no Name=Value calls (R2021a) and no newer function inside it, or it fails before it can give its message. That breaks the template's `arguments` rule: ask Sean for a recorded exception. The calling file has the same limit: MATLAB reads a whole script before running it, so a script with newer syntax anywhere in it never reaches the check. Call it with `'Name',value` pairs, from a file that uses only old syntax
   - **Claude's defaults, Sean may change any of them:** (1) name `fcn_DebugTools_checkMATLABRelease` ("release check" already means `testRepoForRelease`); (2) option `Report`, as in cleanPath, with Sean's five values, any case; (3) the minimum release itself and anything newer pass, and a pass prints nothing at any level; (4) '2025b' and 'R2025b' both accepted, anything else is always an error; (5) second output: the release detected; (6) option `BlockingFeatures`, a cell array of text, printed as given; a detailed level without it stops with an error naming the missing input; (7) toolboxes are not checked
   - **To settle in the plan:** may a blocking feature carry its own first release, e.g. `{'dictionary','R2022b'}`, so that only the ones missing from the detected release are listed? With names only, all of them are listed. How is an older or newer MATLAB tested, when only R2025b is here (a made-up detected release as a test-only input)? DebugTools is on the path only after the bootstrap's install, so an earlier check needs a request to Templates; should the bootstrap's own check use this function?
-  - **Then (on Sean's GO):** short plan, function, test script, README section, demo entry
+  - On GO: short plan, function, test script, README section, demo entry
 ### Someday
-- [ ] SOMEDAY · W057 `cleanPath` decides what to take off the path from RepoCensus's data instead of looking at folders (Sean, Q143, D099), once RepoCensus works. To settle then: cleanPath also runs on students' computers, so the data it needs would have to be public, and a folder the census does not know would need a rule
-- [ ] SOMEDAY · Goal 2: make work items from how the IVSG repos use DebugTools (D002), from RepoCensus's results only (D098); Goal 3: bring the repo fully to the IVSG rules
-- [ ] SOMEDAY · GitHub token for Sean's own auto-testing (Parked, below)
+- [ ] (on hold) · W057 `cleanPath` decides what to take off the path from RepoCensus's data instead of looking at folders (Sean, Q143, D099). Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public
+  - **Next step:** Sean picks it up when he wants it; nothing waits on it
+- [ ] (on hold) · Goal 2: work items from how the IVSG repos use DebugTools (D002). RepoCensus's reports are now in DebugTools' mailbox (`RepoCensus_Uses_2026-12-13_040301.md`, `RepoCensus_Deployment_2026-12-13_041218.md`)
+  - **Next step:** Sean says when to start; then Claude reads those two reports and proposes work items. Goal 3 (bring the whole repo to the IVSG rules) comes after
+- [ ] (on hold) · GitHub token for Sean's own auto-testing (Parked, below)
+  - **Next step:** Sean picks it up when he wants it
 ### Finished (newest first)
+- [x] ~~W053~~ (closed 11:58 AM 12-13) RepoCensus now does the "who uses which DebugTools function" searches and sends only the results (D098). Its Done receipt checked: the report `Requests\DebugTools\RepoCensus_Uses_2026-12-13_040301.md` starts "# Uses of fcn_DebugTools_*". Public repos only; it cannot prove a private repo does not use a function
 - [x] ~~W052~~ (closed 2:53 PM 12-12) Templates **Done**: release Templates_2026_12_12, bootstrap v1.4 calls cleanPath with Report="oneLine" (Sean's choice there), with a fallback for an older DebugTools; both seen in its demo file here. Repos get it when they move to v1.4
 - [x] ~~W054~~ + ~~release DebugTools_2026_12_12b~~ (Sean, told 5:48 AM 12-12; main b9eab2b, PR #36; D099 ← Q141: A) The list of other repos' use of DebugTools is out of the repo and the release zip. Release check hidden: zip and installer name PASSED; "newest release" FAILED at first (GitHub's latest link still led to 12) and was right at 5:49 AM. Full suite 52 passed, 0 failed, 2 skipped. Git history and older zips still hold the file. 27 old scan scripts and results are on `delete_ready.txt` for Sean's review; `Project_DebugTools\W054\` and `W026\callers_by_function.md` stay until RepoCensus has its own list (W053)
 - [x] ~~W050~~ (closed 4:01 AM 12-12, not built; D098 ← Q139, Q140) `fcn_DebugTools_findCallers` does not belong in DebugTools: searches over other repos live only in RepoCensus. Replaced by W053; VDClass's receipt for its W004 says so
@@ -61,14 +69,11 @@ Next IDs: Q145 · S001 · W061 · D100 · T010 · B022 · L031 · R001
 - [x] ~~W035~~, ~~W036~~, ~~W038~~ (Kit installed the skill changes) · ~~W029~~ deny rules checked (1:16 PM)
 - [x] ~~Q103–Q111~~ answered by Sean (1:29–1:4x PM): D072–D079
 
-**Legend** (L025, Sean about 1:45 PM 12-08)
-- In brackets, who it needs (Kit W072): `(Blocked)` nothing can be done now; `(Sean heavy)` much work with Sean; `(Sean light)` a few questions; `(Unattended)` Claude can do it while Sean is away.
-- `[x] QUEUED`: on the active queue, worked on now, in the next merge request. Struck through (~~like this~~) means finished.
-- `[ ] NEXT QUEUE`: decided, starts after the queued items are merged.
-- `[ ] BLOCKED`: cannot move until someone else acts (another repo's session, the Kit, or Sean's merge); named after "on".
-- `[ ] HELD`: ready, parked on purpose until a set moment (e.g. the next Kit batch).
-- `[ ] SOMEDAY`: wanted, not planned.
-- `→ merge`: reaches `main`, and other repos through the release, when the queued batch is merged.
+**Legend** (redrawn 2026-12-13, Sean 11:56 AM: the old tags were unclear when an item said BLOCKED while its sub-items said Done)
+- In brackets, who the item waits for **now**: (Claude), (Sean), (other session), or (on hold) for parked on purpose. It changes as soon as the item moves.
+- **Next step:** at the end of every item, in plain words: what must happen next, and who does it.
+- `→ release`: reaches other repos only through the next merge and release.
+- Struck through (~~like this~~) means finished; finished items move to "Finished".
 
 ## Now
 *What Claude is actively doing; at most two items, each with what "done" looks like.*
@@ -136,9 +141,7 @@ Next IDs: Q145 · S001 · W061 · D100 · T010 · B022 · L031 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**Open (W060), asked 2026-12-13 about 11:48 AM as a clickable question:**
-- Q144 RepoCensus counts DebugTools' test scripts' mentions of other libraries (MapGen, VGraph, Path, DataClean) as dependencies; the only real calls are 6 lines in never-run `if 1==0` blocks. A (recommended): delete those 6 dead lines (and replace the other-library names in comments and test text), so RepoCensus's search also finds none; small, rides with the next release. B: keep them; record a decision "test-only calls of DebugTools are never dependencies" for RepoCensus to cite.
-(Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open.** (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.

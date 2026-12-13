@@ -7,7 +7,7 @@
 % 
 % 2025_11_07 by Sean Brennan, sbrennan@psu.edu
 % - first write of script, using
-%   % * script_test_fcn_VGraph_addObstacle as a starter
+%   % * the VGraph library's addObstacle test script as a starter
 % 
 % 2025_11_11 by Sean Brennan, sbrennan@psu.edu
 % - added fastmode testing 
