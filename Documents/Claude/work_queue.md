@@ -1,5 +1,5 @@
-# Work queue: DebugTools   (updated 2026-12-12 3:07 PM)
-Next IDs: Q144 · S001 · W060 · D100 · T010 · B022 · L031 · R001
+# Work queue: DebugTools   (updated 2026-12-13 11:46 AM)
+Next IDs: Q145 · S001 · W061 · D100 · T010 · B022 · L031 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (redrawn 2026-12-11 7:32 PM, Sean 7:30 PM: "Please update the work_queue doc (priority list) and then go ahead with the new requests"; full entries below)
@@ -7,11 +7,12 @@ Next IDs: Q144 · S001 · W060 · D100 · T010 · B022 · L031 · R001
 
 **Queued now: W056 (plan).** Newest release: DebugTools_2026_12_12b (main b9eab2b, PR #36), checked. Records branch: `claude/2026-12-12-DebugTools-records-after-12b`.
 ### High
-- [ ] BLOCKED (Blocked) · W055 Move `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory` to RepoCensus (D099 ← Q142): `Requests\RepoCensus\REQ_DebugTools_W055.md` (5:35 AM 12-12). They keep working here until its Done receipt — on **RepoCensus**
+- [ ] BLOCKED (Blocked) · W055 Move `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory` to RepoCensus (D099 ← Q142): `Requests\RepoCensus\REQ_DebugTools_W055.md` (5:35 AM 12-12). They keep working here until its Done receipt — **Done arrived** (read 11:46 AM 12-13): new names `fcn_RepoCensus_listDirectoryContents`, `_directoryStringQuery`, `_replaceStringInDirectory` (the replace tool now changes nothing without DoReplace=true); RepoCensus commit 7ab8fbf, not yet on its main. Not acted on yet
   - **Then:** first give `testRepoForRelease` (uses tools 2 and 3) and `countBytesInDirectoryListing` (uses tool 1) internal copies, and change the tests and demos that call the tools; then each tool becomes a shell that says it is deprecated and moved, names the new function, and throws an error
   - **Taken** as its W022 (5:40 AM 12-12; RepoCensus D038). Its receipt says Sean chose who can get the tools: users are given access to RepoCensus. It lists the public repos that call the three tools first (its W019), then builds; callers in private repos will not be on that list
-- [ ] BLOCKED (Blocked) · W053 Waiting on RepoCensus: `Requests\RepoCensus\REQ_DebugTools_W053.md` (4:01 AM 12-12; D098, replaces W050): RepoCensus owns "find every use of a function" and the "who uses DebugTools" list, and passes on only the results; **Taken** as its W019 (4:05 AM), not built yet; private repos are not searched, so its answer never proves that no private repo uses a function — on **RepoCensus**
+- [ ] BLOCKED (Blocked) · W053 Waiting on RepoCensus: `Requests\RepoCensus\REQ_DebugTools_W053.md` (4:01 AM 12-12; D098, replaces W050): RepoCensus owns "find every use of a function" and the "who uses DebugTools" list, and passes on only the results; **Done arrived** (read 11:46 AM 12-13): reports `Requests\DebugTools\RepoCensus_Uses_2026-12-13_040301.md` and `..._040229.md`, not yet read here; private repos are not searched, so its answer never proves that no private repo uses a function — on **RepoCensus**
 ### Medium
+- [ ] QUEUED (Sean light) · W060 RepoCensus request REQ_RepoCensus_W010 (Taken 11:46 AM 12-13): DebugTools' test scripts mention other libraries (MapGen, VGraph, Path, DataClean), so RepoCensus keeps DebugTools' dependency row at SKIP. Found: only 6 code lines would call one, all inside `if 1==0` "Fail conditions" blocks that never run (autoInstallRepos test 4, checkInputsToFunctions test 2); the rest are comments or text. **Set up (Sean):** Q144. **Then:** answer RepoCensus in the receipt `Requests\RepoCensus\RCPT_DebugTools_for_RepoCensus_W010.md`
 - [ ] NEXT QUEUE (Sean light) · W056 VDClass request REQ_VDClass_W102 (Taken 5:35 AM 12-12): `testRepoForRelease` warns when the main demo still holds full history entries for releases already made, or the README has no release notes. Plan first: how the last release's date is found, what counts as one line → merge
 - [ ] BLOCKED (Blocked) · W049 (D093 ← Q129: A) Requests for the 2 installed library copies with Claude files (W021) — on CollectStudentSubmissions' Done
   - CarMesh3D **Done** (release CarMesh3D_2026_12_11_alpha; its zip checked here, Q130: A, 0 Claude entries) and AnimateCar3D **Done** (install moved to it; checked here, PASSED)
@@ -135,7 +136,9 @@ Next IDs: Q144 · S001 · W060 · D100 · T010 · B022 · L031 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**None open.** (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**Open (W060), asked 2026-12-13 about 11:48 AM as a clickable question:**
+- Q144 RepoCensus counts DebugTools' test scripts' mentions of other libraries (MapGen, VGraph, Path, DataClean) as dependencies; the only real calls are 6 lines in never-run `if 1==0` blocks. A (recommended): delete those 6 dead lines (and replace the other-library names in comments and test text), so RepoCensus's search also finds none; small, rides with the next release. B: keep them; record a decision "test-only calls of DebugTools are never dependencies" for RepoCensus to cite.
+(Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
