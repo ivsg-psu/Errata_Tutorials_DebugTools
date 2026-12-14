@@ -1,3 +1,6 @@
+# Handoff — 2026-12-14 1:06 PM ET
+DebugTools_2026_12_14 merged (main 25da518, PR #37) and released by Sean; release check ALL PASSED. W061 and W060 closed; Done written into VertexSkeleton's W027 and RepoCensus's W010 receipts. MATLAB is resumed (Sean, 12:50 PM). Records branch: `claude/2026-12-14-DebugTools-records-after-14`. Open for Sean: W062 (Claude suggests no change), and the "(Sean)" items in the priorities list. Next for Claude: plan W056.
+
 # Handoff — 2026-12-14 12:53 PM ET
 W061 (VertexSkeleton request W027, time critical, before 2:30 PM): the installer stopped in a repo folder with hyphens; fixed with matlab.lang.makeValidName in the three places that build the flag name; TEST 20024 passed. Sean resumed MATLAB (12:50 PM). Release name set to DebugTools_2026_12_14 (W061 + W060), on `claude/2026-12-12-DebugTools-records-after-12b`. Next: merge request MRG6; after Sean's release, run `scratch\claudeRun_checkRelease('DebugTools_2026_12_14')`, then Done in VertexSkeleton's W027 and RepoCensus's W010 receipts. W062 answered by RepoCensus (no collisions in R2025b; 2 groups only on releases that cut names at 63); waits on Sean's decision, Claude suggests no change. D101 (1:01 PM): names over 63 characters need R2025a, recorded in W058 as its first example.
 
