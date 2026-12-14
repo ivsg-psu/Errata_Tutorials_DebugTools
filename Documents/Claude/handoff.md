@@ -1,3 +1,18 @@
+# Handoff — 2026-12-14 12:53 PM ET
+W061 (VertexSkeleton request W027, time critical, before 2:30 PM): the installer stopped in a repo folder with hyphens; fixed with matlab.lang.makeValidName in the three places that build the flag name; TEST 20024 passed. Sean resumed MATLAB (12:50 PM). Release name set to DebugTools_2026_12_14 (W061 + W060), on `claude/2026-12-12-DebugTools-records-after-12b`. Next: merge request MRG6; after Sean's release, run `scratch\claudeRun_checkRelease('DebugTools_2026_12_14')`, then Done in VertexSkeleton's W027 and RepoCensus's W010 receipts. W062 answered by RepoCensus (no collisions in R2025b; 2 groups only on releases that cut names at 63); waits on Sean's decision, Claude suggests no change. D101 (1:01 PM): names over 63 characters need R2025a, recorded in W058 as its first example.
+
+# Handoff — 2026-12-14 9:51 AM ET
+Still paused (no MATLAB until Sean says RESUME). W060 committed and pushed (3ddeab1), waiting for a release. Work queue refreshed for Sean's review: the old "Now" and "Next" sections are labelled as history; B017 and Q069/Q070 added to the priorities list, which had left them out. Nothing new in the mailbox since 12-13; main unchanged (b9eab2b).
+
+# Handoff — 2026-12-13 11:58 AM ET
+Paused at Sean's ask (another agent needs the computer); Sean resumed only for W060 (11:54 AM). W060 done on the branch: other libraries' names out of the test scripts (D100); waits for the next release, then Done in RepoCensus's receipt W010. W053 closed. Priorities list redrawn in plain words, each item ending in "Next step" (Sean 11:56 AM). W055 can move once Sean merges RepoCensus's branch with the new tools. Pause again after W060's commit: no MATLAB until Sean says RESUME.
+
+# Handoff — 2026-12-12 2:53 PM ET
+Paused since 5:55 AM at Sean's ask (another agent needs the computer): no MATLAB runs until Sean says RESUME. Added W058 (a function that checks the MATLAB release against a minimum), HELD: do not start without Sean's GO; everything needed is in its entry. W052 closed (Templates Done, bootstrap v1.4). Next after RESUME: plan W056.
+
+# Handoff — 2026-12-12 5:49 AM ET
+DebugTools_2026_12_12b merged and released by Sean (main b9eab2b, PR #36), checked; W054 closed. 27 old scan files are on `Project_DebugTools\delete_ready.txt` for Sean's review. Release titles are exactly the tag (L029), notes in Markdown (L028). Records branch: `claude/2026-12-12-DebugTools-records-after-12b`. Next: plan W056 (VDClass's release-check warning). W055 and W053 wait on RepoCensus; the three folder tools stay unchanged until its Done receipt.
+
 # Handoff — 2026-12-12 5:35 AM ET
 Sean answered Q141 to Q143 (D099). W054: the list of repos that use DebugTools is out of `Documents/` (copy in `Project_DebugTools\W054\`), on `claude/2026-12-12-DebugTools-records-after-12`, proposed release DebugTools_2026_12_12b; waits on Sean's merge (MRG5) and release, then run `scratch\claudeRun_checkRelease.m`. W055: RepoCensus asked to take the three folder tools; do NOT make them shells here before its Done receipt, and give testRepoForRelease and countBytesInDirectoryListing internal copies first. W056: VDClass's release-check warning, plan next. W057 (Someday): cleanPath from census data.
 

@@ -149,6 +149,17 @@
 % 2026_12_12b by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   one reference document taken out of Documents (W054, D099); no
 %   function changed what it does
+% 2026_12_14 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   - In fcn_DebugTools_autoInstallRepos and its INTERNAL copy of
+%     installDependencies, and in fcn_DebugTools_installDependencies:
+%     the global flag's name, built from the repo's folder name or the
+%     release name, is made a valid MATLAB name (matlab.lang.makeValidName).
+%     A folder name with hyphens, as a plain "git clone" makes, stopped
+%     the installer with "Invalid use of operator" (W061, VertexSkeleton
+%     request W027). New test case 20024
+%   - Test scripts: commented-out code copied from other libraries' tests
+%     taken out; traversal input-check cases 20040 and 20041 run on
+%     made-up data (W060, RepoCensus request W010, D100)
 
 % TO-DO:
 %

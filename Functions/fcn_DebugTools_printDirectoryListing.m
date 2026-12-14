@@ -41,8 +41,6 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_DataClean_loadMappingVanDataFromFile
-%      fcn_DataClean_plotRawData
 %
 % EXAMPLES:
 %
@@ -88,6 +86,11 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 % - In fcn_DebugTools_printDirectoryListing (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_13 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printDirectoryListing (W060, D100)
+%   % * DEPENDENCIES no longer lists two DataClean functions this function
+%   %   % never calls (left from the copy). No change to the code
 
 % TO-DO:
 %

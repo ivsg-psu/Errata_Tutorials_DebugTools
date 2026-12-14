@@ -86,6 +86,13 @@
 % - In script_test_fcn_DebugTools_checkInputsToFunctions (W045)
 %   % * New TEST 20039: a type text with a part no rule reads warns once,
 %   %   % naming the part; fast mode and the listed types never warn
+%
+% 2026_12_13 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_checkInputsToFunctions (W060, D100)
+%   % * New TEST 20040 and 20041: the traversal and traversals types pass
+%   %   % a made-up traversal (fcn_INTERNAL_makeTraversal). They replace
+%   %   % commented-out cases and never-run fail cases that called the
+%   %   % Path library, so this test names no other library
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -798,16 +805,14 @@ fcn_DebugTools_checkInputsToFunctions(paths_test, 'paths');
 %                                             
 
 
-% %% Test the traversal type (success)
-% % Fill in sample paths (as a starter)
-% paths = fcn_Path_fillSamplePaths;
-% 
-% % Convert paths to traversal structures
-% for i_Path = 1:length(paths)
-%     test_traversal = fcn_Path_convertPathToTraversalStructure(paths{i_Path});
-%     all_traversals.traversal{i_Path} = test_traversal;
-% end
-% fcn_DebugTools_checkInputsToFunctions(test_traversal, 'traversal');
+%% TEST case: traversal type (success)
+figNum = 20040;
+fprintf(1,'Figure %.0f: TEST case: traversal type (success)\n', figNum);
+
+% A made-up traversal: X, Y, Z and Station, each a column of the same
+% length, Station increasing (no other library needed, D100)
+test_traversal = fcn_INTERNAL_makeTraversal(3);
+fcn_DebugTools_checkInputsToFunctions(test_traversal, 'traversal');
 
 
 
@@ -822,18 +827,15 @@ fcn_DebugTools_checkInputsToFunctions(paths_test, 'paths');
 %                                                 
 %                                                 
 
-% %% Test the traversals type (success)
-% % Fill in sample paths (as a starter)
-% paths = fcn_Path_fillSamplePaths;
-% 
-% % Convert paths to traversal structures
-% for i_Path = 1:length(paths)
-%     test_traversal = fcn_Path_convertPathToTraversalStructure(paths{i_Path});
-%     test_traversals.traversal{i_Path} = test_traversal;
-% end
-% 
-% fcn_DebugTools_checkInputsToFunctions(test_traversals, 'traversals');
-% 
+%% TEST case: traversals type (success)
+figNum = 20041;
+fprintf(1,'Figure %.0f: TEST case: traversals type (success)\n', figNum);
+
+% Two made-up traversals of different lengths, in the field traversal
+test_traversals = struct;
+test_traversals.traversal{1} = fcn_INTERNAL_makeTraversal(3);
+test_traversals.traversal{2} = fcn_INTERNAL_makeTraversal(5);
+fcn_DebugTools_checkInputsToFunctions(test_traversals, 'traversals');
 
 
 
@@ -1916,19 +1918,9 @@ if 1==0
     %
     
     
-    %% Test the traversal type (success)
-     
-    % Fill in sample paths (as a starter)
-    paths = fcn_Path_fillSamplePaths;
-    
-    % Convert paths to traversal structures
-    for i_Path = 1:length(paths)
-        test_traversal = fcn_Path_convertPathToTraversalStructure(paths{i_Path});
-        all_traversals.traversal{i_Path} = test_traversal;
-    end
-    fcn_DebugTools_checkInputsToFunctions(test_traversal, 'traversal');
-    
-    
+    % (The traversal success case is TEST 20040, above.)
+    test_traversal = fcn_INTERNAL_makeTraversal(3);
+
     %% Test the traversal type (fail since field is missing)
      
     clear test_traversal_bad
@@ -1995,19 +1987,8 @@ if 1==0
     %
     %
     
-    %% Test the traversals type (success)
-    % Fill in sample paths (as a starter)
-    paths = fcn_Path_fillSamplePaths;
-    
-    % Convert paths to traversal structures
-    for i_Path = 1:length(paths)
-        test_traversal = fcn_Path_convertPathToTraversalStructure(paths{i_Path});
-        test_traversals.traversal{i_Path} = test_traversal;
-    end
-     
-    fcn_DebugTools_checkInputsToFunctions(test_traversals, 'traversals');
-    
-    
+    % (The traversals success case is TEST 20041, above.)
+
     %% Test the traversals type (fail since field is missing)
      
     clear test_traversals_bad
@@ -2093,4 +2074,15 @@ replayVariables = { ...
     'structAB', struct('a', 1, 'b', 2); ...
     'emptyValue', []};
 end % Ends fcn_INTERNAL_replayVariables
+
+%% fcn_INTERNAL_makeTraversal
+function traversal = fcn_INTERNAL_makeTraversal(numPoints)
+% A made-up traversal of numPoints points along a straight line: fields X,
+% Y, Z and Station, each a column of numPoints numbers, Station increasing.
+% Stands in for the Path library's sample paths (TESTs 20040-20041, D100).
+traversal.X = (0:numPoints-1)';
+traversal.Y = zeros(numPoints,1);
+traversal.Z = zeros(numPoints,1);
+traversal.Station = (0:numPoints-1)';
+end % Ends fcn_INTERNAL_makeTraversal
 

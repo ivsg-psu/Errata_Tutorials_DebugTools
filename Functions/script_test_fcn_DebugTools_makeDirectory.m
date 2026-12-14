@@ -7,7 +7,7 @@
 % 
 % 2024_10_13 - sbrennan@psu.edu
 % - wrote the code originally, 
-%   % * using fcn_DataClean_loadRawDataFromDirectories as starter
+%   % * using the DataClean library's loadRawDataFromDirectories as starter
 % 
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - Formatted revision lists to Markdown format

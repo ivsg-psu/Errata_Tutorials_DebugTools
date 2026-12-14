@@ -123,6 +123,12 @@ function fcn_DebugTools_installDependencies(...
 %   % * Header: the title line names the file exactly (it was in capital
 %   %   % letters), and the "IVSG template: function v1.0" line is added.
 %   %   % No change to the code
+%
+% 2026_12_14 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_installDependencies (W061)
+%   % * The global flag's name is made a valid MATLAB name with
+%   %   % matlab.lang.makeValidName, as in the INTERNAL copy inside
+%   %   % fcn_DebugTools_autoInstallRepos (kept the same)
 
 
 % TO-DO:
@@ -201,8 +207,9 @@ end
 
 %% Set the global variable - need this for input checking
 % Create a variable name for our flag. Stylistically, global variables are
-% usually all caps.
-flag_varname = upper(cat(2,'flag_',dependency_name,'_Folders_Initialized'));
+% usually all caps. makeValidName keeps the name valid whatever the
+% release is called (W061).
+flag_varname = matlab.lang.makeValidName(upper(cat(2,'flag_',dependency_name,'_Folders_Initialized')));
 
 % Make the variable global
 eval(sprintf('global %s',flag_varname));

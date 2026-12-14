@@ -446,3 +446,13 @@ What already exists here (W054):
 - The three general folder tools move to RepoCensus ← Q142: "(C) But please keep the function call in DebugTools as a catcher whose only purpose is as an empty shell to do 3 things: tell user that function is deprecated and moved to RepoCensus, 2), and what new function is called inside RepoCensus, and 3) then throws an error. This will require some handoff with RepoCensus, so don't deprecate the functions here until RepoCensus has them ready. These functions aren't used widely, only in a few data processing repos that run these functions typically over large data folder storage areas."
 - cleanPath stays as it is for now ← Q143: "(A) but let's put as a Someday item, particularly after RepoCensus is working, to use the census data to decide what to remove or keep, not scans of the computer. Make sense?"
 Affects: W054 (release DebugTools_2026_12_12b, proposed), W055 (request to RepoCensus), W057 (Someday), CLAUDE.md. This merge follows the last one closely (L015) because Sean chose it for a privacy reason.
+
+## D100 · 2026-12-13, read 11:54 AM ET · Sean Brennan
+DebugTools' test scripts name no other IVSG library, so its dependencies.json stays `[]` and is true by RepoCensus's search too ← Q144: A ("A: Delete the dead lines (Recommended)"). The code lines that would call MapGen, VGraph and Path, all in never-run `if 1==0` blocks, are deleted (9 lines, counted while making the change; the question said 6, from a search that missed calls written without brackets); the other-library names in comments and test text are replaced.
+Why: RepoCensus counts a library a repo's tests call as a dependency, and every IVSG repo installs DebugTools, so those libraries would reach every repo (RepoCensus request W010).
+Affects: W060; the test scripts of autoInstallRepos, checkInputsToFunctions, testRepoForRelease and the directory-listing functions; the next release.
+
+## D101 · 2026-12-14, read 1:01 PM ET · Sean Brennan
+Names longer than 63 characters are recorded as needing MATLAB **R2025a**, the official release, as MathWorks' namelengthmax page gives it ("R2025a: Maximum MATLAB identifier length increased to 2048"). Sean: "The reason for 2024b is likely that the option was released in beta testing, which is open to the public. But not officially. Let's go with the official release: 2025a." (Why one web summary said R2024b is Sean's likely explanation, not checked.)
+Why: the example of a minimum release in DebugTools and the template (W058) must name the release users can rely on.
+Affects: W058 (its first real example of a blocking feature); any later note to Templates.
