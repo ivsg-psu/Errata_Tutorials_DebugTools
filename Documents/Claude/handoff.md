@@ -1,3 +1,6 @@
+# Handoff — 2026-12-14 1:30 PM ET
+W058 built on `claude/2026-12-14-DebugTools-records-after-14` (plan approved, D108): `fcn_DebugTools_checkMATLABRelease` + test script, README section, demo entry, style exception (D106). All cases pass on R2025b, Code Analyzer 0. Merge request waits until the test also passes on older releases: W064, Sean installs R2024b and/or R2019a; then run `scratch\claudeRun_testW058.m` with that release's matlab.exe. W062 closed (D102); W063 queued (installer's folder flag is checked but never set). Next for Claude: W063, then W056.
+
 # Handoff — 2026-12-14 1:06 PM ET
 DebugTools_2026_12_14 merged (main 25da518, PR #37) and released by Sean; release check ALL PASSED. W061 and W060 closed; Done written into VertexSkeleton's W027 and RepoCensus's W010 receipts. MATLAB is resumed (Sean, 12:50 PM). Records branch: `claude/2026-12-14-DebugTools-records-after-14`. Open for Sean: W062 (Claude suggests no change), and the "(Sean)" items in the priorities list. Next for Claude: plan W056.
 

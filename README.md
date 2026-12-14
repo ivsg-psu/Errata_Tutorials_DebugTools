@@ -77,6 +77,7 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
     <li><a href="#functions-for-input-checking">Functions for Input Checking</a>
          <ul>
              <li><a href="#checking-inputs-to-functions">Checking inputs to functions</li>
+             <li><a href="#checking-that-matlab-is-new-enough">Checking that MATLAB is new enough</li>
              <li><a href="#checking-if-strings-partially-match">Checking if strings partially match</li>
              <li><a href="#extracting-a-numeric-value-embedded-in-a-string">Extracting a numeric value embedded in a string </li>
              <li><a href="#parsing-a-comma-separated-string-into-cells">Parsing a comma separated string into cells</li>
@@ -1402,6 +1403,45 @@ Here are a listing of all active input checking options:
 ```
 
 This listing is a copy of the function's own list; a test case (TEST 20038 in the function's test script) checks that every type the function lists appears here.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Checking that MATLAB is new enough
+
+The function fcn_DebugTools_checkMATLABRelease checks whether the MATLAB that is running is new enough for your code. You give the oldest release your code works on; that release, or any newer one, passes. By default it only returns true or false and prints nothing, so your code decides what to say. Asked to, it warns, or stops with an error, saying which release is needed and which one is running. The detailed levels also list the features of your code that are missing from the release running.
+
+A real example: names longer than 63 characters (variables, functions, global flags) need R2025a or newer. MathWorks' page for `namelengthmax` says: "R2025a: Maximum MATLAB identifier length increased to 2048".
+
+```Matlab
+% True or false, nothing printed
+isNewEnough = fcn_DebugTools_checkMATLABRelease('R2025a');
+
+% A one-line warning when too old ('simpleError' stops the code instead)
+fcn_DebugTools_checkMATLABRelease('R2025a', 'Report', 'simpleWarning');
+
+% A warning of several lines that lists the features missing from the
+% release running ('detailedError' stops the code instead). Each feature
+% may give the release it first appeared in; only the missing ones are
+% listed. A feature with no release is always listed.
+fcn_DebugTools_checkMATLABRelease('R2025a', 'Report', 'detailedWarning', ...
+    'BlockingFeatures', {'names longer than 63 characters', 'R2025a'; 'dictionary', 'R2022b'});
+```
+
+On R2024b, the last call warns:
+
+```
+This code needs MATLAB R2025a or newer, but MATLAB R2024b is running.
+These features of the code are not in R2024b:
+  - names longer than 63 characters (from R2025a)
+Please use a newer MATLAB, or ask the code's owner for a version that works on R2024b.
+```
+
+Two things to know:
+
+* The function is written in old MATLAB only, so it runs on the old releases it reports on. Your file must be too: MATLAB reads a whole script or function file before running any of it, so a file with newer syntax anywhere in it (an `arguments` block, `Name=Value` calls, double-quoted text) stops on an old MATLAB before it reaches this check. Call it early, from a file in old syntax, with `'Name',value` pairs as above.
+* The release can be written 'R2025a' or '2025a', in either case. A badly written release, an unknown Report level, or a detailed level with no BlockingFeatures stops with an error on every release, so a mistake shows up on your own computer, not only on an old one.
 
 <a href="#debugtools">Back to top</a>
 

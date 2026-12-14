@@ -150,16 +150,19 @@
 %   one reference document taken out of Documents (W054, D099); no
 %   function changed what it does
 % 2026_12_14 by Claude (Anthropic's AI assistant), with Sean Brennan:
-%   - In fcn_DebugTools_autoInstallRepos and its INTERNAL copy of
-%     installDependencies, and in fcn_DebugTools_installDependencies:
-%     the global flag's name, built from the repo's folder name or the
-%     release name, is made a valid MATLAB name (matlab.lang.makeValidName).
-%     A folder name with hyphens, as a plain "git clone" makes, stopped
-%     the installer with "Invalid use of operator" (W061, VertexSkeleton
-%     request W027). New test case 20024
-%   - Test scripts: commented-out code copied from other libraries' tests
-%     taken out; traversal input-check cases 20040 and 20041 run on
-%     made-up data (W060, RepoCensus request W010, D100)
+%   the installer works in a repo folder whose name has hyphens (W061);
+%   test scripts name no other library (W060)
+%   (full notes in README.md, "Major release versions")
+% Next release (in progress) by Claude (Anthropic's AI assistant), with
+% Sean Brennan:
+%   - New function fcn_DebugTools_checkMATLABRelease: is the MATLAB
+%     running new enough for the calling code? Returns true or false;
+%     Report= 'None', 'simpleWarning', 'simpleError', 'detailedWarning'
+%     or 'detailedError'; BlockingFeatures= lists the features (each with
+%     the release it first appeared in) missing from the release running.
+%     Old syntax only, so it runs on the old releases it reports on: a
+%     recorded style exception (W058, D105, D106, D108). Its test script
+%     runs on older releases too (W064)
 
 % TO-DO:
 %

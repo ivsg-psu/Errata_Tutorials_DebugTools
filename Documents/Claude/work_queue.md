@@ -5,7 +5,7 @@ Next IDs: Q152 · S001 · W065 · D109 · T010 · B022 · L031 · R001
 ## Priorities   (checked 2026-12-14 9:51 AM; redrawn 2026-12-13 11:58 AM in plain words, Sean 11:56 AM: "use plain language to list specifically at the end of each item what needs to be done to unblock")
 *Open items, most important first. Each item ends with **Next step:** what has to happen, and who does it. The word in brackets says who it needs now: (Claude) Claude can do it alone; (Sean) it waits for Sean; (other session) it waits for another repo's session; (on hold) parked on purpose. **→ release** = it reaches other repos only through the next merge and release.*
 
-**Working on now: W058, building (plan approved 1:24 PM 12-14, D108). MATLAB resumed by Sean (12:50 PM 12-14).** Newest release: DebugTools_2026_12_14 (main 25da518, PR #37). Records branch: `claude/2026-12-14-DebugTools-records-after-14`.
+**Working on now: W058, built and tested on R2025b; waits for W064's older releases before its merge request. MATLAB resumed by Sean (12:50 PM 12-14).** Newest release: DebugTools_2026_12_14 (main 25da518, PR #37). Records branch: `claude/2026-12-14-DebugTools-records-after-14`.
 ### High
 - [ ] (Sean) · W055 Move the three folder tools (`listDirectoryContents`, `directoryStringQuery`, `replaceStringInDirectory`) to RepoCensus (D099) → release
   - RepoCensus has built its versions: `fcn_RepoCensus_listDirectoryContents`, `fcn_RepoCensus_directoryStringQuery`, `fcn_RepoCensus_replaceStringInDirectory` (the replace tool now changes nothing unless told `DoReplace=true`). They are on a RepoCensus branch, not yet on its main
@@ -27,11 +27,13 @@ Next IDs: Q152 · S001 · W065 · D109 · T010 · B022 · L031 · R001
 - [ ] (Claude) · W058 New function: is this MATLAB new enough for the calling code? (Sean, 2:52 PM 12-12: "make a W item for this, but do not proceed"; GO for the plan only, 1:16 PM 12-14, Q147: A, D104) → release
   - Plan written 1:17 PM 12-14 (`Project_DebugTools\W058\plan_W058.md`); Sean answered its questions: features carry their release (D105), one style exception (D106), tests on real older MATLAB releases (D107, W064)
   - Plan approved 1:24 PM 12-14 (Q151: A, D108)
-  - **Next step:** Claude builds and tests on R2025b (in progress); the old-release runs follow once W064's installs are there; merge request only after they pass
+  - Built 12-14 on `claude/2026-12-14-DebugTools-records-after-14`: `fcn_DebugTools_checkMATLABRelease`, its test script (DEMO 10001, TEST 20001-20013), README section "Checking that MATLAB is new enough", demo entry, style exception line. On R2025b: all cases pass; Code Analyzer 0 messages. TEST 20011 checks D101 on every release it runs on (a 70-character name is valid exactly when R2025a or newer is running); TEST 20013 checks the function's file for new syntax and is shown to catch 4 planted slips
+  - **Next step:** the same test runs on the older releases once W064's installs are there (`scratch\claudeRun_testW058.m`, started with that release's matlab.exe); merge request only after they pass
 - [ ] (Sean) · W064 Install older MATLAB releases on this computer so Claude can test on them hidden (Sean, 1:22 PM 12-14, D107; for W058, also useful for the installer and W063)
   - Claude's suggestion: **R2024b** (the last release with the 63-character name limit, D101) and **R2019a** (the oldest with `matlab -batch`, and older than the `arguments` block, R2019b, and Name=Value calls, R2021a). Releases before R2019a have no `-batch`, so every run there would ask Sean's permission
   - Access: Claude does not need the MATLAB plugin for these; it runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already pre-approved by the rule `Bash(*matlab.exe* -batch "claudeRun_*)` in Sean's settings. Not yet tested on an older release
-  - **Next step:** Sean installs one or both; Claude then runs a version check on each (one hidden run each) and reports; the old-release tests staged for W058 run there
+  - Staged: `Project_DebugTools\scratch\claudeRun_testW058.m` runs W058's test script and prints the release; for an older release Claude starts it as `"C:\Program Files\MATLAB\<release>\bin\matlab.exe" -batch "claudeRun_testW058" -sd "<scratch>"` (default install folder assumed)
+  - **Next step:** Sean installs one or both and tells Claude the install folder if not the default; Claude runs the staged test on each (one hidden run each) and reports
   - **Asked for (Sean's words):** "the user (a repos script_demo function for example) specifies a minimum compatibility version of MATLAB, and this helper function ... returns pass/fail as an output. As an optional input argument, the caller can specify how verbose":
     - None: "default mode, the output flag is simply passed back as pass/fail and caller decides how to message themselves"
     - simpleWarning: "a one-line warning is given stating clearly what version is desired, and what version was detected"
