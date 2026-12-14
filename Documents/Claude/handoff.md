@@ -1,3 +1,6 @@
+# Handoff — 2026-12-14 12:53 PM ET
+W061 (VertexSkeleton request W027, time critical, before 2:30 PM): the installer stopped in a repo folder with hyphens; fixed with matlab.lang.makeValidName in the three places that build the flag name; TEST 20024 passed. Sean resumed MATLAB (12:50 PM). Release name set to DebugTools_2026_12_14 (W061 + W060), on `claude/2026-12-12-DebugTools-records-after-12b`. Next: merge request MRG6; after Sean's release, run `scratch\claudeRun_checkRelease('DebugTools_2026_12_14')`, then Done in VertexSkeleton's W027 and RepoCensus's W010 receipts. W062 sent to RepoCensus (could two repo names give the same flag?).
+
 # Handoff — 2026-12-14 9:51 AM ET
 Still paused (no MATLAB until Sean says RESUME). W060 committed and pushed (3ddeab1), waiting for a release. Work queue refreshed for Sean's review: the old "Now" and "Next" sections are labelled as history; B017 and Q069/Q070 added to the priorities list, which had left them out. Nothing new in the mailbox since 12-13; main unchanged (b9eab2b).
 

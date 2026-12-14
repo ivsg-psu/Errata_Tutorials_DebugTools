@@ -1,12 +1,15 @@
-# Work queue: DebugTools   (updated 2026-12-14 9:51 AM)
-Next IDs: Q145 · S001 · W061 · D101 · T010 · B022 · L031 · R001
+# Work queue: DebugTools   (updated 2026-12-14 12:53 PM)
+Next IDs: Q145 · S001 · W063 · D101 · T010 · B022 · L031 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (checked 2026-12-14 9:51 AM; redrawn 2026-12-13 11:58 AM in plain words, Sean 11:56 AM: "use plain language to list specifically at the end of each item what needs to be done to unblock")
 *Open items, most important first. Each item ends with **Next step:** what has to happen, and who does it. The word in brackets says who it needs now: (Claude) Claude can do it alone; (Sean) it waits for Sean; (other session) it waits for another repo's session; (on hold) parked on purpose. **→ release** = it reaches other repos only through the next merge and release.*
 
-**Working on now: nothing. Claude is paused (no MATLAB) until Sean says RESUME.** Newest release: DebugTools_2026_12_12b. Branch with unreleased work: `claude/2026-12-12-DebugTools-records-after-12b` (W060 and records; not merged).
+**Working on now: W061, time critical (Sean, 12:50 PM 12-14: "We need to have this fixed in that code before 2:30"). MATLAB resumed by Sean.** Newest release: DebugTools_2026_12_12b. Branch with unreleased work: `claude/2026-12-12-DebugTools-records-after-12b` (W061, W060 and records; proposed release DebugTools_2026_12_14).
 ### High
+- [ ] (Sean) · W061 The installer stops in a repo folder whose name has hyphens, as a plain `git clone` of an IVSG repo makes (VertexSkeleton request W027, 12:47 PM 12-14; blocks fresh clones) → release
+  - Fixed 12-14: the global flag's name, built from the folder name, goes through `matlab.lang.makeValidName` in `fcn_DebugTools_autoInstallRepos` (both places) and `fcn_DebugTools_installDependencies`. New TEST 20024 (hyphen-named folder) passed; Code Analyzer 0 messages; old name fails and new name works with `global` (R2025b). Sean let MATLAB run for this (12:50 PM: "time critical ... before 2:30"). Release name set to DebugTools_2026_12_14
+  - **Next step:** Sean merges and releases DebugTools_2026_12_14 (with W060) before 2:30 PM; Claude checks the release, then writes Done into VertexSkeleton's receipt (and RepoCensus's W010 receipt)
 - [ ] (Sean) · W060 Take other libraries' function names out of DebugTools' test scripts (RepoCensus request W010; Sean chose to delete them, Q144: A, D100) → release
   - Done and pushed, commit 3ddeab1 (12-13): 9 never-run code lines and the commented-out copies of another library's tests deleted; the traversal tests now use made-up data and run (TEST 20040, 20041); names in revision notes reworded. Full suite 52 passed, 0 failed, 2 skipped; Code Analyzer 0 messages in the 15 changed files
   - **Next step:** reaches RepoCensus only through a release. Sean decides when: with the next bigger piece of work (Claude's suggestion, L015), or sooner if RepoCensus needs it. After the release, Claude writes the release name into RepoCensus's receipt
@@ -22,6 +25,9 @@ Next IDs: Q145 · S001 · W061 · D101 · T010 · B022 · L031 · R001
 - [ ] (Sean) · T009 Look at the menus in a real MATLAB window (release DebugTools_2026_12_12; hidden tests cannot see the screen)
   - **Next step:** Sean, in one MATLAB: run another repo's demo, then VDClass's demo online. Are the install lines still readable above the first menu, and does the screen look right when the second menu comes up? Tell Claude "T009 passes" or what looked wrong
 ### Low
+- [ ] (Sean) · W062 Could two IVSG repos share one installer flag? (Sean, 12:51 PM 12-14, from W061.) The flag name comes from the folder name: names differing only in case, or in hyphen vs underscore, give the same flag, and on MATLAB releases older than R2025b long names are shortened to 63 characters. Asked of RepoCensus: `REQ_DebugTools_W062`
+  - RepoCensus answered 12:53 PM (Done, 566 names): no collision by case or after makeValidName, so none in R2025b. On MATLAB releases that cut names at 63 characters, 2 groups collide: two public repos whose names differ only by a trailing hyphen, and one group involving a repo that is not public. The census does not know users' releases; the 10 bootstrap-v1.x repos all name 2025b
+  - **Next step:** Sean decides whether this needs any change (Claude's suggestion: no change now; W061 does not change the name's length, and how older releases treat a name over 63 characters is not tested here). Then close
 - [ ] (other session) · W059 Is the 30-second wait between a git fetch and a push really needed? Asked of the Kit at Sean's request (3:07 PM 12-12); Sean thinks 1 or 2 seconds is enough. Until it answers, DebugTools waits no extra time (L030)
   - **Next step:** the Kit's session answers when it next opens (nothing for Sean to do unless he wants to open it). Then Claude matches CLAUDE.md to the answer
 - [ ] (on hold) · W058 New function: is this MATLAB new enough for the calling code? (Sean, 2:52 PM 12-12: "make a W item for this, but do not proceed") → release

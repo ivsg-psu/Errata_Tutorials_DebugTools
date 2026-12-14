@@ -87,6 +87,11 @@
 %   % * Took out commented-out fast-mode cases and a never-run fail case
 %   %   % copied from another library's tests, which named that library's
 %   %   % functions. No test that runs changed
+%
+% 2026_12_14 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_autoInstallRepos (W061)
+%   % * TEST 20024: the installer runs in a repo folder whose name has
+%   %   % hyphens (VertexSkeleton request W027)
 
 % TO-DO:
 % 
@@ -1414,6 +1419,43 @@ assert(contains(messageText, [fcn_INTERNAL_fakeURL('FakeGone') ' (needed by Clau
 assert(contains(messageText, 'misspelled') && contains(messageText, 'no release yet') && contains(messageText, 'private'));
 assert(contains(messageText, 'must be a public repo'));
 assert(contains(messageText, 'What GitHub said: The server returned the status 404'));
+
+%% TEST case: a repo folder whose name has hyphens, as a plain "git clone" makes
+figNum = 20024;
+titleString = sprintf('TEST case: a repo folder whose name has hyphens, as a plain "git clone" makes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% W061 (VertexSkeleton request W027). The installer builds the name of a
+% global flag from the name of the folder it runs in. A hyphen made that
+% name invalid, and the installer stopped with "Invalid use of operator"
+% before installing anything. This folder name is also longer than a
+% MATLAB name may be (namelengthmax), so the shortening is tested too.
+hyphenFolder = fullfile(testRootFolder,'ivsg-psu-PathPlanning_MapTools_VertexSkeleton');
+mkdir(hyphenFolder);
+cd(hyphenFolder);
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+clear global FLAG_*
+
+% Part A, no internet needed: with the flag already set, the installer
+% must get past the flag lines and return at once.
+flagName = matlab.lang.makeValidName(upper('flag_ivsg-psu-PathPlanning_MapTools_VertexSkeleton_Folders_Initialized'));
+assert(isvarname(flagName));
+eval(sprintf('global %s; %s = 1;', flagName, flagName));
+printedText = evalc('fcn_DebugTools_autoInstallRepos({debugURL}, {{''Functions'',''Data''}})');
+assert(contains(printedText, 'All dependency repos appear to have been previously installed'));
+assert(~isfolder(fullfile(pwd,'Utilities')));
+clear global FLAG_*
+
+% Part B, a first install in this folder (uses the internet, as DEMO
+% 10001 does): DebugTools is installed with no error.
+fcn_DebugTools_autoInstallRepos({debugURL}, {{'Functions','Data'}}, 1, -1);
+assert(~isempty(dir(fullfile(pwd,'Utilities','DebugTools_*'))));
+
+% Clean up, and go back to the shared temporary folder
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+clear global FLAG_*
+cd(testRootFolder);
+rmdir(hyphenFolder,'s');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

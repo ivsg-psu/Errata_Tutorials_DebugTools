@@ -2940,6 +2940,15 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-14 release includes the following changes, asked for by the VertexSkeleton and RepoCensus projects and decided by Sean Brennan (2026-12-13 and 2026-12-14). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Fixed bug where the installer stopped with "Invalid use of operator" when the repo's folder name has a hyphen in it. A plain `git clone` of an IVSG repo whose GitHub name has hyphens makes such a folder, so every fresh clone of those repos failed on its first run
+* In fcn_DebugTools_installDependencies
+  * The same fix, so it and the installer's internal copy stay the same
+* In the test scripts
+  * Took out commented-out code and notes copied from other libraries' tests, which named those libraries' functions. Two input-check cases for the traversal types now run on made-up data
+
 The 2026-12-12b release includes the following change, decided by Sean Brennan (2026-12-12). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. No function changed what it does:
 
 * Removed a reference document from the Documents folder that does not belong in this toolbox. No function used it
