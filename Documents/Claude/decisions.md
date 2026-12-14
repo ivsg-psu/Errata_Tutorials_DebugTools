@@ -451,3 +451,8 @@ Affects: W054 (release DebugTools_2026_12_12b, proposed), W055 (request to RepoC
 DebugTools' test scripts name no other IVSG library, so its dependencies.json stays `[]` and is true by RepoCensus's search too ← Q144: A ("A: Delete the dead lines (Recommended)"). The code lines that would call MapGen, VGraph and Path, all in never-run `if 1==0` blocks, are deleted (9 lines, counted while making the change; the question said 6, from a search that missed calls written without brackets); the other-library names in comments and test text are replaced.
 Why: RepoCensus counts a library a repo's tests call as a dependency, and every IVSG repo installs DebugTools, so those libraries would reach every repo (RepoCensus request W010).
 Affects: W060; the test scripts of autoInstallRepos, checkInputsToFunctions, testRepoForRelease and the directory-listing functions; the next release.
+
+## D101 · 2026-12-14, read 1:01 PM ET · Sean Brennan
+Names longer than 63 characters are recorded as needing MATLAB **R2025a**, the official release, as MathWorks' namelengthmax page gives it ("R2025a: Maximum MATLAB identifier length increased to 2048"). Sean: "The reason for 2024b is likely that the option was released in beta testing, which is open to the public. But not officially. Let's go with the official release: 2025a." (Why one web summary said R2024b is Sean's likely explanation, not checked.)
+Why: the example of a minimum release in DebugTools and the template (W058) must name the release users can rely on.
+Affects: W058 (its first real example of a blocking feature); any later note to Templates.

@@ -1,5 +1,5 @@
 # Work queue: DebugTools   (updated 2026-12-14 12:53 PM)
-Next IDs: Q145 · S001 · W063 · D101 · T010 · B022 · L031 · R001
+Next IDs: Q145 · S001 · W063 · D102 · T010 · B022 · L031 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (checked 2026-12-14 9:51 AM; redrawn 2026-12-13 11:58 AM in plain words, Sean 11:56 AM: "use plain language to list specifically at the end of each item what needs to be done to unblock")
@@ -34,8 +34,6 @@ Next IDs: Q145 · S001 · W063 · D101 · T010 · B022 · L031 · R001
   - **Next step:** Sean says GO. Then Claude writes a short plan from the details below
 - [ ] (on hold) · B017 Three printing functions print even in fast mode (fid = -1): `printNumeredDirectoryList`, `printDirectoryListing`, `debugPrintTableToNCharacters`. Fixing it changes what callers see. Sean, 12-08 (D081): leave as is, decide later. Details under "Bugs" below
   - **Next step:** Sean decides: fix it (every print obeys -1), or change the help text to say they always print. Before a fix, Claude asks RepoCensus who calls these three
-- [ ] (other session) · Q069, Q070 Where human users keep commit-message drafts, and whether DebugTools should get a function for it. Sean, 12-07: wait for the Kit's rules on this. Details under "Waiting on the user" below
-  - **Next step:** the Kit settles how people (not only Claude) file commit messages. Then Claude asks Q069 and Q070 again
   - **Asked for (Sean's words):** "the user (a repos script_demo function for example) specifies a minimum compatibility version of MATLAB, and this helper function ... returns pass/fail as an output. As an optional input argument, the caller can specify how verbose":
     - None: "default mode, the output flag is simply passed back as pass/fail and caller decides how to message themselves"
     - simpleWarning: "a one-line warning is given stating clearly what version is desired, and what version was detected"
@@ -47,6 +45,9 @@ Next IDs: Q145 · S001 · W063 · D101 · T010 · B022 · L031 · R001
   - **Claude's defaults, Sean may change any of them:** (1) name `fcn_DebugTools_checkMATLABRelease` ("release check" already means `testRepoForRelease`); (2) option `Report`, as in cleanPath, with Sean's five values, any case; (3) the minimum release itself and anything newer pass, and a pass prints nothing at any level; (4) '2025b' and 'R2025b' both accepted, anything else is always an error; (5) second output: the release detected; (6) option `BlockingFeatures`, a cell array of text, printed as given; a detailed level without it stops with an error naming the missing input; (7) toolboxes are not checked
   - **To settle in the plan:** may a blocking feature carry its own first release, e.g. `{'dictionary','R2022b'}`, so that only the ones missing from the detected release are listed? With names only, all of them are listed. How is an older or newer MATLAB tested, when only R2025b is here (a made-up detected release as a test-only input)? DebugTools is on the path only after the bootstrap's install, so an earlier check needs a request to Templates; should the bootstrap's own check use this function?
   - On GO: short plan, function, test script, README section, demo entry
+  - **A real example for the docs and tests** (Sean, 12:58 PM 12-14: "we can show examples where that minimum release is required, with this namespace issue being the reason"): names longer than 63 characters need **R2025a** (the official release, D101). MathWorks' namelengthmax page, Version History: "R2025a: Maximum MATLAB identifier length increased to 2048". Checked here in R2025b: namelengthmax = 2048, and 64-, 70- and 100-character global names work. Not checked: what releases before R2025a do with a longer name (no older MATLAB on this computer). Found while fixing W061 (the installer's flag for a long repo folder name is 70 characters or more; RepoCensus W062: up to 122)
+- [ ] (other session) · Q069, Q070 Where human users keep commit-message drafts, and whether DebugTools should get a function for it. Sean, 12-07: wait for the Kit's rules on this. Details under "Waiting on the user" below
+  - **Next step:** the Kit settles how people (not only Claude) file commit messages. Then Claude asks Q069 and Q070 again
 ### Someday
 - [ ] (on hold) · W057 `cleanPath` decides what to take off the path from RepoCensus's data instead of looking at folders (Sean, Q143, D099). Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public
   - **Next step:** Sean picks it up when he wants it; nothing waits on it
