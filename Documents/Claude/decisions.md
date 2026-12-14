@@ -456,3 +456,34 @@ Affects: W060; the test scripts of autoInstallRepos, checkInputsToFunctions, tes
 Names longer than 63 characters are recorded as needing MATLAB **R2025a**, the official release, as MathWorks' namelengthmax page gives it ("R2025a: Maximum MATLAB identifier length increased to 2048"). Sean: "The reason for 2024b is likely that the option was released in beta testing, which is open to the public. But not officially. Let's go with the official release: 2025a." (Why one web summary said R2024b is Sean's likely explanation, not checked.)
 Why: the example of a minimum release in DebugTools and the template (W058) must name the release users can rely on.
 Affects: W058 (its first real example of a blocking feature); any later note to Templates.
+
+## D102 · 2026-12-14, read 1:16 PM ET · Sean Brennan
+W062 is closed with no change to the installer ← Q145: A ("Close, no change (Recommended)"). RepoCensus found no two IVSG repo names that give the same flag in R2025b; only releases before R2025a, which cut names at 63 characters, give 2 collisions.
+Why: no collision on the release the IVSG repos name (2025b); the old-release limit is recorded in D101 and W058.
+Affects: W062.
+
+## D103 · 2026-12-14, read 1:16 PM ET · Sean Brennan
+A W-item is queued (W063) to confirm that no DebugTools code sets the installer's folder-named "already installed" flag, and to propose a fix ← Q146: A ("Queue it (Recommended)"). Claude works on it alone; what Templates' bootstrap expects is asked by request, not by reading Templates.
+Why: the installer checks that flag to skip a second install, but only a test set it (TEST 20024, part A), so the quick exit may never happen.
+Affects: W063; fcn_DebugTools_autoInstallRepos.
+
+## D104 · 2026-12-14, read 1:16 PM ET · Sean Brennan
+W058 (the function that checks the MATLAB release against a minimum) goes ahead as a plan only ← Q147: A ("GO for the plan only (Recommended)"). Nothing is built until Sean approves the plan.
+Why: the plan's open questions need Sean, and he is here; a real example now exists (D101).
+Affects: W058.
+
+## D105 · 2026-12-14, read 1:22 PM ET · Sean Brennan
+W058's blocking features are given with the release each first appeared in (`{'dictionary','R2022b'}`); a detailed report lists only those missing from the MATLAB found, and a feature with no release is always listed ← Q148: A ("Feature + its release (Recommended)").
+Affects: W058.
+
+## D106 · 2026-12-14, read 1:22 PM ET · Sean Brennan
+`fcn_DebugTools_checkMATLABRelease` gets one recorded style exception: no `arguments` block and no `figNum`/`fid` last input, because it must run on old releases to say they are too old ← Q149: A ("Record an exception (Recommended)"). The line goes into `Documents/Claude/style_exceptions.md` when the function is built.
+Affects: W058; style_exceptions.md.
+
+## D107 · 2026-12-14, read 1:22 PM ET · Sean Brennan
+W058 is tested on real older MATLAB releases, not a faked release (see also D108) ← Q150, Sean's own answer: "Sean can install older versions. Let's set up a W item for this, and stage tests for this accordingly. Sean needs suggestions on which version(s) to install, and confirmation that Claude can access them after install. Of note: unclear if older versions will/can support plugins for Claude access." Becomes W064.
+Affects: W058, W064.
+
+## D108 · 2026-12-14, read 1:24 PM ET · Sean Brennan
+The W058 plan (`Project_DebugTools\W058\plan_W058.md`, with D105-D107) is approved; Claude builds and tests it on R2025b now, and the merge request waits until the runs on the older releases (W064) pass ← Q151: A ("Approve, build now (Recommended)").
+Affects: W058, W064.

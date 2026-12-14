@@ -1,17 +1,20 @@
 # Work queue: DebugTools   (updated 2026-12-14 1:06 PM)
-Next IDs: Q145 · S001 · W063 · D102 · T010 · B022 · L031 · R001
+Next IDs: Q152 · S001 · W065 · D109 · T010 · B022 · L031 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Priorities   (checked 2026-12-14 9:51 AM; redrawn 2026-12-13 11:58 AM in plain words, Sean 11:56 AM: "use plain language to list specifically at the end of each item what needs to be done to unblock")
 *Open items, most important first. Each item ends with **Next step:** what has to happen, and who does it. The word in brackets says who it needs now: (Claude) Claude can do it alone; (Sean) it waits for Sean; (other session) it waits for another repo's session; (on hold) parked on purpose. **→ release** = it reaches other repos only through the next merge and release.*
 
-**Working on now: nothing. MATLAB resumed by Sean (12:50 PM 12-14).** Newest release: DebugTools_2026_12_14 (main 25da518, PR #37). Records branch: `claude/2026-12-14-DebugTools-records-after-14`.
+**Working on now: W058, building (plan approved 1:24 PM 12-14, D108). MATLAB resumed by Sean (12:50 PM 12-14).** Newest release: DebugTools_2026_12_14 (main 25da518, PR #37). Records branch: `claude/2026-12-14-DebugTools-records-after-14`.
 ### High
 - [ ] (Sean) · W055 Move the three folder tools (`listDirectoryContents`, `directoryStringQuery`, `replaceStringInDirectory`) to RepoCensus (D099) → release
   - RepoCensus has built its versions: `fcn_RepoCensus_listDirectoryContents`, `fcn_RepoCensus_directoryStringQuery`, `fcn_RepoCensus_replaceStringInDirectory` (the replace tool now changes nothing unless told `DoReplace=true`). They are on a RepoCensus branch, not yet on its main
   - Who calls them today, by RepoCensus's report: 3 data repos call them in real code (DataCleanClassLibrary, DataPipe, LoadRawDataToMATLAB), and about 11 repos carry an old copy of DebugTools' `script_test_all_functions.m` that calls two of them. Those copies would stop working when the tools here become error-only shells
   - **Next step:** Sean merges RepoCensus's branch, so the new tools are really available (as of 12-13 they were not on RepoCensus's main; not rechecked here, since DebugTools does not read RepoCensus). Then Claude: (1) gives DebugTools' own release check and byte counter their own internal copies; (2) turns the three tools into shells that say where they moved and stop with an error; (3) asks Sean what to do about the old `script_test_all_functions.m` copies before the release
 ### Medium
+- [ ] (Claude) · W063 The installer checks a global "already installed" flag named after the repo folder, but no DebugTools code sets it, so its quick exit may never happen (found in W061; queued by Sean, Q146: A, D103) → release
+  - Seen so far (Grep, 12-14): `fcn_DebugTools_autoInstallRepos` reads the flag (`exist(flag_varname,'var') && ~isempty(eval(flag_varname))`) but only its internal installDependencies sets a flag, one named after the RELEASE, not the folder. `script_demo_DebugTools.m` uses its own flag (`flag_DebugTools_Folders_Initialized`, not global). Only TEST 20024 part A sets the folder flag. Not checked: Templates' bootstrap
+  - **Next step:** Claude confirms with a test (install twice in one MATLAB: does the second run skip?), asks Templates by request whether its bootstrap sets or reads this flag, then proposes to Sean: set the flag after a good install, or take out the check
 - [ ] (Claude, then Sean) · W056 Release check warns when a demo's history still has full notes for past releases (VDClass request W102) → release
   - **Next step:** Claude writes a short plan (how the date of the last release is found, what counts as "one line"); Sean answers its 2 or 3 questions; Claude builds and tests
 - [ ] (Sean) · W049 Old DebugTools copies holding Claude's files, inside other repos' `Utilities` folders (D093). CarMesh3D and AnimateCar3D are fixed and checked
@@ -19,15 +22,16 @@ Next IDs: Q145 · S001 · W063 · D102 · T010 · B022 · L031 · R001
 - [ ] (Sean) · T009 Look at the menus in a real MATLAB window (release DebugTools_2026_12_12; hidden tests cannot see the screen)
   - **Next step:** Sean, in one MATLAB: run another repo's demo, then VDClass's demo online. Are the install lines still readable above the first menu, and does the screen look right when the second menu comes up? Tell Claude "T009 passes" or what looked wrong
 ### Low
-- [ ] (Sean) · W062 Could two IVSG repos share one installer flag? (Sean, 12:51 PM 12-14, from W061.) The flag name comes from the folder name: names differing only in case, or in hyphen vs underscore, give the same flag, and on MATLAB releases older than R2025b long names are shortened to 63 characters. Asked of RepoCensus: `REQ_DebugTools_W062`
-  - RepoCensus answered 12:53 PM (Done, 566 names): no collision by case or after makeValidName, so none in R2025b. On MATLAB releases that cut names at 63 characters, 2 groups collide: two public repos whose names differ only by a trailing hyphen, and one group involving a repo that is not public. The census does not know users' releases; the 10 bootstrap-v1.x repos all name 2025b
-  - **Next step:** Sean decides whether this needs any change (Claude's suggestion: no change now; W061 does not change the name's length, and how older releases treat a name over 63 characters is not tested here). Then close
 - [ ] (other session) · W059 Is the 30-second wait between a git fetch and a push really needed? Asked of the Kit at Sean's request (3:07 PM 12-12); Sean thinks 1 or 2 seconds is enough. Until it answers, DebugTools waits no extra time (L030)
   - **Next step:** the Kit's session answers when it next opens (nothing for Sean to do unless he wants to open it). Then Claude matches CLAUDE.md to the answer
-- [ ] (on hold) · W058 New function: is this MATLAB new enough for the calling code? (Sean, 2:52 PM 12-12: "make a W item for this, but do not proceed") → release
-  - **Next step:** Sean says GO. Then Claude writes a short plan from the details below
-- [ ] (on hold) · B017 Three printing functions print even in fast mode (fid = -1): `printNumeredDirectoryList`, `printDirectoryListing`, `debugPrintTableToNCharacters`. Fixing it changes what callers see. Sean, 12-08 (D081): leave as is, decide later. Details under "Bugs" below
-  - **Next step:** Sean decides: fix it (every print obeys -1), or change the help text to say they always print. Before a fix, Claude asks RepoCensus who calls these three
+- [ ] (Claude) · W058 New function: is this MATLAB new enough for the calling code? (Sean, 2:52 PM 12-12: "make a W item for this, but do not proceed"; GO for the plan only, 1:16 PM 12-14, Q147: A, D104) → release
+  - Plan written 1:17 PM 12-14 (`Project_DebugTools\W058\plan_W058.md`); Sean answered its questions: features carry their release (D105), one style exception (D106), tests on real older MATLAB releases (D107, W064)
+  - Plan approved 1:24 PM 12-14 (Q151: A, D108)
+  - **Next step:** Claude builds and tests on R2025b (in progress); the old-release runs follow once W064's installs are there; merge request only after they pass
+- [ ] (Sean) · W064 Install older MATLAB releases on this computer so Claude can test on them hidden (Sean, 1:22 PM 12-14, D107; for W058, also useful for the installer and W063)
+  - Claude's suggestion: **R2024b** (the last release with the 63-character name limit, D101) and **R2019a** (the oldest with `matlab -batch`, and older than the `arguments` block, R2019b, and Name=Value calls, R2021a). Releases before R2019a have no `-batch`, so every run there would ask Sean's permission
+  - Access: Claude does not need the MATLAB plugin for these; it runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already pre-approved by the rule `Bash(*matlab.exe* -batch "claudeRun_*)` in Sean's settings. Not yet tested on an older release
+  - **Next step:** Sean installs one or both; Claude then runs a version check on each (one hidden run each) and reports; the old-release tests staged for W058 run there
   - **Asked for (Sean's words):** "the user (a repos script_demo function for example) specifies a minimum compatibility version of MATLAB, and this helper function ... returns pass/fail as an output. As an optional input argument, the caller can specify how verbose":
     - None: "default mode, the output flag is simply passed back as pass/fail and caller decides how to message themselves"
     - simpleWarning: "a one-line warning is given stating clearly what version is desired, and what version was detected"
@@ -40,6 +44,8 @@ Next IDs: Q145 · S001 · W063 · D102 · T010 · B022 · L031 · R001
   - **To settle in the plan:** may a blocking feature carry its own first release, e.g. `{'dictionary','R2022b'}`, so that only the ones missing from the detected release are listed? With names only, all of them are listed. How is an older or newer MATLAB tested, when only R2025b is here (a made-up detected release as a test-only input)? DebugTools is on the path only after the bootstrap's install, so an earlier check needs a request to Templates; should the bootstrap's own check use this function?
   - On GO: short plan, function, test script, README section, demo entry
   - **A real example for the docs and tests** (Sean, 12:58 PM 12-14: "we can show examples where that minimum release is required, with this namespace issue being the reason"): names longer than 63 characters need **R2025a** (the official release, D101). MathWorks' namelengthmax page, Version History: "R2025a: Maximum MATLAB identifier length increased to 2048". Checked here in R2025b: namelengthmax = 2048, and 64-, 70- and 100-character global names work. Not checked: what releases before R2025a do with a longer name (no older MATLAB on this computer). Found while fixing W061 (the installer's flag for a long repo folder name is 70 characters or more; RepoCensus W062: up to 122)
+- [ ] (on hold) · B017 Three printing functions print even in fast mode (fid = -1): `printNumeredDirectoryList`, `printDirectoryListing`, `debugPrintTableToNCharacters`. Fixing it changes what callers see. Sean, 12-08 (D081): leave as is, decide later. Details under "Bugs" below
+  - **Next step:** Sean decides: fix it (every print obeys -1), or change the help text to say they always print. Before a fix, Claude asks RepoCensus who calls these three
 - [ ] (other session) · Q069, Q070 Where human users keep commit-message drafts, and whether DebugTools should get a function for it. Sean, 12-07: wait for the Kit's rules on this. Details under "Waiting on the user" below
   - **Next step:** the Kit settles how people (not only Claude) file commit messages. Then Claude asks Q069 and Q070 again
 ### Someday
@@ -50,7 +56,8 @@ Next IDs: Q145 · S001 · W063 · D102 · T010 · B022 · L031 · R001
 - [ ] (on hold) · GitHub token for Sean's own auto-testing (Parked, below)
   - **Next step:** Sean picks it up when he wants it
 ### Finished (newest first)
-- [x] ~~W061~~ (closed 1:06 PM 12-14) The installer works in a repo folder whose name has hyphens (VertexSkeleton request W027, time critical). Released in DebugTools_2026_12_14 by Sean; release check ALL PASSED (newest release, zip contents, installer names the release), and the tag's code has makeValidName at all three flag lines. Receipt Done. VertexSkeleton's own second run on Sean's outside computer is its test, not DebugTools'
+- [x] ~~W062~~ (closed 1:16 PM 12-14, no change; Q145: A, D102) Could two IVSG repos share one installer flag? RepoCensus (566 names): none in R2025b; on releases before R2025a, which cut names at 63 characters, 2 groups collide
+- [x] ~~W061~~ (closed 1:06 PM 12-14) The installer works in a repo folder whose name has hyphens (VertexSkeleton request W027, time critical). Released in DebugTools_2026_12_14 by Sean; release check ALL PASSED (newest release, zip contents, installer names the release), and the tag's code has makeValidName at all three flag lines. Receipt Done. VertexSkeleton reported (1:09 PM, by message): a fresh copy in a hyphen-named folder, no Utilities, ran twice with no error, run 2 using the installed DebugTools; its W027 closed
 - [x] ~~W060~~ (closed 1:06 PM 12-14) No other library's function names in DebugTools' test scripts (RepoCensus request W010, D100). Released in DebugTools_2026_12_14; receipt Done
 - [x] ~~W053~~ (closed 11:58 AM 12-13) RepoCensus now does the "who uses which DebugTools function" searches and sends only the results (D098). Its Done receipt checked: the report `Requests\DebugTools\RepoCensus_Uses_2026-12-13_040301.md` starts "# Uses of fcn_DebugTools_*". Public repos only; it cannot prove a private repo does not use a function
 - [x] ~~W052~~ (closed 2:53 PM 12-12) Templates **Done**: release Templates_2026_12_12, bootstrap v1.4 calls cleanPath with Report="oneLine" (Sean's choice there), with a fallback for an older DebugTools; both seen in its demo file here. Repos get it when they move to v1.4
