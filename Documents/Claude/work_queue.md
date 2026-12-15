@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q153 · next S001 · next W065 · next D111 · next T010 · next B022 · next L032 · next R001**
+**ID ledger: next Q154 · next S001 · next W066 · next D112 · next T010 · next B022 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,7 +23,7 @@
 - **MRG7**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-15 01:17*
+*As of: 2026-12-15 03:05*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
@@ -50,7 +50,7 @@
 - **What:** Confirm whether the folder-named flag is ever set, then either set it after a good install or remove the check.
 - **Why:** a check that can never pass misleads anyone reading the installer, and every run may then redo work the flag was meant to skip; Sean queued it (Q146: A, D103).
 - **How:** a hidden test that installs twice in one MATLAB (does the second run skip?); a request to Templates asking whether its bootstrap sets or reads the flag; then a proposal to Sean.
-- **Then:** Sean picks the fix; Claude builds and tests it; it reaches other repos through a release.
+- **Then:** Sean picks the fix; Claude builds and tests it; it reaches other repos through a release. Card #8 (W065) waits on this choice.
 - **Next by:** Claude
 - **Next:** write and run the hidden install-twice test.
 - **Sean's part:** Light: choose between two fixes (about 5 min).
@@ -107,24 +107,7 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** T009
 
-### #6 DebugTools' rule on the wait between a git fetch and a push matches the Kit's answer
-*At Sean's request the Kit was asked whether the 30-second wait is really needed; Sean thinks 1 or 2 seconds is enough. Until it answers, DebugTools waits no extra time (L030).*
-- **Status:** Blocked
-- **Goal:** G5
-- **What:** Match `CLAUDE.md`'s git rule to the Kit's answer.
-- **Why:** each wait command asked Sean for permission, which cost more time than the wait itself.
-- **How:** read the Kit's receipt and its Check line, then edit the one line in `CLAUDE.md`.
-- **Then:** nothing further.
-- **Next by:** Kit
-- **Next:** the Kit's session answers when it next opens.
-- **Sean's part:** Unattended: nothing, unless Sean wants to open the Kit session.
-- **Duration:** Claude 10 min, Sean 0 min
-- **Can start:** when the Kit's receipt says Done
-- **Waits on:** the Kit's Done receipt for DebugTools' W059 request
-- **As of:** 2026-12-15 01:17
-- **ID:** W059
-
-### #7 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
+### #6 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
 *`fcn_DebugTools_checkMATLABRelease` is built and passes all its tests on R2025b. Its merge request waits until the same tests pass on older MATLAB releases (D108).*
 - **Status:** Waiting
 - **Goal:** G4
@@ -133,29 +116,46 @@
 - **How:** written in old syntax only, so it runs on the releases it reports on; tests on real older releases, not a faked one (D107).
 - **Then:** merge request MRG7 and a release (Sean); the README's R2024b example output gets replaced by a real run.
 - **Next by:** Sean
-- **Next:** Sean installs older MATLAB releases (card #8); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
+- **Next:** Sean installs older MATLAB releases (card #7); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
 - **Sean's part:** Light: merge and release after the older-release runs pass (about 10 min).
 - **Duration:** Claude 30 min, Sean 10 min
 - **Can start:** when an older MATLAB release is installed
-- **Waits on:** card #8, older MATLAB releases on this computer
-- **As of:** 2026-12-15 01:17
+- **Waits on:** card #7, older MATLAB releases on this computer
+- **As of:** 2026-12-15 02:57
 - **ID:** W058
 
-### #8 Older MATLAB releases are installed here, and Claude can run hidden tests on them
+### #7 Older MATLAB releases are installed here, and Claude can run hidden tests on them
 *Claude suggested R2024b (the last release with the 63-character name limit) and R2019a (the oldest with `matlab -batch`, older than the `arguments` block and Name=Value calls). A test run is staged.*
 - **Status:** Now
 - **Goal:** G4
 - **What:** Sean installs R2024b and/or R2019a; Claude runs the staged test on each.
 - **Why:** checking the release-check function on the real releases it reports on (Sean, D107); also useful for the installer and card #2.
 - **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
-- **Then:** card #7 goes to its merge request if the tests pass.
+- **Then:** card #6 goes to its merge request if the tests pass.
 - **Next by:** Sean
 - **Next:** Sean installs one or both releases and tells Claude the install folder if it is not the default.
 - **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
 - **Duration:** Claude 20 min, Sean 1 h
 - **Can start:** now
-- **As of:** 2026-12-15 01:17
+- **As of:** 2026-12-15 02:57
 - **ID:** W064
+
+### #8 The installer says plainly when the MATLAB is too old for its folder flag, or no longer needs to
+*RepoCensus asked for this (its request W029). On R2024b and older, MATLAB cuts names at 63 characters, so 2 groups of IVSG repo names give the same installer flag; R2025a raised the limit to 2048 (D101). Sean chose to require R2025a rather than shorten names another way (decided in RepoCensus, confirmed here: D111).*
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** If card #2 keeps the folder flag and sets it, the installer stops on releases older than R2025a with a plain message; if card #2 removes the flag, ask Sean again before requiring R2025a.
+- **Why:** a shared flag could make one repo's install skip another's; Sean wants R2025a as the minimum, not changed flag names (D111 ← Q153: A).
+- **How:** after card #2's fix, a check at the top of the installer (old syntax only, as in `fcn_DebugTools_checkMATLABRelease`); a request to Templates about the template's minimum release.
+- **Then:** a release; Done receipt to RepoCensus with a `Check:` line.
+- **Next by:** Claude
+- **Next:** finish card #2 first; then this card's plan.
+- **Sean's part:** Light: one question if card #2 removes the flag (about 5 min); merge and release.
+- **Duration:** Claude 1 h, Sean 10 min
+- **Can start:** when card #2 is decided
+- **Waits on:** card #2 (W063), whether the folder flag stays
+- **As of:** 2026-12-15 03:05
+- **ID:** W065
 
 ### #9 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
@@ -351,6 +351,7 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W059~~ (closed 2:57 AM 12-15) The wait between a git fetch and a push: the Kit dropped the 30-second gap (KIT-D055, its W085, Done in Kit main b092a1c). Checked: the installed git-workflow skill, section 3a, says "Never run a command only to wait"; `CLAUDE.md`'s line now cites it
 - [x] ~~W062~~ (closed 1:16 PM 12-14, no change; Q145: A, D102) Could two IVSG repos share one installer flag? RepoCensus (566 names): none in R2025b; on releases before R2025a, which cut names at 63 characters, 2 groups collide
 - [x] ~~W061~~ (closed 1:06 PM 12-14) The installer works in a repo folder whose name has hyphens (VertexSkeleton request W027, time critical). Released in DebugTools_2026_12_14 by Sean; release check ALL PASSED (newest release, zip contents, installer names the release), and the tag's code has makeValidName at all three flag lines. Receipt Done. VertexSkeleton reported (1:09 PM, by message): a fresh copy in a hyphen-named folder, no Utilities, ran twice with no error, run 2 using the installed DebugTools; its W027 closed
 - [x] ~~W060~~ (closed 1:06 PM 12-14) No other library's function names in DebugTools' test scripts (RepoCensus request W010, D100). Released in DebugTools_2026_12_14; receipt Done

@@ -495,3 +495,9 @@ Affects: CLAUDE.md (Git, "Commit messages in the chat").
 ## D110 · 2026-12-15, read 1:24 AM ET · Sean Brennan
 The five goals Claude drafted when the priorities moved to cards are approved as written (G1 working installs on the MATLAB users run; G2 searches over other repos only in RepoCensus; G3 DebugTools follows the IVSG rules it hands out; G4 both-form inputs and a minimum-MATLAB check; G5 little of Sean's time spent on prompts and waits) ← Q152: A ("Approve as written (Recommended)").
 Affects: work_queue.md (Goals; every card's Goal line).
+
+## D111 · 2026-12-15, read 3:05 AM ET · Sean Brennan
+RepoCensus's request W029 (require MATLAB R2025a in the installer, because older releases cut names at 63 characters and 2 groups of repo names then share the installer's flag) is taken as W065, built after W063 ← Q153: A ("Take it, after W063 (Recommended)"). If W063 keeps the folder flag and sets it, the installer stops on releases older than R2025a with a plain message; if W063 removes the flag, Claude asks Sean again before requiring R2025a. The template's minimum release goes to Templates by request. The decision behind the request was Sean's in RepoCensus's session (its D048); this is his confirmation here.
+Why: Sean prefers a minimum release to changed flag names; W063 found the flag may never be set, so the minimum may not be needed for it.
+Supersedes: D102 in part (D102 closed W062 with no installer change; the installer may now get a release check).
+Affects: W065, W063; fcn_DebugTools_autoInstallRepos; a request to Templates.
