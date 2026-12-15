@@ -501,3 +501,8 @@ RepoCensus's request W029 (require MATLAB R2025a in the installer, because older
 Why: Sean prefers a minimum release to changed flag names; W063 found the flag may never be set, so the minimum may not be needed for it.
 Supersedes: D102 in part (D102 closed W062 with no installer change; the installer may now get a release check).
 Affects: W065, W063; fcn_DebugTools_autoInstallRepos; a request to Templates.
+
+## D112 · 2026-12-15, read 3:40 AM ET · Sean Brennan
+VertexSkeleton's request W026 (its demo navigator, offered as `fcn_DebugTools_demoPanels`) is taken as W066, plan first ← Q154: A ("Take it, plan first (Recommended)"). Nothing is built before Sean approves the plan. Claude may read the two files of the request's copy, read only, from the one folder Sean approved (Q155: A, "Approve the scratch folder (Recommended)"; the path is in CLAUDE.local.md).
+Why: a shared navigator lets demos in every repo be pointed to step by step and tested hidden; it is DebugTools' first window-based function, so the plan checks that hidden runs open no window.
+Affects: W066; a new function and test script in `Functions/`; README; a note to Templates.

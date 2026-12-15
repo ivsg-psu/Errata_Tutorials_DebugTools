@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q154 · next S001 · next W066 · next D112 · next T010 · next B022 · next L032 · next R001**
+**ID ledger: next Q156 · next S001 · next W067 · next D113 · next T010 · next B022 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,7 +23,7 @@
 - **MRG7**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-15 03:05*
+*As of: 2026-12-15 03:40*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
@@ -157,7 +157,23 @@
 - **As of:** 2026-12-15 03:05
 - **ID:** W065
 
-### #9 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
+### #9 Every IVSG repo's demos can use one shared panel navigator from DebugTools
+*VertexSkeleton offered its demo navigator (its request W026): a demo shown as panels in one figure, with goal and narration text, step and panel buttons and play speeds; all 8 of its menu demos use it. Sean took it, plan first (D112).*
+- **Status:** Now
+- **Goal:** G3
+- **What:** `fcn_DebugTools_demoPanels`, adopted from `fcn_VSkel_demoPanels` with its test script, renamed to DebugTools' prefix and flags.
+- **Why:** one navigator lets explanation files point to an exact place ("panel 4, step 2") in any repo's demo, and lets demos be tested hidden (Sean, D112 ← Q154: A).
+- **How:** read the two files Sean approved (Q155: A); a short plan for Sean: the rename, that hidden test runs open no window (figures made with `'Visible','off'`), style fit, and whether the template's demo should point to it; build only after Sean approves.
+- **Then:** merge request and a release; Done receipt to VertexSkeleton with the release name and a note on the template.
+- **Next by:** Claude
+- **Next:** read the two files and write the plan.
+- **Sean's part:** Light: approve the plan (about 10 min); merge and release.
+- **Duration:** Claude 2 h, Sean 15 min
+- **Can start:** now
+- **As of:** 2026-12-15 03:40
+- **ID:** W066
+
+### #10 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
 - **Status:** Someday
 - **Goal:** G2
