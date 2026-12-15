@@ -491,3 +491,7 @@ Affects: W058, W064.
 ## D109 · 2026-12-14, read 2:12 PM ET · Sean Brennan
 Claude no longer posts its own commit messages in the chat (L031). Sean: "when Claude posts the commit messages, it can be confusing for Sean because it seems as a passive request for Sean to do the commit himself. If that's not the intent, then please don't share the commit messages. Sean reviews commits at the merge step, typically." Claude reports a commit in one line (hash, branch, file count); a copy/paste box goes out only when Sean is asked to act (merge request, release notes, a commit only Sean can make). Replaces the chat part of the 2026-12-03 rule (made in the owner-commits period, when Sean made every commit).
 Affects: CLAUDE.md (Git, "Commit messages in the chat").
+
+## D110 · 2026-12-15, read 1:24 AM ET · Sean Brennan
+The five goals Claude drafted when the priorities moved to cards are approved as written (G1 working installs on the MATLAB users run; G2 searches over other repos only in RepoCensus; G3 DebugTools follows the IVSG rules it hands out; G4 both-form inputs and a minimum-MATLAB check; G5 little of Sean's time spent on prompts and waits) ← Q152: A ("Approve as written (Recommended)").
+Affects: work_queue.md (Goals; every card's Goal line).

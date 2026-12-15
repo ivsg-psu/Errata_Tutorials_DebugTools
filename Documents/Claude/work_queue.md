@@ -1,14 +1,14 @@
 # Work queue: DebugTools
-**ID ledger: next Q153 · next S001 · next W065 · next D110 · next T010 · next B022 · next L032 · next R001**
+**ID ledger: next Q153 · next S001 · next W065 · next D111 · next T010 · next B022 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
-*Drafted by Claude 2026-12-15 from Sean's goals of 2026-12-02 (D002, D009) and the open items; each stays `(draft)` until Sean answers Q152.*
-- **G1 (draft) Every IVSG repo and student that installs DebugTools gets a working install on the MATLAB they run: the installer works in any folder, offline and under GitHub's limits, and fixes reach other repos only through tested releases.** Done when: each release passes the release check and the full test suite, and no other repo has an open report of an install failure.
-- **G2 (draft) DebugTools holds only shared helper functions: anything that searches over other repos lives in RepoCensus, and DebugTools plans its work from RepoCensus's reports of who uses what (D098, D099; Sean's "Goal 2").** Done when: the three folder tools have moved to RepoCensus, and its usage reports have become work items Sean agreed to.
-- **G3 (draft) DebugTools follows the IVSG rules it hands to other repos: the template layout, tests that run hidden with no person, and a release check that catches the slips other repos make (Sean's "Goal 3").** Done when: a style survey of `Functions/` finds no MUST rule broken without a recorded exception.
-- **G4 (draft) Functions accept both positional and Name=Value inputs, and code can state and check the oldest MATLAB release it needs (Sean's "Goal 4", with the versioning notes of D009).** Done when: every function takes both forms, agreed function by function with Sean, and a repo can check its minimum MATLAB release with one DebugTools call that is tested on older releases.
-- **G5 (draft) Claude's work here takes as little of Sean's time as possible: no needless permission prompts or waits, records that let any session continue, and questions only where Sean must judge.** Done when: the permission log shows prompts from this repo only of new kinds.
+*Drafted by Claude 2026-12-15 from Sean's goals of 2026-12-02 (D002, D009) and the open items; approved as written by Sean, 1:24 AM 12-15 (Q152: A, D110).*
+- **G1 Every IVSG repo and student that installs DebugTools gets a working install on the MATLAB they run: the installer works in any folder, offline and under GitHub's limits, and fixes reach other repos only through tested releases.** Done when: each release passes the release check and the full test suite, and no other repo has an open report of an install failure.
+- **G2 DebugTools holds only shared helper functions: anything that searches over other repos lives in RepoCensus, and DebugTools plans its work from RepoCensus's reports of who uses what (D098, D099; Sean's "Goal 2").** Done when: the three folder tools have moved to RepoCensus, and its usage reports have become work items Sean agreed to.
+- **G3 DebugTools follows the IVSG rules it hands to other repos: the template layout, tests that run hidden with no person, and a release check that catches the slips other repos make (Sean's "Goal 3").** Done when: a style survey of `Functions/` finds no MUST rule broken without a recorded exception.
+- **G4 Functions accept both positional and Name=Value inputs, and code can state and check the oldest MATLAB release it needs (Sean's "Goal 4", with the versioning notes of D009).** Done when: every function takes both forms, agreed function by function with Sean, and a repo can check its minimum MATLAB release with one DebugTools call that is tested on older releases.
+- **G5 Claude's work here takes as little of Sean's time as possible: no needless permission prompts or waits, records that let any session continue, and questions only where Sean must judge.** Done when: the permission log shows prompts from this repo only of new kinds.
 
 ## Names
 - **RepoCensus**: a private IVSG repo whose session scans the IVSG repos on Sean's computer and reports who uses which DebugTools function; DebugTools asks it by request and never searches other repos itself.
@@ -177,9 +177,7 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- Q152 (asked 2026-12-15 1:19 AM, with the move to cards) Are the five draft goals G1–G5 at the top of this file right? A (recommended): approve them as written; the `(draft)` marks come off. B: Sean edits the Goals section himself, then tells Claude. C: talk them over first (a THINK: on goals). Until answered, the cards keep naming the draft goals.
-
-Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
