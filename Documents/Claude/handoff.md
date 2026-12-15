@@ -1,3 +1,12 @@
+# Handoff — 2026-12-15 3:44 AM ET
+**Quiet for shutdown (Sean, 3:44 AM): Sean is installing 2 older MATLAB releases (W064). No MATLAB runs and no git network use until Sean says RESUME.** Running now: nothing. Files touched (uncommitted): none; all records committed and pushed on `claude/2026-12-14-DebugTools-records-after-14` (this handoff is the last commit); no merge request (records only; MRG7 waits on W058's older-release runs).
+Done this session (12-15): priorities moved to cards (13 open items, 9 cards; 68a1317); goals G1-G5 approved (D110); W059 closed (Kit KIT-D055, `CLAUDE.md` git-wait line updated); RepoCensus W029 taken as W065, built after W063 (D111, receipt Taken); VertexSkeleton W026 (demo navigator) taken as W066, plan first (D112, receipt Taken; read-only access to its two files approved, path in `CLAUDE.local.md`).
+Next step after RESUME: (1) ask Sean which releases were installed and where; run W058's staged test with each one's matlab.exe (`Project_DebugTools\scratch\claudeRun_testW058.m`, card #6/#7); if they pass, MRG7. (2) W063's hidden install-twice test (card #2; W065 waits on it). (3) W066 plan (card #9).
+Open questions: none. Waiting on the user: W064 installs (in progress), W049, T009, W055's RepoCensus merge; 27 entries on `delete_ready.txt`.
+Gotchas found this session: the work queue is ~510 lines against the skill's ~150 limit (trimming is a separate edit); Kit's zzGit note in the W059 receipt not checked (DebugTools does not use zzGit).
+Commit message ready: none pending (last used: `commit_message_DebugTools_2026_12_15_0344_PASTE_THIS.txt`).
+Context not carried over: none.
+
 # Handoff — 2026-12-14 1:30 PM ET
 W058 built on `claude/2026-12-14-DebugTools-records-after-14` (plan approved, D108): `fcn_DebugTools_checkMATLABRelease` + test script, README section, demo entry, style exception (D106). All cases pass on R2025b, Code Analyzer 0. Merge request waits until the test also passes on older releases: W064, Sean installs R2024b and/or R2019a; then run `scratch\claudeRun_testW058.m` with that release's matlab.exe. W062 closed (D102); W063 queued (installer's folder flag is checked but never set). Next for Claude: W063, then W056.
 

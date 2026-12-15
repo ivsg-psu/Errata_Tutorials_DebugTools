@@ -23,7 +23,7 @@
 - **MRG7**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-15 03:40*
+*As of: 2026-12-15 03:44*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
@@ -133,11 +133,11 @@
 - **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
 - **Then:** card #6 goes to its merge request if the tests pass.
 - **Next by:** Sean
-- **Next:** Sean installs one or both releases and tells Claude the install folder if it is not the default.
+- **Next:** Sean is installing 2 releases (started about 3:45 AM 12-15; agents quiet meanwhile); Sean tells Claude which ones and the install folder if it is not the default, then says RESUME.
 - **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
 - **Duration:** Claude 20 min, Sean 1 h
 - **Can start:** now
-- **As of:** 2026-12-15 02:57
+- **As of:** 2026-12-15 03:44
 - **ID:** W064
 
 ### #8 The installer says plainly when the MATLAB is too old for its folder flag, or no longer needs to
