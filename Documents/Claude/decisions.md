@@ -487,3 +487,7 @@ Affects: W058, W064.
 ## D108 · 2026-12-14, read 1:24 PM ET · Sean Brennan
 The W058 plan (`Project_DebugTools\W058\plan_W058.md`, with D105-D107) is approved; Claude builds and tests it on R2025b now, and the merge request waits until the runs on the older releases (W064) pass ← Q151: A ("Approve, build now (Recommended)").
 Affects: W058, W064.
+
+## D109 · 2026-12-14, read 2:12 PM ET · Sean Brennan
+Claude no longer posts its own commit messages in the chat (L031). Sean: "when Claude posts the commit messages, it can be confusing for Sean because it seems as a passive request for Sean to do the commit himself. If that's not the intent, then please don't share the commit messages. Sean reviews commits at the merge step, typically." Claude reports a commit in one line (hash, branch, file count); a copy/paste box goes out only when Sean is asked to act (merge request, release notes, a commit only Sean can make). Replaces the chat part of the 2026-12-03 rule (made in the owner-commits period, when Sean made every commit).
+Affects: CLAUDE.md (Git, "Commit messages in the chat").
