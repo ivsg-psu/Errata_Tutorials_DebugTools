@@ -263,6 +263,12 @@ function [answers, timelog, screens, flagsScreenCleared] = fcn_DebugTools_menuMa
 %   %   % default, "afterFirst", no longer clears the Command Window before
 %   %   % the first screen, which wiped what a demo had printed before it
 %   % * New fourth output, flagsScreenCleared
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_menuManageSelections (W068, VDCore's request W005)
+%   % * A line break after the "not all answers have been filled out"
+%   %   % warning, so "Do you really want to submit this?" starts on its
+%   %   % own line
 
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
@@ -626,6 +632,7 @@ while 0==flag_exitMain
 			if ~isempty(answerIndex) && (answerIndex<=numIntegerQuestions)
 				flagKeepGoing = false;
 				fcn_DebugTools_cprintf('*Red',sprintf('WARNING: not all answers have been filled out (see, for example, question %.0f)!',answerIndex));
+				fprintf(1,'\n'); % so the question starts on its own line (W068)
 				reallySureSubmitChoice = fcn_INTERNAL_getInput(sprintf('Do you really want to submit this? [default = ''n'']:'));
 				if isempty(reallySureSubmitChoice)
 					reallySureSubmitChoice = 'n';

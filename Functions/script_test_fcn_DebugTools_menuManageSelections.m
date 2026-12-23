@@ -73,6 +73,11 @@
 % - In script_test_fcn_DebugTools_menuManageSelections (W051)
 %   % * TEST 20023: which screens ClearScreen clears, in every form of the
 %   %   % option, and the error for a value that is not one of the three
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_menuManageSelections (W068, VDCore's
+%   request W005)
+%   % * TEST 20024: the "really submit?" question starts on its own line
 
 % TO-DO:
 %
@@ -543,6 +548,18 @@ end
 % A value that is not one of the three stops with a clear error
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_INTERNAL_answerAndCall('q', @() fcn_DebugTools_menuManageSelections(selections, ClearScreen="sometimes"))), ...
 	'DebugTools:menuManageSelections:badClearScreen'));
+
+%% TEST case: the "really submit?" question starts on its own line (W068)
+figNum = 20024;
+fprintf(1,'\n\nTEST %d: the submit question starts on its own line, after the warning\n', figNum);
+selections = fcn_INTERNAL_homeworkSelections('menuTest_submitLineBreak'); %#ok<NASGU> (used in the evalc text)
+% s with nothing answered prints the warning, then asks; n; quit.
+% (In the desktop the red warning may not come back in printedText; the
+% check needs only the character just before the question.)
+printedText = evalc('fcn_INTERNAL_runMenu(selections, ''s|n|q'', 1);');
+startOfQuestion = strfind(printedText, 'Do you really want to submit this?');
+assert(isscalar(startOfQuestion), 'The submit question should be asked once');
+assert(printedText(startOfQuestion-1)==newline, 'The submit question should start on its own line');
 
 %% Fast Mode Tests
 %   ______        _     __  __           _        _______        _

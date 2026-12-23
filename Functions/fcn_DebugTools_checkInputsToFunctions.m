@@ -4,7 +4,12 @@ function varargout = fcn_DebugTools_checkInputsToFunctions(...
 % fcn_DebugTools_checkInputsToFunctions
 % Checks the variable types commonly used in the codes to ensure
 % they are correctly formed.
-% 
+%
+% NOT FOR NEW CODE (since 2026-12-22): new functions should check their
+% inputs with MATLAB's own tools, which are much faster: an arguments block
+% and functions such as mustBeNumeric or validateattributes. This function
+% keeps working, unchanged, for the code that already calls it.
+%
 % This is a template function which is built for each class of functions. 
 % It is typically called at the top of most functions in a particular 
 % class. The input is a variable and a string defining the "type" of the 
@@ -192,6 +197,10 @@ function varargout = fcn_DebugTools_checkInputsToFunctions(...
 %   %   % fast mode. The same inputs pass and fail as before
 %   % * Code Analyzer messages cleared (W039): isscalar for the exact-row
 %   %   % test; a line pragma the file-wide one already covers taken out
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_checkInputsToFunctions (W069, Q157)
+%   % * Header: marked "not for new code". No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

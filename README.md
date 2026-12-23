@@ -1286,6 +1286,8 @@ Next free name:  ExampleData_Case90002.mat
 
 ### Checking inputs to functions
 
+**Not for new code.** New functions should check their inputs with MATLAB's own tools, which are much faster: an `arguments` block, and functions such as `mustBeNumeric` or `validateattributes`. fcn_DebugTools_checkInputsToFunctions keeps working, unchanged, for the code that already calls it.
+
 The function: fcn_DebugTools_checkInputsToFunctions checks to see if an input meets specified requirements. It is a VERY powerful tool that is commonly used at the top of most codes in the IVSG toolset. For example, the following code checks to see if the input has 2 columns, and 5 or less rows. If it does, it gives no error:
 
 ```Matlab
@@ -2889,6 +2891,13 @@ It takes a long time on a large repo.
 ```Matlab
 fcn_DebugTools_testRepoForRelease('_DebugTools_');
 ```
+
+The dependencies.json warnings compare the list with the code in the
+Functions folder, the main demo and DemoScripts. Comments are skipped. A
+listed library counts as used when the code calls one of its fcn_ functions
+or uses one of its classes; the class names come from the library's
+installed copy in Utilities. To get the warnings as a cell array, call the
+function with an output.
 
 <a href="#debugtools">Back to top</a>
 

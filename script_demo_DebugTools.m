@@ -163,6 +163,13 @@
 %     Old syntax only, so it runs on the old releases it reports on: a
 %     recorded style exception (W058, D105, D106, D108). Its test script
 %     runs on older releases too (W064)
+%   - fcn_DebugTools_testRepoForRelease: the dependencies.json warning
+%     skips comments, counts a library used through its classes, and reads
+%     DemoScripts too; new optional output dependencyWarnings (W067)
+%   - fcn_DebugTools_menuManageSelections: the "really submit?" question
+%     starts on its own line, after the warning (W068)
+%   - fcn_DebugTools_checkInputsToFunctions: marked "not for new code" in
+%     its header and README; it works as before (W069)
 
 % TO-DO:
 %

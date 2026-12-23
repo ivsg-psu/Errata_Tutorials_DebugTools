@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q159 · next S001 · next W070 · next D113 · next T010 · next B022 · next L032 · next R001**
+**ID ledger: next Q160 · next S001 · next W070 · next D116 · next T010 · next B022 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -14,7 +14,7 @@
 - **RepoCensus**: a private IVSG repo whose session scans the IVSG repos on Sean's computer and reports who uses which DebugTools function; DebugTools asks it by request and never searches other repos itself.
 - **The Kit**: Sean's rules, skills and hooks for Claude sessions, installed in every repo (mailbox `_Kit`).
 - **Templates**: the IVSG repo new repos start from; its demo's IVSG BOOTSTRAP block installs DebugTools.
-- **VDClass, VertexSkeleton, CollectStudentSubmissions**: other IVSG repos that use DebugTools.
+- **VDClass, VDCore, VertexSkeleton, PlotRoad, CollectStudentSubmissions**: other IVSG repos that use DebugTools.
 - **The installer**: `fcn_DebugTools_autoInstallRepos`; every repo carries a copy in its `Installer/` folder, which installs DebugTools and other libraries into that repo's `Utilities/`.
 - **The release check**: `fcn_DebugTools_testRepoForRelease`, run before every release.
 - **Request, receipt, mailbox**: files in `%USERPROFILE%\Desktop\Claude\Requests\<repo>\` through which repos' sessions ask each other for changes (skill change-requests).
@@ -23,7 +23,7 @@
 - **MRG7**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-22 13:33*
+*As of: 2026-12-22 21:09*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
@@ -76,19 +76,20 @@
 - **ID:** W056
 
 ### #4 The menu's "not all answers filled out" warning and its question print on separate lines
-*VDCore asked for this (its request W005). Confirmed in the code: the red warning in `fcn_DebugTools_menuManageSelections` (line 628) ends without a line break, so the submit question follows on the same line.*
-- **Status:** Now
+*VDCore asked for this (its request W005). Built and tested: TEST 20024 failed before the fix and passes after it, with the rest of the menu's test script.*
+- **Status:** Waiting
 - **Goal:** G1
 - **What:** Add a line break after the warning text; nothing else in the menu changes.
 - **Why:** students see the warning and the submit question run together when they submit with a blank answer.
 - **How:** a test that submits with a blank answer and fails on the old text, then the one-line fix.
 - **Then:** rides along in the next release; Done receipt to VDCore with the release name.
-- **Next by:** Claude
-- **Next:** write the failing test, then the fix.
+- **Next by:** Sean
+- **Next:** Sean answers Q159 (how this branch reaches main), then merges and releases.
 - **Sean's part:** Light: merge and release, with other work.
-- **Duration:** Claude 20 min, Sean 5 min
-- **Can start:** when Sean resumes MATLAB (for the test)
-- **As of:** 2026-12-22 13:33
+- **Duration:** Claude 5 min, Sean 5 min
+- **Can start:** when Q159 is answered
+- **Waits on:** Q159, then the merge and release
+- **As of:** 2026-12-22 21:09
 - **ID:** W068
 
 ### #5 A person has seen that install lines and menus look right in a real MATLAB window
@@ -133,11 +134,11 @@
 - **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
 - **Then:** card #6 goes to its merge request if the tests pass.
 - **Next by:** Sean
-- **Next:** Sean is installing 2 releases (started about 3:45 AM 12-15; agents quiet meanwhile); Sean tells Claude which ones and the install folder if it is not the default, then says RESUME.
+- **Next:** Sean installs one or both (not installed as of 12-22, D115) and tells Claude which ones, and the install folder if it is not the default.
 - **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
 - **Duration:** Claude 20 min, Sean 1 h
 - **Can start:** now
-- **As of:** 2026-12-15 03:44
+- **As of:** 2026-12-22 21:09
 - **ID:** W064
 
 ### #8 The installer says plainly when the MATLAB is too old for its folder flag, or no longer needs to
@@ -157,23 +158,7 @@
 - **As of:** 2026-12-15 03:05
 - **ID:** W065
 
-### #9 Every IVSG repo's demos can use one shared panel navigator from DebugTools
-*VertexSkeleton offered its demo navigator (its request W026): a demo shown as panels in one figure, with goal and narration text, step and panel buttons and play speeds; all 8 of its menu demos use it. Sean took it, plan first (D112).*
-- **Status:** Now
-- **Goal:** G3
-- **What:** `fcn_DebugTools_demoPanels`, adopted from `fcn_VSkel_demoPanels` with its test script, renamed to DebugTools' prefix and flags.
-- **Why:** one navigator lets explanation files point to an exact place ("panel 4, step 2") in any repo's demo, and lets demos be tested hidden (Sean, D112 ← Q154: A).
-- **How:** read the two files Sean approved (Q155: A); a short plan for Sean: the rename, that hidden test runs open no window (figures made with `'Visible','off'`), style fit, and whether the template's demo should point to it; build only after Sean approves.
-- **Then:** merge request and a release; Done receipt to VertexSkeleton with the release name and a note on the template.
-- **Next by:** Claude
-- **Next:** nothing until Sean answers Q156: Templates says it is taking the same navigator (its request W037, 2026-12-16), which came after Sean's D112.
-- **Sean's part:** Light: answer Q156; if DebugTools keeps it, approve the plan (about 10 min), merge and release.
-- **Duration:** Claude 2 h, Sean 15 min
-- **Can start:** when Q156 is answered
-- **As of:** 2026-12-22 13:33
-- **ID:** W066
-
-### #10 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
+### #9 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
 - **Status:** Someday
 - **Goal:** G2
@@ -189,48 +174,47 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W057
 
-### #11 The release check's dependency warning names only real problems
-*PlotRoad asked for this (its request W030): every line of the warning it got was a false alarm. Confirmed in the code: `fcn_INTERNAL_checkDependencyList` searches each file's whole text, comments included, and only for `fcn_<Prefix>_` names, so a library used through a class looks unused.*
-- **Status:** Now
+### #10 The release check's dependency warning names only real problems
+*PlotRoad asked for this (its request W030): every line of the warning it got was a false alarm. Built and tested on made-up repos: comments are skipped, a library used through its classes counts as used, and the demos in `DemoScripts/` are read too (PlotRoad's class calls are there). Not yet run on PlotRoad itself.*
+- **Status:** Waiting
 - **Goal:** G3
-- **What:** Skip comments when looking for other repos' functions, and count a listed library as used when the code calls one of its classes.
+- **What:** The dependencies.json warning of `fcn_DebugTools_testRepoForRelease` reports only libraries that are really missing or really unused.
 - **Why:** a warning that is always wrong teaches people to skip it, and then real missing dependencies go unseen.
-- **How:** tests first, on small made-up repos (names only in comments; a library used only through its class; a `%` inside quoted text). Class names come from the library's installed folder in `Utilities/`; if it is not installed, the check says it could not tell. Block comments (`%{ ... %}`) are to be covered too.
+- **How:** done: TESTs 20003-20005 failed before the fix where they should, and pass after it.
 - **Then:** a release; Done receipt to PlotRoad, which reruns its release check.
-- **Next by:** Claude
-- **Next:** write the failing tests.
+- **Next by:** Sean
+- **Next:** Sean answers Q159 (how this branch reaches main), then merges and releases.
 - **Sean's part:** Light: merge and release.
-- **Duration:** Claude 1.5 h, Sean 5 min
-- **Can start:** when Sean resumes MATLAB (for the tests)
-- **As of:** 2026-12-22 13:33
+- **Duration:** Claude 15 min, Sean 5 min
+- **Can start:** when Q159 is answered
+- **Waits on:** Q159, then the merge and release
+- **As of:** 2026-12-22 21:09
 - **ID:** W067
 
-### #12 DebugTools' own plan matches what Templates no longer uses it for
-*Templates reports (its requests W037 and W039) that Sean plans to retire DebugTools' template distribution and its input checking, and that the template's bootstrap v1.6 installs DebugTools only when a repo lists dependencies. Sean has not yet confirmed the plan in DebugTools' session.*
+### #11 The release check notices when a repo needs DebugTools but would not get it
+*The template's bootstrap v1.6 (Templates' request W039) installs DebugTools only when a repo lists dependencies; before, every repo got it. The other half of this item is done: the input checker is marked "not for new code" and works as before (Sean, D114).*
 - **Status:** Waiting
-- **Goal:** G2
-- **What:** Decide what "retire" means here for `fcn_DebugTools_checkInputsToFunctions`, and correct the release check's belief that every repo has DebugTools.
-- **Why:** many repos call the input checker (1401 calls with literal type texts, scan of 2026-12-11), so removing it would break them. The release check also never reports a missing DebugTools: a repo with an empty dependency list that still calls `fcn_DebugTools_` functions would pass here and fail on a student's computer.
-- **How:** Sean's answer (Q157) sets the scope; then a short plan, with RepoCensus asked for current callers.
-- **Then:** a plan for Sean; header, README and release-check changes in a later release.
-- **Next by:** Sean
-- **Next:** Sean answers Q157.
-- **Sean's part:** Light: one question, then approve the plan (about 10 min).
-- **Duration:** Claude 1.5 h, Sean 15 min
-- **Can start:** when Q157 is answered
-- **Waits on:** Sean's answer to Q157
-- **As of:** 2026-12-22 13:33
+- **Goal:** G1
+- **What:** The release check warns when a repo's code calls `fcn_DebugTools_` functions but its dependency list is empty.
+- **Why:** such a repo passes the check, because DebugTools is on the path during it, and then fails on a student's computer where nothing was installed.
+- **How:** depends on how Templates wants such a repo to get DebugTools: its rule is "never list DebugTools", and Claude asked it in the receipt for W039.
+- **Then:** build with tests, then a release.
+- **Next by:** Templates
+- **Next:** Templates answers how a repo that calls only DebugTools gets it installed.
+- **Sean's part:** Light: merge and release.
+- **Duration:** Claude 1 h, Sean 5 min
+- **Can start:** when Templates answers
+- **Waits on:** Templates' answer to the question in the receipt for its request W039
+- **As of:** 2026-12-22 21:09
 - **ID:** W069
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q156** (asked 2026-12-22; W066) Which repo should own VertexSkeleton's demo navigator? Sean gave it to DebugTools on 12-15 (D112); Templates' request of 12-16 says Templates is taking it and DebugTools can decline. A (recommended): Templates owns it; DebugTools closes W066 and declines to VertexSkeleton. B: DebugTools builds it as planned.
-- **Q157** (asked 2026-12-22; W069) What should happen to `fcn_DebugTools_checkInputsToFunctions`, which Templates says Sean plans to deprecate? A (recommended): keep it working, mark it "not for new code" in its header and README. B: also print a one-time notice when it is called. C: no change yet.
-- **Q158** (asked 2026-12-22; W064) Are the older MATLAB releases installed, and may Claude use MATLAB and git's network again? A: installed, resume. B: not installed, resume with R2025b only. C: stay paused.
+- **Q159** (asked 2026-12-22; W058, W067, W068) The open `claude/` branch holds today's fixes (menu line break, dependency warning) and also `fcn_DebugTools_checkMATLABRelease`, which D108 holds back until it is tested on older MATLAB releases; those are not installed yet. How should the fixes reach main? A (recommended): merge everything now, with that function's notes saying it is tested on R2025b only; nothing calls it yet. B: Claude moves today's fixes to a branch of their own, and the function keeps waiting.
 
-(Before 12-22: none open.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+(Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
@@ -404,6 +388,7 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W066~~ (closed 9:09 PM 12-22, not built; Q156: A, D113) A shared demo navigator: Templates owns it. VertexSkeleton's request W026 declined, pointing to Templates
 - [x] ~~W049~~ (closed 1:33 PM 12-22) No other repo's installed DebugTools copy still carries Claude's files: CollectStudentSubmissions' receipt says Done, updated to DebugTools_2026_12_12b by Sean's demo run, old folder gone and no CLAUDE.md in the new one (that session's own check, not repeated here). CarMesh3D and AnimateCar3D were done before
 - [x] ~~W059~~ (closed 2:57 AM 12-15) The wait between a git fetch and a push: the Kit dropped the 30-second gap (KIT-D055, its W085, Done in Kit main b092a1c). Checked: the installed git-workflow skill, section 3a, says "Never run a command only to wait"; `CLAUDE.md`'s line now cites it
 - [x] ~~W062~~ (closed 1:16 PM 12-14, no change; Q145: A, D102) Could two IVSG repos share one installer flag? RepoCensus (566 names): none in R2025b; on releases before R2025a, which cut names at 63 characters, 2 groups collide

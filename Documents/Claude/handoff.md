@@ -1,3 +1,12 @@
+# Handoff — 2026-12-22 9:09 PM ET
+Was doing: Sean answered Q156-Q158 (D113-D115). MATLAB (R2025b only) and git's network are resumed. W066 closed, not built. W067 (release check's dependency warning) and W068 (menu line break) built and tested; W069's first half done (input checker marked "not for new code"). All on `claude/2026-12-14-DebugTools-records-after-14`.
+Files touched (uncommitted): `.claude/settings.json` only; it differed before this session (looks like a kit update, a guess) and is left for Sean.
+Running now: nothing.
+Next step: Sean's answer to Q159: merge the whole branch with W058's function tested on R2025b only, or move today's fixes to a branch of their own. Then the merge request (MRG7), release, and Done receipts to PlotRoad (W030) and VDCore (W005). Claude alone meanwhile: W063's install-twice test, W056's plan.
+Open questions: Q159. Waiting on the user: Q159, W064 (install older MATLAB releases), T009, W055's RepoCensus merge. Waiting on Templates: how a repo that calls only DebugTools gets it installed (W069).
+Gotchas found this session: `DemoScripts/` was not read by the dependency check. Tests: `Project_DebugTools\scratch\claudeRun_testW067W068.m` ('release', 'menu', 'inputs', 'analyzer', all can run at once). The full release check was not run.
+Context not carried over: none.
+
 # Handoff — 2026-12-22 8:33 PM ET
 Was doing: the mail (Sean, 1:32 PM 12-22). Four requests taken, receipts written: PlotRoad W030 as W067, VDCore W005 as W068, Templates W037 and W039 as W069. W049 closed (CollectStudentSubmissions' receipt says Done). No code changed; the two bug reports are confirmed by reading only, not by a run.
 Files touched (uncommitted): `.claude/settings.json` differs from the last commit and was so before this session; its hook lines look like a kit update (a guess). Left alone for Sean.

@@ -506,3 +506,18 @@ Affects: W065, W063; fcn_DebugTools_autoInstallRepos; a request to Templates.
 VertexSkeleton's request W026 (its demo navigator, offered as `fcn_DebugTools_demoPanels`) is taken as W066, plan first ← Q154: A ("Take it, plan first (Recommended)"). Nothing is built before Sean approves the plan. Claude may read the two files of the request's copy, read only, from the one folder Sean approved (Q155: A, "Approve the scratch folder (Recommended)"; the path is in CLAUDE.local.md).
 Why: a shared navigator lets demos in every repo be pointed to step by step and tested hidden; it is DebugTools' first window-based function, so the plan checks that hidden runs open no window.
 Affects: W066; a new function and test script in `Functions/`; README; a note to Templates.
+
+## D113 · 2026-12-22, read 9:05 PM ET · Sean Brennan
+Templates owns the demo navigator VertexSkeleton offered; DebugTools closes W066 without building it and declines VertexSkeleton's request W026, pointing to Templates ← Q156: A ("Templates (Recommended)").
+Why: avoids two copies; Templates wrote on 2026-12-16 (its request W037) that it is taking it.
+Supersedes: D112.
+Affects: W066; the receipts to VertexSkeleton (W026) and Templates (W037).
+
+## D114 · 2026-12-22, read 9:05 PM ET · Sean Brennan
+`fcn_DebugTools_checkInputsToFunctions` keeps working unchanged and is marked "not for new code" in its header and the README, which point to MATLAB's own checks; it prints no notice ← Q157: A ("Keep, mark as old (Recommended)").
+Why: other repos call it (1401 calls in the 2026-12-11 scan), so removing it would break them.
+Affects: W069; the function's header; README, "Checking inputs to functions".
+
+## D115 · 2026-12-22, read 9:05 PM ET · Sean Brennan
+The older MATLAB releases are not installed yet; Claude resumes MATLAB (R2025b only) and git's network ← Q158: B ("Not installed, resume"). Ends the pause of 2026-12-15 3:44 AM.
+Affects: W064, W058 (its merge condition, D108, is still not met).
