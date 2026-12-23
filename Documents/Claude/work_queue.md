@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q170 · next S001 · next W076 · next D125 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q172 · next S001 · next W076 · next D125 · next T010 · next B023 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,7 +23,7 @@
 - **MRG9**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 03:40*
+*As of: 2026-12-23 04:51*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 A repo owner can replace the common DebugTools calls with MATLAB's own functions from one table
@@ -43,20 +43,20 @@
 - **ID:** W073
 
 ### #2 Three printing functions print nothing in fast mode
-*B017: `printNumeredDirectoryList`, `printDirectoryListing` and `debugPrintTableToNCharacters` printed even with fid = -1. Fixed and tested on the W070 branch (Sean, D124). The release waits until RepoCensus says which calls elsewhere pass -1.*
+*B017: `printNumeredDirectoryList`, `printDirectoryListing` and `debugPrintTableToNCharacters` printed even with fid = -1. Fixed and tested on the W070 branch (Sean, D124). RepoCensus answered: no call in a public repo passes -1; of 18 in private repos, none is written with -1, and 4 could not be ruled out. Sean decides whether that is enough to release (Q170).*
 - **Status:** Waiting
 - **Goal:** G3
 - **What:** -1 means "print nothing" in all three; every other call prints as before.
 - **Why:** the IVSG rule is that -1 is fast mode, with no prints; three functions broke it.
-- **How:** done: FAST 80001 in each test script failed before the fix and passes after it. Asked RepoCensus (REQ_DebugTools_W074) for calls that pass -1; the 6 current calls Claude read pass 1.
-- **Then:** the next release, once RepoCensus has answered; a caller that relies on -1 printing is told first.
-- **Next by:** RepoCensus
-- **Next:** RepoCensus's session answers the request.
-- **Sean's part:** Light: open RepoCensus's session (about 2 min); merge and release.
+- **How:** done: FAST 80001 in each test script failed before the fix and passes after it. RepoCensus's receipt for REQ_DebugTools_W074 is Done.
+- **Then:** the next release.
+- **Next by:** Sean
+- **Next:** Sean answers Q170.
+- **Sean's part:** Light: one choice (about 2 min); merge and release.
 - **Duration:** Claude 10 min, Sean 7 min
-- **Can start:** when RepoCensus's session next opens
-- **Waits on:** RepoCensus's receipt for REQ_DebugTools_W074
-- **As of:** 2026-12-23 03:40
+- **Can start:** now
+- **Waits on:** Sean's answer to Q170
+- **As of:** 2026-12-23 04:51
 - **ID:** W074
 
 ### #3 The older installer is marked "not for new code"
@@ -142,28 +142,13 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W057
 
-### #8 RepoCensus's proposed dependency lists name DebugTools where a repo calls it
-*RepoCensus proposes a dependencies.json for 63 public repos, under the old rule that DebugTools is never listed. The rule changed on 2026-12-23 (D122); DebugTools has asked it to follow the new one (request REQ_DebugTools_W071).*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** RepoCensus's proposed lists include DebugTools where the repo's own code calls it.
-- **Why:** a repo on the new template with a list that leaves DebugTools out would not get it, and its code would stop on a student's computer.
-- **How:** by request only; DebugTools changes nothing.
-- **Then:** RepoCensus answers with a receipt; Claude closes this card on Done.
-- **Next by:** RepoCensus
-- **Next:** RepoCensus's session takes or declines the request.
-- **Sean's part:** Light: open RepoCensus's session when convenient (about 2 min).
-- **Duration:** Claude 5 min, Sean 2 min
-- **Can start:** when RepoCensus's session next opens
-- **Waits on:** RepoCensus's receipt
-- **As of:** 2026-12-23 02:40
-- **ID:** W071
-
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - **Q169** (asked 2026-12-23; W073) Is the README's table of MATLAB replacements ("Using MATLAB's own functions instead") ready for students and repo owners? A (recommended): yes, release it as written. B: change it (Sean says what).
+
+- **Q170** (asked 2026-12-23; W074, B017) Release the fast-mode fix now, though 4 calls of `printDirectoryListing` in private repos may pass -1 (nobody has looked at them)? A (recommended): yes; if one does pass -1, all it loses is a printed folder listing. B: Sean looks at those 4 first.
 
 (Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
@@ -340,6 +325,7 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W071~~ (closed 4:51 AM 12-23) RepoCensus's proposed dependency lists name DebugTools where a repo calls it: receipt Done (50 of 83 public repos; no list had been written under the old rule). Its change is on a RepoCensus branch, not merged there yet
 - [x] ~~W072~~ (closed 3:19 AM 12-23) Do old installer copies update themselves? Yes: six releases from 2025_11_16 to 2026_11_14c, each in a made-up repo with its own old DebugTools installed, updated both the installer copy and DebugTools to 2026_12_23 in one online run, 3 to 6 s, no errors, 1 or 2 GitHub requests each. So the 27 public repos with such a copy need one demo run each, then a commit of the changed file. Test: `Project_DebugTools\scratch\claudeRun_oldInstaller.m`
 - [x] ~~W070~~ (closed 3:19 AM 12-23) Work items from RepoCensus's usage reports: W072 to W075 (Q167, D123)
 - [x] ~~W063~~ (closed 2:40 AM 12-23) The installer no longer skips installs because of what another repo did in the same MATLAB (B022); the unused quick exit is gone (D118). Released in DebugTools_2026_12_23 (main 2c4aa43, PR #39; release check ALL PASSED)

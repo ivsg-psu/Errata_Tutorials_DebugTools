@@ -1,3 +1,10 @@
+# Handoff — 2026-12-23 4:51 AM ET
+Was doing: RepoCensus answered both requests: W071 closed; W074: no public call passes -1, 4 private ones not ruled out (Q170). The lost `.claude/settings.json` change is in `stash@{0}` (only that file; the committed file has not changed since): Sean applies it, then Claude commits it on `claude/2026-12-23-DebugTools-W070-usage-reports`. The other two stashes are old and not needed here (12-07: a few work-queue lines; 12-11: two demo answer files).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q169 (README table) and Q170 (release with 4 unknowns). Then one release for W073, W074, W075: release name, README notes, `scratch\claudeRun_releaseTests.m`, MRG9; tell Templates about the table.
+Open questions: Q169, Q170. Waiting on the user: also W064, W055's RepoCensus merge.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 3:40 AM ET
 Was doing: W074/B017 fixed (D124) and W073's README table written and compared, on `claude/2026-12-23-DebugTools-W070-usage-reports`, beside W075. Not merged.
 Files touched (uncommitted): none. Running now: nothing.
