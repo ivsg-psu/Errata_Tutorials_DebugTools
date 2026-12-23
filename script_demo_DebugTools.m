@@ -160,6 +160,10 @@
 %   the release check warns about long history entries of past releases
 %   (W056) and about DebugTools calls with DebugTools not listed (W069)
 %   (full notes in README.md, "Major release versions")
+% Next release (in progress) by Claude (Anthropic's AI assistant), with
+% Sean Brennan:
+%   - fcn_DebugTools_installDependencies: marked "not for new code" in its
+%     header and README; it works as before (W075)
 
 % TO-DO:
 %

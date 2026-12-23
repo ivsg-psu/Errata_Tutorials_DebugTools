@@ -3,6 +3,11 @@ function fcn_DebugTools_installDependencies(...
 %% fcn_DebugTools_installDependencies
 % MATLAB package installer from URL
 %
+% NOT FOR NEW CODE (since 2026-12-23): use fcn_DebugTools_autoInstallRepos,
+% which finds the newest release by itself, installs what the libraries
+% need in turn, and works with no internet once they are installed. This
+% function keeps working, unchanged, for code that already calls it.
+%
 % fcn_DebugTools_installDependencies installs code packages that are
 % specified by a URL pointing to a zip file into a default local subfolder,
 % "Utilities", under the root folder. It also adds either the package
@@ -129,6 +134,10 @@ function fcn_DebugTools_installDependencies(...
 %   % * The global flag's name is made a valid MATLAB name with
 %   %   % matlab.lang.makeValidName, as in the INTERNAL copy inside
 %   %   % fcn_DebugTools_autoInstallRepos (kept the same)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_installDependencies (W075)
+%   % * Header: marked "not for new code". No change to the code
 
 
 % TO-DO:

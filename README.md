@@ -568,6 +568,8 @@ dependencyList = fcn_DebugTools_readDependencyList(pwd);
 
 ### Package installs from GitHub URLs
 
+**Not for new code.** Use fcn_DebugTools_autoInstallRepos (above), which finds the newest release by itself, installs what the libraries need in turn, and works with no internet once they are installed. fcn_DebugTools_installDependencies, described here, keeps working, unchanged, for code that already calls it.
+
 Package installs are a key tool used in most codes. This allows large segments of code to be debugged and tested independently (packages), released carefully when major changes are ready for sharing (versioning), and then linked quickly and clearly into other codes without copy/pasting or interfering with the versioning of other codes (e.g., install as a utility).
 
 To be clear, a "Utility" is a package or set of codes that is needed for operation of the current code, but the package itself is never edited or changed - it is simply used as-is. This distinction is important: if a bug or change is needed in a Utility, it must be changed in the SOURCE repository; otherwise, the "local" changes will not be saved or shared with others.

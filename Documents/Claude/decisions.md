@@ -555,3 +555,7 @@ Affects: W056; `fcn_DebugTools_testRepoForRelease` (`maxSummaryLines`).
 The same release warns when a repo calls DebugTools but does not list it in dependencies.json ← Q166: A ("Yes, same release (Recommended)"). This confirms here the rule Templates reported (its request W047, Templates D036): replace the calls with MATLAB's own functions where practical, otherwise list DebugTools like any library.
 Supersedes: the older rule "DebugTools is never listed" (README, dependencies.json).
 Affects: W069; the release check, README, `fcn_DebugTools_readDependencyList`'s header; every repo that calls DebugTools with an empty list.
+
+## D123 · 2026-12-23, between 2:41 and 3:07 AM ET · Sean Brennan
+All four items Claude proposed from RepoCensus's usage reports are taken: test old installer copies (W072), a README table of MATLAB replacements for common DebugTools calls (W073), settle B017 (W074), mark `fcn_DebugTools_installDependencies` "not for new code" (W075) ← Q167: A, B, C and D.
+Affects: W070, W072 to W075.

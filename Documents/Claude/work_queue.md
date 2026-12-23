@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q168 · next S001 · next W072 · next D123 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q169 · next S001 · next W076 · next D124 · next T010 · next B023 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,26 +23,60 @@
 - **MRG9**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 02:40*
-*Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
+*As of: 2026-12-23 03:19*
+*Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 DebugTools' next work items come from who really uses which function
-*RepoCensus sent two reports on 2026-12-13: which repos call which DebugTools function, and which DebugTools release each repo has installed. Claude has read both; Sean picks from four proposed items (Q167).*
+### #1 A repo owner can replace the common DebugTools calls with MATLAB's own functions from one table
+*The release check now warns when a repo calls DebugTools without listing it, and the first way out is to replace the calls. Nothing says yet what to replace them with. Sean picked this from the usage reports (D123).*
 - **Status:** Now
 - **Goal:** G2
-- **What:** Read both reports and give Sean a short list of proposed work items.
-- **Why:** planning by real use puts the effort where other repos feel it; Sean put this fourth in line (D117).
-- **How:** the reports in DebugTools' mailbox, `RepoCensus_Uses_2026-12-13_040301.md` and `RepoCensus_Deployment_2026-12-13_041218.md`; no searching of other repos here. Repo names in them stay out of this public repo's files.
-- **Then:** the items Sean picks become cards.
-- **Next by:** Sean
-- **Next:** Sean answers Q167.
-- **Sean's part:** Light: pick from the list (about 5 min).
-- **Duration:** Claude 15 min, Sean 5 min
+- **What:** A README table: each much-used DebugTools call, MATLAB's own replacement, and what is lost by replacing it.
+- **Why:** Sean's rule is "use DebugTools when needed, but no more"; students upload a folder to an AI agent, which cannot install libraries.
+- **How:** take the most-called functions from RepoCensus's report (input checker, adding folders to the path, colored printing, fixed-width text, table printing, making folders); write each replacement and test that it gives the same result on the function's own test cases, saying where it does not.
+- **Then:** Sean reviews the table; it goes out in the next release; Templates is told.
+- **Next by:** Claude
+- **Next:** draft the table with a tested example per row.
+- **Sean's part:** Light: review the table (about 10 min), then merge and release.
+- **Duration:** Claude 1.5 h, Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-23 02:40
-- **ID:** W070
+- **As of:** 2026-12-23 03:19
+- **ID:** W073
 
-### #2 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
+### #2 Three printing functions print nothing in fast mode, or say plainly that they always print
+*B017: `printNumeredDirectoryList`, `printDirectoryListing` and `debugPrintTableToNCharacters` print even with fid = -1. RepoCensus's report lists 32 calls in a few public repos; the 6 current ones Claude read all pass 1.*
+- **Status:** Waiting
+- **Goal:** G3
+- **What:** Make -1 mean "print nothing" in all three, or keep the behavior and close B017.
+- **Why:** the IVSG rule is that -1 is fast mode, with no prints; three functions break it.
+- **How:** Sean chooses (Q168); before a change, RepoCensus says whether any remaining call passes -1.
+- **Then:** build with tests; next release.
+- **Next by:** Sean
+- **Next:** Sean answers Q168.
+- **Sean's part:** Light: one choice (about 2 min).
+- **Duration:** Claude 45 min, Sean 5 min
+- **Can start:** when Q168 is answered
+- **Waits on:** Sean's answer to Q168
+- **As of:** 2026-12-23 03:19
+- **ID:** W074
+
+### #3 The older installer is marked "not for new code"
+*Done on the W070 branch: `fcn_DebugTools_installDependencies` points to `fcn_DebugTools_autoInstallRepos` in its header and the README. No repo RepoCensus searched calls it.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** Header and README say it is not for new code; the function works as before.
+- **Why:** two installers confuse new users, and only one gets the fixes.
+- **How:** done; its test script passes.
+- **Then:** goes out with the next release.
+- **Next by:** Claude
+- **Next:** include it in the next merge request.
+- **Sean's part:** Light: merge and release, with other work.
+- **Duration:** Claude 5 min, Sean 5 min
+- **Can start:** with the next merge request
+- **Waits on:** cards #1 and #2, for one shared merge
+- **As of:** 2026-12-23 03:19
+- **ID:** W075
+
+### #4 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
 *RepoCensus has built its own versions of `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory`, but they sit on a RepoCensus branch, not its main. DebugTools' side waits until they are really available.*
 - **Status:** Blocked
 - **Goal:** G2
@@ -59,7 +93,7 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W055
 
-### #3 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
+### #5 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
 *`fcn_DebugTools_checkMATLABRelease` is released in DebugTools_2026_12_22, marked "tested on R2025b only" (Sean, D116). Left: the same tests on older MATLAB releases.*
 - **Status:** Waiting
 - **Goal:** G4
@@ -68,22 +102,22 @@
 - **How:** written in old syntax only, so it runs on the releases it reports on; tests on real older releases, not a faked one (D107).
 - **Then:** the "tested on R2025b only" notes come out, and the README's R2024b example output gets replaced by a real run.
 - **Next by:** Sean
-- **Next:** Sean installs older MATLAB releases (card #4); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
+- **Next:** Sean installs older MATLAB releases (card #6); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
 - **Sean's part:** Light: one merge once the older-release runs pass (about 5 min).
 - **Duration:** Claude 30 min, Sean 5 min
 - **Can start:** when an older MATLAB release is installed
-- **Waits on:** card #4, older MATLAB releases on this computer
+- **Waits on:** card #6, older MATLAB releases on this computer
 - **As of:** 2026-12-22 23:56
 - **ID:** W058
 
-### #4 Older MATLAB releases are installed here, and Claude can run hidden tests on them
+### #6 Older MATLAB releases are installed here, and Claude can run hidden tests on them
 *Claude suggested R2024b (the last release with the 63-character name limit) and R2019a (the oldest with `matlab -batch`, older than the `arguments` block and Name=Value calls). A test run is staged.*
 - **Status:** Now
 - **Goal:** G4
 - **What:** Sean installs R2024b and/or R2019a; Claude runs the staged test on each.
 - **Why:** checking the release-check function on the real releases it reports on (Sean, D107); also useful for the installer.
 - **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
-- **Then:** card #3's "tested on R2025b only" notes come out if the tests pass.
+- **Then:** card #5's "tested on R2025b only" notes come out if the tests pass.
 - **Next by:** Sean
 - **Next:** Sean installs one or both (not installed as of 12-22, D115) and tells Claude which ones, and the install folder if it is not the default.
 - **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
@@ -92,7 +126,7 @@
 - **As of:** 2026-12-22 21:09
 - **ID:** W064
 
-### #5 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
+### #7 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
 - **Status:** Someday
 - **Goal:** G2
@@ -108,7 +142,7 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W057
 
-### #6 RepoCensus's proposed dependency lists name DebugTools where a repo calls it
+### #8 RepoCensus's proposed dependency lists name DebugTools where a repo calls it
 *RepoCensus proposes a dependencies.json for 63 public repos, under the old rule that DebugTools is never listed. The rule changed on 2026-12-23 (D122); DebugTools has asked it to follow the new one (request REQ_DebugTools_W071).*
 - **Status:** Waiting
 - **Goal:** G1
@@ -129,9 +163,9 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q167** (asked 2026-12-23; W070; pick any number) Which work items should come from RepoCensus's reports? A (recommended): test whether an old installer copy updates itself; 27 public repos have one from before the release line existed. B (recommended): a README table of MATLAB replacements for the most-used DebugTools calls, so the new "not listed" warning is easy to act on. C: decide B017 (three printing functions print even in fast mode); the report now shows who calls them. D: mark the old installer, `fcn_DebugTools_installDependencies`, "not for new code"; no public repo searched calls it.
+- **Q168** (asked 2026-12-23; W074, B017) What should fid = -1 do in the three printing functions (`printNumeredDirectoryList`, `printDirectoryListing`, `debugPrintTableToNCharacters`)? A (recommended): print nothing, as the fast-mode rule says, after RepoCensus confirms which calls pass -1; every other call prints as now. B: keep printing, and close B017 (the headers already say so).
 
-(Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+(Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
@@ -306,6 +340,8 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W072~~ (closed 3:19 AM 12-23) Do old installer copies update themselves? Yes: six releases from 2025_11_16 to 2026_11_14c, each in a made-up repo with its own old DebugTools installed, updated both the installer copy and DebugTools to 2026_12_23 in one online run, 3 to 6 s, no errors, 1 or 2 GitHub requests each. So the 27 public repos with such a copy need one demo run each, then a commit of the changed file. Test: `Project_DebugTools\scratch\claudeRun_oldInstaller.m`
+- [x] ~~W070~~ (closed 3:19 AM 12-23) Work items from RepoCensus's usage reports: W072 to W075 (Q167, D123)
 - [x] ~~W063~~ (closed 2:40 AM 12-23) The installer no longer skips installs because of what another repo did in the same MATLAB (B022); the unused quick exit is gone (D118). Released in DebugTools_2026_12_23 (main 2c4aa43, PR #39; release check ALL PASSED)
 - [x] ~~W056~~ (closed 2:40 AM 12-23) The release check warns about long history entries of past releases (VDClass request W102, D121). Released in DebugTools_2026_12_23; receipt Done
 - [x] ~~W069~~ (closed 2:40 AM 12-23) The release check warns when a repo calls DebugTools without listing it (Templates requests W037, W039 and W047; D114, D122). Released in DebugTools_2026_12_23; receipts Done
