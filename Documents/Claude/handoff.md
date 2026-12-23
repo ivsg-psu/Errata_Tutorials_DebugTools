@@ -1,3 +1,12 @@
+# Handoff — 2026-12-23 1:17 AM ET
+DebugTools_2026_12_22 merged (main e900ef7, PR #38) and released by Sean; release check ALL PASSED; W067 and W068 closed, Done receipts sent to PlotRoad, VDCore and Templates. Sean deleted all old `claude/` branches, here and on GitHub.
+Was doing: new branch `claude/2026-12-23-DebugTools-T009-W063-installer`, records only so far. Order of work (D117): T009 (Sean), W063, W056, W070 (RepoCensus reports).
+Files touched (uncommitted): none. The `.claude/settings.json` change seen on 12-22 is no longer in the working folder: discarded, or in a GitHub Desktop stash (Claude's rules block `git stash list`).
+Running now: nothing.
+Next step: Sean's T009 result; then W063's hidden install-twice test.
+Open questions: none. Waiting on the user: T009, W064 (older MATLAB releases), W055's RepoCensus merge. Waiting on Templates: how a repo that calls only DebugTools gets it installed (W069).
+Context not carried over: none.
+
 # Handoff — 2026-12-22 10:45 PM ET
 Was doing: preparing the merge and release (Q159: A, D116). Branch `claude/2026-12-14-DebugTools-records-after-14` is complete: W058 (marked "tested on R2025b only"), W067, W068, W069's first half, release name DebugTools_2026_12_22. Merge request MRG7 and the release notes are in the chat of 12-22.
 Tests, hidden, R2025b: every test script passes (the release check's own script without its DEMO, which runs the whole suite again); Code Analyzer 0 messages. In parts that run at once: `Project_DebugTools\scratch\claudeRun_releaseTests.m`.

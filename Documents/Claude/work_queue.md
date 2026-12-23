@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q160 · next S001 · next W070 · next D117 · next T010 · next B022 · next L032 · next R001**
+**ID ledger: next Q161 · next S001 · next W071 · next D118 · next T010 · next B022 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,25 +23,24 @@
 - **MRG7**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-22 22:45*
+*As of: 2026-12-23 01:17*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
-*RepoCensus has built its own versions of `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory`, but they sit on a RepoCensus branch, not its main. DebugTools' side waits until they are really available.*
-- **Status:** Blocked
-- **Goal:** G2
-- **What:** Turn DebugTools' three folder tools into short functions that say where the tools moved and stop with an error, after giving the release check and the byte counter their own internal copies.
-- **Why:** DebugTools is public, and a search over other repos can turn up private material by accident; such searches belong only in RepoCensus (Sean, D098, D099).
-- **How:** (1) internal copies for the release check and byte counter; (2) the three tools become error-only pointers; (3) before the release, ask Sean what to do about the old copies of `script_test_all_functions.m` in about 11 repos, which call two of the tools.
-- **Then:** merge request and a DebugTools release (Sean); the 3 data repos that call the tools in real code move to RepoCensus's versions.
+### #1 A person has seen that install lines and menus look right in a real MATLAB window
+*Release DebugTools_2026_12_12 changed when the menu clears the screen. Hidden tests cannot see the Command Window, so this needs Sean's eyes. Sean put it first (D117).*
+- **Status:** Now
+- **Goal:** G1
+- **What:** In one MATLAB, run another repo's demo, then VDClass's demo online, and look at the screen.
+- **Why:** only a person can judge whether the install lines stay readable above the first menu and the screen looks right when the second menu comes up.
+- **How:** two demo runs in Sean's own MATLAB.
+- **Then:** Claude closes the test, or records a bug from what Sean saw.
 - **Next by:** Sean
-- **Next:** Sean merges RepoCensus's branch with the new tools into RepoCensus's main.
-- **Sean's part:** Light: one merge in RepoCensus (about 5 min), later one question about the old test-script copies (about 5 min).
-- **Duration:** Claude 2 h, Sean 10 min
-- **Can start:** when RepoCensus's tools are on its main
-- **Waits on:** Sean merging RepoCensus's branch (not on its main as of 2026-12-13; not rechecked, since DebugTools does not read RepoCensus)
-- **As of:** 2026-12-15 01:17
-- **ID:** W055
+- **Next:** Sean runs the two demos and tells Claude "T009 passes" or what looked wrong.
+- **Sean's part:** Light: two demo runs (about 10 min).
+- **Duration:** Claude 5 min, Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-23 01:17
+- **ID:** T009
 
 ### #2 The installer's "already installed" quick exit works, or the check that can never pass is gone
 *Found while fixing the hyphenated-folder bug (W061): the installer reads a global flag named after the repo folder, but no DebugTools code sets that flag, so its quick exit may never happen. Not yet confirmed by a run.*
@@ -75,41 +74,41 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W056
 
-### #4 The menu's "not all answers filled out" warning and its question print on separate lines
-*VDCore asked for this (its request W005). Built and tested: TEST 20024 failed before the fix and passes after it, with the rest of the menu's test script.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Add a line break after the warning text; nothing else in the menu changes.
-- **Why:** students see the warning and the submit question run together when they submit with a blank answer.
-- **How:** a test that submits with a blank answer and fails on the old text, then the one-line fix.
-- **Then:** rides along in the next release; Done receipt to VDCore with the release name.
-- **Next by:** Sean
-- **Next:** Sean merges MRG7 and makes the release DebugTools_2026_12_22.
-- **Sean's part:** Light: merge and release, with other work.
-- **Duration:** Claude 5 min, Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-22 22:45
-- **ID:** W068
-
-### #5 A person has seen that install lines and menus look right in a real MATLAB window
-*Release DebugTools_2026_12_12 changed when the menu clears the screen. Hidden tests cannot see the Command Window, so this needs Sean's eyes.*
+### #4 DebugTools' next work items come from who really uses which function
+*RepoCensus sent two reports on 2026-12-13: which repos call which DebugTools function, and which DebugTools release each repo has installed. Nobody has read them for work items yet.*
 - **Status:** Now
-- **Goal:** G1
-- **What:** In one MATLAB, run another repo's demo, then VDClass's demo online, and look at the screen.
-- **Why:** only a person can judge whether the install lines stay readable above the first menu and the screen looks right when the second menu comes up.
-- **How:** two demo runs in Sean's own MATLAB.
-- **Then:** Claude closes the test, or records a bug from what Sean saw.
-- **Next by:** Sean
-- **Next:** Sean runs the two demos and tells Claude "T009 passes" or what looked wrong.
-- **Sean's part:** Light: two demo runs (about 10 min).
-- **Duration:** Claude 5 min, Sean 10 min
+- **Goal:** G2
+- **What:** Read both reports and give Sean a short list of proposed work items.
+- **Why:** planning by real use puts the effort where other repos feel it; Sean put this fourth in line (D117).
+- **How:** the reports in DebugTools' mailbox, `RepoCensus_Uses_2026-12-13_040301.md` and `RepoCensus_Deployment_2026-12-13_041218.md`; no searching of other repos here. Repo names in them stay out of this public repo's files.
+- **Then:** the items Sean picks become cards.
+- **Next by:** Claude
+- **Next:** read the two reports, after the three cards above.
+- **Sean's part:** Light: pick from the list (about 10 min).
+- **Duration:** Claude 45 min, Sean 10 min
 - **Can start:** now
+- **As of:** 2026-12-23 01:17
+- **ID:** W070
+
+### #5 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
+*RepoCensus has built its own versions of `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory`, but they sit on a RepoCensus branch, not its main. DebugTools' side waits until they are really available.*
+- **Status:** Blocked
+- **Goal:** G2
+- **What:** Turn DebugTools' three folder tools into short functions that say where the tools moved and stop with an error, after giving the release check and the byte counter their own internal copies.
+- **Why:** DebugTools is public, and a search over other repos can turn up private material by accident; such searches belong only in RepoCensus (Sean, D098, D099).
+- **How:** (1) internal copies for the release check and byte counter; (2) the three tools become error-only pointers; (3) before the release, ask Sean what to do about the old copies of `script_test_all_functions.m` in about 11 repos, which call two of the tools.
+- **Then:** merge request and a DebugTools release (Sean); the 3 data repos that call the tools in real code move to RepoCensus's versions.
+- **Next by:** Sean
+- **Next:** Sean merges RepoCensus's branch with the new tools into RepoCensus's main.
+- **Sean's part:** Light: one merge in RepoCensus (about 5 min), later one question about the old test-script copies (about 5 min).
+- **Duration:** Claude 2 h, Sean 10 min
+- **Can start:** when RepoCensus's tools are on its main
+- **Waits on:** Sean merging RepoCensus's branch (not on its main as of 2026-12-13; not rechecked, since DebugTools does not read RepoCensus)
 - **As of:** 2026-12-15 01:17
-- **ID:** T009
+- **ID:** W055
 
 ### #6 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
-*`fcn_DebugTools_checkMATLABRelease` is built and passes all its tests on R2025b. It goes out in the release DebugTools_2026_12_22 marked "tested on R2025b only" (Sean, D116); the runs on older MATLAB releases follow.*
+*`fcn_DebugTools_checkMATLABRelease` is released in DebugTools_2026_12_22, marked "tested on R2025b only" (Sean, D116). Left: the same tests on older MATLAB releases.*
 - **Status:** Waiting
 - **Goal:** G4
 - **What:** A function a repo's demo calls with its minimum MATLAB release; it returns pass or fail and, if asked, warns or stops with a message naming the features that need a newer release.
@@ -118,11 +117,11 @@
 - **Then:** the "tested on R2025b only" notes come out, and the README's R2024b example output gets replaced by a real run.
 - **Next by:** Sean
 - **Next:** Sean installs older MATLAB releases (card #7); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
-- **Sean's part:** Light: merge MRG7 and release now; a later merge once the older-release runs pass (about 10 min).
-- **Duration:** Claude 30 min, Sean 10 min
+- **Sean's part:** Light: one merge once the older-release runs pass (about 5 min).
+- **Duration:** Claude 30 min, Sean 5 min
 - **Can start:** when an older MATLAB release is installed
 - **Waits on:** card #7, older MATLAB releases on this computer
-- **As of:** 2026-12-22 22:45
+- **As of:** 2026-12-22 23:56
 - **ID:** W058
 
 ### #7 Older MATLAB releases are installed here, and Claude can run hidden tests on them
@@ -174,24 +173,7 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W057
 
-### #10 The release check's dependency warning names only real problems
-*PlotRoad asked for this (its request W030): every line of the warning it got was a false alarm. Built and tested on made-up repos: comments are skipped, a library used through its classes counts as used, and the demos in `DemoScripts/` are read too (PlotRoad's class calls are there). Not yet run on PlotRoad itself.*
-- **Status:** Waiting
-- **Goal:** G3
-- **What:** The dependencies.json warning of `fcn_DebugTools_testRepoForRelease` reports only libraries that are really missing or really unused.
-- **Why:** a warning that is always wrong teaches people to skip it, and then real missing dependencies go unseen.
-- **How:** done: TESTs 20003-20005 failed before the fix where they should, and pass after it.
-- **Then:** a release; Done receipt to PlotRoad, which reruns its release check.
-- **Next by:** Sean
-- **Next:** Sean merges MRG7 and makes the release DebugTools_2026_12_22.
-- **Sean's part:** Light: merge and release.
-- **Duration:** Claude 15 min, Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-22 22:45
-- **ID:** W067
-
-### #11 The release check notices when a repo needs DebugTools but would not get it
+### #10 The release check notices when a repo needs DebugTools but would not get it
 *The template's bootstrap v1.6 (Templates' request W039) installs DebugTools only when a repo lists dependencies; before, every repo got it. The other half of this item is done: the input checker is marked "not for new code" and works as before (Sean, D114).*
 - **Status:** Waiting
 - **Goal:** G1
@@ -212,7 +194,7 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**None open for Sean now.** Waiting on Sean: merge MRG7, then the release DebugTools_2026_12_22. (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
@@ -386,6 +368,8 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W067~~ (closed 11:56 PM 12-22) The release check's dependency warning names only real problems (PlotRoad request W030). Released in DebugTools_2026_12_22 (main e900ef7, PR #38; release check ALL PASSED); receipt Done. Tested on made-up repos; PlotRoad reruns its own check
+- [x] ~~W068~~ (closed 11:56 PM 12-22) The menu's "really submit?" question starts on its own line (VDCore request W005). Released in DebugTools_2026_12_22; receipt Done
 - [x] ~~W066~~ (closed 9:09 PM 12-22, not built; Q156: A, D113) A shared demo navigator: Templates owns it. VertexSkeleton's request W026 declined, pointing to Templates
 - [x] ~~W049~~ (closed 1:33 PM 12-22) No other repo's installed DebugTools copy still carries Claude's files: CollectStudentSubmissions' receipt says Done, updated to DebugTools_2026_12_12b by Sean's demo run, old folder gone and no CLAUDE.md in the new one (that session's own check, not repeated here). CarMesh3D and AnimateCar3D were done before
 - [x] ~~W059~~ (closed 2:57 AM 12-15) The wait between a git fetch and a push: the Kit dropped the 30-second gap (KIT-D055, its W085, Done in Kit main b092a1c). Checked: the installed git-workflow skill, section 3a, says "Never run a command only to wait"; `CLAUDE.md`'s line now cites it
