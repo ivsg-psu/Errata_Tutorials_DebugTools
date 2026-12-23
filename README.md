@@ -324,9 +324,8 @@ repo is specified by a URL pointing to the GitHub site.
 For each repo, GitHub is queried to determine the latest version of that
 repo. The Utilities folder, if it exists, is queried to determine if the
 latest version is installed. If the folder name matches the latest
-release, the installation is skipped. An optional input flag can be used
-to force clearing and installation of previously installed repos, even if
-these are the same version.
+release, the installation is skipped. To install a repo again from
+scratch, delete its folder in Utilities first.
 
 For all installations, by default, the DebugTools latest release is
 always checked and installed if it is not the latest version. After
@@ -355,10 +354,10 @@ complete the path definitions for MATLAB. If the DebugTools is not
 already and/or successfully installed, an error is thrown as these tools
 are needed for the path creation.
 
-Finally, the code sets a global flag to indicate that the folders are
-initialized so that, in this session, if the code is called again, then
-the folders will not be installed. This global flag can be overwritten by
-an optional flag input.
+The code can be called again at any time, also after another repo was
+used in the same MATLAB: it looks in this repo's Utilities folder each
+time, installs only what is missing or out of date, and puts the folders
+on the path (about 1 second when nothing is new).
 
 FORMAT:
 
@@ -378,8 +377,8 @@ INPUTS:
 
      (OPTIONAL INPUTS)
 
-     flagForceInstalls: if any value other than zero, forces the
-     install to occur even if the global flag is set.
+     flagForceInstalls: no longer used; any value gives the same result.
+     It is kept so that existing calls still work.
 
      figNum: a figure number to plot results. If set to -1, skips any
      input checking or debugging, no figures will be generated, and sets
@@ -495,8 +494,16 @@ this existed have none).
 * Subfolders: the folders of that repo to put on the MATLAB path.
 * Prefix (optional): the repo's function prefix, when it is not the Name
   (PlotRoad's functions are named fcn_plotRoad_...; VDClass's, fcn_VD_...).
-* DebugTools is never listed: every repo gets it. A repo that needs nothing
-  else ships the file with just `[]` (as DebugTools does).
+* A repo that needs no other repo ships the file with just `[]` (as
+  DebugTools does).
+* A repo that calls DebugTools lists it like any other library (since
+  2026-12-23; before, it was never listed). Newer templates install
+  DebugTools only when a repo lists something. Better still, where it is
+  practical, replace the calls with MATLAB's own functions:
+
+```Matlab
+{"Name": "DebugTools", "URL": "https://github.com/ivsg-psu/Errata_Tutorials_DebugTools", "Subfolders": ["Functions","Data"]}
+```
 
 A file to copy and edit: Data/dependencies_example.json, in this repo.
 
@@ -547,7 +554,8 @@ What the installer does with the lists:
 
 The release check, fcn_DebugTools_testRepoForRelease, warns when the file
 is missing or cannot be read, when the code calls fcn_Prefix_ functions of
-a repo the file does not list, and when a listed repo is never called.
+a repo the file does not list (DebugTools included), and when a listed repo
+is never called.
 
 ```Matlab
 dependencyList = fcn_DebugTools_readDependencyList(pwd);
@@ -2898,8 +2906,23 @@ The dependencies.json warnings compare the list with the code in the
 Functions folder, the main demo and DemoScripts. Comments are skipped. A
 listed library counts as used when the code calls one of its fcn_ functions
 or uses one of its classes; the class names come from the library's
-installed copy in Utilities. To get the warnings as a cell array, call the
-function with an output.
+installed copy in Utilities. The main demo's bootstrap block and its section
+"Check if repo is ready for release" are left out.
+
+It also warns when the main demo's REVISION HISTORY still holds the full
+notes of a past release: an entry dated on or before the last release, with
+more than 6 lines below its date line. The last entry is never reported,
+since it may be the release in progress. Cut the full notes into the
+README's release notes, and leave a short summary. The date of the last
+release comes from GitHub or, with no internet, from the README's release
+notes. A README with no release notes gives a warning too.
+
+To get both lists of warnings as cell arrays, call the function with
+outputs:
+
+```Matlab
+[dependencyWarnings, historyWarnings] = fcn_DebugTools_testRepoForRelease('_DebugTools_');
+```
 
 <a href="#debugtools">Back to top</a>
 
@@ -2991,6 +3014,18 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-23 release includes the following changes, asked for by Sean Brennan and by the VDClass and Templates projects (2026-12-12 to 2026-12-23). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
+
+* In fcn_DebugTools_autoInstallRepos
+  * Fixed bug where a second repo's install stopped with "Unable to add directory" when another repo had just installed the same library release in the same MATLAB. Repos whose demo clears the global flags first, as the template's does, were not affected
+  * What is installed is now read from the repo's own Utilities folder every time. The "already installed" quick exit is gone: it never happened, since nothing set its flag
+  * The input flagForceInstalls is still accepted but no longer does anything. To install a repo again from scratch, delete its folder in Utilities first
+* In fcn_DebugTools_testRepoForRelease (warnings only; nothing new stops the check)
+  * New: warns when the main demo's revision history still holds the full notes of a past release (more than 6 lines below its date line), or when the README has no release notes. New optional second output, historyWarnings
+  * New: warns when the code calls DebugTools but dependencies.json does not list DebugTools. Newer templates install DebugTools only when a repo lists something, so such a repo could fail on a student's computer
+* CHANGED RULE for dependencies.json: a repo that calls DebugTools lists it like any other library (before, DebugTools was never listed)
+* Tests: new test cases for each of these
+
 The 2026-12-22 release includes the following changes, asked for by Sean Brennan and by the PlotRoad and VDCore projects (2026-12-12 to 2026-12-22). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
 
 * New: fcn_DebugTools_checkMATLABRelease

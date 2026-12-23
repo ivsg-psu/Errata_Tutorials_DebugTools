@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q160 · next S001 · next W070 · next D117 · next T010 · next B022 · next L032 · next R001**
+**ID ledger: next Q167 · next S001 · next W071 · next D123 · next T010 · next B023 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -20,13 +20,63 @@
 - **Request, receipt, mailbox**: files in `%USERPROFILE%\Desktop\Claude\Requests\<repo>\` through which repos' sessions ask each other for changes (skill change-requests).
 - **Hidden run**: a MATLAB that Claude starts with `matlab -batch`, with no window on Sean's screen.
 - **Fast mode**: calling a function with `figNum` or `fid` = -1 (no checks, no prints).
-- **MRG7**: the number of Claude's next merge request to Sean.
+- **MRG8**: the number of Claude's current merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-22 22:45*
+*As of: 2026-12-23 02:35*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
+### #1 The installer no longer skips installs because of what another repo did in the same MATLAB
+*Built and tested 2026-12-23. The quick exit, which never happened, is gone, and a second repo now installs in the same MATLAB (B022: it stopped with "Unable to add directory"). Not merged or released yet.*
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** Take out the quick exit and its folder-named flag, and stop the installer's inner install step from trusting its per-release flag.
+- **Why:** both flags remember "installed" for the whole MATLAB, but installs belong to one repo's folder; the folder on disk already gives the right answer.
+- **How:** done (Sean, D118): the folder flag is removed and the inner step always goes by the disk; TEST 20024 and BUG 90001 failed before the fix and pass after it, with the rest of the installer's test script.
+- **Then:** a release; other repos get the fix when their `Installer/` copy updates itself.
+- **Next by:** Sean
+- **Next:** Sean merges MRG8 and makes the release DebugTools_2026_12_23.
+- **Sean's part:** Light: merge and release (about 5 min).
+- **Duration:** Claude 15 min, Sean 5 min
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 02:35
+- **ID:** W063
+
+### #2 The release check warns when a demo's history still has full notes for past releases
+*VDClass asked for this (its W102). Built and tested. Tried on two real demos: it found two long entries in DebugTools' own (now shortened) and none in Templates'.*
+- **Status:** Waiting
+- **Goal:** G3
+- **What:** A warning in `fcn_DebugTools_testRepoForRelease` when a past release's entry in the main demo's revision history has more than 6 lines, or the README has no release notes.
+- **Why:** request from VDClass; long past-release notes in demos are a slip the release check can catch in every repo.
+- **How:** done (Sean, D121): the last release's date comes from GitHub, else from the README; TESTs 20007-20009.
+- **Then:** release; Done receipt to VDClass.
+- **Next by:** Sean
+- **Next:** Sean merges MRG8 and makes the release DebugTools_2026_12_23.
+- **Sean's part:** Light: merge and release (the same one as card #1).
+- **Duration:** Claude 10 min, Sean 5 min
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 02:35
+- **ID:** W056
+
+### #3 DebugTools' next work items come from who really uses which function
+*RepoCensus sent two reports on 2026-12-13: which repos call which DebugTools function, and which DebugTools release each repo has installed. Nobody has read them for work items yet.*
+- **Status:** Now
+- **Goal:** G2
+- **What:** Read both reports and give Sean a short list of proposed work items.
+- **Why:** planning by real use puts the effort where other repos feel it; Sean put this fourth in line (D117).
+- **How:** the reports in DebugTools' mailbox, `RepoCensus_Uses_2026-12-13_040301.md` and `RepoCensus_Deployment_2026-12-13_041218.md`; no searching of other repos here. Repo names in them stay out of this public repo's files.
+- **Then:** the items Sean picks become cards.
+- **Next by:** Claude
+- **Next:** read the two reports, after the two cards above.
+- **Sean's part:** Light: pick from the list (about 10 min).
+- **Duration:** Claude 45 min, Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-23 01:17
+- **ID:** W070
+
+### #4 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
 *RepoCensus has built its own versions of `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory`, but they sit on a RepoCensus branch, not its main. DebugTools' side waits until they are really available.*
 - **Status:** Blocked
 - **Goal:** G2
@@ -43,73 +93,8 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W055
 
-### #2 The installer's "already installed" quick exit works, or the check that can never pass is gone
-*Found while fixing the hyphenated-folder bug (W061): the installer reads a global flag named after the repo folder, but no DebugTools code sets that flag, so its quick exit may never happen. Not yet confirmed by a run.*
-- **Status:** Now
-- **Goal:** G1
-- **What:** Confirm whether the folder-named flag is ever set, then either set it after a good install or remove the check.
-- **Why:** a check that can never pass misleads anyone reading the installer, and every run may then redo work the flag was meant to skip; Sean queued it (Q146: A, D103).
-- **How:** a hidden test that installs twice in one MATLAB (does the second run skip?); a request to Templates asking whether its bootstrap sets or reads the flag; then a proposal to Sean.
-- **Then:** Sean picks the fix; Claude builds and tests it; it reaches other repos through a release. Card #8 (W065) waits on this choice.
-- **Next by:** Claude
-- **Next:** write and run the hidden install-twice test.
-- **Sean's part:** Light: choose between two fixes (about 5 min).
-- **Duration:** Claude 1.5 h, Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:17
-- **ID:** W063
-
-### #3 The release check warns when a demo's history still has full notes for past releases
-*VDClass asked for this (its W102). The IVSG rule keeps past releases to one line each in a demo's revision history, with full notes in the README; nothing has been written yet.*
-- **Status:** Now
-- **Goal:** G3
-- **What:** A warning in `fcn_DebugTools_testRepoForRelease` when a demo's revision history has more than one line for a release older than the newest.
-- **Why:** request from VDClass; long past-release notes in demos are a slip the release check can catch in every repo.
-- **How:** a short plan first (how the date of the last release is found, what counts as "one line"), Sean's answers, then build and test.
-- **Then:** release; Done receipt to VDClass.
-- **Next by:** Claude
-- **Next:** write the short plan with its 2 or 3 questions for Sean.
-- **Sean's part:** Light: answer 2 or 3 plan questions (about 10 min).
-- **Duration:** Claude 2 h, Sean 10 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:17
-- **ID:** W056
-
-### #4 The menu's "not all answers filled out" warning and its question print on separate lines
-*VDCore asked for this (its request W005). Built and tested: TEST 20024 failed before the fix and passes after it, with the rest of the menu's test script.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Add a line break after the warning text; nothing else in the menu changes.
-- **Why:** students see the warning and the submit question run together when they submit with a blank answer.
-- **How:** a test that submits with a blank answer and fails on the old text, then the one-line fix.
-- **Then:** rides along in the next release; Done receipt to VDCore with the release name.
-- **Next by:** Sean
-- **Next:** Sean merges MRG7 and makes the release DebugTools_2026_12_22.
-- **Sean's part:** Light: merge and release, with other work.
-- **Duration:** Claude 5 min, Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-22 22:45
-- **ID:** W068
-
-### #5 A person has seen that install lines and menus look right in a real MATLAB window
-*Release DebugTools_2026_12_12 changed when the menu clears the screen. Hidden tests cannot see the Command Window, so this needs Sean's eyes.*
-- **Status:** Now
-- **Goal:** G1
-- **What:** In one MATLAB, run another repo's demo, then VDClass's demo online, and look at the screen.
-- **Why:** only a person can judge whether the install lines stay readable above the first menu and the screen looks right when the second menu comes up.
-- **How:** two demo runs in Sean's own MATLAB.
-- **Then:** Claude closes the test, or records a bug from what Sean saw.
-- **Next by:** Sean
-- **Next:** Sean runs the two demos and tells Claude "T009 passes" or what looked wrong.
-- **Sean's part:** Light: two demo runs (about 10 min).
-- **Duration:** Claude 5 min, Sean 10 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:17
-- **ID:** T009
-
-### #6 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
-*`fcn_DebugTools_checkMATLABRelease` is built and passes all its tests on R2025b. It goes out in the release DebugTools_2026_12_22 marked "tested on R2025b only" (Sean, D116); the runs on older MATLAB releases follow.*
+### #5 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
+*`fcn_DebugTools_checkMATLABRelease` is released in DebugTools_2026_12_22, marked "tested on R2025b only" (Sean, D116). Left: the same tests on older MATLAB releases.*
 - **Status:** Waiting
 - **Goal:** G4
 - **What:** A function a repo's demo calls with its minimum MATLAB release; it returns pass or fail and, if asked, warns or stops with a message naming the features that need a newer release.
@@ -117,22 +102,22 @@
 - **How:** written in old syntax only, so it runs on the releases it reports on; tests on real older releases, not a faked one (D107).
 - **Then:** the "tested on R2025b only" notes come out, and the README's R2024b example output gets replaced by a real run.
 - **Next by:** Sean
-- **Next:** Sean installs older MATLAB releases (card #7); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
-- **Sean's part:** Light: merge MRG7 and release now; a later merge once the older-release runs pass (about 10 min).
-- **Duration:** Claude 30 min, Sean 10 min
+- **Next:** Sean installs older MATLAB releases (card #6); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
+- **Sean's part:** Light: one merge once the older-release runs pass (about 5 min).
+- **Duration:** Claude 30 min, Sean 5 min
 - **Can start:** when an older MATLAB release is installed
-- **Waits on:** card #7, older MATLAB releases on this computer
-- **As of:** 2026-12-22 22:45
+- **Waits on:** card #6, older MATLAB releases on this computer
+- **As of:** 2026-12-22 23:56
 - **ID:** W058
 
-### #7 Older MATLAB releases are installed here, and Claude can run hidden tests on them
+### #6 Older MATLAB releases are installed here, and Claude can run hidden tests on them
 *Claude suggested R2024b (the last release with the 63-character name limit) and R2019a (the oldest with `matlab -batch`, older than the `arguments` block and Name=Value calls). A test run is staged.*
 - **Status:** Now
 - **Goal:** G4
 - **What:** Sean installs R2024b and/or R2019a; Claude runs the staged test on each.
-- **Why:** checking the release-check function on the real releases it reports on (Sean, D107); also useful for the installer and card #2.
+- **Why:** checking the release-check function on the real releases it reports on (Sean, D107); also useful for the installer.
 - **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
-- **Then:** card #6's "tested on R2025b only" notes come out if the tests pass.
+- **Then:** card #5's "tested on R2025b only" notes come out if the tests pass.
 - **Next by:** Sean
 - **Next:** Sean installs one or both (not installed as of 12-22, D115) and tells Claude which ones, and the install folder if it is not the default.
 - **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
@@ -141,24 +126,7 @@
 - **As of:** 2026-12-22 21:09
 - **ID:** W064
 
-### #8 The installer says plainly when the MATLAB is too old for its folder flag, or no longer needs to
-*RepoCensus asked for this (its request W029). On R2024b and older, MATLAB cuts names at 63 characters, so 2 groups of IVSG repo names give the same installer flag; R2025a raised the limit to 2048 (D101). Sean chose to require R2025a rather than shorten names another way (decided in RepoCensus, confirmed here: D111).*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** If card #2 keeps the folder flag and sets it, the installer stops on releases older than R2025a with a plain message; if card #2 removes the flag, ask Sean again before requiring R2025a.
-- **Why:** a shared flag could make one repo's install skip another's; Sean wants R2025a as the minimum, not changed flag names (D111 ← Q153: A).
-- **How:** after card #2's fix, a check at the top of the installer (old syntax only, as in `fcn_DebugTools_checkMATLABRelease`); a request to Templates about the template's minimum release.
-- **Then:** a release; Done receipt to RepoCensus with a `Check:` line.
-- **Next by:** Claude
-- **Next:** finish card #2 first; then this card's plan.
-- **Sean's part:** Light: one question if card #2 removes the flag (about 5 min); merge and release.
-- **Duration:** Claude 1 h, Sean 10 min
-- **Can start:** when card #2 is decided
-- **Waits on:** card #2 (W063), whether the folder flag stays
-- **As of:** 2026-12-15 03:05
-- **ID:** W065
-
-### #9 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
+### #7 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
 - **Status:** Someday
 - **Goal:** G2
@@ -174,45 +142,28 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W057
 
-### #10 The release check's dependency warning names only real problems
-*PlotRoad asked for this (its request W030): every line of the warning it got was a false alarm. Built and tested on made-up repos: comments are skipped, a library used through its classes counts as used, and the demos in `DemoScripts/` are read too (PlotRoad's class calls are there). Not yet run on PlotRoad itself.*
-- **Status:** Waiting
-- **Goal:** G3
-- **What:** The dependencies.json warning of `fcn_DebugTools_testRepoForRelease` reports only libraries that are really missing or really unused.
-- **Why:** a warning that is always wrong teaches people to skip it, and then real missing dependencies go unseen.
-- **How:** done: TESTs 20003-20005 failed before the fix where they should, and pass after it.
-- **Then:** a release; Done receipt to PlotRoad, which reruns its release check.
-- **Next by:** Sean
-- **Next:** Sean merges MRG7 and makes the release DebugTools_2026_12_22.
-- **Sean's part:** Light: merge and release.
-- **Duration:** Claude 15 min, Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-22 22:45
-- **ID:** W067
-
-### #11 The release check notices when a repo needs DebugTools but would not get it
-*The template's bootstrap v1.6 (Templates' request W039) installs DebugTools only when a repo lists dependencies; before, every repo got it. The other half of this item is done: the input checker is marked "not for new code" and works as before (Sean, D114).*
+### #8 The release check notices when a repo needs DebugTools but would not get it
+*The template's bootstrap v1.6 (Templates' request W039) installs DebugTools only when a repo lists dependencies; before, every repo got it. Templates answered (its request W047): such a repo lists DebugTools. Built and tested.*
 - **Status:** Waiting
 - **Goal:** G1
-- **What:** The release check warns when a repo's code calls `fcn_DebugTools_` functions but its dependency list is empty.
+- **What:** The release check warns when a repo's code calls `fcn_DebugTools_` functions but its dependency list does not name DebugTools.
 - **Why:** such a repo passes the check, because DebugTools is on the path during it, and then fails on a student's computer where nothing was installed.
-- **How:** depends on how Templates wants such a repo to get DebugTools: its rule is "never list DebugTools", and Claude asked it in the receipt for W039.
-- **Then:** build with tests, then a release.
-- **Next by:** Templates
-- **Next:** Templates answers how a repo that calls only DebugTools gets it installed.
-- **Sean's part:** Light: merge and release.
-- **Duration:** Claude 1 h, Sean 5 min
-- **Can start:** when Templates answers
-- **Waits on:** Templates' answer to the question in the receipt for its request W039
-- **As of:** 2026-12-22 21:09
+- **How:** done (Sean, D122): the warning names the first call and both ways out; the demo's bootstrap block and release section are left out; TEST 20006.
+- **Then:** a release; Done receipt to Templates.
+- **Next by:** Sean
+- **Next:** Sean merges MRG8 and makes the release DebugTools_2026_12_23.
+- **Sean's part:** Light: merge and release (the same one as card #1).
+- **Duration:** Claude 10 min, Sean 5 min
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 02:35
 - **ID:** W069
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**None open for Sean now.** Waiting on Sean: merge MRG7, then the release DebugTools_2026_12_22. (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** Waiting on Sean: merge MRG8, then the release DebugTools_2026_12_23. (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
@@ -222,13 +173,14 @@
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- **T009** (W051, release DebugTools_2026_12_12; hidden tests cannot see the real Command Window): in one MATLAB, run another repo's demo, then VDClass's demo online. Are the install lines still readable above the first menu, and does the screen look right when the second menu comes up?
+- (T009 PASSED, Sean, 1:23 AM 2026-12-23: "T009 passes": install lines and menus in a real MATLAB window, another repo's demo and then VDClass's, W051.)
 - (T006 PASSED 2:41 PM and T008 PASSED 3:44 PM, 2026-12-07, both for W023/B009, now released; T007 withdrawn. Details: W023 and Done.)
 - (T005b PASSED, Sean, 2026-12-06 15:09: "T005b passes": the menu, demos 52, 33, 39 and a, run by a person, before W022.)
 - (Earlier: T004 PASSED 13:19, see Done. T002b/T002c/T003 done 15:04–15:24 in Sean's runs: red lines, STOP, timing and the B002 fix all seen working; the plot-figure variant, FigNum=1, was not run by Sean, only by the hidden tests.)
 
 ## Bugs (all fixed except B017, which is on the priorities list)
 *Full B-items, newest first (skill debugging).*
+- B022 (FIXED 2026-12-23 1:49 AM on branch `claude/2026-12-23-DebugTools-T009-W063-installer`, not merged; found about 1:25 AM by Claude's W063 test, pre-existing. **Fix:** `Functions/fcn_DebugTools_autoInstallRepos.m` calls its inner install step with the "install anyway" input, since it has already looked in the repo's own Utilities folder. **Guard:** BUG 90001 of its test script; all repro cases install) In one MATLAB, after a first repo installs a library release, a second repo that needs the same release and does not have it yet stops with "Unable to add directory: ...\Utilities\<release> Must quit!". Expected: it installs. **Repro** (hidden, made-up repos, real downloads): `Project_DebugTools\scratch\claudeRun_reproB022.m`: fails with nothing installed ('fresh'), with an older DebugTools ('oldDebug': every repo right after a DebugTools release), with an older library ('oldLib'), and with a forced install ('forced'); passes when the global flags are cleared in between ('control'). **Cause:** the installer's inner step (`fcn_INTERNAL_installDependencies`) sets a global flag named after the release, and skips the install when it finds that flag, whatever repo set it. By reading, in the 'oldLib' case the old library is already deleted when it stops. **Who is hit:** repos whose demo does not clear `FLAG_*` first; the template's demo does (seen in its v1.7), so repos on the template are not.
 - B021 CLOSED, released in DebugTools_2026_12_12 (reported by VDClass, request W099, and Sean, 3:09 AM; W051). **Fix:** `fcn_DebugTools_cleanPath` finds each outside folder's repo (nearest `.git`, or `script_demo_*.m` beside `Functions`) and takes off every other repo's; library names may hold digits and releases an ending. **Guard:** BUG 90001 and 90002 in its test script. Report: `fcn_DebugTools_cleanPath` leaves other repos' folders on the path. Symptom: after another course repo was used in the same MATLAB, its folders stay on the path. Expected: every folder of another repo comes off, for that session. Repro: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\scratch\claudeRun_reproCleanPathW099.m` (hidden, made-up folders). H1 (a repo with no function name in common is kept on purpose): confirmed. H2 (the library search takes only letters in a library's name and one letter after the date, so `CarMesh3D_...` and `..._alpha` are never seen as libraries, and even this repo's own older copy stays): confirmed, found here, not in the request.
 - B020 FIXED (2026-12-08 10:xx PM, W041; reported by Claude 2026-12-08 in W025/W031 runs) Menu rows broken in -batch logs. Symptom: in a menu screen printed under `matlab -batch` (gradeAnswers TEST 20005, second screen), a row's Answer padding landed at the start of the next line. Expected: every row on one line. Repro: `scratch\claudeRun_reproW041b.m`, 40 rows each of Green, Red, *Red, Errors pieces between plain text, plus 40 rows sent to stderr on purpose. H1 (the diary causes it): ruled out, a rerun with diary on printed in order, and without the diary the fault still came and went. H2 (cprintf sends some styles to stderr with no desktop; cprintf.m change log 2025-03-05): confirmed, Red 14 of 40 rows, *Red 1, Errors 3 out of place, Green 0, same pattern as the stderr control rows. **Cause:** stdout and stderr merged in one log out of order. **Fix:** `fcn_DebugTools_cprintf` prints plainly with fprintf(1,...) when `~usejava('desktop')` (no colors are shown there anyway); after it, 0 of 160 styled rows out of place. **Guard:** BUG 90001 in `script_test_fcn_DebugTools_cprintf` (plain path with no desktop, cprintf path in the desktop; evalc captures both streams, so the stream itself is checked only by the repro). The desktop path is the old code, unchanged, and was not run by Claude (no desktop here). No new rule.
 - B019 checkInputsToFunctions ignores its 3rd input when a 4th is given   (found 2026-12-08 6:0x PM by Claude, reading the code for W026 C). Symptom: only `nargin == 3` copies the 3rd input into the checks, so `(x, '2column_of_numbers', [2 3], [])` skips the row check and `'likestructure'` with 4 inputs errors "A structure type is expected". Expected: the 3rd input is used whatever follows. Repro: the call above with a 1-row x. Latent: no call in any IVSG repo gives 4 inputs (`Project_DebugTools\W026C\callForms_checkInputs.md`). Status: FIXED 2026-12-08 7:xx PM on branch `claude/2026-12-08-DebugTools-records-after-08b` (not yet merged). Cause: the 3rd input was read only when `nargin == 3`. Fix: the both-form version uses it whatever follows (`fcn_INTERNAL_isGiven`: only the numeric [] means not given). Guard: BUG 90001 in the test script. No new rule needed.
@@ -386,6 +338,10 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W065~~ (closed 1:49 AM 12-23, not built; Q162: A, D119) The installer requiring R2025a for its folder flag: the flag is gone (W063), so there is no name clash. RepoCensus's request W029 declined with the reason
+- [x] ~~T009~~ (closed 1:23 AM 12-23) A person has seen that install lines and menus look right in a real MATLAB window: passed by Sean
+- [x] ~~W067~~ (closed 11:56 PM 12-22) The release check's dependency warning names only real problems (PlotRoad request W030). Released in DebugTools_2026_12_22 (main e900ef7, PR #38; release check ALL PASSED); receipt Done. Tested on made-up repos; PlotRoad reruns its own check
+- [x] ~~W068~~ (closed 11:56 PM 12-22) The menu's "really submit?" question starts on its own line (VDCore request W005). Released in DebugTools_2026_12_22; receipt Done
 - [x] ~~W066~~ (closed 9:09 PM 12-22, not built; Q156: A, D113) A shared demo navigator: Templates owns it. VertexSkeleton's request W026 declined, pointing to Templates
 - [x] ~~W049~~ (closed 1:33 PM 12-22) No other repo's installed DebugTools copy still carries Claude's files: CollectStudentSubmissions' receipt says Done, updated to DebugTools_2026_12_12b by Sean's demo run, old folder gone and no CLAUDE.md in the new one (that session's own check, not repeated here). CarMesh3D and AnimateCar3D were done before
 - [x] ~~W059~~ (closed 2:57 AM 12-15) The wait between a git fetch and a push: the Kit dropped the 30-second gap (KIT-D055, its W085, Done in Kit main b092a1c). Checked: the installed git-workflow skill, section 3a, says "Never run a command only to wait"; `CLAUDE.md`'s line now cites it

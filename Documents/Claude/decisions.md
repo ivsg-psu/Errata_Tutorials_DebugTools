@@ -527,3 +527,31 @@ The whole `claude/` branch is merged now, `fcn_DebugTools_checkMATLABRelease` in
 Why: the older releases are not installed yet, Claude knows of no code that calls the function yet, and the PlotRoad and VDCore fixes need a release.
 Supersedes: D108 in part (the merge no longer waits for the older-release runs; those runs stay planned, W064).
 Affects: W058, W064, W067, W068, W069; release DebugTools_2026_12_22 (name proposed by Claude).
+
+## D117 · 2026-12-23, read 1:17 AM ET · Sean Brennan
+The order of work: T009 (Sean looks at install lines and menus in a real MATLAB), then W063 (the installer's quick exit), W056 (release check: long demo histories), then the RepoCensus usage reports (new card W070) ← Q160: "Card #4, then A, B, and C".
+Affects: the cards' ranks; branch `claude/2026-12-23-DebugTools-T009-W063-installer`.
+
+## D118 · 2026-12-23, between 1:28 and 1:48 AM ET · Sean Brennan
+The installer's "already installed" quick exit and its folder-named flag are removed; what is installed is read from the repo's Utilities folder each time ← Q161: A ("Remove, check the disk (Recommended)").
+Why: the flag was never set, a working one would save about 1 second and leave a repo without its libraries after a switch, and flags kept in memory caused B022.
+Affects: W063, B022; `fcn_DebugTools_autoInstallRepos` (its flagForceInstalls input is still accepted but no longer used), its test script, README.
+
+## D119 · 2026-12-23, between 1:28 and 1:48 AM ET · Sean Brennan
+The installer does not require MATLAB R2025a; W065 is closed and RepoCensus's request W029 declined ← Q162: A ("No, close W065 (Recommended)").
+Why: the requirement was only for the folder-named flag, which is gone.
+Supersedes: D111.
+Affects: W065; the receipt to RepoCensus; no request to Templates.
+
+## D120 · 2026-12-23, 2:22 AM ET · Sean Brennan
+The installer fix (W063, B022) is released together with W056, in one merge request ← Q163: A ("Together with W056").
+Affects: W063, W056; MRG8.
+
+## D121 · 2026-12-23, read 2:24 AM ET · Sean Brennan
+W056's plan (`Project_DebugTools\W056\plan_W056.md`): the last release's date comes from GitHub, or from the README's release notes when GitHub gives none ← Q164: A ("GitHub, else README (Recommended)"); a past release's history entry may have at most 6 lines below its date line ← Q165: A ("6 lines (Recommended)").
+Affects: W056; `fcn_DebugTools_testRepoForRelease` (`maxSummaryLines`).
+
+## D122 · 2026-12-23, read 2:24 AM ET · Sean Brennan
+The same release warns when a repo calls DebugTools but does not list it in dependencies.json ← Q166: A ("Yes, same release (Recommended)"). This confirms here the rule Templates reported (its request W047, Templates D036): replace the calls with MATLAB's own functions where practical, otherwise list DebugTools like any library.
+Supersedes: the older rule "DebugTools is never listed" (README, dependencies.json).
+Affects: W069; the release check, README, `fcn_DebugTools_readDependencyList`'s header; every repo that calls DebugTools with an empty list.

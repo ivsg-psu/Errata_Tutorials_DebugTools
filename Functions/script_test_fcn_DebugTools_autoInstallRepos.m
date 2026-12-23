@@ -92,6 +92,12 @@
 % - In script_test_fcn_DebugTools_autoInstallRepos (W061)
 %   % * TEST 20024: the installer runs in a repo folder whose name has
 %   %   % hyphens (VertexSkeleton request W027)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_autoInstallRepos (W063, B022)
+%   % * BUG 90001: a second repo installs in the same MATLAB, and the first
+%   %   % repo's libraries come back on the path after a switch
+%   % * TEST 20024: the installer ignores the old folder-named flag
 
 % TO-DO:
 % 
@@ -1425,30 +1431,23 @@ figNum = 20024;
 titleString = sprintf('TEST case: a repo folder whose name has hyphens, as a plain "git clone" makes');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% W061 (VertexSkeleton request W027). The installer builds the name of a
-% global flag from the name of the folder it runs in. A hyphen made that
-% name invalid, and the installer stopped with "Invalid use of operator"
-% before installing anything. This folder name is also longer than a
-% MATLAB name may be (namelengthmax), so the shortening is tested too.
+% W061 (VertexSkeleton request W027). The installer used to build the name
+% of a global flag from the name of the folder it runs in. A hyphen made
+% that name invalid, and the installer stopped with "Invalid use of
+% operator" before installing anything. The flag is gone since W063; a
+% folder named like this must still work.
 hyphenFolder = fullfile(testRootFolder,'ivsg-psu-PathPlanning_MapTools_VertexSkeleton');
 mkdir(hyphenFolder);
 cd(hyphenFolder);
 fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
 clear global FLAG_*
 
-% Part A, no internet needed: with the flag already set, the installer
-% must get past the flag lines and return at once.
+% A first install in this folder (uses the internet, as DEMO 10001 does):
+% DebugTools is installed with no error, even with the old flag set, as
+% some code outside DebugTools might do. The flag must be ignored (W063).
 flagName = matlab.lang.makeValidName(upper('flag_ivsg-psu-PathPlanning_MapTools_VertexSkeleton_Folders_Initialized'));
-assert(isvarname(flagName));
 eval(sprintf('global %s; %s = 1;', flagName, flagName));
-printedText = evalc('fcn_DebugTools_autoInstallRepos({debugURL}, {{''Functions'',''Data''}})');
-assert(contains(printedText, 'All dependency repos appear to have been previously installed'));
-assert(~isfolder(fullfile(pwd,'Utilities')));
-clear global FLAG_*
-
-% Part B, a first install in this folder (uses the internet, as DEMO
-% 10001 does): DebugTools is installed with no error.
-fcn_DebugTools_autoInstallRepos({debugURL}, {{'Functions','Data'}}, 1, -1);
+fcn_DebugTools_autoInstallRepos({debugURL}, {{'Functions','Data'}}, 0, -1);
 assert(~isempty(dir(fullfile(pwd,'Utilities','DebugTools_*'))));
 
 % Clean up, and go back to the shared temporary folder
@@ -1495,7 +1494,52 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 % close all;
 
-%% BUG
+%% BUG case: B022, two repos in one MATLAB, and back to the first
+figNum = 90001;
+titleString = sprintf('BUG case: B022, two repos in one MATLAB, and back to the first');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The installer remembered, for the whole MATLAB, that a release was
+% installed. A second repo that needed the same release then stopped with
+% "Unable to add directory". No global flag is cleared between the installs
+% below, on purpose. (Uses the internet: two libraries, two repos.)
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+clear global FLAG_*
+bothURLs = {'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools', ...
+    'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary'};
+bothSubfolders = {{'Functions','Data'}, {'Functions'}};
+firstRepo  = fullfile(testRootFolder,'FirstRepo');
+secondRepo = fullfile(testRootFolder,'SecondRepo');
+mkdir(firstRepo);
+mkdir(secondRepo);
+
+cd(firstRepo);
+fcn_DebugTools_autoInstallRepos(bothURLs, bothSubfolders, 0, -1);
+cd(secondRepo);
+fcn_DebugTools_autoInstallRepos(bothURLs, bothSubfolders, 0, -1);
+
+% Both libraries are in the second repo's own Utilities folder
+assert(isscalar(dir(fullfile(secondRepo,'Utilities','DebugTools_*'))));
+assert(isscalar(dir(fullfile(secondRepo,'Utilities','PathClass_*'))));
+
+% Take the first repo's libraries off the path, as the path clean-up does
+% in a demo, then go back to it: the installer must put them on again
+pathFolders = strsplit(path, pathsep);
+firstRepoFolders = pathFolders(startsWith(pathFolders, fullfile(firstRepo,'Utilities'), 'IgnoreCase', true));
+assert(~isempty(firstRepoFolders));
+rmpath(strjoin(firstRepoFolders, pathsep));
+cd(firstRepo);
+fcn_DebugTools_autoInstallRepos(bothURLs, bothSubfolders, 0, -1);
+pathFolders = strsplit(path, pathsep);
+assert(all(ismember(firstRepoFolders, pathFolders)), 'The first repo''s libraries were not put back on the path');
+
+% Clean up both made-up repos, and go back to the shared temporary folder
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+cd(secondRepo);
+fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+cd(testRootFolder);
+rmdir(firstRepo,'s');
+rmdir(secondRepo,'s');
 
 %% Fail conditions
 if 1==0
