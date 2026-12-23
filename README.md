@@ -3059,6 +3059,15 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-23b release includes the following changes, decided by Sean Brennan (2026-12-23) from a report on which functions other repos use. The work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
+
+* In fcn_DebugTools_printNumeredDirectoryList, fcn_DebugTools_printDirectoryListing and fcn_DebugTools_debugPrintTableToNCharacters
+  * Fixed bug where fast mode (FID=-1) still printed. It now prints nothing, as in the other functions. Every other call prints as before
+* In fcn_DebugTools_installDependencies
+  * Marked "not for new code": use fcn_DebugTools_autoInstallRepos. The function works as before
+* New section in this README, "Using MATLAB's own functions instead": replacements for the most-used DebugTools calls, each compared with the real function
+* Tests: new fast-mode test cases for the three printing functions
+
 The 2026-12-23 release includes the following changes, asked for by Sean Brennan and by the VDClass and Templates projects (2026-12-12 to 2026-12-23). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
 
 * In fcn_DebugTools_autoInstallRepos

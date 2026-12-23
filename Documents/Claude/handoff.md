@@ -1,3 +1,10 @@
+# Handoff — 2026-12-23 5:01 AM ET
+Was doing: `.claude/settings.json` restored by Sean from the stash and committed (82f2ea8). Release DebugTools_2026_12_23b prepared on `claude/2026-12-23-DebugTools-W070-usage-reports` (W073, W074, W075): name, README notes, demo history. Every test script passes hidden (the release check's own without its DEMO); Code Analyzer 0.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q169 (the README table; it is on this branch only, not on main). Then MRG9 and the release notes in the chat; after the release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_23b')` and a note to Templates about the table.
+Open questions: Q169. Waiting on the user: also W064, W055's RepoCensus merge.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 4:51 AM ET
 Was doing: RepoCensus answered both requests: W071 closed; W074: no public call passes -1, 4 private ones not ruled out (Q170). The lost `.claude/settings.json` change is in `stash@{0}` (only that file; the committed file has not changed since): Sean applies it, then Claude commits it on `claude/2026-12-23-DebugTools-W070-usage-reports`. The other two stashes are old and not needed here (12-07: a few work-queue lines; 12-11: two demo answer files).
 Files touched (uncommitted): none. Running now: nothing.

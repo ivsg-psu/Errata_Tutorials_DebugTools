@@ -565,3 +565,8 @@ In fast mode (fid = -1), `printNumeredDirectoryList`, `printDirectoryListing` an
 Why: the IVSG fast-mode rule.
 Supersedes: D081 (B017 left as is for now).
 Affects: W074, B017; the three functions, their tests and headers.
+
+## D125 · 2026-12-23, read 4:54 AM ET · Sean Brennan
+The fast-mode fix is released although 4 calls of `printDirectoryListing` in private repos could not be ruled out as passing -1 ← Q170: A ("Yes, release (Recommended)").
+Why: a caller that does pass -1 loses only a printed folder listing.
+Affects: W074, B017; release DebugTools_2026_12_23b (name proposed by Claude).
