@@ -1,3 +1,11 @@
+# Handoff — 2026-12-23 5:58 AM ET
+DebugTools_2026_12_23c merged (main 1dbd0e9, PR #41) and released by Sean; release check ALL PASSED after the tag was corrected. W055 closed.
+Was doing: records only, on `claude/2026-12-23-DebugTools-records-after-23c`; NO merge request (L033: Sean finds the merges and releases too many). Small fixes collect on this branch.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none that Claude should start alone. W064 then W058 are optional and wait for Sean; W057 is parked. Four repos may answer REQ_DebugTools_W055.
+Open questions: none.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 5:49 AM ET
 Was doing: W055 (Sean: "Please finish Card 1"): the three folder tools are error-only pointers to RepoCensus, with MATLAB replacements in the message; built and tested on `claude/2026-12-23-DebugTools-records-after-23b`, release name DebugTools_2026_12_23c. MRG10 and the release notes are in the chat of 12-23.
 Files touched (uncommitted): none. Running now: nothing.
