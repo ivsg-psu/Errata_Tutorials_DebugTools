@@ -1,3 +1,11 @@
+# Handoff — 2026-12-23 5:33 AM ET
+DebugTools_2026_12_23b merged (main 27a6705, PR #40) and released by Sean; release check ALL PASSED. W073, W074, W075 and B017 closed; Templates told about the README table (note in the receipt for its W047).
+Was doing: records only, on `claude/2026-12-23-DebugTools-records-after-23b`; no merge request (they ride with the next work).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: all four open cards wait on Sean: W055 (merge RepoCensus's branch with the folder tools), W064 then W058 (install an older MATLAB), W057 (parked). Claude has nothing it can start alone; ideas for new work: a style survey of `Functions/` (Goal G3's "done when").
+Open questions: none.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 5:30 AM ET
 Was doing: Sean approved the README table (D126). MRG9 (W073, W074, W075, restored settings) and the notes for DebugTools_2026_12_23b are in the chat of 12-23. Branch `claude/2026-12-23-DebugTools-W070-usage-reports`.
 Files touched (uncommitted): none. Running now: nothing.

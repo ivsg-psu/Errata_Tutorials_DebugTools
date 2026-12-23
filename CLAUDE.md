@@ -26,7 +26,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 **State of the repo (2026-12-02):** it was maintained for years by many students and Sean, and it has many internal bugs, inconsistencies, missing test cases and code errors. Claude's work here is to bring it up to the IVSG rules, one item at a time, without breaking the repos that depend on it.
 
 ## Start here
-- State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
+- State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the top of the handoff and queue are printed at session start by the kit's own hook, in the user-level settings).
 - **Who uses what:** ask RepoCensus (a request in its mailbox, naming the function) before changing any function's name, inputs or outputs. No list of other repos is kept in this public repo (D098, D099).
 - Paths on this computer (this repo, Claude's work folder `Project_DebugTools`, approved folders): `CLAUDE.local.md`, not committed.
 - User-facing docs: `README.md`, one section per function, read by students on GitHub. Keep its layout and voice; change its content only (D012, KIT-D050). Some functions have no section yet.
@@ -74,7 +74,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - Short name: `'_DebugTools_'`, the repo name with underscores, used by the release check.
 
 ## Gotchas
-- `fcn_DebugTools_autoInstallRepos` contains INTERNAL copies of other DebugTools functions (installDependencies, addSubdirectoriesToPath, isThisComputerOnline), because it must run before DebugTools is on the path. A fix to one of those functions must be copied there too, and it reaches other repos only when their `Installer/` copy is replaced (27 repos had an older copy on 2026-12-02).
+- `fcn_DebugTools_autoInstallRepos` contains INTERNAL copies of other DebugTools functions (installDependencies, addSubdirectoriesToPath, isThisComputerOnline), because it must run before DebugTools is on the path. A fix to one of those functions must be copied there too, and it reaches other repos only when their `Installer/` copy is replaced. An old copy replaces itself in one online run of that repo's demo (tested 2026-12-23 with six releases from 2025_11_16 on, W072); the repo's owner then commits the changed file.
 - Two installers exist: `fcn_DebugTools_autoInstallRepos` (current; latest GitHub release) and `fcn_DebugTools_installDependencies` (older; a zip URL). RepoCensus's report of 2026-12-13 found no call of the older one in the 79 public repos it searched, only comments (204 private or unchecked repos were not searched).
 - Under `matlab -batch`, test sections that call `input()` fail (confirmTimeToProcessDirectory, gradeAnswers, queryNumberRange), as do sections that need earlier sections' variables and those needing image data not on this computer. These are known failures, not new ones (2026-12-02 run). menuManageSelections' tests run under `-batch` since W022 (2026-12-06): they give the menu scripted answers in `MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES`; any menu, the demo's included, can be driven that way.
 - Branch names may carry other projects' item IDs (e.g. VDCore's W063, W068): those are not this repo's IDs.
