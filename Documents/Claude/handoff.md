@@ -1,3 +1,12 @@
+# Handoff — 2026-12-22 8:33 PM ET
+Was doing: the mail (Sean, 1:32 PM 12-22). Four requests taken, receipts written: PlotRoad W030 as W067, VDCore W005 as W068, Templates W037 and W039 as W069. W049 closed (CollectStudentSubmissions' receipt says Done). No code changed; the two bug reports are confirmed by reading only, not by a run.
+Files touched (uncommitted): `.claude/settings.json` differs from the last commit and was so before this session; its hook lines look like a kit update (a guess). Left alone for Sean.
+Running now: nothing. **Still paused since 12-15 3:44 AM: no MATLAB, no git network use, until Sean answers Q158.** The last commit is local, not pushed.
+Next step: Sean's answers to Q156, Q157, Q158 (first posted 1:34 PM, the app quit before an answer). After RESUME: W058's staged test on each older release (`Project_DebugTools\scratch\claudeRun_testW058.m`), then W068 and W067 (tests first), W063's install-twice test, W056's plan.
+Open questions: Q156 (who owns the demo navigator, W066), Q157 (input checker, W069), Q158 (MATLAB installs, resume). Waiting on the user: also T009 and W055's RepoCensus merge.
+Gotchas found this session: the release check never reports DebugTools as a missing dependency (its line 688), and Templates' bootstrap v1.6 no longer installs it everywhere (W069).
+Context not carried over: none.
+
 # Handoff — 2026-12-15 3:44 AM ET
 **Quiet for shutdown (Sean, 3:44 AM): Sean is installing 2 older MATLAB releases (W064). No MATLAB runs and no git network use until Sean says RESUME.** Running now: nothing. Files touched (uncommitted): none; all records committed and pushed on `claude/2026-12-14-DebugTools-records-after-14` (this handoff is the last commit); no merge request (records only; MRG7 waits on W058's older-release runs).
 Done this session (12-15): priorities moved to cards (13 open items, 9 cards; 68a1317); goals G1-G5 approved (D110); W059 closed (Kit KIT-D055, `CLAUDE.md` git-wait line updated); RepoCensus W029 taken as W065, built after W063 (D111, receipt Taken); VertexSkeleton W026 (demo navigator) taken as W066, plan first (D112, receipt Taken; read-only access to its two files approved, path in `CLAUDE.local.md`).
