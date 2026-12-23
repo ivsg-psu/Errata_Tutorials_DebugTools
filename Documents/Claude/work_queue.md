@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q169 · next S001 · next W076 · next D124 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q170 · next S001 · next W076 · next D125 · next T010 · next B023 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,40 +23,40 @@
 - **MRG9**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 03:19*
+*As of: 2026-12-23 03:40*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 A repo owner can replace the common DebugTools calls with MATLAB's own functions from one table
-*The release check now warns when a repo calls DebugTools without listing it, and the first way out is to replace the calls. Nothing says yet what to replace them with. Sean picked this from the usage reports (D123).*
+*The release check now warns when a repo calls DebugTools without listing it, and the first way out is to replace the calls. The README now has a table for that; every row was compared with the real function on the same inputs. Sean has not reviewed it yet.*
 - **Status:** Now
 - **Goal:** G2
 - **What:** A README table: each much-used DebugTools call, MATLAB's own replacement, and what is lost by replacing it.
 - **Why:** Sean's rule is "use DebugTools when needed, but no more"; students upload a folder to an AI agent, which cannot install libraries.
-- **How:** take the most-called functions from RepoCensus's report (input checker, adding folders to the path, colored printing, fixed-width text, table printing, making folders); write each replacement and test that it gives the same result on the function's own test cases, saying where it does not.
-- **Then:** Sean reviews the table; it goes out in the next release; Templates is told.
-- **Next by:** Claude
-- **Next:** draft the table with a tested example per row.
+- **How:** done: README, "Using MATLAB's own functions instead"; compared by `Project_DebugTools\scratch\claudeRun_replacementsW073.m` (28 values per input check).
+- **Then:** it goes out in the next release; Templates is told.
+- **Next by:** Sean
+- **Next:** Sean reads the table and answers Q169.
 - **Sean's part:** Light: review the table (about 10 min), then merge and release.
-- **Duration:** Claude 1.5 h, Sean 15 min
+- **Duration:** Claude 15 min, Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-23 03:19
+- **As of:** 2026-12-23 03:40
 - **ID:** W073
 
-### #2 Three printing functions print nothing in fast mode, or say plainly that they always print
-*B017: `printNumeredDirectoryList`, `printDirectoryListing` and `debugPrintTableToNCharacters` print even with fid = -1. RepoCensus's report lists 32 calls in a few public repos; the 6 current ones Claude read all pass 1.*
+### #2 Three printing functions print nothing in fast mode
+*B017: `printNumeredDirectoryList`, `printDirectoryListing` and `debugPrintTableToNCharacters` printed even with fid = -1. Fixed and tested on the W070 branch (Sean, D124). The release waits until RepoCensus says which calls elsewhere pass -1.*
 - **Status:** Waiting
 - **Goal:** G3
-- **What:** Make -1 mean "print nothing" in all three, or keep the behavior and close B017.
-- **Why:** the IVSG rule is that -1 is fast mode, with no prints; three functions break it.
-- **How:** Sean chooses (Q168); before a change, RepoCensus says whether any remaining call passes -1.
-- **Then:** build with tests; next release.
-- **Next by:** Sean
-- **Next:** Sean answers Q168.
-- **Sean's part:** Light: one choice (about 2 min).
-- **Duration:** Claude 45 min, Sean 5 min
-- **Can start:** when Q168 is answered
-- **Waits on:** Sean's answer to Q168
-- **As of:** 2026-12-23 03:19
+- **What:** -1 means "print nothing" in all three; every other call prints as before.
+- **Why:** the IVSG rule is that -1 is fast mode, with no prints; three functions broke it.
+- **How:** done: FAST 80001 in each test script failed before the fix and passes after it. Asked RepoCensus (REQ_DebugTools_W074) for calls that pass -1; the 6 current calls Claude read pass 1.
+- **Then:** the next release, once RepoCensus has answered; a caller that relies on -1 printing is told first.
+- **Next by:** RepoCensus
+- **Next:** RepoCensus's session answers the request.
+- **Sean's part:** Light: open RepoCensus's session (about 2 min); merge and release.
+- **Duration:** Claude 10 min, Sean 7 min
+- **Can start:** when RepoCensus's session next opens
+- **Waits on:** RepoCensus's receipt for REQ_DebugTools_W074
+- **As of:** 2026-12-23 03:40
 - **ID:** W074
 
 ### #3 The older installer is marked "not for new code"
@@ -163,9 +163,9 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q168** (asked 2026-12-23; W074, B017) What should fid = -1 do in the three printing functions (`printNumeredDirectoryList`, `printDirectoryListing`, `debugPrintTableToNCharacters`)? A (recommended): print nothing, as the fast-mode rule says, after RepoCensus confirms which calls pass -1; every other call prints as now. B: keep printing, and close B017 (the headers already say so).
+- **Q169** (asked 2026-12-23; W073) Is the README's table of MATLAB replacements ("Using MATLAB's own functions instead") ready for students and repo owners? A (recommended): yes, release it as written. B: change it (Sean says what).
 
-(Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+(Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
@@ -180,14 +180,14 @@
 - (T005b PASSED, Sean, 2026-12-06 15:09: "T005b passes": the menu, demos 52, 33, 39 and a, run by a person, before W022.)
 - (Earlier: T004 PASSED 13:19, see Done. T002b/T002c/T003 done 15:04–15:24 in Sean's runs: red lines, STOP, timing and the B002 fix all seen working; the plot-figure variant, FigNum=1, was not run by Sean, only by the hidden tests.)
 
-## Bugs (all fixed except B017, which is on the priorities list)
+## Bugs (all fixed; B017 not released yet)
 *Full B-items, newest first (skill debugging).*
 - B022 (RELEASED in DebugTools_2026_12_23, PR #39; fixed 2026-12-23 1:49 AM; found about 1:25 AM by Claude's W063 test, pre-existing. **Fix:** `Functions/fcn_DebugTools_autoInstallRepos.m` calls its inner install step with the "install anyway" input, since it has already looked in the repo's own Utilities folder. **Guard:** BUG 90001 of its test script; all repro cases install) In one MATLAB, after a first repo installs a library release, a second repo that needs the same release and does not have it yet stops with "Unable to add directory: ...\Utilities\<release> Must quit!". Expected: it installs. **Repro** (hidden, made-up repos, real downloads): `Project_DebugTools\scratch\claudeRun_reproB022.m`: fails with nothing installed ('fresh'), with an older DebugTools ('oldDebug': every repo right after a DebugTools release), with an older library ('oldLib'), and with a forced install ('forced'); passes when the global flags are cleared in between ('control'). **Cause:** the installer's inner step (`fcn_INTERNAL_installDependencies`) sets a global flag named after the release, and skips the install when it finds that flag, whatever repo set it. By reading, in the 'oldLib' case the old library is already deleted when it stops. **Who is hit:** repos whose demo does not clear `FLAG_*` first; the template's demo does (seen in its v1.7), so repos on the template are not.
 - B021 CLOSED, released in DebugTools_2026_12_12 (reported by VDClass, request W099, and Sean, 3:09 AM; W051). **Fix:** `fcn_DebugTools_cleanPath` finds each outside folder's repo (nearest `.git`, or `script_demo_*.m` beside `Functions`) and takes off every other repo's; library names may hold digits and releases an ending. **Guard:** BUG 90001 and 90002 in its test script. Report: `fcn_DebugTools_cleanPath` leaves other repos' folders on the path. Symptom: after another course repo was used in the same MATLAB, its folders stay on the path. Expected: every folder of another repo comes off, for that session. Repro: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\scratch\claudeRun_reproCleanPathW099.m` (hidden, made-up folders). H1 (a repo with no function name in common is kept on purpose): confirmed. H2 (the library search takes only letters in a library's name and one letter after the date, so `CarMesh3D_...` and `..._alpha` are never seen as libraries, and even this repo's own older copy stays): confirmed, found here, not in the request.
 - B020 FIXED (2026-12-08 10:xx PM, W041; reported by Claude 2026-12-08 in W025/W031 runs) Menu rows broken in -batch logs. Symptom: in a menu screen printed under `matlab -batch` (gradeAnswers TEST 20005, second screen), a row's Answer padding landed at the start of the next line. Expected: every row on one line. Repro: `scratch\claudeRun_reproW041b.m`, 40 rows each of Green, Red, *Red, Errors pieces between plain text, plus 40 rows sent to stderr on purpose. H1 (the diary causes it): ruled out, a rerun with diary on printed in order, and without the diary the fault still came and went. H2 (cprintf sends some styles to stderr with no desktop; cprintf.m change log 2025-03-05): confirmed, Red 14 of 40 rows, *Red 1, Errors 3 out of place, Green 0, same pattern as the stderr control rows. **Cause:** stdout and stderr merged in one log out of order. **Fix:** `fcn_DebugTools_cprintf` prints plainly with fprintf(1,...) when `~usejava('desktop')` (no colors are shown there anyway); after it, 0 of 160 styled rows out of place. **Guard:** BUG 90001 in `script_test_fcn_DebugTools_cprintf` (plain path with no desktop, cprintf path in the desktop; evalc captures both streams, so the stream itself is checked only by the repro). The desktop path is the old code, unchanged, and was not run by Claude (no desktop here). No new rule.
 - B019 checkInputsToFunctions ignores its 3rd input when a 4th is given   (found 2026-12-08 6:0x PM by Claude, reading the code for W026 C). Symptom: only `nargin == 3` copies the 3rd input into the checks, so `(x, '2column_of_numbers', [2 3], [])` skips the row check and `'likestructure'` with 4 inputs errors "A structure type is expected". Expected: the 3rd input is used whatever follows. Repro: the call above with a 1-row x. Latent: no call in any IVSG repo gives 4 inputs (`Project_DebugTools\W026C\callForms_checkInputs.md`). Status: FIXED 2026-12-08 7:xx PM on branch `claude/2026-12-08-DebugTools-records-after-08b` (not yet merged). Cause: the 3rd input was read only when `nargin == 3`. Fix: the both-form version uses it whatever follows (`fcn_INTERNAL_isGiven`: only the numeric [] means not given). Guard: BUG 90001 in the test script. No new rule needed.
 - B018 (FIXED 2026-12-08 2:4x PM on branch `claude/2026-12-08-DebugTools-records-release`, D082 ← Q114: A; found by Claude reading the code for W026 B, pre-existing) `fcn_DebugTools_hashStrings(seed, text, -1)` always stopped with an assertion failure. Expected: fast mode gives the same scrambled text as 0. **Repro:** `fcn_DebugTools_hashStrings("Quiz01", 'Example', -1)`. **Cause:** -1 turned on fast mode and was also kept as flagOutputs, so the text was scrambled and then a leftover debugging line `if flagOutputs==-1, assert(strcmp(outHashes,'test'))` failed. **Fix:** `Functions/fcn_DebugTools_hashStrings.m`: -1 is read as 0 after the fast-mode check; the assert is gone; header documents -1; revision entry. **Guard:** BUG 90001 (-1 in both forms equals 0; unscrambles back) and FAST 80002/80003 now really call with -1; PASSED hidden. Outside callers: 48 calls, all `([])`, so none changes. No new rule.
-- B017 (OPEN, found 2026-12-08 by Claude reading the code for W026 B, pre-existing; not fixed: a fix changes what outside callers see) `fcn_DebugTools_printNumeredDirectoryList` prints its listing to the console whatever fid is (every `fprintf` writes to 1), though its header says fid=0 (the default) prints nothing and -1 prints nothing. Expected: print to fid; nothing for 0 or -1. **Repro:** TEST 20001 of its test script: fast mode (-1) prints the same text as FID=1. Outside callers: 11 calls (DataClean, DataPipe, ParseRawDataToDatabase), all pass a fid variable; whether any passes 0 expecting a printout is not known. Next: Sean decides (fix, or change the header to say it always prints). Header notes the behavior and the function's TO-DO names B017. **Same family (2:3x PM):** `printDirectoryListing` and `debugPrintTableToNCharacters` also print to the console with fid=-1 (fast mode); their headers now say so and name B017. One decision for all three: should -1 stop every print, as the IVSG fast mode says? **Decided for now (D081 ← Q113: A, 2:4x PM):** leave as is; decide later (e.g. with W026 C).
+- B017 (FIXED 2026-12-23 3:40 AM on branch `claude/2026-12-23-DebugTools-W070-usage-reports`, not merged, D124: -1 prints nothing in all three functions; guard: FAST 80001 in each test script; release waits on RepoCensus, W074. Not changed: printNumeredDirectoryList prints to the console for every other fid, now said in its header. Found 2026-12-08 by Claude reading the code for W026 B, pre-existing) `fcn_DebugTools_printNumeredDirectoryList` prints its listing to the console whatever fid is (every `fprintf` writes to 1), though its header says fid=0 (the default) prints nothing and -1 prints nothing. Expected: print to fid; nothing for 0 or -1. **Repro:** TEST 20001 of its test script: fast mode (-1) prints the same text as FID=1. Outside callers: 11 calls (DataClean, DataPipe, ParseRawDataToDatabase), all pass a fid variable; whether any passes 0 expecting a printout is not known. Next: Sean decides (fix, or change the header to say it always prints). Header notes the behavior and the function's TO-DO names B017. **Same family (2:3x PM):** `printDirectoryListing` and `debugPrintTableToNCharacters` also print to the console with fid=-1 (fast mode); their headers now say so and name B017. One decision for all three: should -1 stop every print, as the IVSG fast mode says? **Decided for now (D081 ← Q113: A, 2:4x PM):** leave as is; decide later (e.g. with W026 C).
 - B016 (FIXED 2026-12-08 ~2:2x PM on branch `claude/2026-12-08-DebugTools-records-release`, not committed yet; found by Claude reading the code for W026 B, pre-existing) `fcn_DebugTools_sortDirectoryListingByTime` with any FID above 0 stops with "Unrecognized function or variable 'full_path_directory_to_create'". Expected: the sorted listing, and a line printed. **Repro:** new TEST 20002 of its test script (FID=1) failed with that error. **Cause:** the print line was copied from another function (makeDirectory's message). **Fix:** `Functions/fcn_DebugTools_sortDirectoryListingByTime.m` prints "Sorted N files by the date in their names"; revision entry. **Guard:** TEST 20002 (FID=1 in both forms prints; no FID prints nothing); PASSED hidden. Outside callers all give 1 input (no FID), so none was hit. No new rule.
 - B015 (FIXED 2026-12-08 ~2:0x PM on branch `claude/2026-12-08-DebugTools-records-release`, not merged; found by Claude's new W026 test, pre-existing) `fcn_DebugTools_filenameForTestCase` with a double-quoted extension or prefix (`".txt"`) stops with "The first input to exist must be a string scalar or character vector". Expected: the same name as with '.txt'. **Repro:** TEST 20001's `"Name",value` call failed. **Cause:** `cat(2, char, char, string)` makes a 1x3 string array, which `exist` refuses. **Fix:** `Functions/fcn_DebugTools_filenameForTestCase.m` turns the extension and prefix into char before building the name; revision entry. **Guard:** TEST 20001 (`"FileExtensionString", ".txt"`); PASSED hidden. No new rule.
 - B014 (FIXED 2026-12-08 ~4:1x AM in branch `claude/2026-12-08-DebugTools-B012-B013-bugs`, not merged; found by Claude while rewriting the test for W025) `fcn_DebugTools_queryNumberRange` called with three inputs (flags, queryEndString, flag_confirmOverwrite) stops with "Index exceeds the number of array elements". Expected: the default for the missing directory_filelist. **Repro:** new TEST 20007 of its test script failed on the old function. **Cause:** the directory_filelist block tested `3 <= nargin` and read `varargin{3}`, which exists only with 4 inputs. **Fix:** `Functions/fcn_DebugTools_queryNumberRange.m`, `if (4 <= nargin)`; revision entry. **Guard:** TEST 20007 (three inputs) and TEST 20008 (four, with a listing); test script PASSED hidden. No new rule.

@@ -1,3 +1,10 @@
+# Handoff — 2026-12-23 3:40 AM ET
+Was doing: W074/B017 fixed (D124) and W073's README table written and compared, on `claude/2026-12-23-DebugTools-W070-usage-reports`, beside W075. Not merged.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q169 (the table). The release waits on RepoCensus's answer to REQ_DebugTools_W074 (which calls pass fid = -1). Then: release name, README release notes, `scratch\claudeRun_releaseTests.m`, MRG9; tell Templates about the table.
+Open questions: Q169. Waiting on RepoCensus: W071, W074. Waiting on the user: also W064, W055's RepoCensus merge, `.claude/settings.json` (a git stash exists in this repo and probably holds the lost change; Claude's rules block `git stash`).
+Context not carried over: none.
+
 # Handoff — 2026-12-23 3:19 AM ET
 Was doing: the four items from RepoCensus's reports (D123), on `claude/2026-12-23-DebugTools-W070-usage-reports`. W072 closed: old installer copies update themselves in one run. W075 done (older installer marked "not for new code"), waits for the next release.
 Files touched (uncommitted): none. Running now: nothing.

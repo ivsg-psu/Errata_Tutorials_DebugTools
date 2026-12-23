@@ -50,6 +50,7 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
          <ul>
            <li><a href="#directories">Directories</li>
            <li><a href="#dependencies">Dependencies</li>
+           <li><a href="#using-matlabs-own-functions-instead">Using MATLAB's own functions instead</li>
            <li><a href="#function-structure">Function Structure</li>
         </ul>
     </li>
@@ -242,6 +243,47 @@ The following are the top level directories within the repository:
     
     For ease of getting started, the zip files of the directories used - without the .git repo information, to keep them small - are included in this repo.
 -->
+
+<a href="#debugtools">Back to top</a>
+
+### Using MATLAB's own functions instead
+
+Use DebugTools when needed, but no more. A repo that calls no DebugTools function has one library less to install, and its code also runs where nothing can be installed, for example when a student uploads a folder to an AI agent. The most-used DebugTools calls have a replacement in MATLAB itself. Each one below was compared with the DebugTools function on the same inputs, in R2025b (2026-12-23); "Difference" says where the two do not agree.
+
+| Instead of | Use | Difference |
+|---|---|---|
+| `fcn_DebugTools_checkInputsToFunctions(x, ...)` | an `arguments` block, `mustBe...` functions or `validateattributes`: see the next table | the wording of the error messages |
+| `fcn_DebugTools_addSubdirectoriesToPath(root, {'Functions','Data'})` | `addpath(genpath(fullfile(root,'Functions')), genpath(fullfile(root,'Data')))` | the same folders are added, but a missing folder does not stop with an error: check it first with `isfolder` |
+| `fcn_DebugTools_cprintf('*Red', '%d items\n', n)` | `fprintf(1, '%d items\n', n)` | no color |
+| `fcn_DebugTools_debugPrintStringToNCharacters(str, N)` | `sprintf('%-*.*s', N, N, str)` | none found |
+| `fcn_DebugTools_debugPrintTableToNCharacters(data, {'ID','Value'}, {'%.0f','%.2f'}, 8)` | `fprintf(1,'%-8s %-8s \n','ID','Value'); fprintf(1,'%-8.0f %-8.2f \n', data')` | none for a plain table of numbers; no colors, automatic widths or decimal alignment, and a number too long for its column is not cut |
+| `fcn_DebugTools_makeDirectory(folder)` | `if ~isfolder(folder), mkdir(folder); end` | none found |
+| `fcn_DebugTools_time2String(t)` | `char(datetime(t,'Format','yyyyMMdd_HHmmss'))` | none found |
+| `fcn_DebugTools_parseStringIntoCells(str)` | `strtrim(strsplit(str, ','))` | an empty text gives `{''}`, not `[]` |
+| `fcn_DebugTools_listDirectoryContents({folder}, '*.m', 0, -1)` | `dir(fullfile(folder,'**','*.m'))` | none found for files |
+
+Input checks, by type text:
+
+| Type text | MATLAB's own check | DebugTools also accepts |
+|---|---|---|
+| `'1column_of_numbers'` | `validateattributes(x, {'numeric'}, {'column','nonnan'})` | (none found) |
+| `'1column_of_mixed'` (NaN allowed) | `validateattributes(x, {'numeric'}, {'column'})` | (none found) |
+| `'2column_of_numbers'` | `validateattributes(x, {'numeric'}, {'2d','ncols',2,'nonnan'})` | a 3-D array |
+| `'2or3column_of_numbers'` | `validateattributes(x, {'numeric'}, {'2d','nonnan'})`, then check that `size(x,2)` is 2 or 3 | a 3-D array |
+| `'1column_of_integers'` | `validateattributes(x, {'numeric'}, {'column','integer'})` | Inf, complex numbers |
+| `'2column_of_integers'` | `validateattributes(x, {'numeric'}, {'2d','ncols',2,'integer'})` | a 3-D array |
+| `'positive_1column_of_numbers'` (0 allowed) | `validateattributes(x, {'numeric'}, {'column','nonnan','nonnegative'})` | complex numbers |
+| `'strictlypositive_1column_of_numbers'` | `validateattributes(x, {'numeric'}, {'column','positive','nonnan'})` | complex numbers |
+| `'_of_char_strings'` | `mustBeTextScalar(x)` | (none found) |
+| `'_of_chars'` | `mustBeA(x, 'char')` | (none found) |
+| `'_of_strings'` | `mustBeA(x, 'string')` | (none found) |
+| `'DoesDirectoryExist'` | `mustBeFolder(x)` | (none found) |
+| `'DoesFileExist'` | `mustBeFile(x)` | a folder |
+| any of them with `RequiredLength=3` | add `'nrows',3` to the last list | (none found) |
+
+The `mustBe...` functions shown need R2020b or newer.
+
+These have no short replacement, so a repo that needs them lists DebugTools in its dependencies.json: the installer (fcn_DebugTools_autoInstallRepos), menus (fcn_DebugTools_menuManageSelections), grading and hashing, the online checks, and the release check (which is needed only by the person making a release).
 
 <a href="#debugtools">Back to top</a>
 
@@ -499,7 +541,8 @@ this existed have none).
 * A repo that calls DebugTools lists it like any other library (since
   2026-12-23; before, it was never listed). Newer templates install
   DebugTools only when a repo lists something. Better still, where it is
-  practical, replace the calls with MATLAB's own functions:
+  practical, replace the calls with
+  [MATLAB's own functions](#using-matlabs-own-functions-instead):
 
 ```Matlab
 {"Name": "DebugTools", "URL": "https://github.com/ivsg-psu/Errata_Tutorials_DebugTools", "Subfolders": ["Functions","Data"]}
@@ -1937,9 +1980,9 @@ INPUTS:
      directory listing, the folders are printed in "relative to root"
      format which makes printing more simple.
 
-     fid: the fileID where to print. Default is 0, to NOT print results to
-     the console. If set to -1, skips any input checking or debugging, no
-     prints will be generated, and sets up code to maximize speed.
+     fid: -1 is fast mode: nothing is printed and no input is checked.
+     With any other value, and with none, the list is printed to the
+     console (it is not printed to a file).
 
 OUTPUTS:
 

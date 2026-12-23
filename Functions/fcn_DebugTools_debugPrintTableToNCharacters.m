@@ -45,9 +45,8 @@ function fcn_DebugTools_debugPrintTableToNCharacters(...
 %
 %      FID: a FID number to print results. Default is 1 (the console);
 %      colors are used only on the console. If set to -1, skips any input
-%      checking or debugging and sets up code to maximize speed. NOTE
-%      (B017): with -1 the table is still printed, to the console; this
-%      is the long-standing behavior, kept until B017 is decided.
+%      checking or debugging, no prints will be generated, and sets up
+%      code to maximize speed.
 %
 % OUTPUTS:
 %
@@ -115,14 +114,15 @@ function fcn_DebugTools_debugPrintTableToNCharacters(...
 % - In fcn_DebugTools_debugPrintTableToNCharacters (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_debugPrintTableToNCharacters (W074)
+%   % * Fixed bug (B017): FID=-1, fast mode, printed the table to the
+%   %   % console; it now prints nothing. Every other call prints as before
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
-%
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - B017: should FID=-1 stop all prints, as the IVSG fast mode says? A
-%   % change alters what existing callers see, so it waits for a decision.
 
 % Declare the inputs. This block only names the inputs and sets the
 % defaults: it has no class, size, or validator checks beyond
@@ -213,11 +213,14 @@ if 0 == flag_max_speed
 end
 
 
-% Check to see if user specifies fid?
-% The default is to print to the console. In fast mode (FID=-1) the table
-% is still printed to the console, as it always was (B017).
+% Fast mode prints nothing, and printing is all this function does (B017)
+if 1 == flag_max_speed
+    return
+end
+
+% Check to see if user specifies fid? The default is the console.
 flag_do_plots = 0; % Default is to NOT show plots
-if isempty(fid) || (1 == flag_max_speed)
+if isempty(fid)
     fid = 1;
 else
     flag_do_plots = 1;

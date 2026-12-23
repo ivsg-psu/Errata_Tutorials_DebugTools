@@ -164,6 +164,11 @@
 % Sean Brennan:
 %   - fcn_DebugTools_installDependencies: marked "not for new code" in its
 %     header and README; it works as before (W075)
+%   - fcn_DebugTools_printNumeredDirectoryList, printDirectoryListing and
+%     debugPrintTableToNCharacters print nothing in fast mode, FID=-1
+%     (B017, W074); every other call prints as before
+%   - README: a table of MATLAB's own replacements for the most-used
+%     DebugTools calls (W073)
 
 % TO-DO:
 %

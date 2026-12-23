@@ -559,3 +559,9 @@ Affects: W069; the release check, README, `fcn_DebugTools_readDependencyList`'s 
 ## D123 · 2026-12-23, between 2:41 and 3:07 AM ET · Sean Brennan
 All four items Claude proposed from RepoCensus's usage reports are taken: test old installer copies (W072), a README table of MATLAB replacements for common DebugTools calls (W073), settle B017 (W074), mark `fcn_DebugTools_installDependencies` "not for new code" (W075) ← Q167: A, B, C and D.
 Affects: W070, W072 to W075.
+
+## D124 · 2026-12-23, 3:34 AM ET · Sean Brennan
+In fast mode (fid = -1), `printNumeredDirectoryList`, `printDirectoryListing` and `debugPrintTableToNCharacters` print nothing; every other call prints as before ← Q168: A ("Yes, print nothing"). The release waits until RepoCensus says which calls pass -1.
+Why: the IVSG fast-mode rule.
+Supersedes: D081 (B017 left as is for now).
+Affects: W074, B017; the three functions, their tests and headers.
