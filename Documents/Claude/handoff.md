@@ -1,3 +1,46 @@
+# Handoff — 2026-12-23 5:30 AM ET
+Was doing: Sean approved the README table (D126). MRG9 (W073, W074, W075, restored settings) and the notes for DebugTools_2026_12_23b are in the chat of 12-23. Branch `claude/2026-12-23-DebugTools-W070-usage-reports`.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: after Sean's release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_23b')`; close W073, W074, W075; tell Templates about the table.
+Open questions: none. Waiting on the user: MRG9 and the release, W064 (older MATLAB releases), W055's RepoCensus merge.
+Context not carried over: none.
+
+# Handoff — 2026-12-23 5:01 AM ET
+Was doing: `.claude/settings.json` restored by Sean from the stash and committed (82f2ea8). Release DebugTools_2026_12_23b prepared on `claude/2026-12-23-DebugTools-W070-usage-reports` (W073, W074, W075): name, README notes, demo history. Every test script passes hidden (the release check's own without its DEMO); Code Analyzer 0.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q169 (the README table; it is on this branch only, not on main). Then MRG9 and the release notes in the chat; after the release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_23b')` and a note to Templates about the table.
+Open questions: Q169. Waiting on the user: also W064, W055's RepoCensus merge.
+Context not carried over: none.
+
+# Handoff — 2026-12-23 4:51 AM ET
+Was doing: RepoCensus answered both requests: W071 closed; W074: no public call passes -1, 4 private ones not ruled out (Q170). The lost `.claude/settings.json` change is in `stash@{0}` (only that file; the committed file has not changed since): Sean applies it, then Claude commits it on `claude/2026-12-23-DebugTools-W070-usage-reports`. The other two stashes are old and not needed here (12-07: a few work-queue lines; 12-11: two demo answer files).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q169 (README table) and Q170 (release with 4 unknowns). Then one release for W073, W074, W075: release name, README notes, `scratch\claudeRun_releaseTests.m`, MRG9; tell Templates about the table.
+Open questions: Q169, Q170. Waiting on the user: also W064, W055's RepoCensus merge.
+Context not carried over: none.
+
+# Handoff — 2026-12-23 3:40 AM ET
+Was doing: W074/B017 fixed (D124) and W073's README table written and compared, on `claude/2026-12-23-DebugTools-W070-usage-reports`, beside W075. Not merged.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q169 (the table). The release waits on RepoCensus's answer to REQ_DebugTools_W074 (which calls pass fid = -1). Then: release name, README release notes, `scratch\claudeRun_releaseTests.m`, MRG9; tell Templates about the table.
+Open questions: Q169. Waiting on RepoCensus: W071, W074. Waiting on the user: also W064, W055's RepoCensus merge, `.claude/settings.json` (a git stash exists in this repo and probably holds the lost change; Claude's rules block `git stash`).
+Context not carried over: none.
+
+# Handoff — 2026-12-23 3:19 AM ET
+Was doing: the four items from RepoCensus's reports (D123), on `claude/2026-12-23-DebugTools-W070-usage-reports`. W072 closed: old installer copies update themselves in one run. W075 done (older installer marked "not for new code"), waits for the next release.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: W073, the README table of MATLAB replacements, each row tested. W074 waits on Q168; if A, first ask RepoCensus which calls pass fid = -1.
+Open questions: Q168. Waiting on the user: also W064, W055's RepoCensus merge, the kit update for `.claude/settings.json`. Waiting on RepoCensus: W071.
+Context not carried over: none.
+
+# Handoff — 2026-12-23 2:40 AM ET
+DebugTools_2026_12_23 merged (main 2c4aa43, PR #39) and released by Sean; release check ALL PASSED. W063, W056, W069 and B022 closed; Done receipts sent to VDClass (W102) and Templates (W039, W047).
+Was doing: W070 on `claude/2026-12-23-DebugTools-W070-usage-reports`: both RepoCensus reports read; four work items proposed (Q167). RepoCensus told of the new rule for listing DebugTools (REQ_DebugTools_W071).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q167; make cards of the picks and start the first.
+Open questions: Q167. Waiting on the user: also W064, W055's RepoCensus merge, the kit update for `.claude/settings.json` (start-up text printed twice). Waiting on RepoCensus: W071.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 2:35 AM ET
 Was doing: W056 and W069 built and tested (D121, D122), beside W063 and B022, on `claude/2026-12-23-DebugTools-T009-W063-installer`. Release name DebugTools_2026_12_23 set, notes in README. MRG8 and the release notes are in the chat of 12-23.
 Tests, hidden, R2025b: every test script passes (the release check's own without its DEMO); Code Analyzer 0. Parts: `scratch\claudeRun_releaseTests.m` and `scratch\claudeRun_testW067W068.m` ('release', 'history').

@@ -24,6 +24,10 @@
 %   % * The fail condition calls this function (it called a DataClean
 %   %   % function left from the starter code)
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_printDirectoryListing (W074, B017)
+%   % * FAST 80001: FID=-1 prints nothing (TEST 20001 expected a printout)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -127,8 +131,6 @@ callsMarkdown = {
     'fcn_DebugTools_printDirectoryListing(madeUpListing, titlestring=madeUpTitle, rootdirectorystring=madeUpRoot);'          % any case
     'fcn_DebugTools_printDirectoryListing(madeUpListing, Title=madeUpTitle, Root=madeUpRoot);'                                % short prefixes of the names
     'fcn_DebugTools_printDirectoryListing(madeUpListing, madeUpTitle, RootDirectoryString=madeUpRoot, FID=1);'               % mixed forms
-    'fcn_DebugTools_printDirectoryListing(madeUpListing, madeUpTitle, madeUpRoot, -1);'                                      % fast mode, old positional form (prints, B017)
-    'fcn_DebugTools_printDirectoryListing(madeUpListing, TitleString=madeUpTitle, RootDirectoryString=madeUpRoot, FID=-1);'  % fast mode, Name=Value
     };
 for ith_call = 1:numel(callsMarkdown)
     assert(strcmp(evalc(callsMarkdown{ith_call}), printedMarkdown));
@@ -198,8 +200,16 @@ assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_printDirectoryListing(ma
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
-% (none: this function's job is to print, and FID=-1 still prints the
-% listing; B017, left as is (D081). TEST 20001 checks -1 in both forms.)
+
+%% FAST case: FID=-1 prints nothing, in both forms (B017)
+figNum = 80001;
+fprintf(1,'Figure %.0f: FAST case: FID=-1 prints nothing\n', figNum);
+fastListing = struct('name', {'a.txt','b.txt'}, 'folder', 'C:\made\up\sub');
+assert(isempty(evalc('fcn_DebugTools_printDirectoryListing(fastListing, ''A title'', ''C:\made\up'', -1);')));
+assert(isempty(evalc('fcn_DebugTools_printDirectoryListing(fastListing, FID=-1);')));
+% FID=1, and no FID, still print
+assert(contains(evalc('fcn_DebugTools_printDirectoryListing(fastListing, FID=1);'), 'a.txt'));
+assert(contains(evalc('fcn_DebugTools_printDirectoryListing(fastListing);'), 'a.txt'));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

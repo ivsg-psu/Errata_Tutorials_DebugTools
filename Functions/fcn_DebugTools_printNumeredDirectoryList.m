@@ -33,11 +33,9 @@ function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayH
 %      directory listing, the folders are printed in "relative to root"
 %      format which makes printing more simple.
 %
-%      FID: the fileID where to print. Default is 0, to NOT print results to
-%      the console. If set to -1, skips any input checking or debugging, no
-%      prints will be generated, and sets up code to maximize speed.
-%      (Note, 2026_12_08: the listing is in fact printed to the console
-%      whatever FID is; B017.)
+%      FID: -1 is fast mode: nothing is printed and no input is checked.
+%      With any other value, and with none, the list is printed to the
+%      console (it is not printed to a file; B017).
 %
 % OUTPUTS:
 %
@@ -89,15 +87,17 @@ function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayH
 % - In fcn_DebugTools_printNumeredDirectoryList (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printNumeredDirectoryList (W074)
+%   % * Fixed bug (B017): FID=-1, fast mode, printed the list; it now
+%   %   % prints nothing. Every other call prints as before. Header
+%   %   % corrected: FID does not send the list to a file
 
 % TO-DO:
 %
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
-%
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - B017: print to fid, not always to the console (changes what callers
-%   % see; to be decided with the repo owner)
 
 % Declare the inputs. This block only names the inputs and sets the
 % defaults: it has no class, size, or validator checks beyond
@@ -201,14 +201,19 @@ if (0 == flag_max_speed)
     end
 end
 
+% Fast mode prints nothing, and printing is all this function does (B017)
+if 1 == flag_max_speed
+    return
+end
+
 % Does user want to specify directoryRoot?
 if isempty(directoryRoot)
     directoryRoot = ''; % Default is empty
 end
 
 % Does user want to specify fid?
-if isempty(fid) || (1 == flag_max_speed)
-    fid = 0; % Default is to NOT print to console
+if isempty(fid)
+    fid = 0; % The default. The list is printed to the console all the same
 end
 
 flag_do_plots = 0; %#ok<NASGU> % Nothing to plot

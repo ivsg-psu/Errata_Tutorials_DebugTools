@@ -31,8 +31,6 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 %      FID: the fileID where to print. Default is 1, to print results to
 %      the console. If set to -1, skips any input checking or debugging, no
 %      prints will be generated, and sets up code to maximize speed.
-%      (Note, 2026_12_08: with -1 the listing is in fact still printed to
-%      the console; B017.)
 %
 % OUTPUTS:
 %
@@ -91,15 +89,16 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 % - In fcn_DebugTools_printDirectoryListing (W060, D100)
 %   % * DEPENDENCIES no longer lists two DataClean functions this function
 %   %   % never calls (left from the copy). No change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printDirectoryListing (W074)
+%   % * Fixed bug (B017): FID=-1, fast mode, printed the listing to the
+%   %   % console; it now prints nothing. Every other call prints as before
 
 % TO-DO:
 %
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
-%
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - B017: with fid = -1 the listing still prints to the console (changes
-%   % what callers see; to be decided with the repo owner)
 
 % Declare the inputs. This block only names the inputs and sets the
 % defaults: it has no class, size, or validator checks beyond
@@ -213,6 +212,11 @@ if 0 == flag_max_speed
     end
 end
 
+% Fast mode prints nothing, and printing is all this function does (B017)
+if 1 == flag_max_speed
+    return
+end
+
 % Does user want to specify titleString?
 if isempty(titleString)
     titleString = 'CONTENTS FOUND:';
@@ -224,9 +228,8 @@ if ~isempty(rootDirectoryString)
     flag_printMarkdownReady = 1;
 end
 
-% Does user want to specify fid? (Fast mode, -1, also prints to the
-% console, as before; B017)
-if isempty(fid) || (1 == flag_max_speed)
+% Does user want to specify fid?
+if isempty(fid)
     fid = 1; % Default is to print to console
 end
 

@@ -1,6 +1,7 @@
 {
     "$schema":  "https://json.schemastore.org/claude-code-settings.json",
     "permissions":  {
+                        "defaultMode":  "acceptEdits",
                         "deny":  [
                                      "Bash(git switch main*)",
                                      "Bash(git checkout main*)",
@@ -25,9 +26,9 @@
                                       "Bash(git commit -F *)",
                                       "Read(~/Desktop/Claude/Project_DebugTools/**)",
                                       "Write(~/Desktop/Claude/Project_DebugTools/**)",
-                                      "Edit(~/Desktop/Claude/Project_DebugTools/**)"
-                                  ],
-                        "defaultMode":  "acceptEdits"
+                                      "Edit(~/Desktop/Claude/Project_DebugTools/**)",
+                                      "Bash(*git.exe* commit -F *)"
+                                  ]
                     },
     "hooks":  {
                   "SessionStart":  [
@@ -36,31 +37,10 @@
                                            "hooks":  [
                                                          {
                                                              "type":  "command",
-                                                             "command":  "cd \"$CLAUDE_PROJECT_DIR\" \u0026\u0026 exp=$(tr -d \u0027\\r\\n \u0027 2\u003e/dev/null \u003c Documents/Claude/kit_version.txt); inst=$(tr -d \u0027\\r\\n \u0027 2\u003e/dev/null \u003c \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/kit_version.txt\"); if [ -n \"$exp\" ] \u0026\u0026 [ \"$exp\" = \"$inst\" ]; then echo \"=== Kit v$inst (matches this repo) ===\"; else echo \"=== KIT VERSION MISMATCH: this repo expects ${exp:+Kit v}${exp:-an unknown kit version (no Documents/Claude/kit_version.txt)}; this computer has ${inst:+Kit v}${inst:-no kit installed}. Claude: tell the user before relying on global rules or skills. ===\"; fi; echo; echo \u0027=== Documents/Claude/handoff.md ===\u0027 \u0026\u0026 cat Documents/Claude/handoff.md 2\u003e/dev/null; echo; echo \u0027=== Documents/Claude/work_queue.md (first 120 lines) ===\u0027 \u0026\u0026 head -n 120 Documents/Claude/work_queue.md 2\u003e/dev/null; echo; echo \"=== git: current branch: $(git branch --show-current 2\u003e/dev/null) ===\""
+                                                             "command":  "[ -f \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/kit_session_start.sh\" ] || echo \"=== KIT NOT INSTALLED (or too old) on this computer: this repo uses Claude_BrennanStarterKit. Claude: tell the user before relying on global rules or skills, and read Documents/Claude/handoff.md and work_queue.md yourself. ===\""
                                                          }
                                                      ]
                                        }
-                                   ],
-                  "UserPromptSubmit":  [
-                                           {
-                                               "hooks":  [
-                                                             {
-                                                                 "type":  "command",
-                                                                 "command":  "echo \"=== User message sent: $(date \u0027+%Y-%m-%d %H:%M\u0027) (local time; UserPromptSubmit hook, KIT-D033). Not the time of Claude\u0027s reply. ===\""
-                                                             }
-                                                         ]
-                                           }
-                                       ],
-                  "PermissionRequest":  [
-                                            {
-                                                "matcher":  "*",
-                                                "hooks":  [
-                                                              {
-                                                                  "type":  "command",
-                                                                  "command":  "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit_log_permission.ps1\""
-                                                              }
-                                                          ]
-                                            }
-                                        ]
+                                   ]
               }
 }

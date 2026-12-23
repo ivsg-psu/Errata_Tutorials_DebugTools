@@ -45,6 +45,10 @@
 %   % * TEST 20001 reads the colored cells back with evalc when there is
 %   %   % no desktop: fcn_DebugTools_cprintf now prints plainly there, so
 %   %   % the stand-in cprintf is reached only in the desktop
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_debugPrintTableToNCharacters (W074, B017)
+%   % * FAST 80001: FID=-1 prints nothing (TEST 20002 expected a printout)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -461,8 +465,8 @@ header_strings = {'ID', 'Value'};
 formatter_strings = {'%.0f', '%.2f'};
 numChars = 8;
 
-% To the console: every form prints the same text. FID=-1 (fast mode)
-% still prints to the console, as it always has (B017).
+% To the console: every form prints the same text. (FID=-1, fast mode,
+% prints nothing: FAST 80001.)
 expectedText = evalc('fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars)');
 assert(contains(expectedText, 'Value') && contains(expectedText, '4.25'));
 callsToTry = {
@@ -473,8 +477,6 @@ callsToTry = {
     @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, "FID", 1)    % "Name",value pair
     @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, fid=1)       % any case
     @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, FID=[])      % Name=Value, empty
-    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, -1)          % fast mode, old positional form
-    @() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, FID=-1)      % fast mode, Name=Value
     };
 for ith_call = 1:numel(callsToTry)
     callToTry = callsToTry{ith_call};
@@ -533,6 +535,18 @@ assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_debugPrintTableToNCharac
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% FAST case: FID=-1 prints nothing, in both forms (B017)
+figNum = 80001;
+fprintf(1,'Figure %.0f: FAST case: FID=-1 prints nothing\n', figNum);
+fastTable = [1 2.5; 3 4.25];
+fastHeaders = {'ID', 'Value'};
+fastFormats = {'%.0f', '%.2f'};
+assert(isempty(evalc('fcn_DebugTools_debugPrintTableToNCharacters(fastTable, fastHeaders, fastFormats, 8, -1);')));
+assert(isempty(evalc('fcn_DebugTools_debugPrintTableToNCharacters(fastTable, fastHeaders, fastFormats, 8, FID=-1);')));
+% FID=1, and no FID, still print
+assert(contains(evalc('fcn_DebugTools_debugPrintTableToNCharacters(fastTable, fastHeaders, fastFormats, 8, FID=1);'), '4.25'));
+assert(contains(evalc('fcn_DebugTools_debugPrintTableToNCharacters(fastTable, fastHeaders, fastFormats, 8);'), '4.25'));
 
 % %% Basic example - NO FIGURE
 % figNum = 80001;

@@ -160,6 +160,11 @@
 %   the release check warns about long history entries of past releases
 %   (W056) and about DebugTools calls with DebugTools not listed (W069)
 %   (full notes in README.md, "Major release versions")
+% 2026_12_23b by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   three printing functions print nothing in fast mode, FID=-1 (B017,
+%   W074); README table of MATLAB's own replacements for the most-used
+%   calls (W073); installDependencies not for new code (W075)
+%   (full notes in README.md, "Major release versions")
 
 % TO-DO:
 %
