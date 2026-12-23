@@ -26,6 +26,10 @@
 %   % * The fail condition calls this function (it called a DataClean
 %   %   % function left from the starter code)
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_countBytesInDirectoryListing (W055)
+%   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -56,7 +60,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: count the bytes of all files in the current folder and below\n', figNum);
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+directory_filelist = dir(fullfile(cd,'**','*.*'));
 
 indicies = [];
 fid = 1;
@@ -70,7 +74,7 @@ assert(Nfiles>=0);
 figNum = 10002;
 fprintf(1,'Figure %.0f: DEMO case: count the bytes of the first 10 files and folders\n', figNum);
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+directory_filelist = dir(fullfile(cd,'**','*.*'));
 
 indicies = 1:10;
 fid = 1;

@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q172 · next S001 · next W076 · next D127 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q172 · next S001 · next W076 · next D127 · next T010 · next B023 · next L033 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,24 +23,24 @@
 - **MRG10**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 05:33*
+*As of: 2026-12-23 05:49*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
-*RepoCensus has built its own versions of `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory`, but they sit on a RepoCensus branch, not its main. DebugTools' side waits until they are really available.*
-- **Status:** Blocked
+*Built and tested on `claude/2026-12-23-DebugTools-records-after-23b`: the three functions stop with an error that names RepoCensus's version and a replacement in MATLAB's own functions. RepoCensus's versions have been on its main since 2026-12-13; this card was marked blocked ten days too long (L032).*
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** Turn DebugTools' three folder tools into short functions that say where the tools moved and stop with an error, after giving the release check and the byte counter their own internal copies.
 - **Why:** DebugTools is public, and a search over other repos can turn up private material by accident; such searches belong only in RepoCensus (Sean, D098, D099).
-- **How:** (1) internal copies for the release check and byte counter; (2) the three tools become error-only pointers; (3) before the release, ask Sean what to do about the old copies of `script_test_all_functions.m` in about 11 repos, which call two of the tools.
-- **Then:** merge request and a DebugTools release (Sean); the 3 data repos that call the tools in real code move to RepoCensus's versions.
+- **How:** done: the release check has its own text search, the byte counter uses `dir`, the three functions are error-only pointers; replacements compared with the old functions by `Project_DebugTools\scratch\claudeRun_compareW055.m`.
+- **Then:** `claudeRun_checkRelease('DebugTools_2026_12_23c')`; follow the four requests. Four public repos still call the old functions in working code and stop at their next install until they replace the calls (they cannot use RepoCensus, which is private); each has a request, REQ_DebugTools_W055, with the replacement. About 11 repos carry an old `script_test_all_functions.m` that stops too: the error says to run the release check instead.
 - **Next by:** Sean
-- **Next:** Sean merges RepoCensus's branch with the new tools into RepoCensus's main.
-- **Sean's part:** Light: one merge in RepoCensus (about 5 min), later one question about the old test-script copies (about 5 min).
-- **Duration:** Claude 2 h, Sean 10 min
-- **Can start:** when RepoCensus's tools are on its main
-- **Waits on:** Sean merging RepoCensus's branch (not on its main as of 2026-12-13; not rechecked, since DebugTools does not read RepoCensus)
-- **As of:** 2026-12-15 01:17
+- **Next:** Sean merges MRG10 and makes the release DebugTools_2026_12_23c, now or after the four repos are changed.
+- **Sean's part:** Light: merge and release (about 5 min).
+- **Duration:** Claude 15 min, Sean 5 min
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 05:49
 - **ID:** W055
 
 ### #2 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
@@ -169,6 +169,7 @@
 - L024 (Sean Brennan, 2026-12-08 1:30 PM) "That panel interface was very, very helpful. Please remember this technique as a lesson item for whenever the priorities list is being reviewed." The technique (1:21 PM, Q103–Q107): one click-form for every item on the priorities list that needs Sean; per question an ID, the W-items, a paragraph of context, a check box per answer with the recommended one first, and a note box beside each answer; blank means the recommended answer. Rule: whenever the priorities list is reviewed, put Sean's items to him this way, in one form, to queue the next batch with minimal input. → proposed layer: global rules (Questions from Claude) or skill session-handoff (next Kit batch, L022).
 - L025 (Sean Brennan, 2026-12-08 1:4x PM, answering Q111) "Was expecting the bulleted items in work_queue to be either checked (queued) or open box (as are now = not queued) ... Suggest a legend for these terms below priorities list and the list to answer the question asked: "what is queued (for work now)" The goal ... is to determine if Sean can do other things, estimate how large this job is in terms of crossing off pending items, and determine which items will be available to other repos soon, e.g. next merge. Suggested form: (box) (QUEUED | OWN RELEASE | NEXT QUEUE | HELD | SOMEDAY)". And 1:44 PM: "Was expecting this in the MD doc, as this stays open, and stays still, while chat speeds along". Rule: the priorities list lives in the work-queue file, each line `[x] QUEUED` or `[ ] <tag>`, a legend under it, a "Queued now" line with the count, who acts and a size guess, and `→ merge` on items that reach other repos at the next merge. Claude points Sean to the file rather than reposting the list in the chat. "Waiting" is not used (it reads as "after this queue"): BLOCKED names who must act. "OWN RELEASE" dropped (unclear): such items are NEXT QUEUE. → proposed layer: with L024 (next Kit batch, L022).
 - L031 (Sean Brennan, 2026-12-14, read 2:12 PM) "when Claude posts the commit messages, it can be confusing for Sean because it seems as a passive request for Sean to do the commit himself. If that's not the intent, then please don't share the commit messages. Sean reviews commits at the merge step, typically." Rule: in branch mode Claude commits itself, so it does not post its commit messages in the chat; it says in one line what was committed (hash, branch, file count). The copy/paste box is posted only when Sean is asked to act: a merge request (MRG), release notes, or a commit only Sean can make. The message file stays the record. → placed in CLAUDE.md (Git, D109); proposed layer: skill git-workflow §1 ("every request for a commit or a merge"), which reads as if every commit gets a box.
+- L032 (Claude, 2026-12-23 5:49 AM, a slip Sean caught: "Please finish Card 1. Not clear why this is still blocked") W055 stayed "Blocked" from 12-13 to 12-23 on a receipt that said "not yet merged"; the merge came 16 minutes after the receipt was written. Claude repeated the old state in several messages without asking. Rule: before a card is reported as blocked on another repo, ask that repo's session (or its mailbox) for the current state if the last word is more than a day old, and do the part that does not depend on it meanwhile. → proposed layer: skill session-handoff, cards.md, field "Waits on" (next Kit batch, L022).
 - L030 (Sean Brennan, 2026-12-12, read 2:54 PM) "Not sure why powershell is called simply to add a delay? Each time this is called, throws a permission request at Sean, which ironically ties up the chat for more than 30 seconds. Please stop doing this." Claude used `Start-Sleep` to keep the kit's 30 seconds between a fetch and a push (git-workflow §3a); it is not pre-approved, so it asked every time. Rule: never run a command only to wait. Fetch at the start of the work, before the edits; by the push, 30 seconds have passed by themselves. → placed in CLAUDE.md (Git); proposed layer: skill git-workflow §3a, which asks for the gap but does not say how to keep it (sent to the Kit as W059).
 - L029 (Sean Brennan, 2026-12-12 5:48 AM) "The suggested release title was incorrect format, so Sean released corrected as: DebugTools_2026_12_12b". Claude had added a description to the title. Rule: a release's title is exactly its tag, nothing after it; the description goes in the notes. → placed in CLAUDE.md (Git, release tags); proposed layer: skill git-workflow §3 step 8, with L028.
 - L028 (Sean Brennan, 2026-12-12 5:46 AM) "Please make release notes more human readable, e.g. use Markdown". Rule: the release notes box is written in Markdown for GitHub's release page: a one-sentence summary, then short sections with headings (what changed, do I need to do anything, how to update). → proposed layer: skill git-workflow §3 step 8 (next Kit batch, L022).

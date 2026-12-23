@@ -26,6 +26,10 @@
 %   % * The fail condition calls this function (it called a DataClean
 %   %   % function left from the starter code)
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_compareDirectoryListings (W055)
+%   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -64,8 +68,7 @@ destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','D
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-file_or_folder = 0; % Returns only files
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*.m',file_or_folder);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*.m'));
 
 % Call the function
 flag_matchingType = 1; % Same to same
@@ -89,8 +92,8 @@ destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','D
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-file_or_folder = 1; % Returns only folders
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*',file_or_folder);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*'));
+directoryListing_source = directoryListing_source([directoryListing_source.isdir]); % Only folders
 
 % Call the function
 flag_matchingType = 1; % Same to same
@@ -115,8 +118,8 @@ destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','D
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-file_or_folder = 0; % Returns only files
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*',file_or_folder);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*'));
+directoryListing_source = directoryListing_source(~[directoryListing_source.isdir]); % Only files
 
 % Call the function
 flag_matchingType = 2; % fileToFolder
@@ -141,8 +144,8 @@ destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','D
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-file_or_folder = 1; % Returns only folders
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*',file_or_folder);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*'));
+directoryListing_source = directoryListing_source([directoryListing_source.isdir]); % Only folders
 
 % Call the function
 flag_matchingType = 3; % folderToFile
@@ -180,7 +183,8 @@ fprintf(1,'Figure %.0f: TEST case: every form of the options gives the same resu
 % The folders of DEMO 10004: folderToFile (3) with '.m' gives [1 1 0]
 sourceRootString      = fullfile(cd,'Data','Example_compareDirectoryListings','SourceDirectory');
 destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','DestinationDirectory');
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*',1);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*'));
+directoryListing_source = directoryListing_source([directoryListing_source.isdir]); % Only folders
 callsToTry = {
     @() fcn_DebugTools_compareDirectoryListings(directoryListing_source, sourceRootString, destinationRootString, 3, '.m', [])          % old positional form
     @() fcn_DebugTools_compareDirectoryListings(directoryListing_source, sourceRootString, destinationRootString, 3)                    % old positional form, defaults after
@@ -243,7 +247,7 @@ fprintf(1,'Figure %.0f: FAST case: -1 gives the same flags as DEMO 10001\n', fig
 
 sourceRootString      = fullfile(cd,'Data','Example_compareDirectoryListings','SourceDirectory');
 destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','DestinationDirectory');
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*.m',0);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*.m'));
 
 flags_wasMatched = fcn_DebugTools_compareDirectoryListings(...
     directoryListing_source, sourceRootString, destinationRootString, ...

@@ -1,3 +1,10 @@
+# Handoff — 2026-12-23 5:49 AM ET
+Was doing: W055 (Sean: "Please finish Card 1"): the three folder tools are error-only pointers to RepoCensus, with MATLAB replacements in the message; built and tested on `claude/2026-12-23-DebugTools-records-after-23b`, release name DebugTools_2026_12_23c. MRG10 and the release notes are in the chat of 12-23.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: after Sean's release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_23c')`, close W055, follow the four requests REQ_DebugTools_W055 (MapGenClassLibrary, DataCleanClassLibrary, DataPipe, LoadRawDataToMATLAB: not taken yet).
+Open questions: none. Waiting on the user: MRG10 and the release; W064.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 5:33 AM ET
 DebugTools_2026_12_23b merged (main 27a6705, PR #40) and released by Sean; release check ALL PASSED. W073, W074, W075 and B017 closed; Templates told about the README table (note in the receipt for its W047).
 Was doing: records only, on `claude/2026-12-23-DebugTools-records-after-23b`; no merge request (they ride with the next work).

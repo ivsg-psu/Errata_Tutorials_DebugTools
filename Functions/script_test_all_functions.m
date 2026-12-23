@@ -35,6 +35,10 @@
 % 
 % 2026_01_09 by Sean Brennan, sbrennan@psu.edu
 % - Updated ignore flags to prevent processing of .p and .asv files
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_all_functions (W055)
+%   % * Own text search, fcn_INTERNAL_findStringInFiles (the old one moved)
 
 
 % TO-DO:
@@ -145,7 +149,7 @@ end
 for ith_string = 1:length(requiredStrings)
     thisString = requiredStrings{ith_string};
     fcn_DebugTools_cprintf('*blue',sprintf('\tChecking that it contains "%s": ', thisString));
-    flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(temp, thisString, (-1));
+    flagsStringWasFoundInFiles = fcn_INTERNAL_findStringInFiles(temp, thisString, 0);
 
     if flagsStringWasFoundInFiles
         fcn_DebugTools_cprintf('*Green',sprintf('PASSED.\n'));
@@ -174,10 +178,10 @@ forbiddenStrings = {
 
 for ith_forbidden = 1:length(forbiddenStrings)
     queryString = forbiddenStrings{ith_forbidden};
-    flagsStringWasFoundInFilesRaw = fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, (-1));
+    flagsStringWasFoundInFilesRaw = fcn_INTERNAL_findStringInFiles(fileListFunctionsFolderNoDirectories, queryString, 0);
     flagsStringWasFoundInFiles = fcn_INTERNAL_removeFromList(flagsStringWasFoundInFilesRaw, fileListFunctionsFolderNoDirectories,'script_test_all_functions');
     if sum(flagsStringWasFoundInFiles)>0
-        fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, 1);
+        fcn_INTERNAL_findStringInFiles(fileListFunctionsFolderNoDirectories, queryString, 1);
         error('A "%s" forbidden string was found in one of the functions or scripts - see listing above. This needs to be fixed before continuing the testing.',queryString);
     end
 end
@@ -190,10 +194,10 @@ warningStrings = {
 
 for ith_forbidden = 1:length(warningStrings)
     queryString = warningStrings{ith_forbidden};
-    flagsStringWasFoundInFilesRaw = fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, (-1));
+    flagsStringWasFoundInFilesRaw = fcn_INTERNAL_findStringInFiles(fileListFunctionsFolderNoDirectories, queryString, 0);
     flagsStringWasFoundInFiles = fcn_INTERNAL_removeFromList(flagsStringWasFoundInFilesRaw, fileListFunctionsFolderNoDirectories,'script_test_all_functions');
     if sum(flagsStringWasFoundInFiles)>0
-        fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, 1);
+        fcn_INTERNAL_findStringInFiles(fileListFunctionsFolderNoDirectories, queryString, 1);
         warning('A "%s" string was found in one of the functions or scripts - see listing above. This should be fixed to maintain compatibilty.',queryString);
     end
 end
@@ -287,9 +291,9 @@ for ith_file = 1:length(temp)
     temp(ith_file).name = extractAfter(temp(ith_file).name,'script_test_');
 end
 queryString = upper(repoShortName);
-flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(temp, queryString, (-1));
+flagsStringWasFoundInFiles = fcn_INTERNAL_findStringInFiles(temp, queryString, 0);
 if ~all(flagsStringWasFoundInFiles)
-    fcn_DebugTools_directoryStringQuery(temp, queryString, 1);
+    fcn_INTERNAL_findStringInFiles(temp, queryString, 1);
     warning('backtrace','on');
     warning('The global variable: %s is expected in every file, but was not found. See above listing.',queryString);
 end
@@ -326,39 +330,6 @@ xlabel('Script test number');
 ylabel('Elapsed time to test (sec)');
 
 
-%% Check which files contain key strings?
-if 1==0
-    clc
-    functionsDirectoryQuery = fullfile(pwd,'Functions','*.*');
-    % Use the following instead, if wish to do subdirectories
-    % directoryQuery = fullfile(pwd,'Functions','**','*.*');
-
-    fileListFunctionsFolder = dir(functionsDirectoryQuery); %cat(2,'.',filesep,filesep,'script_test_fcn_*.m'));
-
-    % Filter out directories from the list
-    fileListFunctionsFolderNoDirectories = fileListFunctionsFolder(~[fileListFunctionsFolder.isdir]);
-
-    % Set a query string to search for. Separate it into parts so that this
-    % file does not show up on search list! :-)
-    queryString = cat(2,'% ','--');
-    flagsStringWasFoundInFilesRaw = fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, (-1));
-    % flagsStringWasFoundInFiles = fcn_INTERNAL_removeFromList(flagsStringWasFoundInFilesRaw, fileListFunctionsFolderNoDirectories,'script_test_all_functions');
-    if sum(flagsStringWasFoundInFilesRaw)>0
-        fcn_DebugTools_directoryStringQuery(fileListFunctionsFolderNoDirectories, queryString, 1);
-        error('A "%s" was found in one of the functions - see listing above.', queryString);
-    end
-
-    %%
-    if 1==1
-        %%%% WARNING - USE THIS WITH CAUTION! %%%%%%%%%%%%
-        if 1==1
-            functionsDirectory = fullfile(pwd,'Functions');
-            fcn_DebugTools_replaceStringInDirectory(functionsDirectory, cat(2,'fig_','num'), 'figNum', ('fcn_Laps_'), (1));
-        end
-    end
-end
-
-
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _                 
@@ -370,6 +341,24 @@ end
 %                                               
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_findStringInFiles
+function flagsStringWasFoundInFiles = fcn_INTERNAL_findStringInFiles(fileList, queryString, flagPrintTable)
+% One true or false per file in fileList (the output of dir): does the file
+% hold queryString? With flagPrintTable = 1, the answers are also printed as
+% a numbered table. (Taken from fcn_DebugTools_directoryStringQuery when
+% that function moved to RepoCensus, W055.)
+flagsStringWasFoundInFiles = false(length(fileList),1);
+for ith_file = 1:length(fileList)
+    fileText = fileread(fullfile(fileList(ith_file).folder, fileList(ith_file).name));
+    flagsStringWasFoundInFiles(ith_file,1) = contains(fileText, queryString);
+end
+if 1==flagPrintTable
+    cellArrayHeaders = {'m-filename                                                         ', 'string found?'};
+    cellArrayValues = [{fileList.name}', num2cell(flagsStringWasFoundInFiles)];
+    fcn_DebugTools_printNumeredDirectoryList(fileList, cellArrayHeaders, cellArrayValues, ([]), (1))
+end
+end % Ends fcn_INTERNAL_findStringInFiles
 
 %% fcn_INTERNAL_removeFromList
 function newFlags = fcn_INTERNAL_removeFromList(flagsToFix, fileList,fileToRemove)

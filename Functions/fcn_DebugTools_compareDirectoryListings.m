@@ -18,7 +18,7 @@ function flags_wasMatched = fcn_DebugTools_compareDirectoryListings(directoryLis
 %
 %      directoryListing_source: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      sourceRootString: a string that lists the root of the
 %      directoryListing_source, e.g. the bottom directory of the source
@@ -98,6 +98,10 @@ function flags_wasMatched = fcn_DebugTools_compareDirectoryListings(directoryLis
 % - In fcn_DebugTools_compareDirectoryListings (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_compareDirectoryListings (W055)
+%   % * Header: the example listing uses MATLAB's dir. No change to the code
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu

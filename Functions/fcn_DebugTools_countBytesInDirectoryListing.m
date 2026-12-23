@@ -79,6 +79,10 @@ function [totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryLi
 % - In fcn_DebugTools_countBytesInDirectoryListing (W039, Q128)
 %   % * flag_do_plots marked as kept on purpose (%#ok<NASGU>), clearing a
 %   %   % Code Analyzer message. No change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_countBytesInDirectoryListing (W055)
+%   % * Lists each folder with MATLAB's dir (listDirectoryContents moved)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -235,7 +239,7 @@ if (1==fid)
         currentFolderIndex = uniqueDirectoryIndicies(ith_folder);
         currentFolderName = directory_listing(currentFolderIndex).name;        
         fullpath = fullfile(directory_listing(currentFolderIndex).folder,currentFolderName);
-        localDirectoryListing = fcn_DebugTools_listDirectoryContents({fullpath});
+        localDirectoryListing = dir(fullfile(fullpath,'**','*.*'));
         totalLocalBytes = fcn_DebugTools_countBytesInDirectoryListing(localDirectoryListing);
 
         nameString = fcn_DebugTools_debugPrintStringToNCharacters(sprintf('%s',fullpath),Nlongest_fname);

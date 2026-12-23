@@ -27,6 +27,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DebugTools_printNumeredDirectoryList (W074, B017)
 %   % * FAST 80001: FID=-1 prints nothing (TEST 20001 expected a printout)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_printNumeredDirectoryList (W055)
+%   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -61,7 +65,7 @@ rng(1);
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 dirNames = {directory_filelist.name}';
 dirBytes = [directory_filelist.bytes]';
@@ -87,7 +91,7 @@ rng(1);
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 dirNames = {directory_filelist.name}';
 dirBytes = [directory_filelist.bytes]';

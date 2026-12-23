@@ -54,7 +54,7 @@ DebugTools holds the helper functions that the other IVSG MATLAB repos share: ba
 - Which repos use which functions: RepoCensus, on request (D098); never kept here.
 
 ## Conventions for this repo
-- **No searches over other repos** (Sean Brennan, 2026-12-12, D098, L027): DebugTools is public, and such a search can turn up private material by accident. No function here searches other repos, and Claude runs no such search from this session. Ask RepoCensus through its requests mailbox; it passes on only the results.
+- **No searches over other repos** (Sean Brennan, 2026-12-12, D098, L027): DebugTools is public, and such a search can turn up private material by accident. No function here searches other repos, and Claude runs no such search from this session. The three general folder tools (`listDirectoryContents`, `directoryStringQuery`, `replaceStringInDirectory`) moved to RepoCensus (W055): their functions here only stop with an error that says what to use; never call them in this repo. Ask RepoCensus through its requests mailbox; it passes on only the results.
 - Units and coordinates: none (no physical quantities).
 - Every function's last optional input is `figNum` or `fid`; `-1` means fast mode (no input checks, no plots or prints). Arguments are positional today; adding name-value arguments is a planned change, to be discussed function by function.
 - `clc` and `clear all` are forbidden in `Functions/`; `fig_num` is a warning string (use `figNum`). The release check enforces both.

@@ -17,7 +17,7 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 %
 %      directory_filelist: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
@@ -94,6 +94,10 @@ function fcn_DebugTools_printDirectoryListing(directory_filelist, titleString, r
 % - In fcn_DebugTools_printDirectoryListing (W074)
 %   % * Fixed bug (B017): FID=-1, fast mode, printed the listing to the
 %   %   % console; it now prints nothing. Every other call prints as before
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printDirectoryListing (W055)
+%   % * Header: the example listing uses MATLAB's dir. No change to the code
 
 % TO-DO:
 %

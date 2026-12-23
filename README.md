@@ -189,7 +189,7 @@ To get a local copy up and running follow these simple steps.
    script_demo_DebugTools
    ```
 
-   It opens a menu in the Command Window, with a demo for every function in the library. Type a demo's number and press Enter to run it; press any key to come back to the menu. Option a runs every demo that needs no typing, one after another; q leaves the menu. The menu remembers which demos were shown (in Data/answersSoFar_DebugTools_demo.mat, which is not committed); option s clears those marks.
+   It opens a menu in the Command Window, with a demo for every function in the library (except three that moved to RepoCensus). Type a demo's number and press Enter to run it; press any key to come back to the menu. Option a runs every demo that needs no typing, one after another; q leaves the menu. The menu remembers which demos were shown (in Data/answersSoFar_DebugTools_demo.mat, which is not committed); option s clears those marks.
 
    To run demos with no menu and no typing, set demosToRun before calling the script. It is used for that one run:
 
@@ -260,7 +260,11 @@ Use DebugTools when needed, but no more. A repo that calls no DebugTools functio
 | `fcn_DebugTools_makeDirectory(folder)` | `if ~isfolder(folder), mkdir(folder); end` | none found |
 | `fcn_DebugTools_time2String(t)` | `char(datetime(t,'Format','yyyyMMdd_HHmmss'))` | none found |
 | `fcn_DebugTools_parseStringIntoCells(str)` | `strtrim(strsplit(str, ','))` | an empty text gives `{''}`, not `[]` |
-| `fcn_DebugTools_listDirectoryContents({folder}, '*.m', 0, -1)` | `dir(fullfile(folder,'**','*.m'))` | none found for files |
+| `fcn_DebugTools_listDirectoryContents({folder}, '*.m', 0, -1)` (moved, see below) | `dir(fullfile(folder,'**','*.m'))` | none found for files |
+| `fcn_DebugTools_directoryStringQuery(fileList, str, -1)` (moved, see below) | `arrayfun(@(f) contains(fileread(fullfile(f.folder,f.name)), str), fileList)` | none found |
+| `fcn_DebugTools_replaceStringInDirectory(folder, old, new)` (moved, see below) | `writelines(replace(readlines(fileName), old, new), fileName)`, for each file | you choose the files; the old function changed only files whose names held the new text, or its 4th input |
+
+The last three moved to RepoCensus on 2026-12-23, so a call to them now stops with an error: replace those calls.
 
 Input checks, by type text:
 
@@ -738,36 +742,13 @@ When there is nothing to take off, every report but `"none"` says so, so a clean
 
 ### Querying directory and subdirectory content
 
-fcn_DebugTools_listDirectoryContents - Creates a list of specified root directories, including all subdirectories, of a given query. Allows specification whether to keep either files, directories, or both.
-
-FORMAT:
+The function fcn_DebugTools_listDirectoryContents moved to RepoCensus, a private IVSG repo (2026-12-23). A call here stops with an error that says what to use instead: fcn_RepoCensus_listDirectoryContents, with the same inputs, or MATLAB's own dir, which gives the same list:
 
 ```Matlab
-     directory_filelist = fcn_DebugTools_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid))
-```
-
-Here is an example usage:
-
-```Matlab
-% List which directory/directories need to be loaded
-clear rootdirs
-rootdirs{1} = fullfile(cd,'Functions');
-
-% Specify the fileQueryString
-fileQueryString = '*.m'; % The more specific, the better to avoid accidental loading of wrong information
-
-% Specify the flag_fileOrDirectory
-flag_fileOrDirectory = 0; % 0 = a file, 1 = directory, 2 = both
-
-% Specify the fid
-fid = -1; % 1 --> print to console
-
-% Call the function
-directory_filelist = fcn_DebugTools_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid));
-
-% Check the results
-assert(isstruct(directory_filelist));
-assert(length(directory_filelist)>1);
+fileList = dir(fullfile(cd,'Functions','**','*.m'));   % every .m file in the folder and below
+allList  = dir(fullfile(cd,'Functions','**','*.*'));   % files and folders
+onlyFiles   = allList(~[allList.isdir]);
+onlyFolders = allList([allList.isdir]);                 % includes the entries '.' and '..'
 ```
 
 <a href="#debugtools">Back to top</a>
@@ -792,7 +773,7 @@ INPUTS:
 
      directory_filelist: a structure array that is the output of a
      "dir" command. A typical output can be generated using:
-     directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+     directory_filelist = dir(fullfile(cd,'**','*.*'));
 
      (OPTIONAL INPUTS)
 
@@ -815,7 +796,7 @@ Here is an example usage:
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 % Print the results with a titleString
 titleString = 'This is a listing of all mfiles in the Functions folder';
@@ -867,7 +848,7 @@ OUTPUTS:
 Here is an example usage:
 
 ```Matlab
-directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+directory_filelist = dir(fullfile(cd,'**','*.*'));
 
 indicies = 1:10;
 fid = 1;
@@ -969,7 +950,7 @@ INPUTS:
 
      directory_filelist: a structure array that is the output of a
      "dir" command. A typical output can be generated using:
-     directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+     directory_filelist = dir(fullfile(cd,'**','*.*'));
 
      (OPTIONAL INPUTS)
 
@@ -989,7 +970,7 @@ Here is an example implementation:
 
 ```Matlab
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Data')},'ExampleDateSorting*.txt',0);
+directory_filelist = dir(fullfile(cd,'Data','**','ExampleDateSorting*.txt'));
 
 sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(directory_filelist);
 
@@ -1041,7 +1022,7 @@ OUTPUTS:
 Here is an example implementation:
 
 ```Matlab
-directory_listing = fcn_DebugTools_listDirectoryContents({cd});
+directory_listing = dir(fullfile(cd,'**','*.*'));
 bytesPerSecond = 10000000;
 indexRange = [];
 fid = 1;
@@ -1082,7 +1063,7 @@ INPUTS:
 
      directoryListing_source: a structure array that is the output of a
      "dir" command. A typical output can be generated using:
-     directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+     directory_filelist = dir(fullfile(cd,'**','*.*'));
 
      sourceRootString: a string that lists the root of the
      directoryListing_source, e.g. the bottom directory of the source
@@ -1137,8 +1118,7 @@ destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','D
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-file_or_folder = 0; % Returns only files
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*.m',file_or_folder);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*.m'));
 
 % Call the function fcn_DebugTools_compareDirectoryListings
 flag_matchingType = 1; % Same to same
@@ -1153,68 +1133,12 @@ assert(isequal(flags_wasMatched,[1 1 0]'));
 
 ### Search a fileList for a queryString
 
-fcn_DebugTools_directoryStringQuery
-Searches the given fileList for a queryString, returning 1 if the string
-is found in the file, 0 otherwise.
+The function fcn_DebugTools_directoryStringQuery moved to RepoCensus, a private IVSG repo (2026-12-23). A call here stops with an error that says what to use instead: fcn_RepoCensus_directoryStringQuery, with the same inputs, or MATLAB's own functions, which give the same answer, one true or false per file:
 
 ```Matlab
-
-FORMAT:
-
-     fcn_DebugTools_directoryStringQuery(fileList, queryString,(fig_num));
-
-INPUTS:
-
-     fileList: the output of a directory command, a structure containing
-     the files to search
-
-     queryString: the string to search
-
-     (OPTIONAL INPUTS)
-
-    fig_num: a figure number to plot results. If set to -1, skips any
-    input checking or debugging, no figures will be generated, and sets
-    up code to maximize speed. As well, if given, this forces the
-    variable types to be displayed as output and as well makes the input
-    check process verbose
-
-
-OUTPUTS:
-
-    flagsStringWasFoundInFiles: for each of the N entries in fileList,
-    returns logical 1 if the query string is found, 0 if not.
-
-```
-Here is an example implementation:
-
-```Matlab
-% Basic test case looking for ''ghglglgh (only in this file)'''
-
-fig_num = 10001; 
-titleString = sprintf('DEMO case: Basic test case looking for ''ghglglgh (only in this file)''');
-fprintf(1,'Figure %.0f: %s\n',fig_num, titleString);
-figure(fig_num); close(fig_num);
-
-% Get a list of all files in the directory
-fileList = dir(fullfile(pwd,'Functions', '*.*')); % Adjust file extension as needed
-
-% Filter out directories from the list
-fileList = fileList(~[fileList.isdir]);
-
-queryString = 'ghglglgh (only in this file)';
-
-flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileList, queryString, (fig_num));
-
-% Check variable types
-assert(islogical(flagsStringWasFoundInFiles))
-
-% Check variable sizes
-assert(size(flagsStringWasFoundInFiles,1)==length(fileList));
-assert(size(flagsStringWasFoundInFiles,2)==1);
-
-% Check variable values
-% This file and the ASV file
-assert(sum(flagsStringWasFoundInFiles)>=1 || (flagsStringWasFoundInFiles)<=2);
+fileList = dir(fullfile(cd,'Functions','*.m'));
+queryString = 'REVISION HISTORY';
+flagsFound = arrayfun(@(f) contains(fileread(fullfile(f.folder,f.name)), queryString), fileList);
 ```
 
 <a href="#debugtools">Back to top</a>
@@ -1246,46 +1170,11 @@ Exit flag: 1, file exists now: 1
 
 ### Replacing a string in every file of a folder
 
-The function: fcn_DebugTools_replaceStringInDirectory replaces oldString
-with newString in the files of one folder (not its subfolders). Only files
-whose names contain a given text are changed: by default newString itself,
-or the 4th input. With a 5th input of 1, lines that start with % are left
-alone. With a figNum of 1, it asks before changing each file.
+The function fcn_DebugTools_replaceStringInDirectory moved to RepoCensus, a private IVSG repo (2026-12-23). A call here stops with an error, changes no file, and says what to use instead: fcn_RepoCensus_replaceStringInDirectory, which only lists what it would change until DoReplace=true is added, or MATLAB's own functions, one file at a time (R2022a or newer):
 
 ```Matlab
-FORMAT:
-
-     fcn_DebugTools_replaceStringInDirectory(directoryPath, oldString, newString, (filenameNewString), (flagSkipCommentedLines), (figNum))
+writelines(replace(readlines(fileName), oldString, newString), fileName);
 ```
-
-An example: a test script whose function was renamed.
-
-```Matlab
-exampleFolder = fullfile(tempdir,'DebugTools_replaceExample');
-if ~isfolder(exampleFolder)
-    mkdir(exampleFolder);
-end
-exampleFile = fullfile(exampleFolder,'script_test_fcn_newName.m');
-writelines(["x = fcn_oldName(3);"; "% fcn_oldName in a comment"], exampleFile);
-
-% Change fcn_oldName to fcn_newName in files whose names contain
-% 'newName', leaving commented lines alone (5th input = 1)
-fcn_DebugTools_replaceStringInDirectory(exampleFolder, 'fcn_oldName', 'fcn_newName', 'newName', 1);
-fprintf(1,'%s\n', readlines(exampleFile));
-```
-
-Produces the following result:
-
-```Matlab
-Changed 1 instances, skipped 1 comments in script_test_fcn_newName.m
-x = fcn_newName(3);
-% fcn_oldName in a comment
-```
-
-Scripted answers: with a figNum, the Y/N question for each file is asked
-with fcn_DebugTools_getTypedInput (see "Asking for typed input" below), so
-a test can give one answer per changed file, for example
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y|n').
 
 <a href="#debugtools">Back to top</a>
 
@@ -1624,7 +1513,7 @@ INPUTS:
      "dir" command. This is used to show which files corresponding to
      flags_toCheck will be overwritten. A typical output can be generated
      using: directory_filelist =
-     fcn_DebugTools_listDirectoryContents({cd});
+     dir(fullfile(cd,'**','*.*'));
 
      fid: the fileID where to print. Default is 0, to NOT print results to
      the console. If set to -1, skips any input checking or debugging, no
@@ -1646,7 +1535,7 @@ rng(1);
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 dirNames = {directory_filelist.name}';
 dirScripts = contains(dirNames,'script');
@@ -1965,7 +1854,7 @@ INPUTS:
 
      directory_filelist: a structure array that is the output of a
      "dir" command. A typical output can be generated using:
-     directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+     directory_filelist = dir(fullfile(cd,'**','*.*'));
 
      cellArrayHeaders: a [Nx1] cell array of strings representing the
      headers. Note: the printing width of each column is inhereted by the
@@ -1999,7 +1888,7 @@ rng(1);
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 dirNames = {directory_filelist.name}';
 dirBytes = [directory_filelist.bytes]';
@@ -3061,6 +2950,15 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-23c release includes the following changes, decided by Sean Brennan (2026-12-12): tools that search or change folders do not belong in a public repo. The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. **Calls of three functions now stop with an error:**
+
+* fcn_DebugTools_listDirectoryContents, fcn_DebugTools_directoryStringQuery and fcn_DebugTools_replaceStringInDirectory moved to RepoCensus, a private IVSG repo
+  * A call stops with an error that names the RepoCensus function and gives a replacement in MATLAB's own functions, for users with no access to RepoCensus. The replacements were compared with the old functions and gave the same results
+  * An old copy of script_test_all_functions.m calls two of them: run fcn_DebugTools_testRepoForRelease instead
+* fcn_DebugTools_testRepoForRelease, fcn_DebugTools_countBytesInDirectoryListing and script_test_all_functions work as before; they no longer need the three
+* The demo menu has three demos less, so the numbers after them changed
+* Tests: new test cases for the three errors, and for the release check's search for forbidden texts
+
 The 2026-12-23b release includes the following changes, decided by Sean Brennan (2026-12-23) from a report on which functions other repos use. The work was done by Claude (Anthropic's AI assistant), with Sean Brennan:
 
 * In fcn_DebugTools_printNumeredDirectoryList, fcn_DebugTools_printDirectoryListing and fcn_DebugTools_debugPrintTableToNCharacters

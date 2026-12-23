@@ -1,8 +1,7 @@
 %% script_test_fcn_DebugTools_replaceStringInDirectory
-% Tests: fcn_DebugTools_replaceStringInDirectory
-% Every case works on made-up files in a folder under tempdir (never on
-% the repo's own files), and every Y/N answer is scripted in
-% MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025), so no case needs a person.
+% Tests fcn_DebugTools_replaceStringInDirectory, which has moved to
+% RepoCensus: every call must stop with an error that says what to use, and
+% change no file
 %
 % IVSG template: test script v1.0 (2026-11-29)
 
@@ -11,20 +10,14 @@
 % - Formatted revision lists to Markdown format
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - Rewritten in the standard DEMO/TEST/FAST form (W025). The old cases
-%   % changed this test script itself and were all turned off
-%   % (if 1==0); the new ones change made-up files in tempdir, answer the
-%   % Y/N questions from a scripted list, and check each file's text.
+% - Rewritten in the standard DEMO/TEST/FAST form (W025), on made-up files
+%   % in tempdir
 %
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_test_fcn_DebugTools_replaceStringInDirectory (L018)
-%   % * DEMO 10001: each input explained in a comment; the check reads
-%   %   % the files with readlines, in the open, not through a helper
-%
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_test_fcn_DebugTools_replaceStringInDirectory (W027 e)
-%   % * Added the "IVSG template: test script v1.0" line, as in the
-%   %   % template's example files. No change to the code
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_replaceStringInDirectory (W055, D099)
+%   % * The function moved to RepoCensus, and its tests with it. The cases
+%   %   % here check the error, that no file changes, and the MATLAB
+%   %   % replacement the error gives
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -32,13 +25,6 @@
 
 %% Set up the workspace
 close all
-
-% Keep whatever list was set before this script, and start with none
-responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
-
-% A folder of made-up files, made fresh for each case
-testFolder = fullfile(tempdir, 'DebugTools_replaceStringInDirectory_test');
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -57,22 +43,21 @@ testFolder = fullfile(tempdir, 'DebugTools_replaceStringInDirectory_test');
 
 fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 
-%% DEMO case: replace a word in every file whose name matches, no questions
+%% DEMO case: what to type instead, with MATLAB's own functions
 figNum = 10001;
-fprintf(1,'Figure %.0f: DEMO case: replace a word, no questions asked\n', figNum);
+fprintf(1,'Figure %.0f: DEMO case: what to type instead, with MATLAB''s own functions\n', figNum);
 
-% For automatic testing only: a folder with two made-up files, each
-% holding the word oldName
-fcn_INTERNAL_makeFiles(testFolder, {'sample_a.m', 'other.m'}, {"x = oldName;", "y = oldName;"});
+% For automatic testing only: a made-up file in a new folder
+folder = tempname;
+mkdir(folder);
+fileName = fullfile(folder,'sample.m');
+writelines(["x = oldName;"; "% oldName in a comment"], fileName);
 
-% In every file whose name contains 'sample', replace oldName with
-% newName; the 0 means commented lines are changed too
-fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 0);
+% Read the file's lines, replace oldName with newName in all of them
+% (comments too), and write them back over the file
+writelines(replace(readlines(fileName), 'oldName', 'newName'), fileName);
 
-% Check: sample_a.m changed, other.m did not
-assert(strcmp(readlines(fullfile(testFolder, 'sample_a.m'), 'EmptyLineRule','skip'), "x = newName;"));
-assert(strcmp(readlines(fullfile(testFolder, 'other.m'), 'EmptyLineRule','skip'), "y = oldName;"), 'A file whose name does not match must not change');
-
+assert(isequal(readlines(fileName, 'EmptyLineRule','skip'), ["x = newName;"; "% newName in a comment"]));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -92,59 +77,30 @@ assert(strcmp(readlines(fullfile(testFolder, 'other.m'), 'EmptyLineRule','skip')
 
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: with figNum given, each file is confirmed; Y changes it, N keeps it
+%% TEST case: every form of the old call stops, says what to use, and changes no file
 figNum = 20001;
-fprintf(1,'Figure %.0f: TEST case: Y changes the first file, N keeps the second\n', figNum);
+fprintf(1,'Figure %.0f: TEST case: every form of the old call stops, and changes no file\n', figNum);
 
-fcn_INTERNAL_makeFiles(testFolder, {'sample_a.m', 'sample_b.m'}, {"x = oldName;", "y = oldName;"});
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y|n');
-fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 0, figNum);
-listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
-
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), "x = newName;"));
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_b.m'), "y = oldName;"));
-assert(strcmp(listLeft, '<no scripted answers left>'), 'One question per changed file');
-
-%% TEST case: Enter keeps the file, and a wrong answer is asked again
-figNum = 20002;
-fprintf(1,'Figure %.0f: TEST case: Enter keeps the file; a wrong answer is asked again\n', figNum);
-
-fcn_INTERNAL_makeFiles(testFolder, {'sample_a.m', 'sample_b.m'}, {"x = oldName;", "y = oldName;"});
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','|perhaps|Y');
-fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 0, figNum);
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
-
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), "x = oldName;"), 'Enter means N');
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_b.m'), "y = newName;"));
-
-%% TEST case: commented lines are skipped when asked
-figNum = 20003;
-fprintf(1,'Figure %.0f: TEST case: flagSkipCommentedLines = 1 leaves commented lines alone\n', figNum);
-
-fcn_INTERNAL_makeFiles(testFolder, {'sample_a.m'}, {["% oldName in a comment"; "x = oldName;"]});
-fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 1);
-
-assert(isequal(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), ["% oldName in a comment"; "x = newName;"]));
-
-% And with the flag off, both lines change
-fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 0);
-assert(isequal(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), ["% newName in a comment"; "x = newName;"]));
-
-%% TEST case: a file with nothing to change is not asked about
-figNum = 20004;
-fprintf(1,'Figure %.0f: TEST case: no question for a file with nothing to change\n', figNum);
-
-fcn_INTERNAL_makeFiles(testFolder, {'sample_a.m', 'sample_b.m'}, {"x = 1;", "y = oldName;"});
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','y');
-fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 0, figNum);
-listLeft = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
-
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), "x = 1;"));
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_b.m'), "y = newName;"));
-assert(strcmp(listLeft, '<no scripted answers left>'));
-
+writelines("x = oldName;", fileName);
+callsToTry = {
+    @() fcn_DebugTools_replaceStringInDirectory(folder, 'oldName', 'newName')
+    @() fcn_DebugTools_replaceStringInDirectory(folder, 'oldName', 'newName', 'sample')
+    @() fcn_DebugTools_replaceStringInDirectory(folder, 'oldName', 'newName', 'sample', 1)
+    @() fcn_DebugTools_replaceStringInDirectory()
+    };
+for ith_call = 1:numel(callsToTry)
+    thisError = [];
+    try
+        callsToTry{ith_call}();
+    catch thisError
+    end
+    assert(~isempty(thisError), 'The call should stop with an error');
+    assert(strcmp(thisError.identifier, 'DebugTools:replaceStringInDirectory:movedToRepoCensus'));
+    assert(contains(thisError.message, 'fcn_RepoCensus_replaceStringInDirectory'));
+    assert(contains(thisError.message, 'DoReplace=true'));
+    assert(contains(thisError.message, 'writelines(replace(readlines(fileName), oldString, newString), fileName)'));
+end
+assert(strcmp(readlines(fileName, 'EmptyLineRule','skip'), "x = oldName;"), 'No file may change');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -163,13 +119,17 @@ assert(strcmp(listLeft, '<no scripted answers left>'));
 
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-%% Basic example - FAST MODE (figNum = -1): no questions
+%% FAST case: figNum = -1 stops too, and changes no file
 figNum = 80001;
-fprintf(1,'Figure %.0f: FAST mode: figNum = -1, no questions\n', figNum);
+fprintf(1,'Figure %.0f: FAST mode, figNum = -1 stops too\n', figNum);
 
-fcn_INTERNAL_makeFiles(testFolder, {'sample_a.m'}, {"x = oldName;"});
-fcn_DebugTools_replaceStringInDirectory(testFolder, 'oldName', 'newName', 'sample', 0, -1);
-assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), "x = newName;"));
+thisError = [];
+try
+    fcn_DebugTools_replaceStringInDirectory(folder, 'oldName', 'newName', 'sample', 0, -1);
+catch thisError
+end
+assert(~isempty(thisError) && strcmp(thisError.identifier, 'DebugTools:replaceStringInDirectory:movedToRepoCensus'));
+assert(strcmp(readlines(fileName, 'EmptyLineRule','skip'), "x = oldName;"), 'No file may change');
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -185,53 +145,14 @@ assert(strcmp(fcn_INTERNAL_readText(testFolder, 'sample_a.m'), "x = newName;"));
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
 
+%% BUG
 % (none yet)
 
 %% Fail conditions
 if 1==0
-    %% Here's how it is typically used in a folder (changes real files!)
-    fcn_DebugTools_replaceStringInDirectory(pwd, '_BOUNDASTAR_', '_BOUNDEDASTAR_', (''), (-1));
+    %% ERROR for every call: the function has moved
+    fcn_DebugTools_replaceStringInDirectory(folder, 'oldName', 'newName');
 end
 
-%% Clean up: the made-up folder, and the list set before this script
-if isfolder(testFolder)
-    rmdir(testFolder, 's');
-end
-assert(~isfolder(testFolder), 'The test folder should be gone');
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES', responsesBeforeTest);
-fprintf(1,'script_test_fcn_DebugTools_replaceStringInDirectory: ALL CASES PASSED\n');
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-%% fcn_INTERNAL_makeFiles
-function fcn_INTERNAL_makeFiles(testFolder, fileNames, fileTexts)
-% Empties the test folder (made under tempdir by this script) and writes
-% each made-up file, one string array of lines per file
-if isfolder(testFolder)
-    rmdir(testFolder, 's');
-end
-mkdir(testFolder);
-for ith = 1:numel(fileNames)
-    writelines(fileTexts{ith}, fullfile(testFolder, fileNames{ith}));
-end
-end % Ends fcn_INTERNAL_makeFiles
-
-%% fcn_INTERNAL_readText
-function fileText = fcn_INTERNAL_readText(testFolder, fileName)
-% The file's lines as a string array, without the empty line that
-% readlines gives for the final newline
-fileText = readlines(fullfile(testFolder, fileName));
-if ~isempty(fileText) && strlength(fileText(end)) == 0
-    fileText = fileText(1:end-1);
-end
-end % Ends fcn_INTERNAL_readText
+%% Clean up: the made-up folder
+rmdir(folder,'s');
