@@ -570,3 +570,7 @@ Affects: W074, B017; the three functions, their tests and headers.
 The fast-mode fix is released although 4 calls of `printDirectoryListing` in private repos could not be ruled out as passing -1 ← Q170: A ("Yes, release (Recommended)").
 Why: a caller that does pass -1 loses only a printed folder listing.
 Affects: W074, B017; release DebugTools_2026_12_23b (name proposed by Claude).
+
+## D126 · 2026-12-23, 5:29 AM ET · Sean Brennan
+The README's table of MATLAB replacements is released as written, after its column checks were corrected for empty arrays (82bb4ae) ← Q169: A ("Yes, as written").
+Affects: W073; README, "Using MATLAB's own functions instead"; release DebugTools_2026_12_23b.

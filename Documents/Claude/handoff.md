@@ -1,3 +1,10 @@
+# Handoff — 2026-12-23 5:30 AM ET
+Was doing: Sean approved the README table (D126). MRG9 (W073, W074, W075, restored settings) and the notes for DebugTools_2026_12_23b are in the chat of 12-23. Branch `claude/2026-12-23-DebugTools-W070-usage-reports`.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: after Sean's release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_23b')`; close W073, W074, W075; tell Templates about the table.
+Open questions: none. Waiting on the user: MRG9 and the release, W064 (older MATLAB releases), W055's RepoCensus merge.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 5:01 AM ET
 Was doing: `.claude/settings.json` restored by Sean from the stash and committed (82f2ea8). Release DebugTools_2026_12_23b prepared on `claude/2026-12-23-DebugTools-W070-usage-reports` (W073, W074, W075): name, README notes, demo history. Every test script passes hidden (the release check's own without its DEMO); Code Analyzer 0.
 Files touched (uncommitted): none. Running now: nothing.

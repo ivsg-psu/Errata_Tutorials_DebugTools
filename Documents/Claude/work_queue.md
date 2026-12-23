@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q172 · next S001 · next W076 · next D126 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q172 · next S001 · next W076 · next D127 · next T010 · next B023 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,23 +23,24 @@
 - **MRG9**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 05:01*
+*As of: 2026-12-23 05:30*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 A repo owner can replace the common DebugTools calls with MATLAB's own functions from one table
-*The release check now warns when a repo calls DebugTools without listing it, and the first way out is to replace the calls. The README now has a table for that; every row was compared with the real function on the same inputs. Sean has not reviewed it yet.*
-- **Status:** Now
+*The release check now warns when a repo calls DebugTools without listing it, and the first way out is to replace the calls. The README now has a table for that; every row was compared with the real function on the same inputs. Sean approved it (D126).*
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** A README table: each much-used DebugTools call, MATLAB's own replacement, and what is lost by replacing it.
 - **Why:** Sean's rule is "use DebugTools when needed, but no more"; students upload a folder to an AI agent, which cannot install libraries.
-- **How:** done: README, "Using MATLAB's own functions instead"; compared by `Project_DebugTools\scratch\claudeRun_replacementsW073.m` (28 values per input check).
-- **Then:** it goes out in the next release; Templates is told.
+- **How:** done: README, "Using MATLAB's own functions instead"; compared by `Project_DebugTools\scratch\claudeRun_replacementsW073.m` (35 values per input check).
+- **Then:** Templates is told about the table.
 - **Next by:** Sean
-- **Next:** Sean reads the table and answers Q169.
-- **Sean's part:** Light: review the table (about 10 min), then merge and release.
-- **Duration:** Claude 15 min, Sean 15 min
+- **Next:** Sean merges MRG9 and makes the release DebugTools_2026_12_23b.
+- **Sean's part:** Light: merge and release (about 5 min).
+- **Duration:** Claude 10 min, Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-23 03:40
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 05:30
 - **ID:** W073
 
 ### #2 Three printing functions print nothing in fast mode
@@ -51,12 +52,12 @@
 - **How:** done: FAST 80001 in each test script failed before the fix and passes after it. RepoCensus's receipt for REQ_DebugTools_W074 is Done.
 - **Then:** the next release.
 - **Next by:** Sean
-- **Next:** Sean answers Q169 (card #1), then merges and releases all three together.
-- **Sean's part:** Light: merge and release.
+- **Next:** Sean merges MRG9 and makes the release DebugTools_2026_12_23b.
+- **Sean's part:** Light: merge and release (the same one as card #1).
 - **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** when Q169 is answered
-- **Waits on:** Sean's answer to Q169, for one shared merge
-- **As of:** 2026-12-23 05:01
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 05:30
 - **ID:** W074
 
 ### #3 The older installer is marked "not for new code"
@@ -67,13 +68,13 @@
 - **Why:** two installers confuse new users, and only one gets the fixes.
 - **How:** done; its test script passes.
 - **Then:** goes out with the next release.
-- **Next by:** Claude
-- **Next:** include it in the next merge request.
-- **Sean's part:** Light: merge and release, with other work.
+- **Next by:** Sean
+- **Next:** Sean merges MRG9 and makes the release DebugTools_2026_12_23b.
+- **Sean's part:** Light: merge and release (the same one as card #1).
 - **Duration:** Claude 5 min, Sean 5 min
-- **Can start:** with the next merge request
-- **Waits on:** cards #1 and #2, for one shared merge
-- **As of:** 2026-12-23 03:19
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 05:30
 - **ID:** W075
 
 ### #4 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
@@ -146,9 +147,7 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q169** (asked 2026-12-23; W073) Is the README's table of MATLAB replacements ("Using MATLAB's own functions instead") ready for students and repo owners? A (recommended): yes, release it as written. B: change it (Sean says what).
-
-(Q170 answered by Sean, read 4:54 AM 12-23: D125. Q171, the stash, done 4:55 AM: `.claude/settings.json` restored, commit 82f2ea8.) (Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** Waiting on Sean: merge MRG9, then the release DebugTools_2026_12_23b. (Q169 answered by Sean, 5:29 AM 12-23: D126.) (Q170 answered by Sean, read 4:54 AM 12-23: D125. Q171, the stash, done 4:55 AM: `.claude/settings.json` restored, commit 82f2ea8.) (Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
