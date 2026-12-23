@@ -28,6 +28,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DebugTools_printDirectoryListing (W074, B017)
 %   % * FAST 80001: FID=-1 prints nothing (TEST 20001 expected a printout)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_printDirectoryListing (W055)
+%   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -58,7 +62,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: list the current folder and print the listing\n', figNum);
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+directory_filelist = dir(fullfile(cd,'**','*.*'));
 
 fcn_DebugTools_printDirectoryListing(directory_filelist);
 
@@ -67,7 +71,7 @@ fcn_DebugTools_printDirectoryListing(directory_filelist);
 figNum = 10002;
 fprintf(1,'Figure %.0f: DEMO case: a title given\n', figNum);
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 
 titleString = 'This is a listing of Functions';
@@ -80,7 +84,7 @@ fcn_DebugTools_printDirectoryListing(directory_filelist, (titleString), (rootDir
 figNum = 10003;
 fprintf(1,'Figure %.0f: DEMO case: a title and a root folder given\n', figNum);
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 
 titleString = 'This is a listing of Functions';

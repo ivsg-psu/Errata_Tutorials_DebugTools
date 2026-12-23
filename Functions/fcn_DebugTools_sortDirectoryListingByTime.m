@@ -18,7 +18,7 @@ function sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(d
 %
 %      directory_filelist: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      (OPTIONAL INPUTS, given as Name=Value pairs)
 %
@@ -75,6 +75,10 @@ function sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(d
 % - In fcn_DebugTools_sortDirectoryListingByTime (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_sortDirectoryListingByTime (W055)
+%   % * Header: the example listing uses MATLAB's dir. No change to the code
 
 % TO-DO:
 %

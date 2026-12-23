@@ -165,6 +165,11 @@
 %   W074); README table of MATLAB's own replacements for the most-used
 %   calls (W073); installDependencies not for new code (W075)
 %   (full notes in README.md, "Major release versions")
+% 2026_12_23c by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   listDirectoryContents, directoryStringQuery and
+%   replaceStringInDirectory moved to RepoCensus: a call stops with an
+%   error that says what to use instead (W055, D099)
+%   (full notes in README.md, "Major release versions")
 
 % TO-DO:
 %
@@ -345,8 +350,9 @@ function demoList = fcn_INTERNAL_demoList()
 %   NeedsPerson   true if it waits for typing or a key press; such demos
 %                 are left out of 'all' (they would stop an unattended run)
 %   IsSlow        true if it takes minutes; left out of 'all' too
-% Every fcn_DebugTools_ function has a demo here (W020); the groups follow
-% the README's.
+% Every fcn_DebugTools_ function has a demo here (W020), except the three
+% folder tools that moved to RepoCensus (W055); the groups follow the
+% README's.
 rows = {
     'clearPackageInstalls',          'Workspace: clear package installs and their path folders',               @fcn_INTERNAL_demoClearPackageInstalls,          false, false
     'installDependencies',           'Workspace: install a package from a GitHub URL (internet; waits for a key)', @fcn_INTERNAL_demoInstallDependencies,      true,  false
@@ -354,7 +360,6 @@ rows = {
     'readDependencyList',            'Workspace: read a dependencies.json list',                              @fcn_INTERNAL_demoReadDependencyList,            false, false
     'addSubdirectoriesToPath',       'Workspace: add folders and their subfolders to the path',               @fcn_INTERNAL_demoAddSubdirectoriesToPath,       false, false
     'cleanPath',                     'Workspace: list path folders that could hide this repo''s functions',   @fcn_INTERNAL_demoCleanPath,                     false, false
-    'listDirectoryContents',         'Workspace: list a folder''s contents, with subfolders',                  @fcn_INTERNAL_demoListDirectoryContents,         false, false
     'printDirectoryListing',         'Workspace: print a directory listing',                                  @fcn_INTERNAL_demoPrintDirectoryListing,         false, false
     'countBytesInDirectoryListing',  'Workspace: count bytes, folders and files in a listing',                @fcn_INTERNAL_demoCountBytesInDirectoryListing,  false, false
     'makeDirectory',                 'Workspace: make a folder, several levels deep',                        @fcn_INTERNAL_demoMakeDirectory,                 false, false
@@ -363,8 +368,6 @@ rows = {
     'sortDirectoryListingByTime',    'Workspace: sort a listing by the dates in the file names',             @fcn_INTERNAL_demoSortDirectoryListingByTime,    false, false
     'confirmTimeToProcessDirectory', 'Workspace: estimate processing time and confirm it (asks a question)', @fcn_INTERNAL_demoConfirmTimeToProcessDirectory, true,  false
     'compareDirectoryListings',      'Workspace: compare two folders',                                        @fcn_INTERNAL_demoCompareDirectoryListings,      false, false
-    'directoryStringQuery',          'Workspace: search files for a string',                                  @fcn_INTERNAL_demoDirectoryStringQuery,          false, false
-    'replaceStringInDirectory',      'Workspace: replace a string in the files of a folder',                  @fcn_INTERNAL_demoReplaceStringInDirectory,      false, false
     'checkInputsToFunctions',        'Input checking: check a function''s inputs',                           @fcn_INTERNAL_demoCheckInputsToFunctions,        false, false
     'doStringsMatch',                'Input checking: do two strings partly match?',                          @fcn_INTERNAL_demoDoStringsMatch,                false, false
     'extractNumberFromStringCell',   'Input checking: pull a number out of text',                            @fcn_INTERNAL_demoExtractNumberFromStringCell,   false, false
@@ -575,40 +578,6 @@ fcn_DebugTools_addSubdirectoriesToPath(pwd,{'Functions','Data'});
 end % Ends fcn_INTERNAL_demoAddSubdirectoriesToPath
 
 
-%% fcn_DebugTools_listDirectoryContents
-function fcn_INTERNAL_demoListDirectoryContents()
-% Creates a list of specified root directories, including all
-% subdirectories, of a given query. Allows specification whether to keep
-% either files, directories, or both.
-%
-% FORMAT:
-%
-%      directory_filelist = fcn_DebugTools_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid))
-
-% List which directory/directories need to be loaded
-% rootdirs{1} = 'D:\MappingVanData\RawBags\OnRoad\PA653Normalville\2024-08-22';
-rootdirs = {fullfile(cd,'Functions')};
-
-
-% Specify the fileQueryString
-fileQueryString = '*.m'; % The more specific, the better to avoid accidental loading of wrong information
-
-% Specify the flag_fileOrDirectory
-flag_fileOrDirectory = 0; % 0 = a file, 1 = directory, 2 = both
-
-% Specify the fid
-fid = -1; % 1 --> print to console
-
-% Call the function
-directory_filelist = fcn_DebugTools_listDirectoryContents(rootdirs, (fileQueryString), (flag_fileOrDirectory), (fid));
-
-% Check the results
-assert(isstruct(directory_filelist));
-assert(length(directory_filelist)>1);
-fprintf(1,'Found %.0f .m files in %s\n', length(directory_filelist), rootdirs{1});
-end % Ends fcn_INTERNAL_demoListDirectoryContents
-
-
 %% fcn_DebugTools_printDirectoryListing
 function fcn_INTERNAL_demoPrintDirectoryListing()
 % Prints a listing of a directory into either a console, a file, or a
@@ -622,7 +591,7 @@ function fcn_INTERNAL_demoPrintDirectoryListing()
 %
 %      directory_filelist: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      (OPTIONAL INPUTS)
 %
@@ -644,7 +613,7 @@ function fcn_INTERNAL_demoPrintDirectoryListing()
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 % Print the results with a titleString
 titleString = 'This is a listing of all mfiles in the Functions folder';
@@ -689,7 +658,7 @@ function fcn_INTERNAL_demoCountBytesInDirectoryListing()
 
 % Implementation example:
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+directory_filelist = dir(fullfile(cd,'**','*.*'));
 
 indicies = 1:10;
 fid = 1;
@@ -767,7 +736,7 @@ function fcn_INTERNAL_demoSortDirectoryListingByTime()
 %
 %      directory_filelist: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      (OPTIONAL INPUTS)
 %
@@ -781,7 +750,7 @@ function fcn_INTERNAL_demoSortDirectoryListingByTime()
 %      sorted_directory_filelist: a structure array similar to the output
 %      of a "dir" command, but where the listings are sorted by date
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Data')},'ExampleDateSorting*.txt',0);
+directory_filelist = dir(fullfile(cd,'Data','**','ExampleDateSorting*.txt'));
 
 sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(directory_filelist);
 
@@ -819,7 +788,7 @@ function fcn_INTERNAL_demoConfirmTimeToProcessDirectory()
 %      timeEstimateInSeconds: how many seconds the processing is estimated
 %      to take
 
-directory_listing = fcn_DebugTools_listDirectoryContents({cd});
+directory_listing = dir(fullfile(cd,'**','*.*'));
 bytesPerSecond = 10000000;
 indexRange = [];
 fid = 1;
@@ -843,7 +812,7 @@ function fcn_INTERNAL_demoCompareDirectoryListings()
 %
 %      directoryListing_source: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      sourceRootString: a string that lists the root of the
 %      directoryListing_source, e.g. the bottom directory of the source
@@ -893,8 +862,7 @@ destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','D
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-file_or_folder = 0; % Returns only files
-directoryListing_source = fcn_DebugTools_listDirectoryContents({sourceRootString},'TestFolder*.m',file_or_folder);
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*.m'));
 
 % Call the function fcn_DebugTools_compareDirectoryListings
 % (fid is passed as the 5th input, typeExtension; it printed with the
@@ -905,66 +873,6 @@ flags_wasMatched = fcn_DebugTools_compareDirectoryListings(directoryListing_sour
 
 assert(isequal(flags_wasMatched,[1 1 0]'));
 end % Ends fcn_INTERNAL_demoCompareDirectoryListings
-
-
-%% fcn_DebugTools_directoryStringQuery
-function fcn_INTERNAL_demoDirectoryStringQuery()
-% Searches the given fileList for a queryString, returning 1 if the string
-% is found in the file, 0 otherwise.
-%
-% FORMAT:
-%
-%      fcn_DebugTools_directoryStringQuery(fileList, queryString,(figNum));
-%
-% INPUTS:
-%
-%      fileList: the output of a directory command, a structure containing
-%      the files to search
-%
-%      queryString: the string to search
-%
-%      (OPTIONAL INPUTS)
-%
-%     figNum: a figure number to plot results. If set to -1, skips any
-%     input checking or debugging, no figures will be generated, and sets
-%     up code to maximize speed. As well, if given, this forces the
-%     variable types to be displayed as output and as well makes the input
-%     check process verbose
-%
-%
-% OUTPUTS:
-%
-%     flagsStringWasFoundInFiles: for each of the N entries in fileList,
-%     returns logical 1 if the query string is found, 0 if not.
-
-% Basic test case looking for ''ghglglgh (only in this file)'''
-
-figNum = 10001;
-titleString = sprintf('DEMO case: Basic test case looking for ''ghglglgh (only in this file)''');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); close(figNum);
-
-% Get a list of all files in the directory
-fileList = dir(fullfile(pwd,'Functions', '*.*')); % Adjust file extension as needed
-
-% Filter out directories from the list
-fileList = fileList(~[fileList.isdir]);
-
-queryString = 'ghglglgh (only in this file)';
-
-flagsStringWasFoundInFiles = fcn_DebugTools_directoryStringQuery(fileList, queryString, (figNum));
-
-% Check variable types
-assert(islogical(flagsStringWasFoundInFiles))
-
-% Check variable sizes
-assert(size(flagsStringWasFoundInFiles,1)==length(fileList));
-assert(size(flagsStringWasFoundInFiles,2)==1);
-
-% Check variable values
-% This file and the ASV file
-assert(sum(flagsStringWasFoundInFiles)>=1 || (flagsStringWasFoundInFiles)<=2);
-end % Ends fcn_INTERNAL_demoDirectoryStringQuery
 
 
 %% Input CHecking
@@ -1082,7 +990,7 @@ function fcn_INTERNAL_demoQueryNumberRange()
 %      "dir" command. This is used to show which files corresponding to
 %      flags_toCheck will be overwritten. A typical output can be generated
 %      using: directory_filelist =
-%      fcn_DebugTools_listDirectoryContents({cd});
+%      dir(fullfile(cd,'**','*.*'));
 %
 %      fid: the fileID where to print. Default is 0, to NOT print results to
 %      the console. If set to -1, skips any input checking or debugging, no
@@ -1101,7 +1009,7 @@ rng(1);
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 dirNames = {directory_filelist.name}';
 dirScripts = contains(dirNames,'script');
@@ -1378,25 +1286,6 @@ nextFileName = fcn_DebugTools_filenameForTestCase(demoFolder, 'ExampleData_Case9
 fprintf(1,'Next free name:  %s%s\n', nameOnly, extension);
 assert(~strcmp(fileName, nextFileName));
 end % Ends fcn_INTERNAL_demoFilenameForTestCase
-
-
-%% Demonstration of fcn_DebugTools_replaceStringInDirectory
-function fcn_INTERNAL_demoReplaceStringInDirectory()
-% Replaces a string in every file of a folder whose name contains a given
-% text; with the 5th input = 1, commented lines are left alone
-demoFolder = fullfile(tempdir,'DebugTools_demoReplace');
-if ~isfolder(demoFolder)
-    mkdir(demoFolder);
-end
-cleanupObj = onCleanup(@() fcn_INTERNAL_removeDemoFolder(pwd, demoFolder));
-exampleFile = fullfile(demoFolder,'script_test_fcn_newName.m');
-writelines(["x = fcn_oldName(3);"; "% fcn_oldName in a comment"], exampleFile);
-
-fcn_DebugTools_replaceStringInDirectory(demoFolder, 'fcn_oldName', 'fcn_newName', 'newName', 1);
-fileLines = readlines(exampleFile);
-fprintf(1,'%s\n', fileLines);
-assert(contains(fileLines(1), 'fcn_newName'));
-end % Ends fcn_INTERNAL_demoReplaceStringInDirectory
 
 
 %% More input-checking demos (W020)
@@ -1843,7 +1732,7 @@ function fcn_INTERNAL_demoPrintNumeredDirectoryList()
 %
 %      directory_filelist: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      cellArrayHeaders: a [Nx1] cell array of strings representing the
 %      headers. Note: the printing width of each column is inhereted by the
@@ -1873,7 +1762,7 @@ rng(1);
 
 % Create a directory filelist by querying the "Functions" folder for all .m
 % files
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Functions')},'*.m',0);
+directory_filelist = dir(fullfile(cd,'Functions','**','*.m'));
 
 dirNames = {directory_filelist.name}';
 dirBytes = [directory_filelist.bytes]';

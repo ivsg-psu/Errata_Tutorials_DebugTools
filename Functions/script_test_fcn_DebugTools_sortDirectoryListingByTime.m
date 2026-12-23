@@ -26,6 +26,10 @@
 %   % * The fail condition calls this function (it called a DataClean
 %   %   % function left from the starter code)
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_sortDirectoryListingByTime (W055)
+%   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -56,7 +60,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: sort example files by the date in their names, then print\n', figNum);
 
-directory_filelist = fcn_DebugTools_listDirectoryContents({fullfile(cd,'Data')},'ExampleDateSorting*.txt',0);
+directory_filelist = dir(fullfile(cd,'Data','**','ExampleDateSorting*.txt'));
 
 sorted_directory_filelist = fcn_DebugTools_sortDirectoryListingByTime(directory_filelist);
 

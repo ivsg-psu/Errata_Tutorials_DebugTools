@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q172 · next S001 · next W076 · next D127 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q172 · next S001 · next W076 · next D127 · next T010 · next B023 · next L033 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -20,81 +20,30 @@
 - **Request, receipt, mailbox**: files in `%USERPROFILE%\Desktop\Claude\Requests\<repo>\` through which repos' sessions ask each other for changes (skill change-requests).
 - **Hidden run**: a MATLAB that Claude starts with `matlab -batch`, with no window on Sean's screen.
 - **Fast mode**: calling a function with `figNum` or `fid` = -1 (no checks, no prints).
-- **MRG9**: the number of Claude's next merge request to Sean.
+- **MRG10**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 05:30*
+*As of: 2026-12-23 05:49*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 A repo owner can replace the common DebugTools calls with MATLAB's own functions from one table
-*The release check now warns when a repo calls DebugTools without listing it, and the first way out is to replace the calls. The README now has a table for that; every row was compared with the real function on the same inputs. Sean approved it (D126).*
+### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
+*Built and tested on `claude/2026-12-23-DebugTools-records-after-23b`: the three functions stop with an error that names RepoCensus's version and a replacement in MATLAB's own functions. RepoCensus's versions have been on its main since 2026-12-13; this card was marked blocked ten days too long (L032).*
 - **Status:** Waiting
-- **Goal:** G2
-- **What:** A README table: each much-used DebugTools call, MATLAB's own replacement, and what is lost by replacing it.
-- **Why:** Sean's rule is "use DebugTools when needed, but no more"; students upload a folder to an AI agent, which cannot install libraries.
-- **How:** done: README, "Using MATLAB's own functions instead"; compared by `Project_DebugTools\scratch\claudeRun_replacementsW073.m` (35 values per input check).
-- **Then:** Templates is told about the table.
-- **Next by:** Sean
-- **Next:** Sean merges MRG9 and makes the release DebugTools_2026_12_23b.
-- **Sean's part:** Light: merge and release (about 5 min).
-- **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-23 05:30
-- **ID:** W073
-
-### #2 Three printing functions print nothing in fast mode
-*B017: `printNumeredDirectoryList`, `printDirectoryListing` and `debugPrintTableToNCharacters` printed even with fid = -1. Fixed and tested on the W070 branch (Sean, D124). RepoCensus answered: no call in a public repo passes -1; of 18 in private repos, none is written with -1, and 4 could not be ruled out. Sean said to release (D125).*
-- **Status:** Waiting
-- **Goal:** G3
-- **What:** -1 means "print nothing" in all three; every other call prints as before.
-- **Why:** the IVSG rule is that -1 is fast mode, with no prints; three functions broke it.
-- **How:** done: FAST 80001 in each test script failed before the fix and passes after it. RepoCensus's receipt for REQ_DebugTools_W074 is Done.
-- **Then:** the next release.
-- **Next by:** Sean
-- **Next:** Sean merges MRG9 and makes the release DebugTools_2026_12_23b.
-- **Sean's part:** Light: merge and release (the same one as card #1).
-- **Duration:** Claude 10 min, Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-23 05:30
-- **ID:** W074
-
-### #3 The older installer is marked "not for new code"
-*Done on the W070 branch: `fcn_DebugTools_installDependencies` points to `fcn_DebugTools_autoInstallRepos` in its header and the README. No repo RepoCensus searched calls it.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Header and README say it is not for new code; the function works as before.
-- **Why:** two installers confuse new users, and only one gets the fixes.
-- **How:** done; its test script passes.
-- **Then:** goes out with the next release.
-- **Next by:** Sean
-- **Next:** Sean merges MRG9 and makes the release DebugTools_2026_12_23b.
-- **Sean's part:** Light: merge and release (the same one as card #1).
-- **Duration:** Claude 5 min, Sean 5 min
-- **Can start:** now
-- **Waits on:** Sean's merge and release
-- **As of:** 2026-12-23 05:30
-- **ID:** W075
-
-### #4 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
-*RepoCensus has built its own versions of `listDirectoryContents`, `directoryStringQuery` and `replaceStringInDirectory`, but they sit on a RepoCensus branch, not its main. DebugTools' side waits until they are really available.*
-- **Status:** Blocked
 - **Goal:** G2
 - **What:** Turn DebugTools' three folder tools into short functions that say where the tools moved and stop with an error, after giving the release check and the byte counter their own internal copies.
 - **Why:** DebugTools is public, and a search over other repos can turn up private material by accident; such searches belong only in RepoCensus (Sean, D098, D099).
-- **How:** (1) internal copies for the release check and byte counter; (2) the three tools become error-only pointers; (3) before the release, ask Sean what to do about the old copies of `script_test_all_functions.m` in about 11 repos, which call two of the tools.
-- **Then:** merge request and a DebugTools release (Sean); the 3 data repos that call the tools in real code move to RepoCensus's versions.
+- **How:** done: the release check has its own text search, the byte counter uses `dir`, the three functions are error-only pointers; replacements compared with the old functions by `Project_DebugTools\scratch\claudeRun_compareW055.m`.
+- **Then:** `claudeRun_checkRelease('DebugTools_2026_12_23c')`; follow the four requests. Four public repos still call the old functions in working code and stop at their next install until they replace the calls (they cannot use RepoCensus, which is private); each has a request, REQ_DebugTools_W055, with the replacement. About 11 repos carry an old `script_test_all_functions.m` that stops too: the error says to run the release check instead.
 - **Next by:** Sean
-- **Next:** Sean merges RepoCensus's branch with the new tools into RepoCensus's main.
-- **Sean's part:** Light: one merge in RepoCensus (about 5 min), later one question about the old test-script copies (about 5 min).
-- **Duration:** Claude 2 h, Sean 10 min
-- **Can start:** when RepoCensus's tools are on its main
-- **Waits on:** Sean merging RepoCensus's branch (not on its main as of 2026-12-13; not rechecked, since DebugTools does not read RepoCensus)
-- **As of:** 2026-12-15 01:17
+- **Next:** Sean merges MRG10 and makes the release DebugTools_2026_12_23c, now or after the four repos are changed.
+- **Sean's part:** Light: merge and release (about 5 min).
+- **Duration:** Claude 15 min, Sean 5 min
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 05:49
 - **ID:** W055
 
-### #5 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
+### #2 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
 *`fcn_DebugTools_checkMATLABRelease` is released in DebugTools_2026_12_22, marked "tested on R2025b only" (Sean, D116). Left: the same tests on older MATLAB releases.*
 - **Status:** Waiting
 - **Goal:** G4
@@ -103,22 +52,22 @@
 - **How:** written in old syntax only, so it runs on the releases it reports on; tests on real older releases, not a faked one (D107).
 - **Then:** the "tested on R2025b only" notes come out, and the README's R2024b example output gets replaced by a real run.
 - **Next by:** Sean
-- **Next:** Sean installs older MATLAB releases (card #6); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
+- **Next:** Sean installs older MATLAB releases (card #3); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
 - **Sean's part:** Light: one merge once the older-release runs pass (about 5 min).
 - **Duration:** Claude 30 min, Sean 5 min
 - **Can start:** when an older MATLAB release is installed
-- **Waits on:** card #6, older MATLAB releases on this computer
+- **Waits on:** card #3, older MATLAB releases on this computer
 - **As of:** 2026-12-22 23:56
 - **ID:** W058
 
-### #6 Older MATLAB releases are installed here, and Claude can run hidden tests on them
+### #3 Older MATLAB releases are installed here, and Claude can run hidden tests on them
 *Claude suggested R2024b (the last release with the 63-character name limit) and R2019a (the oldest with `matlab -batch`, older than the `arguments` block and Name=Value calls). A test run is staged.*
 - **Status:** Now
 - **Goal:** G4
 - **What:** Sean installs R2024b and/or R2019a; Claude runs the staged test on each.
 - **Why:** checking the release-check function on the real releases it reports on (Sean, D107); also useful for the installer.
 - **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
-- **Then:** card #5's "tested on R2025b only" notes come out if the tests pass.
+- **Then:** card #2's "tested on R2025b only" notes come out if the tests pass.
 - **Next by:** Sean
 - **Next:** Sean installs one or both (not installed as of 12-22, D115) and tells Claude which ones, and the install folder if it is not the default.
 - **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
@@ -127,7 +76,7 @@
 - **As of:** 2026-12-22 21:09
 - **ID:** W064
 
-### #7 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
+### #4 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
 - **Status:** Someday
 - **Goal:** G2
@@ -147,7 +96,7 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**None open for Sean now.** Waiting on Sean: merge MRG9, then the release DebugTools_2026_12_23b. (Q169 answered by Sean, 5:29 AM 12-23: D126.) (Q170 answered by Sean, read 4:54 AM 12-23: D125. Q171, the stash, done 4:55 AM: `.claude/settings.json` restored, commit 82f2ea8.) (Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** (Q169 answered by Sean, 5:29 AM 12-23: D126.) (Q170 answered by Sean, read 4:54 AM 12-23: D125. Q171, the stash, done 4:55 AM: `.claude/settings.json` restored, commit 82f2ea8.) (Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
@@ -162,14 +111,14 @@
 - (T005b PASSED, Sean, 2026-12-06 15:09: "T005b passes": the menu, demos 52, 33, 39 and a, run by a person, before W022.)
 - (Earlier: T004 PASSED 13:19, see Done. T002b/T002c/T003 done 15:04–15:24 in Sean's runs: red lines, STOP, timing and the B002 fix all seen working; the plot-figure variant, FigNum=1, was not run by Sean, only by the hidden tests.)
 
-## Bugs (all fixed; B017 not released yet)
+## Bugs (all fixed and released)
 *Full B-items, newest first (skill debugging).*
 - B022 (RELEASED in DebugTools_2026_12_23, PR #39; fixed 2026-12-23 1:49 AM; found about 1:25 AM by Claude's W063 test, pre-existing. **Fix:** `Functions/fcn_DebugTools_autoInstallRepos.m` calls its inner install step with the "install anyway" input, since it has already looked in the repo's own Utilities folder. **Guard:** BUG 90001 of its test script; all repro cases install) In one MATLAB, after a first repo installs a library release, a second repo that needs the same release and does not have it yet stops with "Unable to add directory: ...\Utilities\<release> Must quit!". Expected: it installs. **Repro** (hidden, made-up repos, real downloads): `Project_DebugTools\scratch\claudeRun_reproB022.m`: fails with nothing installed ('fresh'), with an older DebugTools ('oldDebug': every repo right after a DebugTools release), with an older library ('oldLib'), and with a forced install ('forced'); passes when the global flags are cleared in between ('control'). **Cause:** the installer's inner step (`fcn_INTERNAL_installDependencies`) sets a global flag named after the release, and skips the install when it finds that flag, whatever repo set it. By reading, in the 'oldLib' case the old library is already deleted when it stops. **Who is hit:** repos whose demo does not clear `FLAG_*` first; the template's demo does (seen in its v1.7), so repos on the template are not.
 - B021 CLOSED, released in DebugTools_2026_12_12 (reported by VDClass, request W099, and Sean, 3:09 AM; W051). **Fix:** `fcn_DebugTools_cleanPath` finds each outside folder's repo (nearest `.git`, or `script_demo_*.m` beside `Functions`) and takes off every other repo's; library names may hold digits and releases an ending. **Guard:** BUG 90001 and 90002 in its test script. Report: `fcn_DebugTools_cleanPath` leaves other repos' folders on the path. Symptom: after another course repo was used in the same MATLAB, its folders stay on the path. Expected: every folder of another repo comes off, for that session. Repro: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\scratch\claudeRun_reproCleanPathW099.m` (hidden, made-up folders). H1 (a repo with no function name in common is kept on purpose): confirmed. H2 (the library search takes only letters in a library's name and one letter after the date, so `CarMesh3D_...` and `..._alpha` are never seen as libraries, and even this repo's own older copy stays): confirmed, found here, not in the request.
 - B020 FIXED (2026-12-08 10:xx PM, W041; reported by Claude 2026-12-08 in W025/W031 runs) Menu rows broken in -batch logs. Symptom: in a menu screen printed under `matlab -batch` (gradeAnswers TEST 20005, second screen), a row's Answer padding landed at the start of the next line. Expected: every row on one line. Repro: `scratch\claudeRun_reproW041b.m`, 40 rows each of Green, Red, *Red, Errors pieces between plain text, plus 40 rows sent to stderr on purpose. H1 (the diary causes it): ruled out, a rerun with diary on printed in order, and without the diary the fault still came and went. H2 (cprintf sends some styles to stderr with no desktop; cprintf.m change log 2025-03-05): confirmed, Red 14 of 40 rows, *Red 1, Errors 3 out of place, Green 0, same pattern as the stderr control rows. **Cause:** stdout and stderr merged in one log out of order. **Fix:** `fcn_DebugTools_cprintf` prints plainly with fprintf(1,...) when `~usejava('desktop')` (no colors are shown there anyway); after it, 0 of 160 styled rows out of place. **Guard:** BUG 90001 in `script_test_fcn_DebugTools_cprintf` (plain path with no desktop, cprintf path in the desktop; evalc captures both streams, so the stream itself is checked only by the repro). The desktop path is the old code, unchanged, and was not run by Claude (no desktop here). No new rule.
 - B019 checkInputsToFunctions ignores its 3rd input when a 4th is given   (found 2026-12-08 6:0x PM by Claude, reading the code for W026 C). Symptom: only `nargin == 3` copies the 3rd input into the checks, so `(x, '2column_of_numbers', [2 3], [])` skips the row check and `'likestructure'` with 4 inputs errors "A structure type is expected". Expected: the 3rd input is used whatever follows. Repro: the call above with a 1-row x. Latent: no call in any IVSG repo gives 4 inputs (`Project_DebugTools\W026C\callForms_checkInputs.md`). Status: FIXED 2026-12-08 7:xx PM on branch `claude/2026-12-08-DebugTools-records-after-08b` (not yet merged). Cause: the 3rd input was read only when `nargin == 3`. Fix: the both-form version uses it whatever follows (`fcn_INTERNAL_isGiven`: only the numeric [] means not given). Guard: BUG 90001 in the test script. No new rule needed.
 - B018 (FIXED 2026-12-08 2:4x PM on branch `claude/2026-12-08-DebugTools-records-release`, D082 ← Q114: A; found by Claude reading the code for W026 B, pre-existing) `fcn_DebugTools_hashStrings(seed, text, -1)` always stopped with an assertion failure. Expected: fast mode gives the same scrambled text as 0. **Repro:** `fcn_DebugTools_hashStrings("Quiz01", 'Example', -1)`. **Cause:** -1 turned on fast mode and was also kept as flagOutputs, so the text was scrambled and then a leftover debugging line `if flagOutputs==-1, assert(strcmp(outHashes,'test'))` failed. **Fix:** `Functions/fcn_DebugTools_hashStrings.m`: -1 is read as 0 after the fast-mode check; the assert is gone; header documents -1; revision entry. **Guard:** BUG 90001 (-1 in both forms equals 0; unscrambles back) and FAST 80002/80003 now really call with -1; PASSED hidden. Outside callers: 48 calls, all `([])`, so none changes. No new rule.
-- B017 (FIXED 2026-12-23 3:40 AM on branch `claude/2026-12-23-DebugTools-W070-usage-reports`, not merged, D124: -1 prints nothing in all three functions; guard: FAST 80001 in each test script; release waits on RepoCensus, W074. Not changed: printNumeredDirectoryList prints to the console for every other fid, now said in its header. Found 2026-12-08 by Claude reading the code for W026 B, pre-existing) `fcn_DebugTools_printNumeredDirectoryList` prints its listing to the console whatever fid is (every `fprintf` writes to 1), though its header says fid=0 (the default) prints nothing and -1 prints nothing. Expected: print to fid; nothing for 0 or -1. **Repro:** TEST 20001 of its test script: fast mode (-1) prints the same text as FID=1. Outside callers: 11 calls (DataClean, DataPipe, ParseRawDataToDatabase), all pass a fid variable; whether any passes 0 expecting a printout is not known. Next: Sean decides (fix, or change the header to say it always prints). Header notes the behavior and the function's TO-DO names B017. **Same family (2:3x PM):** `printDirectoryListing` and `debugPrintTableToNCharacters` also print to the console with fid=-1 (fast mode); their headers now say so and name B017. One decision for all three: should -1 stop every print, as the IVSG fast mode says? **Decided for now (D081 ← Q113: A, 2:4x PM):** leave as is; decide later (e.g. with W026 C).
+- B017 (RELEASED in DebugTools_2026_12_23b, PR #40; fixed 2026-12-23 3:40 AM, D124: -1 prints nothing in all three functions; guard: FAST 80001 in each test script. Not changed: printNumeredDirectoryList prints to the console for every other fid, now said in its header. Found 2026-12-08 by Claude reading the code for W026 B, pre-existing) `fcn_DebugTools_printNumeredDirectoryList` prints its listing to the console whatever fid is (every `fprintf` writes to 1), though its header says fid=0 (the default) prints nothing and -1 prints nothing. Expected: print to fid; nothing for 0 or -1. **Repro:** TEST 20001 of its test script: fast mode (-1) prints the same text as FID=1. Outside callers: 11 calls (DataClean, DataPipe, ParseRawDataToDatabase), all pass a fid variable; whether any passes 0 expecting a printout is not known. Next: Sean decides (fix, or change the header to say it always prints). Header notes the behavior and the function's TO-DO names B017. **Same family (2:3x PM):** `printDirectoryListing` and `debugPrintTableToNCharacters` also print to the console with fid=-1 (fast mode); their headers now say so and name B017. One decision for all three: should -1 stop every print, as the IVSG fast mode says? **Decided for now (D081 ← Q113: A, 2:4x PM):** leave as is; decide later (e.g. with W026 C).
 - B016 (FIXED 2026-12-08 ~2:2x PM on branch `claude/2026-12-08-DebugTools-records-release`, not committed yet; found by Claude reading the code for W026 B, pre-existing) `fcn_DebugTools_sortDirectoryListingByTime` with any FID above 0 stops with "Unrecognized function or variable 'full_path_directory_to_create'". Expected: the sorted listing, and a line printed. **Repro:** new TEST 20002 of its test script (FID=1) failed with that error. **Cause:** the print line was copied from another function (makeDirectory's message). **Fix:** `Functions/fcn_DebugTools_sortDirectoryListingByTime.m` prints "Sorted N files by the date in their names"; revision entry. **Guard:** TEST 20002 (FID=1 in both forms prints; no FID prints nothing); PASSED hidden. Outside callers all give 1 input (no FID), so none was hit. No new rule.
 - B015 (FIXED 2026-12-08 ~2:0x PM on branch `claude/2026-12-08-DebugTools-records-release`, not merged; found by Claude's new W026 test, pre-existing) `fcn_DebugTools_filenameForTestCase` with a double-quoted extension or prefix (`".txt"`) stops with "The first input to exist must be a string scalar or character vector". Expected: the same name as with '.txt'. **Repro:** TEST 20001's `"Name",value` call failed. **Cause:** `cat(2, char, char, string)` makes a 1x3 string array, which `exist` refuses. **Fix:** `Functions/fcn_DebugTools_filenameForTestCase.m` turns the extension and prefix into char before building the name; revision entry. **Guard:** TEST 20001 (`"FileExtensionString", ".txt"`); PASSED hidden. No new rule.
 - B014 (FIXED 2026-12-08 ~4:1x AM in branch `claude/2026-12-08-DebugTools-B012-B013-bugs`, not merged; found by Claude while rewriting the test for W025) `fcn_DebugTools_queryNumberRange` called with three inputs (flags, queryEndString, flag_confirmOverwrite) stops with "Index exceeds the number of array elements". Expected: the default for the missing directory_filelist. **Repro:** new TEST 20007 of its test script failed on the old function. **Cause:** the directory_filelist block tested `3 <= nargin` and read `varargin{3}`, which exists only with 4 inputs. **Fix:** `Functions/fcn_DebugTools_queryNumberRange.m`, `if (4 <= nargin)`; revision entry. **Guard:** TEST 20007 (three inputs) and TEST 20008 (four, with a listing); test script PASSED hidden. No new rule.
@@ -220,6 +169,7 @@
 - L024 (Sean Brennan, 2026-12-08 1:30 PM) "That panel interface was very, very helpful. Please remember this technique as a lesson item for whenever the priorities list is being reviewed." The technique (1:21 PM, Q103–Q107): one click-form for every item on the priorities list that needs Sean; per question an ID, the W-items, a paragraph of context, a check box per answer with the recommended one first, and a note box beside each answer; blank means the recommended answer. Rule: whenever the priorities list is reviewed, put Sean's items to him this way, in one form, to queue the next batch with minimal input. → proposed layer: global rules (Questions from Claude) or skill session-handoff (next Kit batch, L022).
 - L025 (Sean Brennan, 2026-12-08 1:4x PM, answering Q111) "Was expecting the bulleted items in work_queue to be either checked (queued) or open box (as are now = not queued) ... Suggest a legend for these terms below priorities list and the list to answer the question asked: "what is queued (for work now)" The goal ... is to determine if Sean can do other things, estimate how large this job is in terms of crossing off pending items, and determine which items will be available to other repos soon, e.g. next merge. Suggested form: (box) (QUEUED | OWN RELEASE | NEXT QUEUE | HELD | SOMEDAY)". And 1:44 PM: "Was expecting this in the MD doc, as this stays open, and stays still, while chat speeds along". Rule: the priorities list lives in the work-queue file, each line `[x] QUEUED` or `[ ] <tag>`, a legend under it, a "Queued now" line with the count, who acts and a size guess, and `→ merge` on items that reach other repos at the next merge. Claude points Sean to the file rather than reposting the list in the chat. "Waiting" is not used (it reads as "after this queue"): BLOCKED names who must act. "OWN RELEASE" dropped (unclear): such items are NEXT QUEUE. → proposed layer: with L024 (next Kit batch, L022).
 - L031 (Sean Brennan, 2026-12-14, read 2:12 PM) "when Claude posts the commit messages, it can be confusing for Sean because it seems as a passive request for Sean to do the commit himself. If that's not the intent, then please don't share the commit messages. Sean reviews commits at the merge step, typically." Rule: in branch mode Claude commits itself, so it does not post its commit messages in the chat; it says in one line what was committed (hash, branch, file count). The copy/paste box is posted only when Sean is asked to act: a merge request (MRG), release notes, or a commit only Sean can make. The message file stays the record. → placed in CLAUDE.md (Git, D109); proposed layer: skill git-workflow §1 ("every request for a commit or a merge"), which reads as if every commit gets a box.
+- L032 (Claude, 2026-12-23 5:49 AM, a slip Sean caught: "Please finish Card 1. Not clear why this is still blocked") W055 stayed "Blocked" from 12-13 to 12-23 on a receipt that said "not yet merged"; the merge came 16 minutes after the receipt was written. Claude repeated the old state in several messages without asking. Rule: before a card is reported as blocked on another repo, ask that repo's session (or its mailbox) for the current state if the last word is more than a day old, and do the part that does not depend on it meanwhile. → proposed layer: skill session-handoff, cards.md, field "Waits on" (next Kit batch, L022).
 - L030 (Sean Brennan, 2026-12-12, read 2:54 PM) "Not sure why powershell is called simply to add a delay? Each time this is called, throws a permission request at Sean, which ironically ties up the chat for more than 30 seconds. Please stop doing this." Claude used `Start-Sleep` to keep the kit's 30 seconds between a fetch and a push (git-workflow §3a); it is not pre-approved, so it asked every time. Rule: never run a command only to wait. Fetch at the start of the work, before the edits; by the push, 30 seconds have passed by themselves. → placed in CLAUDE.md (Git); proposed layer: skill git-workflow §3a, which asks for the gap but does not say how to keep it (sent to the Kit as W059).
 - L029 (Sean Brennan, 2026-12-12 5:48 AM) "The suggested release title was incorrect format, so Sean released corrected as: DebugTools_2026_12_12b". Claude had added a description to the title. Rule: a release's title is exactly its tag, nothing after it; the description goes in the notes. → placed in CLAUDE.md (Git, release tags); proposed layer: skill git-workflow §3 step 8, with L028.
 - L028 (Sean Brennan, 2026-12-12 5:46 AM) "Please make release notes more human readable, e.g. use Markdown". Rule: the release notes box is written in Markdown for GitHub's release page: a one-sentence summary, then short sections with headings (what changed, do I need to do anything, how to update). → proposed layer: skill git-workflow §3 step 8 (next Kit batch, L022).
@@ -322,6 +272,9 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W073~~ (closed 5:33 AM 12-23) A README table of MATLAB's own replacements for the most-used DebugTools calls (D123, D126). Released in DebugTools_2026_12_23b (main 27a6705, PR #40; release check ALL PASSED); Templates told
+- [x] ~~W074~~ (closed 5:33 AM 12-23) Three printing functions print nothing in fast mode (B017, D124, D125). Released in DebugTools_2026_12_23b
+- [x] ~~W075~~ (closed 5:33 AM 12-23) `fcn_DebugTools_installDependencies` is marked "not for new code" (D123). Released in DebugTools_2026_12_23b
 - [x] ~~W071~~ (closed 4:51 AM 12-23) RepoCensus's proposed dependency lists name DebugTools where a repo calls it: receipt Done (50 of 83 public repos; no list had been written under the old rule). Its change is on a RepoCensus branch, not merged there yet
 - [x] ~~W072~~ (closed 3:19 AM 12-23) Do old installer copies update themselves? Yes: six releases from 2025_11_16 to 2026_11_14c, each in a made-up repo with its own old DebugTools installed, updated both the installer copy and DebugTools to 2026_12_23 in one online run, 3 to 6 s, no errors, 1 or 2 GitHub requests each. So the 27 public repos with such a copy need one demo run each, then a commit of the changed file. Test: `Project_DebugTools\scratch\claudeRun_oldInstaller.m`
 - [x] ~~W070~~ (closed 3:19 AM 12-23) Work items from RepoCensus's usage reports: W072 to W075 (Q167, D123)

@@ -37,6 +37,8 @@
 % - In script_test_fcn_DebugTools_testRepoForRelease
 %   % * TEST 20006: a repo that calls DebugTools must list it (W069)
 %   % * TESTs 20007-20009: long history entries of past releases (W056)
+%   % * TEST 20010: a forbidden text stops the check, a warning text does
+%   %   % not (W055: the check has its own text search now)
 
 % TO-DO:
 % 
@@ -319,6 +321,31 @@ historyWarnings = fcn_INTERNAL_checkTinyHistory( ...
     [fcn_INTERNAL_historyEntry('2026_12_22', 9), fcn_INTERNAL_historyEntry('2099_01_01', 9), fcn_INTERNAL_historyEntry('2099_01_02', 9)], ...
     [readmeFile; gitConfig], figNum);
 assert(numel(historyWarnings)==2 && contains(historyWarnings{1}, '2026_12_22'));
+
+%% TEST case: W055 text search, a forbidden text stops the check, a warning text does not
+figNum = 20010;
+titleString = sprintf('TEST case: W055 text search, forbidden and warning texts');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The texts are put together from pieces, so that this script does not hold
+% them itself. Each forbidden one must stop the check
+forbiddenTexts = {cat(2,'cl','c'), cat(2,'clear',' all')};
+for ith_text = 1:numel(forbiddenTexts)
+    errorMessage = '';
+    try
+        fcn_INTERNAL_checkTinyRepo('[]', figNum, forbiddenTexts(ith_text));
+    catch thisError
+        errorMessage = thisError.message;
+    end
+    assert(contains(errorMessage, sprintf('A "%s" forbidden string was found', forbiddenTexts{ith_text})));
+end
+
+% A warning text is reported, and the check goes on to its end
+warningText = cat(2,'fig_','num');
+lastwarn('');
+flagFinished = fcn_INTERNAL_checkTinyRepo('[]', figNum, {[warningText ' = 1;']});
+assert(flagFinished);
+assert(contains(lastwarn, sprintf('A "%s" string was found', warningText)));
 
 
 %% Fast Mode Tests

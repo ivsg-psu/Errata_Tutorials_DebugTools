@@ -16,7 +16,7 @@ function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayH
 %
 %      directory_filelist: a structure array that is the output of a
 %      "dir" command. A typical output can be generated using:
-%      directory_filelist = fcn_DebugTools_listDirectoryContents({cd});
+%      directory_filelist = dir(fullfile(cd,'**','*.*'));
 %
 %      cellArrayHeaders: a [Nx1] cell array of strings representing the
 %      headers. Note: the printing width of each column is inhereted by the
@@ -93,6 +93,10 @@ function fcn_DebugTools_printNumeredDirectoryList(directory_filelist, cellArrayH
 %   % * Fixed bug (B017): FID=-1, fast mode, printed the list; it now
 %   %   % prints nothing. Every other call prints as before. Header
 %   %   % corrected: FID does not send the list to a file
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_printNumeredDirectoryList (W055)
+%   % * Header: the example listing uses MATLAB's dir. No change to the code
 
 % TO-DO:
 %

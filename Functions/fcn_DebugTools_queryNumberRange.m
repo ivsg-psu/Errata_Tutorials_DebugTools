@@ -47,7 +47,7 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 %      "dir" command. This is used to show which files corresponding to
 %      flags_toCheck will be overwritten. A typical output can be generated
 %      using: directory_filelist =
-%      fcn_DebugTools_listDirectoryContents({cd});
+%      dir(fullfile(cd,'**','*.*'));
 %
 %      FID: the fileID where to print. Default is 0, to NOT print results to
 %      the console. If set to -1, skips any input checking or debugging, no
@@ -118,6 +118,10 @@ function [flag_keepGoing, indiciesSelected] = fcn_DebugTools_queryNumberRange(fl
 % - In fcn_DebugTools_queryNumberRange (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_queryNumberRange (W055)
+%   % * Header: the example listing uses MATLAB's dir. No change to the code
 
 % TO-DO:
 %
