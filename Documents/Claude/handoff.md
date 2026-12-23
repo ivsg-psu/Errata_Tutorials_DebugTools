@@ -1,3 +1,11 @@
+# Handoff — 2026-12-23 1:27 AM ET
+Was doing: W063 on `claude/2026-12-23-DebugTools-T009-W063-installer`: tested, no code changed yet. T009 passed (Sean). Found B022 (a second repo's install fails in the same MATLAB). Findings and cases: B022 and card #1.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: Sean's Q161 (remove the quick exit and always look at the disk?) and Q162 (still require R2025a?). Then: tests from `Project_DebugTools\scratch\claudeRun_reproB022.m` into the installer's test script, the fix in `fcn_DebugTools_autoInstallRepos`, header lines 43-46 and 67-68 corrected.
+Gotcha: the repo's committed `.claude/settings.json` runs the old start-up hooks beside the kit's new ones, so each session start prints the records twice (38 KB). The change of 12-22 that is now gone had removed them.
+Waiting on the user: Q161, Q162, W064, W055's RepoCensus merge. Waiting on Templates: W069.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 1:17 AM ET
 DebugTools_2026_12_22 merged (main e900ef7, PR #38) and released by Sean; release check ALL PASSED; W067 and W068 closed, Done receipts sent to PlotRoad, VDCore and Templates. Sean deleted all old `claude/` branches, here and on GitHub.
 Was doing: new branch `claude/2026-12-23-DebugTools-T009-W063-installer`, records only so far. Order of work (D117): T009 (Sean), W063, W056, W070 (RepoCensus reports).
