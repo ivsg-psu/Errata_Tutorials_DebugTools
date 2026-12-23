@@ -266,20 +266,22 @@ Input checks, by type text:
 
 | Type text | MATLAB's own check | DebugTools also accepts |
 |---|---|---|
-| `'1column_of_numbers'` | `validateattributes(x, {'numeric'}, {'column','nonnan'})` | (none found) |
-| `'1column_of_mixed'` (NaN allowed) | `validateattributes(x, {'numeric'}, {'column'})` | (none found) |
-| `'2column_of_numbers'` | `validateattributes(x, {'numeric'}, {'2d','ncols',2,'nonnan'})` | a 3-D array |
-| `'2or3column_of_numbers'` | `validateattributes(x, {'numeric'}, {'2d','nonnan'})`, then check that `size(x,2)` is 2 or 3 | a 3-D array |
-| `'1column_of_integers'` | `validateattributes(x, {'numeric'}, {'column','integer'})` | Inf, complex numbers |
-| `'2column_of_integers'` | `validateattributes(x, {'numeric'}, {'2d','ncols',2,'integer'})` | a 3-D array |
-| `'positive_1column_of_numbers'` (0 allowed) | `validateattributes(x, {'numeric'}, {'column','nonnan','nonnegative'})` | complex numbers |
-| `'strictlypositive_1column_of_numbers'` | `validateattributes(x, {'numeric'}, {'column','positive','nonnan'})` | complex numbers |
-| `'_of_char_strings'` | `mustBeTextScalar(x)` | (none found) |
+| `'1column_of_numbers'` | `validateattributes(x, {'numeric'}, {'nonempty','column','nonnan'})` | (none found) |
+| `'1column_of_mixed'` (NaN allowed) | `validateattributes(x, {'numeric'}, {'nonempty','column'})` | (none found) |
+| `'2column_of_numbers'` | `validateattributes(x, {'numeric'}, {'nonempty','2d','ncols',2,'nonnan'})` | a 3-D array |
+| `'2or3column_of_numbers'` | `validateattributes(x, {'numeric'}, {'nonempty','2d','nonnan'})`, then check that `size(x,2)` is 2 or 3 | a 3-D array |
+| `'1column_of_integers'` | `validateattributes(x, {'numeric'}, {'nonempty','column','integer'})` | Inf, complex numbers |
+| `'2column_of_integers'` | `validateattributes(x, {'numeric'}, {'nonempty','2d','ncols',2,'integer'})` | a 3-D array |
+| `'positive_1column_of_numbers'` (0 allowed) | `validateattributes(x, {'numeric'}, {'nonempty','column','nonnan','nonnegative'})` | complex numbers |
+| `'strictlypositive_1column_of_numbers'` | `validateattributes(x, {'numeric'}, {'nonempty','column','positive','nonnan'})` | complex numbers |
+| `'_of_char_strings'` | `mustBeTextScalar(x)` | several texts at once: a string array, or a char array with more than one row |
 | `'_of_chars'` | `mustBeA(x, 'char')` | (none found) |
 | `'_of_strings'` | `mustBeA(x, 'string')` | (none found) |
 | `'DoesDirectoryExist'` | `mustBeFolder(x)` | (none found) |
 | `'DoesFileExist'` | `mustBeFile(x)` | a folder |
 | any of them with `RequiredLength=3` | add `'nrows',3` to the last list | (none found) |
+
+How `validateattributes` checks the size: `'column'` means exactly one column, any number of rows (N-by-1), so a row or a 3-by-2 array stops with "Expected input to be a column vector." For more columns, `'ncols',2` means exactly two. `'nonempty'` is needed because a column with no rows (0-by-1) counts as a column.
 
 The `mustBe...` functions shown need R2020b or newer.
 
