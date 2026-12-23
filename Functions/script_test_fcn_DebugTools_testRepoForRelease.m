@@ -25,6 +25,13 @@
 %   % * Took out commented-out fast-mode cases copied from another
 %   %   % library's tests, which named that library's functions. No test
 %   %   % that runs changed
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_testRepoForRelease (W067, PlotRoad's
+%   request W030)
+%   % * TESTs 20003-20005: the dependency check skips names in comments,
+%   %   % still finds real calls, and counts a library used through its class
+%   % * The tiny made-up repo takes lines of code and extra files
 
 % TO-DO:
 % 
@@ -131,6 +138,78 @@ flagFinished = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum);
 % Check variable values
 assert(flagFinished);
 
+%% TEST case: W067 dependency check, names in comments are not calls
+% PlotRoad's request W030: every "call" the check reported was in a comment
+figNum = 20003;
+titleString = sprintf('TEST case: W067 dependency check, names in comments are not calls');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+codeLines = { ...
+    '% old call: fcn_Other_go(x)'; ...
+    'y = x; % was fcn_Other_go(x)'; ...
+    'y = [x, ... was fcn_Other_go(x)'; ...
+    '     x]; '; ...
+    '%{'; ...
+    'y = fcn_Other_go(x);'; ...
+    '%}'; ...
+    'fprintf(1, ''100%% of it''); % not fcn_Other_go'; ...
+    'y = x''; % it''s not fcn_Other_go'};
+[flagFinished, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo('[]', figNum, codeLines);
+
+% Check variable values
+assert(flagFinished);
+assert(isempty(dependencyWarnings), 'Unexpected: %s', strjoin(dependencyWarnings, ' | '));
+
+%% TEST case: W067 dependency check, real calls are still found
+% A '%' inside quotes, or a transpose, does not start a comment or a text,
+% so the call after it on the same line must still be seen
+figNum = 20004;
+titleString = sprintf('TEST case: W067 dependency check, real calls are still found');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+linesWithACall = { ...
+    'y = fcn_Other_go(x);'; ...
+    'fprintf(1, ''100%% of it''); y = fcn_Other_go(x);'; ...
+    'fprintf(1, "100%% of it"); y = fcn_Other_go(x);'; ...
+    'fprintf(1, ''it''''s 100%%''); y = fcn_Other_go(x);'; ...
+    'y = x''; y = fcn_Other_go(y''); % it''s a call'; ...
+    'y = feval(''fcn_Other_go'', x);'};
+for ith_line = 1:numel(linesWithACall)
+    [flagFinished, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo('[]', figNum, linesWithACall(ith_line));
+    assert(flagFinished);
+    assert(isscalar(dependencyWarnings) && contains(dependencyWarnings{1}, 'fcn_Other_'), ...
+        'The call in this line was missed: %s', linesWithACall{ith_line});
+end
+
+%% TEST case: W067 dependency check, a library used through its class
+% The listed library, Lib, holds a class (GadgetClass) and is never called
+% through a fcn_Lib_ function
+figNum = 20005;
+titleString = sprintf('TEST case: W067 dependency check, a library used through its class');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+dependencyText = '[{"Name": "Lib", "URL": "https://github.com/ivsg-psu/Lib", "Subfolders": ["Functions"]}]';
+classFile = {fullfile('Utilities','Lib_2026_01_01','Functions','GadgetClass.m'), ...
+    sprintf('%% A made-up class\nclassdef GadgetClass < handle\nend\n')};
+
+% Used in a function: no warning
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, {'g = GadgetClass(x);'}, classFile);
+assert(isempty(dependencyWarnings), 'Unexpected: %s', strjoin(dependencyWarnings, ' | '));
+
+% Used only in a demo, in DemoScripts: no warning
+demoFile = {fullfile('DemoScripts','script_demo_Tiny_gadget.m'), sprintf('g = GadgetClass(1);\n')};
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, {}, [classFile; demoFile]);
+assert(isempty(dependencyWarnings), 'Unexpected: %s', strjoin(dependencyWarnings, ' | '));
+
+% Named only in a comment, in quotes, or as part of a longer name: a warning
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, ...
+    {'% g = GadgetClass(x);'; 'y = ''GadgetClass''; '; 'myGadgetClass = x;'}, classFile);
+assert(isscalar(dependencyWarnings) && contains(dependencyWarnings{1}, 'lists Lib'));
+
+% Not installed, so its classes cannot be looked up: the warning says so
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, {'g = GadgetClass(x);'});
+assert(isscalar(dependencyWarnings) && contains(dependencyWarnings{1}, 'not installed'));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -192,12 +271,21 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
 %% fcn_INTERNAL_checkTinyRepo
-function flagFinished = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum)
+function [flagFinished, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, codeLines, extraFiles)
 % Makes a tiny made-up repo, Tiny, in tempdir (a demo, a README, one
-% function that mentions fcn_Other_go, its test script, and a
-% dependencies.json holding dependencyText), runs the release check on it,
-% and removes it. Returns true when the check ran to its end. The current
-% folder and the path are put back even if the check errors.
+% function, its test script, and a dependencies.json holding
+% dependencyText), runs the release check on it, and removes it. Returns
+% true when the check ran to its end, and the check's dependency warnings.
+% The current folder and the path are put back even if the check errors.
+%   codeLines: lines of code put into the function, where they are read by
+%   the check but never run. Default: one call of fcn_Other_go.
+%   extraFiles: more files to make, one per row: {path in the repo, text}
+if nargin < 3
+    codeLines = {'y = fcn_Other_go(x);'};
+end
+if nargin < 4
+    extraFiles = cell(0,2);
+end
 tinyRoot = fullfile(tempdir, sprintf('testRepoForRelease_tinyRepo_%.0f', figNum));
 if isfolder(tinyRoot)
     rmdir(tinyRoot, 's');
@@ -208,18 +296,26 @@ fcn_INTERNAL_writeText(fullfile(tinyRoot,'README.md'), '# Tiny');
 fcn_INTERNAL_writeText(fullfile(tinyRoot,'script_demo_Tiny.m'), ...
     sprintf('%% script_demo_Tiny\n%% REVISION HISTORY:\n%% TO-DO:\n%% MATLABFLAG_TINY_FLAG_CHECK_INPUTS MATLABFLAG_TINY_FLAG_DO_DEBUG\n'));
 fcn_INTERNAL_writeText(fullfile(tinyRoot,'Functions','fcn_Tiny_one.m'), ...
-    sprintf(['function y = fcn_Tiny_one(x)\n%% fcn_Tiny_one\n%% REVISION HISTORY:\n%% TO-DO:\n' ...
+    [sprintf(['function y = fcn_Tiny_one(x)\n%% fcn_Tiny_one\n%% REVISION HISTORY:\n%% TO-DO:\n' ...
     '%% MATLABFLAG_TINY_FLAG_CHECK_INPUTS MATLABFLAG_TINY_FLAG_DO_DEBUG\n' ...
-    '%% (a real repo would call fcn_Other_go here)\ny = x;\nend\n']));
+    'y = x;\nif x < 0 %% never true in the test\n']), ...
+    strjoin(reshape(codeLines, 1, []), newline), newline, 'end', newline, 'end', newline]);
 fcn_INTERNAL_writeText(fullfile(tinyRoot,'Functions','script_test_fcn_Tiny_one.m'), ...
     sprintf('%% script_test_fcn_Tiny_one\n%%%% Test 1\nassert(fcn_Tiny_one(2)==2);\n'));
+for ith_file = 1:size(extraFiles,1)
+    thisFile = fullfile(tinyRoot, extraFiles{ith_file,1});
+    if ~isfolder(fileparts(thisFile))
+        mkdir(fileparts(thisFile));
+    end
+    fcn_INTERNAL_writeText(thisFile, extraFiles{ith_file,2});
+end
 
 oldFolder = cd(tinyRoot);
 addpath(fullfile(tinyRoot,'Functions'));
 cleanupObj = onCleanup(@() fcn_INTERNAL_removeTinyRepo(oldFolder, tinyRoot));
 
 % An error in the check stops here, before flagFinished is set
-fcn_DebugTools_testRepoForRelease('_Tiny_', []);
+dependencyWarnings = fcn_DebugTools_testRepoForRelease('_Tiny_', []);
 flagFinished = true;
 end % Ends fcn_INTERNAL_checkTinyRepo
 

@@ -77,6 +77,7 @@ This repo provides common tools used for debugging MATLAB codes within IVSG, and
     <li><a href="#functions-for-input-checking">Functions for Input Checking</a>
          <ul>
              <li><a href="#checking-inputs-to-functions">Checking inputs to functions</li>
+             <li><a href="#checking-that-matlab-is-new-enough">Checking that MATLAB is new enough</li>
              <li><a href="#checking-if-strings-partially-match">Checking if strings partially match</li>
              <li><a href="#extracting-a-numeric-value-embedded-in-a-string">Extracting a numeric value embedded in a string </li>
              <li><a href="#parsing-a-comma-separated-string-into-cells">Parsing a comma separated string into cells</li>
@@ -1285,6 +1286,8 @@ Next free name:  ExampleData_Case90002.mat
 
 ### Checking inputs to functions
 
+**Not for new code.** New functions should check their inputs with MATLAB's own tools, which are much faster: an `arguments` block, and functions such as `mustBeNumeric` or `validateattributes`. fcn_DebugTools_checkInputsToFunctions keeps working, unchanged, for the code that already calls it.
+
 The function: fcn_DebugTools_checkInputsToFunctions checks to see if an input meets specified requirements. It is a VERY powerful tool that is commonly used at the top of most codes in the IVSG toolset. For example, the following code checks to see if the input has 2 columns, and 5 or less rows. If it does, it gives no error:
 
 ```Matlab
@@ -1402,6 +1405,47 @@ Here are a listing of all active input checking options:
 ```
 
 This listing is a copy of the function's own list; a test case (TEST 20038 in the function's test script) checks that every type the function lists appears here.
+
+<a href="#debugtools">Back to top</a>
+
+***
+
+### Checking that MATLAB is new enough
+
+The function fcn_DebugTools_checkMATLABRelease checks whether the MATLAB that is running is new enough for your code. You give the oldest release your code works on; that release, or any newer one, passes. By default it only returns true or false and prints nothing, so your code decides what to say. Asked to, it warns, or stops with an error, saying which release is needed and which one is running. The detailed levels also list the features of your code that are missing from the release running.
+
+A real example: names longer than 63 characters (variables, functions, global flags) need R2025a or newer. MathWorks' page for `namelengthmax` says: "R2025a: Maximum MATLAB identifier length increased to 2048".
+
+```Matlab
+% True or false, nothing printed
+isNewEnough = fcn_DebugTools_checkMATLABRelease('R2025a');
+
+% A one-line warning when too old ('simpleError' stops the code instead)
+fcn_DebugTools_checkMATLABRelease('R2025a', 'Report', 'simpleWarning');
+
+% A warning of several lines that lists the features missing from the
+% release running ('detailedError' stops the code instead). Each feature
+% may give the release it first appeared in; only the missing ones are
+% listed. A feature with no release is always listed.
+fcn_DebugTools_checkMATLABRelease('R2025a', 'Report', 'detailedWarning', ...
+    'BlockingFeatures', {'names longer than 63 characters', 'R2025a'; 'dictionary', 'R2022b'});
+```
+
+**Tested so far on R2025b only.** It is written to run on older releases, but has not been run on one yet.
+
+On R2024b, the last call should warn (the expected text, not yet from a real run):
+
+```
+This code needs MATLAB R2025a or newer, but MATLAB R2024b is running.
+These features of the code are not in R2024b:
+  - names longer than 63 characters (from R2025a)
+Please use a newer MATLAB, or ask the code's owner for a version that works on R2024b.
+```
+
+Two things to know:
+
+* The function is written in old MATLAB only, so that it can run on the old releases it reports on. Your file must be too: MATLAB reads a whole script or function file before running any of it, so a file with newer syntax anywhere in it (an `arguments` block, `Name=Value` calls, double-quoted text) stops on an old MATLAB before it reaches this check. Call it early, from a file in old syntax, with `'Name',value` pairs as above.
+* The release can be written 'R2025a' or '2025a', in either case. A badly written release, an unknown Report level, or a detailed level with no BlockingFeatures stops with an error on every release, so a mistake shows up on your own computer, not only on an old one.
 
 <a href="#debugtools">Back to top</a>
 
@@ -2850,6 +2894,13 @@ It takes a long time on a large repo.
 fcn_DebugTools_testRepoForRelease('_DebugTools_');
 ```
 
+The dependencies.json warnings compare the list with the code in the
+Functions folder, the main demo and DemoScripts. Comments are skipped. A
+listed library counts as used when the code calls one of its fcn_ functions
+or uses one of its classes; the class names come from the library's
+installed copy in Utilities. To get the warnings as a cell array, call the
+function with an output.
+
 <a href="#debugtools">Back to top</a>
 
 ***
@@ -2940,6 +2991,22 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-22 release includes the following changes, asked for by Sean Brennan and by the PlotRoad and VDCore projects (2026-12-12 to 2026-12-22). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
+
+* New: fcn_DebugTools_checkMATLABRelease
+  * Checks whether the MATLAB that is running is new enough for your code. Returns true or false; asked to, it warns or stops with a message saying which release is needed, which one is running, and which features are missing
+  * Tested on R2025b only so far, not yet on an older release
+* In fcn_DebugTools_testRepoForRelease, the warnings about dependencies.json
+  * Fixed bug where a function named only in a comment counted as a call
+  * Fixed bug where a library used only through its classes (for example GPS(...) of GPSClass) was reported as never used
+  * The demos in DemoScripts are now read too, so a library called only from a demo must be listed. A repo may see a new warning for this
+  * New optional output, dependencyWarnings: the warnings as a cell array
+* In fcn_DebugTools_menuManageSelections
+  * The question "Do you really want to submit this?" now starts on its own line, after the warning that not all answers are filled out
+* In fcn_DebugTools_checkInputsToFunctions
+  * Marked "not for new code": new functions should use MATLAB's own checks. The function works as before
+* Tests: new test cases for the two dependency fixes and the menu's line break
+
 The 2026-12-14 release includes the following changes, asked for by the VertexSkeleton and RepoCensus projects and decided by Sean Brennan (2026-12-13 and 2026-12-14). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
 
 * In fcn_DebugTools_autoInstallRepos

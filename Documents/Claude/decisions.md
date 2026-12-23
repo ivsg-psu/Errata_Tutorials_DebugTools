@@ -456,3 +456,74 @@ Affects: W060; the test scripts of autoInstallRepos, checkInputsToFunctions, tes
 Names longer than 63 characters are recorded as needing MATLAB **R2025a**, the official release, as MathWorks' namelengthmax page gives it ("R2025a: Maximum MATLAB identifier length increased to 2048"). Sean: "The reason for 2024b is likely that the option was released in beta testing, which is open to the public. But not officially. Let's go with the official release: 2025a." (Why one web summary said R2024b is Sean's likely explanation, not checked.)
 Why: the example of a minimum release in DebugTools and the template (W058) must name the release users can rely on.
 Affects: W058 (its first real example of a blocking feature); any later note to Templates.
+
+## D102 · 2026-12-14, read 1:16 PM ET · Sean Brennan
+W062 is closed with no change to the installer ← Q145: A ("Close, no change (Recommended)"). RepoCensus found no two IVSG repo names that give the same flag in R2025b; only releases before R2025a, which cut names at 63 characters, give 2 collisions.
+Why: no collision on the release the IVSG repos name (2025b); the old-release limit is recorded in D101 and W058.
+Affects: W062.
+
+## D103 · 2026-12-14, read 1:16 PM ET · Sean Brennan
+A W-item is queued (W063) to confirm that no DebugTools code sets the installer's folder-named "already installed" flag, and to propose a fix ← Q146: A ("Queue it (Recommended)"). Claude works on it alone; what Templates' bootstrap expects is asked by request, not by reading Templates.
+Why: the installer checks that flag to skip a second install, but only a test set it (TEST 20024, part A), so the quick exit may never happen.
+Affects: W063; fcn_DebugTools_autoInstallRepos.
+
+## D104 · 2026-12-14, read 1:16 PM ET · Sean Brennan
+W058 (the function that checks the MATLAB release against a minimum) goes ahead as a plan only ← Q147: A ("GO for the plan only (Recommended)"). Nothing is built until Sean approves the plan.
+Why: the plan's open questions need Sean, and he is here; a real example now exists (D101).
+Affects: W058.
+
+## D105 · 2026-12-14, read 1:22 PM ET · Sean Brennan
+W058's blocking features are given with the release each first appeared in (`{'dictionary','R2022b'}`); a detailed report lists only those missing from the MATLAB found, and a feature with no release is always listed ← Q148: A ("Feature + its release (Recommended)").
+Affects: W058.
+
+## D106 · 2026-12-14, read 1:22 PM ET · Sean Brennan
+`fcn_DebugTools_checkMATLABRelease` gets one recorded style exception: no `arguments` block and no `figNum`/`fid` last input, because it must run on old releases to say they are too old ← Q149: A ("Record an exception (Recommended)"). The line goes into `Documents/Claude/style_exceptions.md` when the function is built.
+Affects: W058; style_exceptions.md.
+
+## D107 · 2026-12-14, read 1:22 PM ET · Sean Brennan
+W058 is tested on real older MATLAB releases, not a faked release (see also D108) ← Q150, Sean's own answer: "Sean can install older versions. Let's set up a W item for this, and stage tests for this accordingly. Sean needs suggestions on which version(s) to install, and confirmation that Claude can access them after install. Of note: unclear if older versions will/can support plugins for Claude access." Becomes W064.
+Affects: W058, W064.
+
+## D108 · 2026-12-14, read 1:24 PM ET · Sean Brennan
+The W058 plan (`Project_DebugTools\W058\plan_W058.md`, with D105-D107) is approved; Claude builds and tests it on R2025b now, and the merge request waits until the runs on the older releases (W064) pass ← Q151: A ("Approve, build now (Recommended)").
+Affects: W058, W064.
+
+## D109 · 2026-12-14, read 2:12 PM ET · Sean Brennan
+Claude no longer posts its own commit messages in the chat (L031). Sean: "when Claude posts the commit messages, it can be confusing for Sean because it seems as a passive request for Sean to do the commit himself. If that's not the intent, then please don't share the commit messages. Sean reviews commits at the merge step, typically." Claude reports a commit in one line (hash, branch, file count); a copy/paste box goes out only when Sean is asked to act (merge request, release notes, a commit only Sean can make). Replaces the chat part of the 2026-12-03 rule (made in the owner-commits period, when Sean made every commit).
+Affects: CLAUDE.md (Git, "Commit messages in the chat").
+
+## D110 · 2026-12-15, read 1:24 AM ET · Sean Brennan
+The five goals Claude drafted when the priorities moved to cards are approved as written (G1 working installs on the MATLAB users run; G2 searches over other repos only in RepoCensus; G3 DebugTools follows the IVSG rules it hands out; G4 both-form inputs and a minimum-MATLAB check; G5 little of Sean's time spent on prompts and waits) ← Q152: A ("Approve as written (Recommended)").
+Affects: work_queue.md (Goals; every card's Goal line).
+
+## D111 · 2026-12-15, read 3:05 AM ET · Sean Brennan
+RepoCensus's request W029 (require MATLAB R2025a in the installer, because older releases cut names at 63 characters and 2 groups of repo names then share the installer's flag) is taken as W065, built after W063 ← Q153: A ("Take it, after W063 (Recommended)"). If W063 keeps the folder flag and sets it, the installer stops on releases older than R2025a with a plain message; if W063 removes the flag, Claude asks Sean again before requiring R2025a. The template's minimum release goes to Templates by request. The decision behind the request was Sean's in RepoCensus's session (its D048); this is his confirmation here.
+Why: Sean prefers a minimum release to changed flag names; W063 found the flag may never be set, so the minimum may not be needed for it.
+Supersedes: D102 in part (D102 closed W062 with no installer change; the installer may now get a release check).
+Affects: W065, W063; fcn_DebugTools_autoInstallRepos; a request to Templates.
+
+## D112 · 2026-12-15, read 3:40 AM ET · Sean Brennan
+VertexSkeleton's request W026 (its demo navigator, offered as `fcn_DebugTools_demoPanels`) is taken as W066, plan first ← Q154: A ("Take it, plan first (Recommended)"). Nothing is built before Sean approves the plan. Claude may read the two files of the request's copy, read only, from the one folder Sean approved (Q155: A, "Approve the scratch folder (Recommended)"; the path is in CLAUDE.local.md).
+Why: a shared navigator lets demos in every repo be pointed to step by step and tested hidden; it is DebugTools' first window-based function, so the plan checks that hidden runs open no window.
+Affects: W066; a new function and test script in `Functions/`; README; a note to Templates.
+
+## D113 · 2026-12-22, read 9:05 PM ET · Sean Brennan
+Templates owns the demo navigator VertexSkeleton offered; DebugTools closes W066 without building it and declines VertexSkeleton's request W026, pointing to Templates ← Q156: A ("Templates (Recommended)").
+Why: avoids two copies; Templates wrote on 2026-12-16 (its request W037) that it is taking it.
+Supersedes: D112.
+Affects: W066; the receipts to VertexSkeleton (W026) and Templates (W037).
+
+## D114 · 2026-12-22, read 9:05 PM ET · Sean Brennan
+`fcn_DebugTools_checkInputsToFunctions` keeps working unchanged and is marked "not for new code" in its header and the README, which point to MATLAB's own checks; it prints no notice ← Q157: A ("Keep, mark as old (Recommended)").
+Why: other repos call it (1401 calls in the 2026-12-11 scan), so removing it would break them.
+Affects: W069; the function's header; README, "Checking inputs to functions".
+
+## D115 · 2026-12-22, read 9:05 PM ET · Sean Brennan
+The older MATLAB releases are not installed yet; Claude resumes MATLAB (R2025b only) and git's network ← Q158: B ("Not installed, resume"). Ends the pause of 2026-12-15 3:44 AM.
+Affects: W064, W058 (its merge condition, D108, is still not met).
+
+## D116 · 2026-12-22, 10:37 PM ET · Sean Brennan
+The whole `claude/` branch is merged now, `fcn_DebugTools_checkMATLABRelease` included, with its notes saying it is tested on R2025b only ← Q159: A ("Merge all now").
+Why: the older releases are not installed yet, Claude knows of no code that calls the function yet, and the PlotRoad and VDCore fixes need a release.
+Supersedes: D108 in part (the merge no longer waits for the older-release runs; those runs stay planned, W064).
+Affects: W058, W064, W067, W068, W069; release DebugTools_2026_12_22 (name proposed by Claude).

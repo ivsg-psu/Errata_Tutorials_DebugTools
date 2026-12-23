@@ -1,3 +1,46 @@
+# Handoff — 2026-12-22 10:45 PM ET
+Was doing: preparing the merge and release (Q159: A, D116). Branch `claude/2026-12-14-DebugTools-records-after-14` is complete: W058 (marked "tested on R2025b only"), W067, W068, W069's first half, release name DebugTools_2026_12_22. Merge request MRG7 and the release notes are in the chat of 12-22.
+Tests, hidden, R2025b: every test script passes (the release check's own script without its DEMO, which runs the whole suite again); Code Analyzer 0 messages. In parts that run at once: `Project_DebugTools\scratch\claudeRun_releaseTests.m`.
+Files touched (uncommitted): `.claude/settings.json` only, not this session's change (looks like a kit update, a guess); left for Sean.
+Running now: nothing.
+Next step: after Sean's release, run `scratch\claudeRun_checkRelease('DebugTools_2026_12_22')`, then Done receipts to PlotRoad (W030), VDCore (W005) and Templates (W037). Then a new branch from `origin/main`; W063's install-twice test, W056's plan.
+Open questions: none. Waiting on the user: MRG7 and the release, W064 (older MATLAB releases), T009, W055's RepoCensus merge. Waiting on Templates: how a repo that calls only DebugTools gets it installed (W069).
+Gotchas found this session: the installer test's hand-off case reads its output through diary, so it fails inside evalc. The word "clc" in a comment would have stopped the release check on DebugTools; reworded.
+Context not carried over: none.
+
+# Handoff — 2026-12-22 9:09 PM ET
+Was doing: Sean answered Q156-Q158 (D113-D115). MATLAB (R2025b only) and git's network are resumed. W066 closed, not built. W067 (release check's dependency warning) and W068 (menu line break) built and tested; W069's first half done (input checker marked "not for new code"). All on `claude/2026-12-14-DebugTools-records-after-14`.
+Files touched (uncommitted): `.claude/settings.json` only; it differed before this session (looks like a kit update, a guess) and is left for Sean.
+Running now: nothing.
+Next step: Sean's answer to Q159: merge the whole branch with W058's function tested on R2025b only, or move today's fixes to a branch of their own. Then the merge request (MRG7), release, and Done receipts to PlotRoad (W030) and VDCore (W005). Claude alone meanwhile: W063's install-twice test, W056's plan.
+Open questions: Q159. Waiting on the user: Q159, W064 (install older MATLAB releases), T009, W055's RepoCensus merge. Waiting on Templates: how a repo that calls only DebugTools gets it installed (W069).
+Gotchas found this session: `DemoScripts/` was not read by the dependency check. Tests: `Project_DebugTools\scratch\claudeRun_testW067W068.m` ('release', 'menu', 'inputs', 'analyzer', all can run at once). The full release check was not run.
+Context not carried over: none.
+
+# Handoff — 2026-12-22 8:33 PM ET
+Was doing: the mail (Sean, 1:32 PM 12-22). Four requests taken, receipts written: PlotRoad W030 as W067, VDCore W005 as W068, Templates W037 and W039 as W069. W049 closed (CollectStudentSubmissions' receipt says Done). No code changed; the two bug reports are confirmed by reading only, not by a run.
+Files touched (uncommitted): `.claude/settings.json` differs from the last commit and was so before this session; its hook lines look like a kit update (a guess). Left alone for Sean.
+Running now: nothing. **Still paused since 12-15 3:44 AM: no MATLAB, no git network use, until Sean answers Q158.** The last commit is local, not pushed.
+Next step: Sean's answers to Q156, Q157, Q158 (first posted 1:34 PM, the app quit before an answer). After RESUME: W058's staged test on each older release (`Project_DebugTools\scratch\claudeRun_testW058.m`), then W068 and W067 (tests first), W063's install-twice test, W056's plan.
+Open questions: Q156 (who owns the demo navigator, W066), Q157 (input checker, W069), Q158 (MATLAB installs, resume). Waiting on the user: also T009 and W055's RepoCensus merge.
+Gotchas found this session: the release check never reports DebugTools as a missing dependency (its line 688), and Templates' bootstrap v1.6 no longer installs it everywhere (W069).
+Context not carried over: none.
+
+# Handoff — 2026-12-15 3:44 AM ET
+**Quiet for shutdown (Sean, 3:44 AM): Sean is installing 2 older MATLAB releases (W064). No MATLAB runs and no git network use until Sean says RESUME.** Running now: nothing. Files touched (uncommitted): none; all records committed and pushed on `claude/2026-12-14-DebugTools-records-after-14` (this handoff is the last commit); no merge request (records only; MRG7 waits on W058's older-release runs).
+Done this session (12-15): priorities moved to cards (13 open items, 9 cards; 68a1317); goals G1-G5 approved (D110); W059 closed (Kit KIT-D055, `CLAUDE.md` git-wait line updated); RepoCensus W029 taken as W065, built after W063 (D111, receipt Taken); VertexSkeleton W026 (demo navigator) taken as W066, plan first (D112, receipt Taken; read-only access to its two files approved, path in `CLAUDE.local.md`).
+Next step after RESUME: (1) ask Sean which releases were installed and where; run W058's staged test with each one's matlab.exe (`Project_DebugTools\scratch\claudeRun_testW058.m`, card #6/#7); if they pass, MRG7. (2) W063's hidden install-twice test (card #2; W065 waits on it). (3) W066 plan (card #9).
+Open questions: none. Waiting on the user: W064 installs (in progress), W049, T009, W055's RepoCensus merge; 27 entries on `delete_ready.txt`.
+Gotchas found this session: the work queue is ~510 lines against the skill's ~150 limit (trimming is a separate edit); Kit's zzGit note in the W059 receipt not checked (DebugTools does not use zzGit).
+Commit message ready: none pending (last used: `commit_message_DebugTools_2026_12_15_0344_PASTE_THIS.txt`).
+Context not carried over: none.
+
+# Handoff — 2026-12-14 1:30 PM ET
+W058 built on `claude/2026-12-14-DebugTools-records-after-14` (plan approved, D108): `fcn_DebugTools_checkMATLABRelease` + test script, README section, demo entry, style exception (D106). All cases pass on R2025b, Code Analyzer 0. Merge request waits until the test also passes on older releases: W064, Sean installs R2024b and/or R2019a; then run `scratch\claudeRun_testW058.m` with that release's matlab.exe. W062 closed (D102); W063 queued (installer's folder flag is checked but never set). Next for Claude: W063, then W056.
+
+# Handoff — 2026-12-14 1:06 PM ET
+DebugTools_2026_12_14 merged (main 25da518, PR #37) and released by Sean; release check ALL PASSED. W061 and W060 closed; Done written into VertexSkeleton's W027 and RepoCensus's W010 receipts. MATLAB is resumed (Sean, 12:50 PM). Records branch: `claude/2026-12-14-DebugTools-records-after-14`. Open for Sean: W062 (Claude suggests no change), and the "(Sean)" items in the priorities list. Next for Claude: plan W056.
+
 # Handoff — 2026-12-14 12:53 PM ET
 W061 (VertexSkeleton request W027, time critical, before 2:30 PM): the installer stopped in a repo folder with hyphens; fixed with matlab.lang.makeValidName in the three places that build the flag name; TEST 20024 passed. Sean resumed MATLAB (12:50 PM). Release name set to DebugTools_2026_12_14 (W061 + W060), on `claude/2026-12-12-DebugTools-records-after-12b`. Next: merge request MRG6; after Sean's release, run `scratch\claudeRun_checkRelease('DebugTools_2026_12_14')`, then Done in VertexSkeleton's W027 and RepoCensus's W010 receipts. W062 answered by RepoCensus (no collisions in R2025b; 2 groups only on releases that cut names at 63); waits on Sean's decision, Claude suggests no change. D101 (1:01 PM): names over 63 characters need R2025a, recorded in W058 as its first example.
 

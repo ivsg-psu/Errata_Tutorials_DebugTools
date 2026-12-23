@@ -1,4 +1,4 @@
-function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
+function varargout = fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %% FCN_DEBUGTOOLS_TESTREPOFORRELEASE - repo verification tool
 %
 % fcn_DebugTools_testRepoForRelease automatically checks repos to determine
@@ -27,7 +27,7 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %
 % FORMAT:
 %
-%      fcn_DebugTools_testRepoForRelease(repoShortName, (figNum))
+%      (dependencyWarnings) = fcn_DebugTools_testRepoForRelease(repoShortName, (figNum))
 %
 % INPUTS:
 %
@@ -45,7 +45,12 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %
 % OUTPUTS:
 %
-%      (none: saves results in an output file)
+%      (none needed: the results are printed)
+%
+%      (OPTIONAL OUTPUT)
+%
+%      dependencyWarnings: a cell array, one text per problem found with
+%      the repo's dependencies.json; empty when there are none
 %
 % DEPENDENCIES:
 %
@@ -128,6 +133,17 @@ function fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 % - In fcn_DebugTools_testRepoForRelease (W027 e)
 %   % * Added the "IVSG template: function v1.0" line, as in the
 %   %   % template's example files. No change to the code
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_testRepoForRelease (W067, PlotRoad's request W030)
+%   % * The dependency check skips comments (new
+%   %   % fcn_INTERNAL_removeComments): a function named only in a comment
+%   %   % is not a call
+%   % * A listed library counts as used when the code uses one of its
+%   %   % classes, found in its installed copy in Utilities (new
+%   %   % fcn_INTERNAL_findLibraryClasses, fcn_INTERNAL_usesAnyName)
+%   % * The dependency check also reads the demos in DemoScripts
+%   % * New optional output, dependencyWarnings
 
 % TO-DO:
 % - 2026_01_22 by Sean Brennan, sbrennan@psu.edu
@@ -404,8 +420,12 @@ end
 % turn (D027, D031). These are warnings for now: they become errors once
 % most repos have the file (the repo owner decides when).
 fcn_DebugTools_cprintf('*blue',sprintf('\tChecking the dependency list, dependencies.json: '));
+% The code is the Functions folder, the main demo, and the demos in
+% DemoScripts (W067), without reference copies of old code
+fileListDemoScripts = dir(fullfile(rootFilePath,'DemoScripts','**','*.m'));
+fileListDemoScripts = fileListDemoScripts(~fcn_INTERNAL_isReferenceCopy(fileListDemoScripts, fullfile(rootFilePath,'DemoScripts')));
 dependencyWarnings = fcn_INTERNAL_checkDependencyList(rootFilePath, ...
-	[fileListMFilesOnly; dir(fullfile(rootFilePath, repoDemoNameString))]);
+	[fileListMFilesOnly; dir(fullfile(rootFilePath, repoDemoNameString)); fileListDemoScripts]);
 if isempty(dependencyWarnings)
 	fcn_DebugTools_cprintf('*Green',sprintf('PASSED.\n'));
 else
@@ -608,6 +628,11 @@ if flag_do_plots
     % end
 end % Ends the flag_do_plot if statement
 
+% The dependency warnings, only when the caller asks for them
+if nargout > 0
+    varargout{1} = dependencyWarnings;
+end
+
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
@@ -667,7 +692,10 @@ function warningList = fcn_INTERNAL_checkDependencyList(rootFolder, codeFiles)
 %  * no file, or a file that cannot be read;
 %  * the code calls fcn_<Prefix>_ functions of a repo the file does not
 %    list (DebugTools is never listed: every repo gets it);
-%  * the file lists a repo whose functions the code never calls.
+%  * the file lists a repo whose functions and classes the code never uses.
+% Comments are not code: a name found only in a comment does not count
+% (W067). Text in quotes does count for functions, since feval and eval
+% call them that way, but not for classes, whose names are often plain words.
 % A prefix counts as the repo's own when a file in its Functions folder is
 % named with it (VDClass's own functions are fcn_VD_..., for example).
 warningList = {};
@@ -686,9 +714,11 @@ listedPrefixes = {dependencyList.Prefix};
 % Prefixes the code calls, and the repo's own (from its file names)
 calledPrefixes = {};
 ownPrefixes = {'INTERNAL','DebugTools'};
+codeNoQuotes = cell(length(codeFiles),1);
 for ith_file = 1:length(codeFiles)
 	fileText = fileread(fullfile(codeFiles(ith_file).folder, codeFiles(ith_file).name));
-	prefixTokens = regexp(fileText, '\<fcn_([A-Za-z0-9]+)_\w', 'tokens');
+	[codeText, codeNoQuotes{ith_file}] = fcn_INTERNAL_removeComments(fileText);
+	prefixTokens = regexp(codeText, '\<fcn_([A-Za-z0-9]+)_\w', 'tokens');
 	calledPrefixes = [calledPrefixes, cellfun(@(x) x{1}, prefixTokens, 'UniformOutput', false)]; %#ok<AGROW>
 	ownToken = regexp(codeFiles(ith_file).name, '^fcn_([A-Za-z0-9]+)_', 'tokens', 'once');
 	if ~isempty(ownToken)
@@ -706,9 +736,99 @@ for ith_prefix = 1:numel(unlistedPrefixes)
 end
 unusedPrefixes = setdiff(listedPrefixes, [calledPrefixes, ownPrefixes]);
 for ith_prefix = 1:numel(unusedPrefixes)
-	warningList{end+1} = sprintf('dependencies.json lists %s, but the code never calls a fcn_%s_ function.', unusedPrefixes{ith_prefix}, unusedPrefixes{ith_prefix}); %#ok<AGROW>
+	thisPrefix = unusedPrefixes{ith_prefix};
+	thisName = dependencyList(find(strcmp(listedPrefixes, thisPrefix), 1)).Name;
+	% A library may be used only through its classes, e.g. GPS(...) of
+	% GPSClass (W067). Its class names come from its installed copy.
+	[isInstalled, classNames] = fcn_INTERNAL_findLibraryClasses(rootFolder, thisName);
+	if ~isInstalled
+		warningList{end+1} = sprintf(['dependencies.json lists %s, but the code never calls a fcn_%s_ function. ' ...
+			'%s is not installed in Utilities, so its classes could not be looked for.'], thisPrefix, thisPrefix, thisName); %#ok<AGROW>
+	elseif ~fcn_INTERNAL_usesAnyName(codeNoQuotes, classNames)
+		warningList{end+1} = sprintf('dependencies.json lists %s, but the code never calls a fcn_%s_ function or one of its classes.', thisPrefix, thisPrefix); %#ok<AGROW>
+	end
 end
 end % Ends fcn_INTERNAL_checkDependencyList
+
+%% fcn_INTERNAL_removeComments
+function [codeText, codeNoQuotes] = fcn_INTERNAL_removeComments(fileText)
+% Returns the text of a .m file without its comments (codeText), and also
+% without the text in quotes (codeNoQuotes). Comments are block comments
+% (%{ and %} alone on their lines), % to the end of the line, and what
+% follows a ... continuation. A % inside quotes is not a comment.
+
+% Take out block comments first. They may be nested.
+textLines = regexp(fileText, '\r?\n', 'split');
+trimmedLines = strtrim(textLines);
+keepLine = true(size(textLines));
+blockDepth = 0;
+for ith_line = 1:numel(textLines)
+	if strcmp(trimmedLines{ith_line}, '%{')
+		blockDepth = blockDepth + 1;
+	end
+	keepLine(ith_line) = (blockDepth == 0);
+	if blockDepth > 0 && strcmp(trimmedLines{ith_line}, '%}')
+		blockDepth = blockDepth - 1;
+	end
+end
+textNoBlocks = strjoin(textLines(keepLine), newline);
+
+% Split the rest into plain code and these pieces, whichever comes first
+% from left to right:
+piecesPattern = strjoin({ ...
+	'(?<=[\w\)\]\}\.''"])''', ...   % a transpose: ' right after a name, number, bracket, dot or quote
+	'''(?:[^''\n]|'''')*''', ...    % 'text', where '' is a quote inside it
+	'"(?:[^"\n]|"")*"', ...         % "text", where "" is a quote inside it
+	'\.\.\.[^\n]*', ...             % ... and the rest of its line
+	'%[^\n]*'}, '|');               % a comment
+[pieces, plainCode] = regexp(textNoBlocks, piecesPattern, 'match', 'split');
+isComment = startsWith(pieces, {'%','...'});
+isQuoted  = startsWith(pieces, {'''','"'}) & (cellfun(@length, pieces) > 1);
+
+% Put it back together, each comment (and quoted text) as one space
+pieces(isComment) = {' '};
+withQuotes = [plainCode; [pieces, {''}]];
+codeText = [withQuotes{:}];
+pieces(isQuoted) = {' '};
+noQuotes = [plainCode; [pieces, {''}]];
+codeNoQuotes = [noQuotes{:}];
+end % Ends fcn_INTERNAL_removeComments
+
+%% fcn_INTERNAL_findLibraryClasses
+function [isInstalled, classNames] = fcn_INTERNAL_findLibraryClasses(rootFolder, libraryName)
+% Finds the classes a library defines, by reading its installed copy,
+% Utilities\<libraryName>_<release>. isInstalled is false when there is no
+% such folder. A class file holds "classdef", and is named as its class.
+classNames = {};
+installedFolders = dir(fullfile(rootFolder, 'Utilities', [libraryName '_*']));
+installedFolders = installedFolders([installedFolders.isdir]);
+isInstalled = ~isempty(installedFolders);
+for ith_folder = 1:numel(installedFolders)
+	libraryFiles = dir(fullfile(installedFolders(ith_folder).folder, installedFolders(ith_folder).name, '**', '*.m'));
+	for ith_file = 1:numel(libraryFiles)
+		fileText = fileread(fullfile(libraryFiles(ith_file).folder, libraryFiles(ith_file).name));
+		if contains(fileText, 'classdef') && ...
+				startsWith(strtrim(fcn_INTERNAL_removeComments(fileText)), 'classdef')
+			classNames{end+1} = erase(libraryFiles(ith_file).name, '.m'); %#ok<AGROW>
+		end
+	end
+end
+classNames = unique(classNames);
+end % Ends fcn_INTERNAL_findLibraryClasses
+
+%% fcn_INTERNAL_usesAnyName
+function isUsed = fcn_INTERNAL_usesAnyName(codeTexts, namesToFind)
+% True when any of the code texts holds one of the names as a whole word,
+% not as a field or method of something else (x.GPS does not count)
+isUsed = false;
+for ith_name = 1:numel(namesToFind)
+	namePattern = ['(?<![\w\.])' namesToFind{ith_name} '(?!\w)'];
+	if any(~cellfun(@isempty, regexp(codeTexts, namePattern, 'once')))
+		isUsed = true;
+		return
+	end
+end
+end % Ends fcn_INTERNAL_usesAnyName
 
 %% fcn_INTERNAL_flagFiles
 function [...
