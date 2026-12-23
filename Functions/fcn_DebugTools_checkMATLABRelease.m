@@ -13,6 +13,7 @@ function [isNewEnough, releaseFound] = fcn_DebugTools_checkMATLABRelease(minimum
 % (R2021a), no string functions such as contains or startsWith (R2016b),
 % no double-quoted text (R2017a). This is a recorded exception to the IVSG
 % template (D106; Documents/Claude/style_exceptions.md).
+% Tested so far on R2025b only; runs on older releases are planned (W064).
 %
 % The same is true of the file that calls it: MATLAB reads a whole script
 % or function file before running any of it, so a file that uses newer
@@ -96,6 +97,10 @@ function [isNewEnough, releaseFound] = fcn_DebugTools_checkMATLABRelease(minimum
 %   % * First write (W058; plan approved by Sean, D108). Blocking features
 %   %   % carry their first release (D105); old syntax only, no arguments
 %   %   % block and no figNum/fid input (D106)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_checkMATLABRelease
+%   % * Header says it is tested on R2025b only so far. No change to the code
 
 % TO-DO:
 %

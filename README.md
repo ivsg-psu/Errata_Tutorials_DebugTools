@@ -1431,7 +1431,9 @@ fcn_DebugTools_checkMATLABRelease('R2025a', 'Report', 'detailedWarning', ...
     'BlockingFeatures', {'names longer than 63 characters', 'R2025a'; 'dictionary', 'R2022b'});
 ```
 
-On R2024b, the last call warns:
+**Tested so far on R2025b only.** It is written to run on older releases, but has not been run on one yet.
+
+On R2024b, the last call should warn (the expected text, not yet from a real run):
 
 ```
 This code needs MATLAB R2025a or newer, but MATLAB R2024b is running.
@@ -1442,7 +1444,7 @@ Please use a newer MATLAB, or ask the code's owner for a version that works on R
 
 Two things to know:
 
-* The function is written in old MATLAB only, so it runs on the old releases it reports on. Your file must be too: MATLAB reads a whole script or function file before running any of it, so a file with newer syntax anywhere in it (an `arguments` block, `Name=Value` calls, double-quoted text) stops on an old MATLAB before it reaches this check. Call it early, from a file in old syntax, with `'Name',value` pairs as above.
+* The function is written in old MATLAB only, so that it can run on the old releases it reports on. Your file must be too: MATLAB reads a whole script or function file before running any of it, so a file with newer syntax anywhere in it (an `arguments` block, `Name=Value` calls, double-quoted text) stops on an old MATLAB before it reaches this check. Call it early, from a file in old syntax, with `'Name',value` pairs as above.
 * The release can be written 'R2025a' or '2025a', in either case. A badly written release, an unknown Report level, or a detailed level with no BlockingFeatures stops with an error on every release, so a mistake shows up on your own computer, not only on an old one.
 
 <a href="#debugtools">Back to top</a>
@@ -2989,6 +2991,22 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-22 release includes the following changes, asked for by Sean Brennan and by the PlotRoad and VDCore projects (2026-12-12 to 2026-12-22). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
+
+* New: fcn_DebugTools_checkMATLABRelease
+  * Checks whether the MATLAB that is running is new enough for your code. Returns true or false; asked to, it warns or stops with a message saying which release is needed, which one is running, and which features are missing
+  * Tested on R2025b only so far, not yet on an older release
+* In fcn_DebugTools_testRepoForRelease, the warnings about dependencies.json
+  * Fixed bug where a function named only in a comment counted as a call
+  * Fixed bug where a library used only through its classes (for example GPS(...) of GPSClass) was reported as never used
+  * The demos in DemoScripts are now read too, so a library called only from a demo must be listed. A repo may see a new warning for this
+  * New optional output, dependencyWarnings: the warnings as a cell array
+* In fcn_DebugTools_menuManageSelections
+  * The question "Do you really want to submit this?" now starts on its own line, after the warning that not all answers are filled out
+* In fcn_DebugTools_checkInputsToFunctions
+  * Marked "not for new code": new functions should use MATLAB's own checks. The function works as before
+* Tests: new test cases for the two dependency fixes and the menu's line break
+
 The 2026-12-14 release includes the following changes, asked for by the VertexSkeleton and RepoCensus projects and decided by Sean Brennan (2026-12-13 and 2026-12-14). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
 
 * In fcn_DebugTools_autoInstallRepos

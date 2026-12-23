@@ -1,3 +1,13 @@
+# Handoff — 2026-12-22 10:45 PM ET
+Was doing: preparing the merge and release (Q159: A, D116). Branch `claude/2026-12-14-DebugTools-records-after-14` is complete: W058 (marked "tested on R2025b only"), W067, W068, W069's first half, release name DebugTools_2026_12_22. Merge request MRG7 and the release notes are in the chat of 12-22.
+Tests, hidden, R2025b: every test script passes (the release check's own script without its DEMO, which runs the whole suite again); Code Analyzer 0 messages. In parts that run at once: `Project_DebugTools\scratch\claudeRun_releaseTests.m`.
+Files touched (uncommitted): `.claude/settings.json` only, not this session's change (looks like a kit update, a guess); left for Sean.
+Running now: nothing.
+Next step: after Sean's release, run `scratch\claudeRun_checkRelease('DebugTools_2026_12_22')`, then Done receipts to PlotRoad (W030), VDCore (W005) and Templates (W037). Then a new branch from `origin/main`; W063's install-twice test, W056's plan.
+Open questions: none. Waiting on the user: MRG7 and the release, W064 (older MATLAB releases), T009, W055's RepoCensus merge. Waiting on Templates: how a repo that calls only DebugTools gets it installed (W069).
+Gotchas found this session: the installer test's hand-off case reads its output through diary, so it fails inside evalc. The word "clc" in a comment would have stopped the release check on DebugTools; reworded.
+Context not carried over: none.
+
 # Handoff — 2026-12-22 9:09 PM ET
 Was doing: Sean answered Q156-Q158 (D113-D115). MATLAB (R2025b only) and git's network are resumed. W066 closed, not built. W067 (release check's dependency warning) and W068 (menu line break) built and tested; W069's first half done (input checker marked "not for new code"). All on `claude/2026-12-14-DebugTools-records-after-14`.
 Files touched (uncommitted): `.claude/settings.json` only; it differed before this session (looks like a kit update, a guess) and is left for Sean.

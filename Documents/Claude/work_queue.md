@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q160 · next S001 · next W070 · next D116 · next T010 · next B022 · next L032 · next R001**
+**ID ledger: next Q160 · next S001 · next W070 · next D117 · next T010 · next B022 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,7 +23,7 @@
 - **MRG7**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-22 21:09*
+*As of: 2026-12-22 22:45*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The three folder-search tools live only in RepoCensus, and DebugTools' copies point there
@@ -84,12 +84,12 @@
 - **How:** a test that submits with a blank answer and fails on the old text, then the one-line fix.
 - **Then:** rides along in the next release; Done receipt to VDCore with the release name.
 - **Next by:** Sean
-- **Next:** Sean answers Q159 (how this branch reaches main), then merges and releases.
+- **Next:** Sean merges MRG7 and makes the release DebugTools_2026_12_22.
 - **Sean's part:** Light: merge and release, with other work.
 - **Duration:** Claude 5 min, Sean 5 min
-- **Can start:** when Q159 is answered
-- **Waits on:** Q159, then the merge and release
-- **As of:** 2026-12-22 21:09
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-22 22:45
 - **ID:** W068
 
 ### #5 A person has seen that install lines and menus look right in a real MATLAB window
@@ -109,20 +109,20 @@
 - **ID:** T009
 
 ### #6 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
-*`fcn_DebugTools_checkMATLABRelease` is built and passes all its tests on R2025b. Its merge request waits until the same tests pass on older MATLAB releases (D108).*
+*`fcn_DebugTools_checkMATLABRelease` is built and passes all its tests on R2025b. It goes out in the release DebugTools_2026_12_22 marked "tested on R2025b only" (Sean, D116); the runs on older MATLAB releases follow.*
 - **Status:** Waiting
 - **Goal:** G4
 - **What:** A function a repo's demo calls with its minimum MATLAB release; it returns pass or fail and, if asked, warns or stops with a message naming the features that need a newer release.
 - **Why:** Sean asked for it (2026-12-12): an older MATLAB should stop with a clear message instead of a confusing syntax error. Example: names longer than 63 characters need R2025a (D101).
 - **How:** written in old syntax only, so it runs on the releases it reports on; tests on real older releases, not a faked one (D107).
-- **Then:** merge request MRG7 and a release (Sean); the README's R2024b example output gets replaced by a real run.
+- **Then:** the "tested on R2025b only" notes come out, and the README's R2024b example output gets replaced by a real run.
 - **Next by:** Sean
 - **Next:** Sean installs older MATLAB releases (card #7); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
-- **Sean's part:** Light: merge and release after the older-release runs pass (about 10 min).
+- **Sean's part:** Light: merge MRG7 and release now; a later merge once the older-release runs pass (about 10 min).
 - **Duration:** Claude 30 min, Sean 10 min
 - **Can start:** when an older MATLAB release is installed
 - **Waits on:** card #7, older MATLAB releases on this computer
-- **As of:** 2026-12-15 02:57
+- **As of:** 2026-12-22 22:45
 - **ID:** W058
 
 ### #7 Older MATLAB releases are installed here, and Claude can run hidden tests on them
@@ -132,7 +132,7 @@
 - **What:** Sean installs R2024b and/or R2019a; Claude runs the staged test on each.
 - **Why:** checking the release-check function on the real releases it reports on (Sean, D107); also useful for the installer and card #2.
 - **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
-- **Then:** card #6 goes to its merge request if the tests pass.
+- **Then:** card #6's "tested on R2025b only" notes come out if the tests pass.
 - **Next by:** Sean
 - **Next:** Sean installs one or both (not installed as of 12-22, D115) and tells Claude which ones, and the install folder if it is not the default.
 - **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
@@ -183,12 +183,12 @@
 - **How:** done: TESTs 20003-20005 failed before the fix where they should, and pass after it.
 - **Then:** a release; Done receipt to PlotRoad, which reruns its release check.
 - **Next by:** Sean
-- **Next:** Sean answers Q159 (how this branch reaches main), then merges and releases.
+- **Next:** Sean merges MRG7 and makes the release DebugTools_2026_12_22.
 - **Sean's part:** Light: merge and release.
 - **Duration:** Claude 15 min, Sean 5 min
-- **Can start:** when Q159 is answered
-- **Waits on:** Q159, then the merge and release
-- **As of:** 2026-12-22 21:09
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-22 22:45
 - **ID:** W067
 
 ### #11 The release check notices when a repo needs DebugTools but would not get it
@@ -212,9 +212,7 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q159** (asked 2026-12-22; W058, W067, W068) The open `claude/` branch holds today's fixes (menu line break, dependency warning) and also `fcn_DebugTools_checkMATLABRelease`, which D108 holds back until it is tested on older MATLAB releases; those are not installed yet. How should the fixes reach main? A (recommended): merge everything now, with that function's notes saying it is tested on R2025b only; nothing calls it yet. B: Claude moves today's fixes to a branch of their own, and the function keeps waiting.
-
-(Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** Waiting on Sean: merge MRG7, then the release DebugTools_2026_12_22. (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.

@@ -222,7 +222,7 @@ function [answers, timelog, screens, flagsScreenCleared] = fcn_DebugTools_menuMa
 %   %   % the letter 's' (a demo menu's 's' is "start over")
 %   % * Scripted answers from MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES, so a
 %   %   % test can run the menu (and menus it opens) with no person: no
-%   %   % clc, no pause, no Data file; a clear error when answers run out,
+%   %   % clearing of the screen, no pause, no Data file; a clear error when answers run out,
 %   %   % or under matlab -batch with none given
 %   % * Every prompt goes through fcn_INTERNAL_getInput
 %   % * OUTPUTS in the header now name answers and timelog

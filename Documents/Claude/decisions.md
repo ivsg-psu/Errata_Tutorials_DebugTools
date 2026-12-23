@@ -521,3 +521,9 @@ Affects: W069; the function's header; README, "Checking inputs to functions".
 ## D115 · 2026-12-22, read 9:05 PM ET · Sean Brennan
 The older MATLAB releases are not installed yet; Claude resumes MATLAB (R2025b only) and git's network ← Q158: B ("Not installed, resume"). Ends the pause of 2026-12-15 3:44 AM.
 Affects: W064, W058 (its merge condition, D108, is still not met).
+
+## D116 · 2026-12-22, 10:37 PM ET · Sean Brennan
+The whole `claude/` branch is merged now, `fcn_DebugTools_checkMATLABRelease` included, with its notes saying it is tested on R2025b only ← Q159: A ("Merge all now").
+Why: the older releases are not installed yet, Claude knows of no code that calls the function yet, and the PlotRoad and VDCore fixes need a release.
+Supersedes: D108 in part (the merge no longer waits for the older-release runs; those runs stay planned, W064).
+Affects: W058, W064, W067, W068, W069; release DebugTools_2026_12_22 (name proposed by Claude).
