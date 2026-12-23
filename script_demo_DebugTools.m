@@ -170,6 +170,11 @@
 %     starts on its own line, after the warning (W068)
 %   - fcn_DebugTools_checkInputsToFunctions: marked "not for new code" in
 %     its header and README; it works as before (W069)
+% Next release (in progress) by Claude (Anthropic's AI assistant), with
+% Sean Brennan:
+%   - fcn_DebugTools_autoInstallRepos: a second repo's install no longer
+%     fails in the same MATLAB (B022); the "already installed" quick exit,
+%     which never happened, is gone (W063)
 
 % TO-DO:
 %

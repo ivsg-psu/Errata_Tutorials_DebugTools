@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q163 · next S001 · next W071 · next D118 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q163 · next S001 · next W071 · next D120 · next T010 · next B023 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,24 +23,24 @@
 - **MRG7**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 01:27*
+*As of: 2026-12-23 01:49*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The installer no longer skips installs because of what another repo did in the same MATLAB
-*Tested 2026-12-23: the quick exit never happens by itself, saves about 1 second when forced on, and would leave a repo without its libraries after switching repos. The same test found a real failure (B022): in one MATLAB, a second repo that needs a library the first repo just installed stops with "Unable to add directory". Repos on the template are protected, since its demo clears these flags first.*
+*Built and tested 2026-12-23. The quick exit, which never happened, is gone, and a second repo now installs in the same MATLAB (B022: it stopped with "Unable to add directory"). Not merged or released yet.*
 - **Status:** Waiting
 - **Goal:** G1
 - **What:** Take out the quick exit and its folder-named flag, and stop the installer's inner install step from trusting its per-release flag.
 - **Why:** both flags remember "installed" for the whole MATLAB, but installs belong to one repo's folder; the folder on disk already gives the right answer.
-- **How:** if Sean agrees (Q161): remove the folder flag and quick exit; have the installer always tell its inner step to look at the disk; tests from the six cases of `scratch\claudeRun_reproB022.m`.
-- **Then:** a release; other repos get the fix when their `Installer/` copy updates itself. Card #7 (W065) is decided by Q162.
-- **Next by:** Sean
-- **Next:** Sean answers Q161 and Q162.
-- **Sean's part:** Light: two choices (about 5 min), then merge and release.
-- **Duration:** Claude 1 h, Sean 10 min
-- **Can start:** when Q161 is answered
-- **Waits on:** Sean's answer to Q161
-- **As of:** 2026-12-23 01:27
+- **How:** done (Sean, D118): the folder flag is removed and the inner step always goes by the disk; TEST 20024 and BUG 90001 failed before the fix and pass after it, with the rest of the installer's test script.
+- **Then:** a release; other repos get the fix when their `Installer/` copy updates itself.
+- **Next by:** Claude
+- **Next:** one merge request together with card #2, when that is built.
+- **Sean's part:** Light: merge and release (about 5 min).
+- **Duration:** Claude 15 min, Sean 5 min
+- **Can start:** when card #2 is built, or sooner if Sean wants the fix out first
+- **Waits on:** the shared merge request with card #2
+- **As of:** 2026-12-23 01:49
 - **ID:** W063
 
 ### #2 The release check warns when a demo's history still has full notes for past releases
@@ -125,24 +125,7 @@
 - **As of:** 2026-12-22 21:09
 - **ID:** W064
 
-### #7 The installer says plainly when the MATLAB is too old for its folder flag, or no longer needs to
-*RepoCensus asked for this (its request W029). On R2024b and older, MATLAB cuts names at 63 characters, so 2 groups of IVSG repo names give the same installer flag; R2025a raised the limit to 2048 (D101). Sean chose to require R2025a rather than shorten names another way (decided in RepoCensus, confirmed here: D111).*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** If card #1 keeps the folder flag and sets it, the installer stops on releases older than R2025a with a plain message; if card #1 removes the flag, ask Sean again before requiring R2025a (asked: Q162).
-- **Why:** a shared flag could make one repo's install skip another's; Sean wants R2025a as the minimum, not changed flag names (D111 ← Q153: A).
-- **How:** after card #1's fix, a check at the top of the installer (old syntax only, as in `fcn_DebugTools_checkMATLABRelease`); a request to Templates about the template's minimum release.
-- **Then:** a release; Done receipt to RepoCensus with a `Check:` line.
-- **Next by:** Claude
-- **Next:** Sean answers Q162; then this card is closed or planned.
-- **Sean's part:** Light: one question (about 5 min); merge and release if it goes on.
-- **Duration:** Claude 1 h, Sean 10 min
-- **Can start:** when Q162 is answered
-- **Waits on:** Sean's answers to Q161 and Q162
-- **As of:** 2026-12-23 01:27
-- **ID:** W065
-
-### #8 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
+### #7 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
 - **Status:** Someday
 - **Goal:** G2
@@ -158,7 +141,7 @@
 - **As of:** 2026-12-15 01:17
 - **ID:** W057
 
-### #9 The release check notices when a repo needs DebugTools but would not get it
+### #8 The release check notices when a repo needs DebugTools but would not get it
 *The template's bootstrap v1.6 (Templates' request W039) installs DebugTools only when a repo lists dependencies; before, every repo got it. The other half of this item is done: the input checker is marked "not for new code" and works as before (Sean, D114).*
 - **Status:** Waiting
 - **Goal:** G1
@@ -179,10 +162,7 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q161** (asked 2026-12-23; W063, B022) How should the installer's "already installed" flags be fixed? A (recommended): remove the quick exit and always look at the disk (fixes B022; costs nothing new, since every run already takes about 1 second). B: fix only B022 and leave the unused quick exit in the code. C: make the quick exit work (saves about 1 second a run, but after switching repos the first repo would be left without its libraries).
-- **Q162** (asked 2026-12-23; W065) If the folder flag goes, should the installer still require MATLAB R2025a? A (recommended): no, close W065 and tell RepoCensus; the name clash it guarded against goes with the flag. B: yes, require R2025a anyway.
-
-(Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.
@@ -199,7 +179,7 @@
 
 ## Bugs (all fixed except B017, which is on the priorities list)
 *Full B-items, newest first (skill debugging).*
-- B022 (OPEN, found 2026-12-23 about 1:25 AM by Claude's W063 test, pre-existing; fix waits on Q161) In one MATLAB, after a first repo installs a library release, a second repo that needs the same release and does not have it yet stops with "Unable to add directory: ...\Utilities\<release> Must quit!". Expected: it installs. **Repro** (hidden, made-up repos, real downloads): `Project_DebugTools\scratch\claudeRun_reproB022.m`: fails with nothing installed ('fresh'), with an older DebugTools ('oldDebug': every repo right after a DebugTools release), with an older library ('oldLib'), and with a forced install ('forced'); passes when the global flags are cleared in between ('control'). **Cause:** the installer's inner step (`fcn_INTERNAL_installDependencies`) sets a global flag named after the release, and skips the install when it finds that flag, whatever repo set it. By reading, in the 'oldLib' case the old library is already deleted when it stops. **Who is hit:** repos whose demo does not clear `FLAG_*` first; the template's demo does (seen in its v1.7), so repos on the template are not.
+- B022 (FIXED 2026-12-23 1:49 AM on branch `claude/2026-12-23-DebugTools-T009-W063-installer`, not merged; found about 1:25 AM by Claude's W063 test, pre-existing. **Fix:** `Functions/fcn_DebugTools_autoInstallRepos.m` calls its inner install step with the "install anyway" input, since it has already looked in the repo's own Utilities folder. **Guard:** BUG 90001 of its test script; all repro cases install) In one MATLAB, after a first repo installs a library release, a second repo that needs the same release and does not have it yet stops with "Unable to add directory: ...\Utilities\<release> Must quit!". Expected: it installs. **Repro** (hidden, made-up repos, real downloads): `Project_DebugTools\scratch\claudeRun_reproB022.m`: fails with nothing installed ('fresh'), with an older DebugTools ('oldDebug': every repo right after a DebugTools release), with an older library ('oldLib'), and with a forced install ('forced'); passes when the global flags are cleared in between ('control'). **Cause:** the installer's inner step (`fcn_INTERNAL_installDependencies`) sets a global flag named after the release, and skips the install when it finds that flag, whatever repo set it. By reading, in the 'oldLib' case the old library is already deleted when it stops. **Who is hit:** repos whose demo does not clear `FLAG_*` first; the template's demo does (seen in its v1.7), so repos on the template are not.
 - B021 CLOSED, released in DebugTools_2026_12_12 (reported by VDClass, request W099, and Sean, 3:09 AM; W051). **Fix:** `fcn_DebugTools_cleanPath` finds each outside folder's repo (nearest `.git`, or `script_demo_*.m` beside `Functions`) and takes off every other repo's; library names may hold digits and releases an ending. **Guard:** BUG 90001 and 90002 in its test script. Report: `fcn_DebugTools_cleanPath` leaves other repos' folders on the path. Symptom: after another course repo was used in the same MATLAB, its folders stay on the path. Expected: every folder of another repo comes off, for that session. Repro: `C:\Users\snb10\Desktop\Claude\Project_DebugTools\scratch\claudeRun_reproCleanPathW099.m` (hidden, made-up folders). H1 (a repo with no function name in common is kept on purpose): confirmed. H2 (the library search takes only letters in a library's name and one letter after the date, so `CarMesh3D_...` and `..._alpha` are never seen as libraries, and even this repo's own older copy stays): confirmed, found here, not in the request.
 - B020 FIXED (2026-12-08 10:xx PM, W041; reported by Claude 2026-12-08 in W025/W031 runs) Menu rows broken in -batch logs. Symptom: in a menu screen printed under `matlab -batch` (gradeAnswers TEST 20005, second screen), a row's Answer padding landed at the start of the next line. Expected: every row on one line. Repro: `scratch\claudeRun_reproW041b.m`, 40 rows each of Green, Red, *Red, Errors pieces between plain text, plus 40 rows sent to stderr on purpose. H1 (the diary causes it): ruled out, a rerun with diary on printed in order, and without the diary the fault still came and went. H2 (cprintf sends some styles to stderr with no desktop; cprintf.m change log 2025-03-05): confirmed, Red 14 of 40 rows, *Red 1, Errors 3 out of place, Green 0, same pattern as the stderr control rows. **Cause:** stdout and stderr merged in one log out of order. **Fix:** `fcn_DebugTools_cprintf` prints plainly with fprintf(1,...) when `~usejava('desktop')` (no colors are shown there anyway); after it, 0 of 160 styled rows out of place. **Guard:** BUG 90001 in `script_test_fcn_DebugTools_cprintf` (plain path with no desktop, cprintf path in the desktop; evalc captures both streams, so the stream itself is checked only by the repro). The desktop path is the old code, unchanged, and was not run by Claude (no desktop here). No new rule.
 - B019 checkInputsToFunctions ignores its 3rd input when a 4th is given   (found 2026-12-08 6:0x PM by Claude, reading the code for W026 C). Symptom: only `nargin == 3` copies the 3rd input into the checks, so `(x, '2column_of_numbers', [2 3], [])` skips the row check and `'likestructure'` with 4 inputs errors "A structure type is expected". Expected: the 3rd input is used whatever follows. Repro: the call above with a 1-row x. Latent: no call in any IVSG repo gives 4 inputs (`Project_DebugTools\W026C\callForms_checkInputs.md`). Status: FIXED 2026-12-08 7:xx PM on branch `claude/2026-12-08-DebugTools-records-after-08b` (not yet merged). Cause: the 3rd input was read only when `nargin == 3`. Fix: the both-form version uses it whatever follows (`fcn_INTERNAL_isGiven`: only the numeric [] means not given). Guard: BUG 90001 in the test script. No new rule needed.
@@ -357,6 +337,7 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W065~~ (closed 1:49 AM 12-23, not built; Q162: A, D119) The installer requiring R2025a for its folder flag: the flag is gone (W063), so there is no name clash. RepoCensus's request W029 declined with the reason
 - [x] ~~T009~~ (closed 1:23 AM 12-23) A person has seen that install lines and menus look right in a real MATLAB window: passed by Sean
 - [x] ~~W067~~ (closed 11:56 PM 12-22) The release check's dependency warning names only real problems (PlotRoad request W030). Released in DebugTools_2026_12_22 (main e900ef7, PR #38; release check ALL PASSED); receipt Done. Tested on made-up repos; PlotRoad reruns its own check
 - [x] ~~W068~~ (closed 11:56 PM 12-22) The menu's "really submit?" question starts on its own line (VDCore request W005). Released in DebugTools_2026_12_22; receipt Done

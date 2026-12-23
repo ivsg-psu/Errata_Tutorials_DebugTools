@@ -324,9 +324,8 @@ repo is specified by a URL pointing to the GitHub site.
 For each repo, GitHub is queried to determine the latest version of that
 repo. The Utilities folder, if it exists, is queried to determine if the
 latest version is installed. If the folder name matches the latest
-release, the installation is skipped. An optional input flag can be used
-to force clearing and installation of previously installed repos, even if
-these are the same version.
+release, the installation is skipped. To install a repo again from
+scratch, delete its folder in Utilities first.
 
 For all installations, by default, the DebugTools latest release is
 always checked and installed if it is not the latest version. After
@@ -355,10 +354,10 @@ complete the path definitions for MATLAB. If the DebugTools is not
 already and/or successfully installed, an error is thrown as these tools
 are needed for the path creation.
 
-Finally, the code sets a global flag to indicate that the folders are
-initialized so that, in this session, if the code is called again, then
-the folders will not be installed. This global flag can be overwritten by
-an optional flag input.
+The code can be called again at any time, also after another repo was
+used in the same MATLAB: it looks in this repo's Utilities folder each
+time, installs only what is missing or out of date, and puts the folders
+on the path (about 1 second when nothing is new).
 
 FORMAT:
 
@@ -378,8 +377,8 @@ INPUTS:
 
      (OPTIONAL INPUTS)
 
-     flagForceInstalls: if any value other than zero, forces the
-     install to occur even if the global flag is set.
+     flagForceInstalls: no longer used; any value gives the same result.
+     It is kept so that existing calls still work.
 
      figNum: a figure number to plot results. If set to -1, skips any
      input checking or debugging, no figures will be generated, and sets

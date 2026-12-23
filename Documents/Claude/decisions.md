@@ -531,3 +531,14 @@ Affects: W058, W064, W067, W068, W069; release DebugTools_2026_12_22 (name propo
 ## D117 · 2026-12-23, read 1:17 AM ET · Sean Brennan
 The order of work: T009 (Sean looks at install lines and menus in a real MATLAB), then W063 (the installer's quick exit), W056 (release check: long demo histories), then the RepoCensus usage reports (new card W070) ← Q160: "Card #4, then A, B, and C".
 Affects: the cards' ranks; branch `claude/2026-12-23-DebugTools-T009-W063-installer`.
+
+## D118 · 2026-12-23, between 1:28 and 1:48 AM ET · Sean Brennan
+The installer's "already installed" quick exit and its folder-named flag are removed; what is installed is read from the repo's Utilities folder each time ← Q161: A ("Remove, check the disk (Recommended)").
+Why: the flag was never set, a working one would save about 1 second and leave a repo without its libraries after a switch, and flags kept in memory caused B022.
+Affects: W063, B022; `fcn_DebugTools_autoInstallRepos` (its flagForceInstalls input is still accepted but no longer used), its test script, README.
+
+## D119 · 2026-12-23, between 1:28 and 1:48 AM ET · Sean Brennan
+The installer does not require MATLAB R2025a; W065 is closed and RepoCensus's request W029 declined ← Q162: A ("No, close W065 (Recommended)").
+Why: the requirement was only for the folder-named flag, which is gone.
+Supersedes: D111.
+Affects: W065; the receipt to RepoCensus; no request to Templates.

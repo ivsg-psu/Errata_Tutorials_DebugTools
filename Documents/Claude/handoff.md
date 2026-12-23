@@ -1,3 +1,10 @@
+# Handoff — 2026-12-23 1:49 AM ET
+Was doing: W063 and B022 built and tested on `claude/2026-12-23-DebugTools-T009-W063-installer` (D118); W065 closed, RepoCensus told (D119). Not merged: planned as one merge request with W056.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: W056's short plan (release check warns about long past-release notes in demos), with its 2 or 3 questions for Sean. Before the merge request: new release name in `thisInstallerRelease`, release notes in README, `scratch\claudeRun_releaseTests.m`.
+Open questions: none. Waiting on the user: W064, W055's RepoCensus merge. Waiting on Templates: W069.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 1:27 AM ET
 Was doing: W063 on `claude/2026-12-23-DebugTools-T009-W063-installer`: tested, no code changed yet. T009 passed (Sean). Found B022 (a second repo's install fails in the same MATLAB). Findings and cases: B022 and card #1.
 Files touched (uncommitted): none. Running now: nothing.
