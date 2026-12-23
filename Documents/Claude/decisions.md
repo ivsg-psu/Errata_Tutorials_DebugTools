@@ -542,3 +542,16 @@ The installer does not require MATLAB R2025a; W065 is closed and RepoCensus's re
 Why: the requirement was only for the folder-named flag, which is gone.
 Supersedes: D111.
 Affects: W065; the receipt to RepoCensus; no request to Templates.
+
+## D120 · 2026-12-23, 2:22 AM ET · Sean Brennan
+The installer fix (W063, B022) is released together with W056, in one merge request ← Q163: A ("Together with W056").
+Affects: W063, W056; MRG8.
+
+## D121 · 2026-12-23, read 2:24 AM ET · Sean Brennan
+W056's plan (`Project_DebugTools\W056\plan_W056.md`): the last release's date comes from GitHub, or from the README's release notes when GitHub gives none ← Q164: A ("GitHub, else README (Recommended)"); a past release's history entry may have at most 6 lines below its date line ← Q165: A ("6 lines (Recommended)").
+Affects: W056; `fcn_DebugTools_testRepoForRelease` (`maxSummaryLines`).
+
+## D122 · 2026-12-23, read 2:24 AM ET · Sean Brennan
+The same release warns when a repo calls DebugTools but does not list it in dependencies.json ← Q166: A ("Yes, same release (Recommended)"). This confirms here the rule Templates reported (its request W047, Templates D036): replace the calls with MATLAB's own functions where practical, otherwise list DebugTools like any library.
+Supersedes: the older rule "DebugTools is never listed" (README, dependencies.json).
+Affects: W069; the release check, README, `fcn_DebugTools_readDependencyList`'s header; every repo that calls DebugTools with an empty list.

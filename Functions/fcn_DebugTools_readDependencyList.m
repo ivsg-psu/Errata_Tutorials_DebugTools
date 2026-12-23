@@ -23,8 +23,8 @@ function dependencyList = fcn_DebugTools_readDependencyList(repoFolder, options)
 %   Subfolders: the folders of that repo to put on the path.
 %   Prefix (optional): the repo's function prefix, when it is not the Name
 %   (for example "VD" for VDClass, whose functions are fcn_VD_...).
-%   A repo that needs nothing (but DebugTools, which every repo gets) ships
-%   the file with just: []
+%   A repo that needs nothing ships the file with just: []
+%   A repo that calls DebugTools lists it like any other (since 2026-12-23).
 %
 %   Rules (W017): an empty file lists nothing; Subfolders are plain folder
 %   names (no slashes, drive letters, "." or ".."); one Name means one
@@ -91,6 +91,10 @@ function dependencyList = fcn_DebugTools_readDependencyList(repoFolder, options)
 %   % * Layout: a plot section gated by flag_do_plots (empty: this
 %   %   % function makes no plots), and the "IVSG template" line. No
 %   %   % change to what the function does
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header: a repo that calls DebugTools lists it (W069). No change to the
+%   code
 
 % TO-DO:
 %

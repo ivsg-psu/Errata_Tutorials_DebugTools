@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q163 · next S001 · next W071 · next D120 · next T010 · next B023 · next L032 · next R001**
+**ID ledger: next Q167 · next S001 · next W071 · next D123 · next T010 · next B023 · next L032 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -20,10 +20,10 @@
 - **Request, receipt, mailbox**: files in `%USERPROFILE%\Desktop\Claude\Requests\<repo>\` through which repos' sessions ask each other for changes (skill change-requests).
 - **Hidden run**: a MATLAB that Claude starts with `matlab -batch`, with no window on Sean's screen.
 - **Fast mode**: calling a function with `figNum` or `fid` = -1 (no checks, no prints).
-- **MRG7**: the number of Claude's next merge request to Sean.
+- **MRG8**: the number of Claude's current merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 01:49*
+*As of: 2026-12-23 02:35*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: B017 (under Bugs), Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The installer no longer skips installs because of what another repo did in the same MATLAB
@@ -34,29 +34,30 @@
 - **Why:** both flags remember "installed" for the whole MATLAB, but installs belong to one repo's folder; the folder on disk already gives the right answer.
 - **How:** done (Sean, D118): the folder flag is removed and the inner step always goes by the disk; TEST 20024 and BUG 90001 failed before the fix and pass after it, with the rest of the installer's test script.
 - **Then:** a release; other repos get the fix when their `Installer/` copy updates itself.
-- **Next by:** Claude
-- **Next:** one merge request together with card #2, when that is built.
+- **Next by:** Sean
+- **Next:** Sean merges MRG8 and makes the release DebugTools_2026_12_23.
 - **Sean's part:** Light: merge and release (about 5 min).
 - **Duration:** Claude 15 min, Sean 5 min
-- **Can start:** when card #2 is built, or sooner if Sean wants the fix out first
-- **Waits on:** the shared merge request with card #2
-- **As of:** 2026-12-23 01:49
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 02:35
 - **ID:** W063
 
 ### #2 The release check warns when a demo's history still has full notes for past releases
-*VDClass asked for this (its W102). The IVSG rule keeps past releases to one line each in a demo's revision history, with full notes in the README; nothing has been written yet.*
-- **Status:** Now
+*VDClass asked for this (its W102). Built and tested. Tried on two real demos: it found two long entries in DebugTools' own (now shortened) and none in Templates'.*
+- **Status:** Waiting
 - **Goal:** G3
-- **What:** A warning in `fcn_DebugTools_testRepoForRelease` when a demo's revision history has more than one line for a release older than the newest.
+- **What:** A warning in `fcn_DebugTools_testRepoForRelease` when a past release's entry in the main demo's revision history has more than 6 lines, or the README has no release notes.
 - **Why:** request from VDClass; long past-release notes in demos are a slip the release check can catch in every repo.
-- **How:** a short plan first (how the date of the last release is found, what counts as "one line"), Sean's answers, then build and test.
+- **How:** done (Sean, D121): the last release's date comes from GitHub, else from the README; TESTs 20007-20009.
 - **Then:** release; Done receipt to VDClass.
-- **Next by:** Claude
-- **Next:** write the short plan with its 2 or 3 questions for Sean.
-- **Sean's part:** Light: answer 2 or 3 plan questions (about 10 min).
-- **Duration:** Claude 2 h, Sean 10 min
+- **Next by:** Sean
+- **Next:** Sean merges MRG8 and makes the release DebugTools_2026_12_23.
+- **Sean's part:** Light: merge and release (the same one as card #1).
+- **Duration:** Claude 10 min, Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-15 01:17
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 02:35
 - **ID:** W056
 
 ### #3 DebugTools' next work items come from who really uses which function
@@ -142,27 +143,27 @@
 - **ID:** W057
 
 ### #8 The release check notices when a repo needs DebugTools but would not get it
-*The template's bootstrap v1.6 (Templates' request W039) installs DebugTools only when a repo lists dependencies; before, every repo got it. The other half of this item is done: the input checker is marked "not for new code" and works as before (Sean, D114).*
+*The template's bootstrap v1.6 (Templates' request W039) installs DebugTools only when a repo lists dependencies; before, every repo got it. Templates answered (its request W047): such a repo lists DebugTools. Built and tested.*
 - **Status:** Waiting
 - **Goal:** G1
-- **What:** The release check warns when a repo's code calls `fcn_DebugTools_` functions but its dependency list is empty.
+- **What:** The release check warns when a repo's code calls `fcn_DebugTools_` functions but its dependency list does not name DebugTools.
 - **Why:** such a repo passes the check, because DebugTools is on the path during it, and then fails on a student's computer where nothing was installed.
-- **How:** depends on how Templates wants such a repo to get DebugTools: its rule is "never list DebugTools", and Claude asked it in the receipt for W039.
-- **Then:** build with tests, then a release.
-- **Next by:** Templates
-- **Next:** Templates answers how a repo that calls only DebugTools gets it installed.
-- **Sean's part:** Light: merge and release.
-- **Duration:** Claude 1 h, Sean 5 min
-- **Can start:** when Templates answers
-- **Waits on:** Templates' answer to the question in the receipt for its request W039
-- **As of:** 2026-12-22 21:09
+- **How:** done (Sean, D122): the warning names the first call and both ways out; the demo's bootstrap block and release section are left out; TEST 20006.
+- **Then:** a release; Done receipt to Templates.
+- **Next by:** Sean
+- **Next:** Sean merges MRG8 and makes the release DebugTools_2026_12_23.
+- **Sean's part:** Light: merge and release (the same one as card #1).
+- **Duration:** Claude 10 min, Sean 5 min
+- **Can start:** now
+- **Waits on:** Sean's merge and release
+- **As of:** 2026-12-23 02:35
 - **ID:** W069
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**None open for Sean now.** (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** Waiting on Sean: merge MRG8, then the release DebugTools_2026_12_23. (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.

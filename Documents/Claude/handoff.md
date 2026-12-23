@@ -1,3 +1,11 @@
+# Handoff — 2026-12-23 2:35 AM ET
+Was doing: W056 and W069 built and tested (D121, D122), beside W063 and B022, on `claude/2026-12-23-DebugTools-T009-W063-installer`. Release name DebugTools_2026_12_23 set, notes in README. MRG8 and the release notes are in the chat of 12-23.
+Tests, hidden, R2025b: every test script passes (the release check's own without its DEMO); Code Analyzer 0. Parts: `scratch\claudeRun_releaseTests.m` and `scratch\claudeRun_testW067W068.m` ('release', 'history').
+Files touched (uncommitted): none. Running now: nothing.
+Next step: after Sean's release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_23')`; Done receipts to VDClass (W102) and Templates (W047); close W063, W056, W069. Then W070 (RepoCensus reports) on a new branch from `origin/main`.
+Open questions: none. Waiting on the user: MRG8 and the release, W064, W055's RepoCensus merge, the kit update for `.claude/settings.json` (start-up text printed twice).
+Context not carried over: none.
+
 # Handoff — 2026-12-23 1:49 AM ET
 Was doing: W063 and B022 built and tested on `claude/2026-12-23-DebugTools-T009-W063-installer` (D118); W065 closed, RepoCensus told (D119). Not merged: planned as one merge request with W056.
 Files touched (uncommitted): none. Running now: nothing.

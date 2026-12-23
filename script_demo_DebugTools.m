@@ -139,12 +139,9 @@
 %   type to use; NaN still refused by default (W048, D089); README's
 %   list of input types matches the code
 % 2026_12_12 by Claude (Anthropic's AI assistant), with Sean Brennan:
-%   cleanPath takes off every other repo's folders, and libraries with a
-%   digit in their name (B021); its new option Report= sets how much is
-%   printed, nothing by default (W051); menus keep what was printed before
-%   their first screen, new option ClearScreen= (W051);
-%   checkInputsToFunctions warns once when part of a type text is read
-%   by no rule (W045, D091); Code Analyzer messages cleared (W039)
+%   cleanPath takes off every other repo's folders, option Report= (B021,
+%   W051); menus keep what was printed before them, option ClearScreen=;
+%   checkInputsToFunctions warns about unread parts of a type text (W045)
 %   (full notes in README.md, "Major release versions")
 % 2026_12_12b by Claude (Anthropic's AI assistant), with Sean Brennan:
 %   one reference document taken out of Documents (W054, D099); no
@@ -153,28 +150,16 @@
 %   the installer works in a repo folder whose name has hyphens (W061);
 %   test scripts name no other library (W060)
 %   (full notes in README.md, "Major release versions")
-% 2026_12_22 by Claude (Anthropic's AI assistant), with Sean Brennan
-% (full notes also in README.md, "Major release versions"):
-%   - New function fcn_DebugTools_checkMATLABRelease: is the MATLAB
-%     running new enough for the calling code? Returns true or false;
-%     Report= 'None', 'simpleWarning', 'simpleError', 'detailedWarning'
-%     or 'detailedError'; BlockingFeatures= lists the features (each with
-%     the release it first appeared in) missing from the release running.
-%     Old syntax only, so that it can run on the old releases it reports
-%     on: a recorded style exception (W058, D105, D106). Tested on R2025b
-%     only so far; older releases are to follow (W064)
-%   - fcn_DebugTools_testRepoForRelease: the dependencies.json warning
-%     skips comments, counts a library used through its classes, and reads
-%     DemoScripts too; new optional output dependencyWarnings (W067)
-%   - fcn_DebugTools_menuManageSelections: the "really submit?" question
-%     starts on its own line, after the warning (W068)
-%   - fcn_DebugTools_checkInputsToFunctions: marked "not for new code" in
-%     its header and README; it works as before (W069)
-% Next release (in progress) by Claude (Anthropic's AI assistant), with
-% Sean Brennan:
-%   - fcn_DebugTools_autoInstallRepos: a second repo's install no longer
-%     fails in the same MATLAB (B022); the "already installed" quick exit,
-%     which never happened, is gone (W063)
+% 2026_12_22 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   checkMATLABRelease (tested on R2025b only so far, W058); the release
+%   check's dependency warnings skip comments and count classes (W067);
+%   menu line break (W068); checkInputsToFunctions not for new code (W069)
+%   (full notes in README.md, "Major release versions")
+% 2026_12_23 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   the installer works for a second repo in the same MATLAB (B022, W063);
+%   the release check warns about long history entries of past releases
+%   (W056) and about DebugTools calls with DebugTools not listed (W069)
+%   (full notes in README.md, "Major release versions")
 
 % TO-DO:
 %

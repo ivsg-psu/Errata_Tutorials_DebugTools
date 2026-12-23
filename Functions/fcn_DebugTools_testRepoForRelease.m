@@ -27,7 +27,7 @@ function varargout = fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %
 % FORMAT:
 %
-%      (dependencyWarnings) = fcn_DebugTools_testRepoForRelease(repoShortName, (figNum))
+%      [(dependencyWarnings), (historyWarnings)] = fcn_DebugTools_testRepoForRelease(repoShortName, (figNum))
 %
 % INPUTS:
 %
@@ -47,10 +47,14 @@ function varargout = fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %
 %      (none needed: the results are printed)
 %
-%      (OPTIONAL OUTPUT)
+%      (OPTIONAL OUTPUTS)
 %
 %      dependencyWarnings: a cell array, one text per problem found with
 %      the repo's dependencies.json; empty when there are none
+%
+%      historyWarnings: the same for the main demo's revision history:
+%      past releases still written out in full, or a README with no
+%      release notes
 %
 % DEPENDENCIES:
 %
@@ -144,6 +148,16 @@ function varargout = fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %   %   % fcn_INTERNAL_findLibraryClasses, fcn_INTERNAL_usesAnyName)
 %   % * The dependency check also reads the demos in DemoScripts
 %   % * New optional output, dependencyWarnings
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_testRepoForRelease
+%   % * Warns when the main demo's revision history still has the full
+%   %   % notes of a past release, or the README has no release notes (new
+%   %   % fcn_INTERNAL_checkDemoHistory; W056, VDClass's request W102)
+%   % * The dependency check warns when the code calls DebugTools and the
+%   %   % list does not name it; the main demo's bootstrap block and release
+%   %   % section are left out (W069, Templates' request W047)
+%   % * New optional second output, historyWarnings
 
 % TO-DO:
 % - 2026_01_22 by Sean Brennan, sbrennan@psu.edu
@@ -435,6 +449,21 @@ else
 	end
 end
 
+%% Check the main demo's revision history (W056)
+% Full notes belong there only for the release in progress; at release they
+% are cut into the README's release notes, and a short summary stays.
+% Warnings only.
+fcn_DebugTools_cprintf('*blue',sprintf('\tChecking the revision history of the main demo: '));
+historyWarnings = fcn_INTERNAL_checkDemoHistory(rootFilePath, repoDemoNameString);
+if isempty(historyWarnings)
+	fcn_DebugTools_cprintf('*Green',sprintf('PASSED.\n'));
+else
+	fcn_DebugTools_cprintf('*Red',sprintf('WARNING.\n'));
+	for ith_warning = 1:length(historyWarnings)
+		fcn_DebugTools_cprintf('*Red',sprintf('\t\t%s\n', historyWarnings{ith_warning}));
+	end
+end
+
 %% Match functions to scripts
 [...
     flags_isFile,...
@@ -628,9 +657,9 @@ if flag_do_plots
     % end
 end % Ends the flag_do_plot if statement
 
-% The dependency warnings, only when the caller asks for them
+% The lists of warnings, only when the caller asks for them
 if nargout > 0
-    varargout{1} = dependencyWarnings;
+    varargout = {dependencyWarnings, historyWarnings};
 end
 
 if flag_do_debug
@@ -691,16 +720,21 @@ function warningList = fcn_INTERNAL_checkDependencyList(rootFolder, codeFiles)
 % line of text per problem ({} if none):
 %  * no file, or a file that cannot be read;
 %  * the code calls fcn_<Prefix>_ functions of a repo the file does not
-%    list (DebugTools is never listed: every repo gets it);
+%    list. DebugTools too, since W069: the template's bootstrap installs it
+%    only when a repo lists something (Templates' rule: replace the call
+%    with MATLAB's own functions where practical, otherwise list it);
 %  * the file lists a repo whose functions and classes the code never uses.
 % Comments are not code: a name found only in a comment does not count
 % (W067). Text in quotes does count for functions, since feval and eval
 % call them that way, but not for classes, whose names are often plain words.
 % A prefix counts as the repo's own when a file in its Functions folder is
 % named with it (VDClass's own functions are fcn_VD_..., for example).
+% Two parts of the main demo are left out, since they run only when
+% DebugTools is there or install it first: the IVSG BOOTSTRAP block and the
+% section "Check if repo is ready for release".
 warningList = {};
 if ~isfile(fullfile(rootFolder,'dependencies.json'))
-	warningList{end+1} = 'No dependencies.json in the root folder. A repo with no dependencies but DebugTools ships one holding just: []';
+	warningList{end+1} = 'No dependencies.json in the root folder. A repo that needs no other repo ships one holding just: []';
 	return
 end
 try
@@ -713,13 +747,23 @@ listedPrefixes = {dependencyList.Prefix};
 
 % Prefixes the code calls, and the repo's own (from its file names)
 calledPrefixes = {};
-ownPrefixes = {'INTERNAL','DebugTools'};
+ownPrefixes = {'INTERNAL'};
+debugToolsCall = ''; % the first call of a DebugTools function, and its file
 codeNoQuotes = cell(length(codeFiles),1);
 for ith_file = 1:length(codeFiles)
 	fileText = fileread(fullfile(codeFiles(ith_file).folder, codeFiles(ith_file).name));
+	if strcmp(codeFiles(ith_file).folder, rootFolder) % only the main demo is there
+		fileText = fcn_INTERNAL_removeStandardParts(fileText);
+	end
 	[codeText, codeNoQuotes{ith_file}] = fcn_INTERNAL_removeComments(fileText);
 	prefixTokens = regexp(codeText, '\<fcn_([A-Za-z0-9]+)_\w', 'tokens');
 	calledPrefixes = [calledPrefixes, cellfun(@(x) x{1}, prefixTokens, 'UniformOutput', false)]; %#ok<AGROW>
+	if isempty(debugToolsCall)
+		foundCall = regexp(codeText, '\<fcn_DebugTools_\w+', 'match', 'once');
+		if ~isempty(foundCall)
+			debugToolsCall = sprintf('%s in %s', foundCall, codeFiles(ith_file).name);
+		end
+	end
 	ownToken = regexp(codeFiles(ith_file).name, '^fcn_([A-Za-z0-9]+)_', 'tokens', 'once');
 	if ~isempty(ownToken)
 		ownPrefixes{end+1} = ownToken{1}; %#ok<AGROW>
@@ -732,7 +776,13 @@ calledPrefixes = setdiff(unique(calledPrefixes), ownPrefixes);
 % for loop over a 0x1 array still runs once, with an empty value.
 unlistedPrefixes = setdiff(calledPrefixes, listedPrefixes);
 for ith_prefix = 1:numel(unlistedPrefixes)
-	warningList{end+1} = sprintf('The code calls fcn_%s_ functions, but dependencies.json lists no repo with that Name or Prefix.', unlistedPrefixes{ith_prefix}); %#ok<AGROW>
+	if strcmp(unlistedPrefixes{ith_prefix}, 'DebugTools')
+		warningList{end+1} = sprintf(['The code calls DebugTools (%s), but dependencies.json does not list it, so it may not be installed on a user''s computer. ' ...
+			'Replace the calls with MATLAB''s own functions where that is practical, or list DebugTools: ' ...
+			'{"Name": "DebugTools", "URL": "https://github.com/ivsg-psu/Errata_Tutorials_DebugTools", "Subfolders": ["Functions","Data"]}'], debugToolsCall); %#ok<AGROW>
+	else
+		warningList{end+1} = sprintf('The code calls fcn_%s_ functions, but dependencies.json lists no repo with that Name or Prefix.', unlistedPrefixes{ith_prefix}); %#ok<AGROW>
+	end
 end
 unusedPrefixes = setdiff(listedPrefixes, [calledPrefixes, ownPrefixes]);
 for ith_prefix = 1:numel(unusedPrefixes)
@@ -749,6 +799,187 @@ for ith_prefix = 1:numel(unusedPrefixes)
 	end
 end
 end % Ends fcn_INTERNAL_checkDependencyList
+
+%% fcn_INTERNAL_removeStandardParts
+function demoText = fcn_INTERNAL_removeStandardParts(demoText)
+% Takes two parts out of the main demo's text: the IVSG BOOTSTRAP block,
+% from its BEGIN line to its END line, and the section "Check if repo is
+% ready for release", up to the next section
+blockStart = regexp(demoText, '(?m)^%% IVSG BOOTSTRAP[^\n]*BEGIN', 'once');
+[~, blockEnd] = regexp(demoText, '(?m)^%% IVSG BOOTSTRAP[^\n]*\<END\>[^\n]*', 'once');
+if ~isempty(blockStart) && ~isempty(blockEnd) && blockStart < blockEnd
+	demoText(blockStart:blockEnd) = [];
+end
+sectionStart = regexp(demoText, '(?m)^%% Check if repo is ready for release', 'once');
+if ~isempty(sectionStart)
+	nextSection = regexp(demoText(sectionStart+2:end), '(?m)^%% ', 'once');
+	if isempty(nextSection)
+		demoText = demoText(1:sectionStart-1);
+	else
+		demoText(sectionStart:sectionStart+nextSection) = [];
+	end
+end
+end % Ends fcn_INTERNAL_removeStandardParts
+
+%% fcn_INTERNAL_checkDemoHistory
+function warningList = fcn_INTERNAL_checkDemoHistory(rootFolder, demoFileName)
+% W056 (VDClass's request W102): returns one line of text per entry of the
+% main demo's REVISION HISTORY that is already released but still longer
+% than a short summary, then a line that says what to do; and a line when
+% the README has no release notes to hold the full notes. {} if all is well.
+%  * An entry starts at a comment line that begins with a date
+%    (2026_12_22, or 2026_12_22b), or with "Next release".
+%  * The last entry is never reported: it may be the release in progress.
+
+% EDIT HERE: how many lines a past release's summary may have, below its
+% date line (Q165)
+maxSummaryLines = 6;
+
+warningList = {};
+demoFile = fullfile(rootFolder, demoFileName);
+if ~isfile(demoFile)
+	return % reported by the check for the demo file itself
+end
+[hasReleaseNotes, notesText] = fcn_INTERNAL_readReleaseNotes(rootFolder);
+
+% Read the entries: each one's date text and its number of lines
+entryDates = {};
+entryLines = [];
+isInHistory = false;
+demoLines = strtrim(regexp(fileread(demoFile), '\r?\n', 'split'));
+for ith_line = 1:numel(demoLines)
+	thisLine = demoLines{ith_line};
+	if ~isInHistory
+		isInHistory = ~isempty(regexp(thisLine, '^%+\s*REVISION HISTORY', 'once'));
+		continue
+	end
+	if ~isempty(regexp(thisLine, '^%+\s*TO-?DO', 'once')) || (~isempty(thisLine) && thisLine(1)~='%')
+		break % the history ends at TO-DO, or at the first line of code
+	end
+	dateText = regexp(thisLine, '^%\s{0,2}(\d{4}[_-]\d{2}[_-]\d{2}[a-z]?)\>', 'tokens', 'once');
+	if ~isempty(dateText)
+		entryDates{end+1} = dateText{1}; %#ok<AGROW>
+		entryLines(end+1) = 0; %#ok<AGROW>
+	elseif ~isempty(regexpi(thisLine, '^%\s{0,2}Next release', 'once'))
+		entryDates{end+1} = ''; %#ok<AGROW>
+		entryLines(end+1) = 0; %#ok<AGROW>
+	elseif ~isempty(entryLines) && ~isempty(regexp(thisLine, '[^%\s]', 'once'))
+		entryLines(end) = entryLines(end) + 1;
+	end
+end
+
+% Report the long entries dated on or before the last release
+lastRelease = fcn_INTERNAL_findLastReleaseDate(rootFolder, notesText);
+lastReleaseKey = fcn_INTERNAL_dateKeys(lastRelease);
+if ~isempty(lastReleaseKey)
+	for ith_entry = 1:numel(entryDates)-1
+		entryKey = fcn_INTERNAL_dateKeys(entryDates{ith_entry});
+		if ~isempty(entryKey) && entryKey <= lastReleaseKey && entryLines(ith_entry) > maxSummaryLines
+			warningList{end+1} = sprintf('The entry %s has %.0f lines, but it is already released (last release: %s).', ...
+				entryDates{ith_entry}, entryLines(ith_entry), lastRelease); %#ok<AGROW>
+		end
+	end
+	if ~isempty(warningList)
+		warningList{end+1} = sprintf(['Cut the full notes of each entry above into the release notes in README.md, ' ...
+			'and leave a summary of at most %.0f lines in %s.'], maxSummaryLines, demoFileName);
+	end
+end
+if ~hasReleaseNotes
+	warningList{end+1} = ['README.md has no release notes to hold the full notes of past releases: ' ...
+		'add a section "Release notes", or a link to a file named ..._ReleaseNotes.md.'];
+end
+end % Ends fcn_INTERNAL_checkDemoHistory
+
+%% fcn_INTERNAL_readReleaseNotes
+function [hasReleaseNotes, notesText] = fcn_INTERNAL_readReleaseNotes(rootFolder)
+% Finds the release notes of a repo: the README's section "Release notes"
+% (or "Major release versions"), up to the next heading of the same or a
+% higher level, plus the text of a ..._ReleaseNotes.md file the README names
+hasReleaseNotes = false;
+notesText = '';
+readmeFile = fullfile(rootFolder, 'README.md');
+if ~isfile(readmeFile)
+	return
+end
+readmeText = fileread(readmeFile);
+readmeLines = regexp(readmeText, '\r?\n', 'split');
+sectionLevel = 0; % 0: outside the release notes
+for ith_line = 1:numel(readmeLines)
+	headingMarks = regexp(readmeLines{ith_line}, '^#+(?=\s)', 'match', 'once');
+	if ~isempty(headingMarks) && (sectionLevel==0 || length(headingMarks) <= sectionLevel)
+		sectionLevel = 0;
+		if ~isempty(regexpi(readmeLines{ith_line}, 'release notes|release versions', 'once'))
+			sectionLevel = length(headingMarks);
+			hasReleaseNotes = true;
+		end
+	end
+	if sectionLevel > 0
+		notesText = [notesText, readmeLines{ith_line}, newline]; %#ok<AGROW>
+	end
+end
+notesFileName = regexpi(readmeText, '[\w\-\./\\]*release_?notes\.md', 'match', 'once');
+if ~isempty(notesFileName)
+	hasReleaseNotes = true;
+	notesFile = fullfile(rootFolder, notesFileName);
+	if isfile(notesFile)
+		notesText = [notesText, fileread(notesFile)];
+	end
+end
+end % Ends fcn_INTERNAL_readReleaseNotes
+
+%% fcn_INTERNAL_findLastReleaseDate
+function dateText = fcn_INTERNAL_findLastReleaseDate(rootFolder, notesText)
+% The date of the repo's last release, as text such as 2026_12_22 or
+% 2026_12_22b ('' if none is found): from the newest release on GitHub, whose
+% address is read from the repo's git settings; otherwise (no internet, no
+% GitHub address, no release) the newest date in the release notes (Q164).
+dateText = '';
+gitConfigFile = fullfile(rootFolder, '.git', 'config');
+if isfile(gitConfigFile)
+	ownerAndRepo = regexp(fileread(gitConfigFile), 'github\.com[/:]([\w\-\.]+)/([\w\-\.]+)', 'tokens', 'once');
+	if ~isempty(ownerAndRepo)
+		try
+			latestRelease = fcn_DebugTools_findLatestGitHubRelease(ownerAndRepo{1}, regexprep(ownerAndRepo{2}, '\.git$', ''), -1);
+			dateText = fcn_INTERNAL_newestDate(latestRelease.tag_name);
+		catch
+			dateText = ''; % not reachable, or no release yet: use the notes
+		end
+	end
+end
+if isempty(dateText)
+	dateText = fcn_INTERNAL_newestDate(notesText);
+end
+end % Ends fcn_INTERNAL_findLastReleaseDate
+
+%% fcn_INTERNAL_newestDate
+function dateText = fcn_INTERNAL_newestDate(textToSearch)
+% The newest date in a text, written as 2026_12_22 (or 2026_12_22b), '' if
+% there is none. Reads 2026_12_22, 2026-12-22 and 2026.12.22.
+dateText = '';
+allDates = regexp(textToSearch, '(?<!\d)\d{4}[_\-\.]\d{2}[_\-\.]\d{2}(?!\d)(?:[a-z](?![a-zA-Z]))?', 'match');
+if ~isempty(allDates)
+	[~, newestIndex] = max(fcn_INTERNAL_dateKeys(allDates));
+	dateText = regexprep(allDates{newestIndex}, '[\-\.]', '_');
+end
+end % Ends fcn_INTERNAL_newestDate
+
+%% fcn_INTERNAL_dateKeys
+function dateKeys = fcn_INTERNAL_dateKeys(dateTexts)
+% Turns dates such as 2026_12_22b into numbers that sort by time: the
+% digits, then two more for the letter (none = 00, b = 02). [] for ''.
+if ischar(dateTexts)
+	dateTexts = {dateTexts};
+end
+dateTexts = dateTexts(~cellfun(@isempty, dateTexts));
+dateKeys = zeros(1, numel(dateTexts));
+for ith_date = 1:numel(dateTexts)
+	digitsOnly = regexprep(dateTexts{ith_date}, '\D', '');
+	dateKeys(ith_date) = str2double(digitsOnly)*100;
+	if isletter(dateTexts{ith_date}(end))
+		dateKeys(ith_date) = dateKeys(ith_date) + double(dateTexts{ith_date}(end) - 'a') + 1;
+	end
+end
+end % Ends fcn_INTERNAL_dateKeys
 
 %% fcn_INTERNAL_removeComments
 function [codeText, codeNoQuotes] = fcn_INTERNAL_removeComments(fileText)

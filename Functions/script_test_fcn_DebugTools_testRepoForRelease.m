@@ -32,6 +32,11 @@
 %   % * TESTs 20003-20005: the dependency check skips names in comments,
 %   %   % still finds real calls, and counts a library used through its class
 %   % * The tiny made-up repo takes lines of code and extra files
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_testRepoForRelease
+%   % * TEST 20006: a repo that calls DebugTools must list it (W069)
+%   % * TESTs 20007-20009: long history entries of past releases (W056)
 
 % TO-DO:
 % 
@@ -111,7 +116,7 @@ close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% TEST case: B007 guard, dependencies.json is [] (an empty list)
-% A repo with no dependencies but DebugTools ships a dependencies.json of
+% A repo that needs no other repo ships a dependencies.json of
 % just []. Before the B007 fix, that stopped the whole check with "Index
 % exceeds array bounds". Runs in seconds: the check is run on a tiny
 % made-up repo in tempdir, not on DebugTools.
@@ -210,6 +215,111 @@ assert(isscalar(dependencyWarnings) && contains(dependencyWarnings{1}, 'lists Li
 [~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, {'g = GadgetClass(x);'});
 assert(isscalar(dependencyWarnings) && contains(dependencyWarnings{1}, 'not installed'));
 
+%% TEST case: W069 dependency check, a repo that calls DebugTools must list it
+% Since the template's bootstrap v1.6, a repo with an empty list installs no
+% DebugTools. Without this warning it would pass here, where DebugTools is
+% on the path, and fail on a student's computer (Templates' request W047)
+figNum = 20006;
+titleString = sprintf('TEST case: W069 dependency check, a repo that calls DebugTools must list it');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+callDebugTools = {'fcn_DebugTools_cprintf(''*Red'', ''text'');'};
+listDebugTools = '[{"Name": "DebugTools", "URL": "https://github.com/ivsg-psu/Errata_Tutorials_DebugTools", "Subfolders": ["Functions","Data"]}]';
+
+% Called and not listed: one warning, naming the call and both ways out
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo('[]', figNum, callDebugTools);
+assert(isscalar(dependencyWarnings));
+assert(contains(dependencyWarnings{1}, 'fcn_DebugTools_cprintf in fcn_Tiny_one.m'));
+assert(contains(dependencyWarnings{1}, 'Replace') && contains(dependencyWarnings{1}, 'list DebugTools'));
+
+% Called and listed: no warning
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(listDebugTools, figNum, callDebugTools);
+assert(isempty(dependencyWarnings), 'Unexpected: %s', strjoin(dependencyWarnings, ' | '));
+
+% Called only in the main demo's bootstrap block and in its release
+% section, which run only when DebugTools is there: no warning
+demoHead = sprintf('%% script_demo_Tiny\n%% REVISION HISTORY:\n%% TO-DO:\n%% MATLABFLAG_TINY_FLAG_CHECK_INPUTS MATLABFLAG_TINY_FLAG_DO_DEBUG\n');
+standardParts = sprintf(['%%%% Check if repo is ready for release\nfcn_DebugTools_testRepoForRelease(''_Tiny_'');\n' ...
+    '%%%% Start of Demo Code\ndisp(1);\n' ...
+    '%%%% IVSG BOOTSTRAP v1.7 (2026-12-22) BEGIN %%%%%%%%\nfcn_DebugTools_cleanPath();\n' ...
+    '%%%% IVSG BOOTSTRAP v1.7 (2026-12-22) END %%%%%%%%\n']);
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo('[]', figNum, {}, {'script_demo_Tiny.m', [demoHead standardParts]});
+assert(isempty(dependencyWarnings), 'Unexpected: %s', strjoin(dependencyWarnings, ' | '));
+
+% Called in the main demo between those two parts: a warning
+ownDemoCode = strrep(standardParts, 'disp(1);', 'fcn_DebugTools_time2String();');
+[~, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo('[]', figNum, {}, {'script_demo_Tiny.m', [demoHead ownDemoCode]});
+assert(isscalar(dependencyWarnings) && contains(dependencyWarnings{1}, 'fcn_DebugTools_time2String in script_demo_Tiny.m'));
+
+%% TEST case: W056 history check, long entries of past releases are listed
+% VDClass's request W102. The made-up repo is not on GitHub, so the last
+% release's date comes from its README: 2026-05-10 (no internet needed)
+figNum = 20007;
+titleString = sprintf('TEST case: W056 history check, long entries of past releases are listed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+readmeFile = {'README.md', sprintf(['# Tiny\nStarted 2027-01-01.\n## Release notes\n' ...
+    'The 2026-05-10 release:\n* a change\n\nThe 2026-03-01 release:\n* a change\n## License\nSince 2027-02-02\n'])};
+
+% Two long entries, one of each kind of date; one of 6 lines, which may stay
+longPast   = [fcn_INTERNAL_historyEntry('2026_03_01', 7), fcn_INTERNAL_historyEntry('2026_04_01', 6), ...
+    fcn_INTERNAL_historyEntry('2026_05_10', 9)];
+inProgress = [fcn_INTERNAL_historyEntry('2026_05_10b', 20), fcn_INTERNAL_historyEntry('2026_06_01', 20)];
+historyWarnings = fcn_INTERNAL_checkTinyHistory([longPast inProgress], readmeFile, figNum);
+assert(numel(historyWarnings)==3);
+assert(contains(historyWarnings{1}, '2026_03_01') && contains(historyWarnings{1}, '7 lines'));
+assert(contains(historyWarnings{2}, '2026_05_10 ') && contains(historyWarnings{2}, '9 lines'));
+assert(contains(historyWarnings{3}, 'release notes'), 'The last line should say what to do');
+
+% The last entry may be the release in progress: not listed, even when it
+% is dated on the day of the last release
+historyWarnings = fcn_INTERNAL_checkTinyHistory(fcn_INTERNAL_historyEntry('2026_05_10', 9), readmeFile, figNum);
+assert(isempty(historyWarnings), 'Unexpected: %s', strjoin(historyWarnings, ' | '));
+
+% An undated "Next release" entry is an entry of its own: the one before it
+% is no longer the last, and does not grow by its lines
+nextRelease = sprintf('%% Next release (in progress) by A Person:\n%%   - one\n%%   - two\n');
+historyWarnings = fcn_INTERNAL_checkTinyHistory([fcn_INTERNAL_historyEntry('2026_05_10', 9) nextRelease], readmeFile, figNum);
+assert(numel(historyWarnings)==2 && contains(historyWarnings{1}, '9 lines'));
+
+%% TEST case: W056 history check, a README with no release notes
+figNum = 20008;
+titleString = sprintf('TEST case: W056 history check, a README with no release notes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+shortHistory = fcn_INTERNAL_historyEntry('2026_03_01', 1);
+% No release notes at all: one warning
+historyWarnings = fcn_INTERNAL_checkTinyHistory(shortHistory, {'README.md', '# Tiny'}, figNum);
+assert(isscalar(historyWarnings) && contains(historyWarnings{1}, 'no release notes'));
+% The older heading, or a link to a file of release notes: no warning
+for readmeText = {sprintf('# Tiny\n## Major release versions\n'), 'See [notes](Documents/Documentation_Tiny_ReleaseNotes.md).'}
+    historyWarnings = fcn_INTERNAL_checkTinyHistory(shortHistory, {'README.md', readmeText{1}}, figNum);
+    assert(isempty(historyWarnings), 'Unexpected: %s', strjoin(historyWarnings, ' | '));
+end
+% The linked file's dates count as release dates
+linkedFiles = {'README.md', 'See [notes](Documents/Documentation_Tiny_ReleaseNotes.md).'; ...
+    fullfile('Documents','Documentation_Tiny_ReleaseNotes.md'), '## Tiny_2026_05_10'};
+historyWarnings = fcn_INTERNAL_checkTinyHistory([longPast inProgress], linkedFiles, figNum);
+assert(numel(historyWarnings)==3);
+% A history with no dates at all: no error, no warning
+historyWarnings = fcn_INTERNAL_checkTinyHistory(sprintf('%% first version\n'), readmeFile, figNum);
+assert(isempty(historyWarnings));
+
+%% TEST case: W056 history check, the last release is read from GitHub
+% Uses the internet. The made-up repo gives DebugTools' GitHub address as
+% its own; DebugTools' newest release is 2026_12_22 or later, while the
+% README's newest is 2026-05-10
+figNum = 20009;
+titleString = sprintf('TEST case: W056 history check, the last release is read from GitHub');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+gitConfig = {fullfile('.git','config'), ...
+    sprintf('[remote "origin"]\n\turl = https://github.com/ivsg-psu/Errata_Tutorials_DebugTools.git\n')};
+historyWarnings = fcn_INTERNAL_checkTinyHistory( ...
+    [fcn_INTERNAL_historyEntry('2026_12_22', 9), fcn_INTERNAL_historyEntry('2099_01_01', 9), fcn_INTERNAL_historyEntry('2099_01_02', 9)], ...
+    [readmeFile; gitConfig], figNum);
+assert(numel(historyWarnings)==2 && contains(historyWarnings{1}, '2026_12_22'));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -270,12 +380,29 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_historyEntry
+function entryText = fcn_INTERNAL_historyEntry(dateText, numLines)
+% One made-up entry of a revision history: its date line, numLines lines
+% of notes, and the empty comment line that ends it
+entryText = [sprintf('%% %s by A Person, person@example.com\n', dateText), ...
+    repmat(sprintf('%% - a note\n'), 1, numLines), sprintf('%%\n')];
+end % Ends fcn_INTERNAL_historyEntry
+
+%% fcn_INTERNAL_checkTinyHistory
+function historyWarnings = fcn_INTERNAL_checkTinyHistory(historyText, extraFiles, figNum)
+% Runs the release check on the tiny made-up repo with this text as its
+% demo's revision history, and returns the check's history warnings
+demoText = [sprintf('%% script_demo_Tiny\n\n%% REVISION HISTORY:\n%%\n'), historyText, ...
+    sprintf('\n%% TO-DO:\n%% 2020_01_01 not history\n%% MATLABFLAG_TINY_FLAG_CHECK_INPUTS MATLABFLAG_TINY_FLAG_DO_DEBUG\n')];
+[~, ~, historyWarnings] = fcn_INTERNAL_checkTinyRepo('[]', figNum, {}, [{'script_demo_Tiny.m', demoText}; extraFiles]);
+end % Ends fcn_INTERNAL_checkTinyHistory
+
 %% fcn_INTERNAL_checkTinyRepo
-function [flagFinished, dependencyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, codeLines, extraFiles)
+function [flagFinished, dependencyWarnings, historyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, codeLines, extraFiles)
 % Makes a tiny made-up repo, Tiny, in tempdir (a demo, a README, one
 % function, its test script, and a dependencies.json holding
 % dependencyText), runs the release check on it, and removes it. Returns
-% true when the check ran to its end, and the check's dependency warnings.
+% true when the check ran to its end, and the check's two lists of warnings.
 % The current folder and the path are put back even if the check errors.
 %   codeLines: lines of code put into the function, where they are read by
 %   the check but never run. Default: one call of fcn_Other_go.
@@ -315,7 +442,7 @@ addpath(fullfile(tinyRoot,'Functions'));
 cleanupObj = onCleanup(@() fcn_INTERNAL_removeTinyRepo(oldFolder, tinyRoot));
 
 % An error in the check stops here, before flagFinished is set
-dependencyWarnings = fcn_DebugTools_testRepoForRelease('_Tiny_', []);
+[dependencyWarnings, historyWarnings] = fcn_DebugTools_testRepoForRelease('_Tiny_', []);
 flagFinished = true;
 end % Ends fcn_INTERNAL_checkTinyRepo
 
