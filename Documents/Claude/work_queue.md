@@ -23,43 +23,10 @@
 - **MRG11**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-23 05:58*
+*As of: 2026-12-24 01:11*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 Code can ask in one call whether the running MATLAB is new enough, and get a clear message
-*`fcn_DebugTools_checkMATLABRelease` is released in DebugTools_2026_12_22, marked "tested on R2025b only" (Sean, D116). Left: the same tests on older MATLAB releases.*
-- **Status:** Waiting
-- **Goal:** G4
-- **What:** A function a repo's demo calls with its minimum MATLAB release; it returns pass or fail and, if asked, warns or stops with a message naming the features that need a newer release.
-- **Why:** Sean asked for it (2026-12-12): an older MATLAB should stop with a clear message instead of a confusing syntax error. Example: names longer than 63 characters need R2025a (D101).
-- **How:** written in old syntax only, so it runs on the releases it reports on; tests on real older releases, not a faked one (D107).
-- **Then:** the "tested on R2025b only" notes come out, and the README's R2024b example output gets replaced by a real run.
-- **Next by:** Sean
-- **Next:** Sean installs older MATLAB releases (card #2); then Claude runs `scratch\claudeRun_testW058.m` with each release's `matlab.exe`.
-- **Sean's part:** Light: one merge once the older-release runs pass (about 5 min).
-- **Duration:** Claude 30 min, Sean 5 min
-- **Can start:** when an older MATLAB release is installed
-- **Waits on:** card #2, older MATLAB releases on this computer
-- **As of:** 2026-12-22 23:56
-- **ID:** W058
-
-### #2 Older MATLAB releases are installed here, and Claude can run hidden tests on them
-*Claude suggested R2024b (the last release with the 63-character name limit) and R2019a (the oldest with `matlab -batch`, older than the `arguments` block and Name=Value calls). A test run is staged.*
-- **Status:** Now
-- **Goal:** G4
-- **What:** Sean installs R2024b and/or R2019a; Claude runs the staged test on each.
-- **Why:** checking the release-check function on the real releases it reports on (Sean, D107); also useful for the installer.
-- **How:** Claude runs `"<install>\bin\matlab.exe" -batch "claudeRun_..."`, already allowed by Sean's settings; the MATLAB plugin is not needed. Not yet tried on an older release.
-- **Then:** card #1's "tested on R2025b only" notes come out if the tests pass.
-- **Next by:** Sean
-- **Next:** Sean installs one or both (not installed as of 12-22, D115) and tells Claude which ones, and the install folder if it is not the default.
-- **Sean's part:** Light: install one or two releases (mostly waiting on the installer; about 1 h, a guess).
-- **Duration:** Claude 20 min, Sean 1 h
-- **Can start:** now
-- **As of:** 2026-12-22 21:09
-- **ID:** W064
-
-### #3 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
+### #1 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
 *Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
 - **Status:** Someday
 - **Goal:** G2
@@ -256,6 +223,8 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W058~~ (closed 1:11 AM 12-24) `fcn_DebugTools_checkMATLABRelease`: every test case passes on R2019a, R2024b and R2025b (hidden runs); the function was released in DebugTools_2026_12_22. The "tested on R2025b only" notes are gone from its header and the README, on branch `claude/2026-12-23-DebugTools-records-after-23c`; they ride with the next release (text only, no code change)
+- [x] ~~W064~~ (closed 1:11 AM 12-24) Sean installed R2024b and R2019a in the standard folder; `"C:\Program Files\MATLAB\<release>\bin\matlab.exe" -batch` runs hidden with no prompt trouble. Extra runs: on R2024b, 45 test scripts pass (parts 'other' and 'folders'; the installer's and the internet functions' scripts not run); the published installer installs and updates in a made-up repo on R2024b and R2019a. Not tested: the other functions on R2019a (those with an arguments block cannot run there)
 - [x] ~~W055~~ (closed 5:58 AM 12-23) The three folder tools moved to RepoCensus; their functions here stop with an error that says what to use (D098, D099). Released in DebugTools_2026_12_23c (main 1dbd0e9, PR #41; release check ALL PASSED after the tag, first published as 2026_12_23c, was corrected). Four public repos have a request to replace their calls (REQ_DebugTools_W055); that work is theirs
 - [x] ~~W073~~ (closed 5:33 AM 12-23) A README table of MATLAB's own replacements for the most-used DebugTools calls (D123, D126). Released in DebugTools_2026_12_23b (main 27a6705, PR #40; release check ALL PASSED); Templates told
 - [x] ~~W074~~ (closed 5:33 AM 12-23) Three printing functions print nothing in fast mode (B017, D124, D125). Released in DebugTools_2026_12_23b

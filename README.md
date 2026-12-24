@@ -1375,9 +1375,9 @@ fcn_DebugTools_checkMATLABRelease('R2025a', 'Report', 'detailedWarning', ...
     'BlockingFeatures', {'names longer than 63 characters', 'R2025a'; 'dictionary', 'R2022b'});
 ```
 
-**Tested so far on R2025b only.** It is written to run on older releases, but has not been run on one yet.
+**Tested on R2019a, R2024b and R2025b.** It is written to run on releases older than R2019a too, but has not been run on one.
 
-On R2024b, the last call should warn (the expected text, not yet from a real run):
+On R2024b, the last call warns:
 
 ```
 This code needs MATLAB R2025a or newer, but MATLAB R2024b is running.

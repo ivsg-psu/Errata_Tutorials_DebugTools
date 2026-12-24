@@ -1,3 +1,11 @@
+# Handoff — 2026-12-24 1:11 AM ET
+W058 and W064 closed: Sean installed R2024b and R2019a; checkMATLABRelease passes on both. Only W057 (parked) is left on the cards.
+Was doing: text-only updates ("tested on R2019a, R2024b and R2025b") on `claude/2026-12-23-DebugTools-records-after-23c`; NO merge request (L033), they ride with the next release.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none that Claude should start alone. Four repos may answer REQ_DebugTools_W055 (no receipts yet).
+Open questions: none.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 5:58 AM ET
 DebugTools_2026_12_23c merged (main 1dbd0e9, PR #41) and released by Sean; release check ALL PASSED after the tag was corrected. W055 closed.
 Was doing: records only, on `claude/2026-12-23-DebugTools-records-after-23c`; NO merge request (L033: Sean finds the merges and releases too many). Small fixes collect on this branch.
