@@ -1,3 +1,14 @@
+# Handoff — 2026-12-24 1:28 AM ET   (session closed by Sean: "let's prepare for a handoff and shutdown")
+Was doing: nothing open. No cards. Newest release: DebugTools_2026_12_23c (main 1dbd0e9, PR #41), checked. MATLAB R2019a, R2024b and R2025b are installed here for hidden tests.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none planned; read the mailbox, then ask Sean. **Work on this branch, `claude/2026-12-23-DebugTools-records-after-23c`: it is pushed, NOT merged** (records, and "tested on R2019a, R2024b and R2025b" notes; text only). No merge request until an install breaks or Sean wants a release (L033).
+Requests out: REQ_DebugTools_W055 to DataCleanClassLibrary, DataPipe, LoadRawDataToMATLAB, MapGenClassLibrary: Sean says none has been loaded with an agent yet (1:27 AM), so no answer is expected soon. Until then their old calls stop with an error that gives the replacement.
+Open questions: none. (Q069, Q070 wait on the Kit.)
+Waiting on the user: optional: review `Project_DebugTools\delete_ready.txt` (27 files from 12-12, old scan scripts and their results).
+Gotchas found this session: L032 (ask a repo before calling a card blocked on it), L033 (fewer releases). A release tag typed without `DebugTools_` leaves the old copy installed in other repos: always run `scratch\claudeRun_checkRelease.m` after a release.
+Commit message ready: none pending.
+Context not carried over: none.
+
 # Handoff — 2026-12-24 1:24 AM ET
 W057 dropped by Sean (D127). No open cards. Records and text-only notes are on `claude/2026-12-23-DebugTools-records-after-23c`; NO merge request (L033), they ride with the next release.
 Files touched (uncommitted): none. Running now: nothing.

@@ -120,7 +120,7 @@
 (old heading) Priorities   (checked 2026-12-14 9:51 AM; redrawn 2026-12-13 11:58 AM in plain words, Sean 11:56 AM: "use plain language to list specifically at the end of each item what needs to be done to unblock")
 *Open items, most important first. Each item ends with **Next step:** what has to happen, and who does it. The word in brackets says who it needs now: (Claude) Claude can do it alone; (Sean) it waits for Sean; (other session) it waits for another repo's session; (on hold) parked on purpose. **→ release** = it reaches other repos only through the next merge and release.*
 
-**Working on now: W058, built and tested on R2025b; waits for W064's older releases before its merge request. MATLAB resumed by Sean (12:50 PM 12-14).** Newest release: DebugTools_2026_12_14 (main 25da518, PR #37). Records branch: `claude/2026-12-14-DebugTools-records-after-14`.
+(Old notes, kept for their detail; every item below except Q069/Q070 and the GitHub-token idea is closed. Newest release: DebugTools_2026_12_23c, main 1dbd0e9, PR #41.)
 
 ### W055 (old list: High)
 - (Sean) · W055 Move the three folder tools (`listDirectoryContents`, `directoryStringQuery`, `replaceStringInDirectory`) to RepoCensus (D099) → release
