@@ -574,3 +574,8 @@ Affects: W074, B017; release DebugTools_2026_12_23b (name proposed by Claude).
 ## D126 · 2026-12-23, 5:29 AM ET · Sean Brennan
 The README's table of MATLAB replacements is released as written, after its column checks were corrected for empty arrays (82bb4ae) ← Q169: A ("Yes, as written").
 Affects: W073; README, "Using MATLAB's own functions instead"; release DebugTools_2026_12_23b.
+
+## D127 · 2026-12-24, 1:24 AM ET · Sean Brennan
+W057 is dropped: `fcn_DebugTools_cleanPath` keeps deciding by looking at the folders already on the path, not from RepoCensus's data. "Drop W057 and close the card".
+Why (Claude's points, given just before): RepoCensus is private and cleanPath runs on students' computers, so its list would have to be published and kept up to date; the folder check would still be needed for repos not on the list; no open bug asks for it.
+Affects: W057 closed unbuilt; replaces the Someday part of D099 (Q143).

@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q172 · next S001 · next W076 · next D127 · next T010 · next B023 · next L034 · next R001**
+**ID ledger: next Q172 · next S001 · next W076 · next D128 · next T010 · next B023 · next L034 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,24 +23,10 @@
 - **MRG11**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-24 01:11*
+*As of: 2026-12-24 01:24*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 cleanPath decides what to take off the path from RepoCensus's data, not by looking at folders
-*Sean's idea (Q143, D099), parked on purpose. Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public.*
-- **Status:** Someday
-- **Goal:** G2
-- **What:** `fcn_DebugTools_cleanPath` reads a list of IVSG repos and libraries from RepoCensus's data instead of guessing from folder layouts.
-- **Why:** one list of repos is more reliable than guessing which folders belong to another repo.
-- **How:** to be planned when Sean picks it up.
-- **Then:** a plan for Sean.
-- **Next by:** Sean
-- **Next:** Sean picks it up when he wants it; nothing waits on it.
-- **Sean's part:** Light: decide when, and whether the data can be public (about 10 min).
-- **Duration:** Claude 3 h, Sean 15 min
-- **Can start:** someday
-- **As of:** 2026-12-15 01:17
-- **ID:** W057
+**No open cards** (since 2026-12-24 1:24 AM). New work starts from Sean or from a request in the mailbox.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
@@ -199,7 +185,7 @@
 
 ### W057 (old list: Someday)
 - (on hold) · W057 `cleanPath` decides what to take off the path from RepoCensus's data instead of looking at folders (Sean, Q143, D099). Open question for then: cleanPath runs on students' computers, so the data it uses would have to be public
-  - **Next step:** Sean picks it up when he wants it; nothing waits on it
+  - DROPPED by Sean, 1:24 AM 12-24 (D127)
 
 ### Goal 2 (old list: Someday)
 - (on hold) · Goal 2: work items from how the IVSG repos use DebugTools (D002). RepoCensus's reports are now in DebugTools' mailbox (`RepoCensus_Uses_2026-12-13_040301.md`, `RepoCensus_Deployment_2026-12-13_041218.md`)
@@ -223,6 +209,7 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W057~~ (DROPPED by Sean, 1:24 AM 12-24, D127; nothing built) `cleanPath` deciding from RepoCensus's data instead of looking at the folders on the path
 - [x] ~~W058~~ (closed 1:11 AM 12-24) `fcn_DebugTools_checkMATLABRelease`: every test case passes on R2019a, R2024b and R2025b (hidden runs); the function was released in DebugTools_2026_12_22. The "tested on R2025b only" notes are gone from its header and the README, on branch `claude/2026-12-23-DebugTools-records-after-23c`; they ride with the next release (text only, no code change)
 - [x] ~~W064~~ (closed 1:11 AM 12-24) Sean installed R2024b and R2019a in the standard folder; `"C:\Program Files\MATLAB\<release>\bin\matlab.exe" -batch` runs hidden with no prompt trouble. Extra runs: on R2024b, 45 test scripts pass (parts 'other' and 'folders'; the installer's and the internet functions' scripts not run); the published installer installs and updates in a made-up repo on R2024b and R2019a. Not tested: the other functions on R2019a (those with an arguments block cannot run there)
 - [x] ~~W055~~ (closed 5:58 AM 12-23) The three folder tools moved to RepoCensus; their functions here stop with an error that says what to use (D098, D099). Released in DebugTools_2026_12_23c (main 1dbd0e9, PR #41; release check ALL PASSED after the tag, first published as 2026_12_23c, was corrected). Four public repos have a request to replace their calls (REQ_DebugTools_W055); that work is theirs
