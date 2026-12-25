@@ -170,13 +170,11 @@
 %   replaceStringInDirectory moved to RepoCensus: a call stops with an
 %   error that says what to use instead (W055, D099)
 %   (full notes in README.md, "Major release versions")
-% Next release (in progress) by Claude (Anthropic's AI assistant), with
-% Sean Brennan:
-% - In fcn_DebugTools_testRepoForRelease (W076, Templates' request W056)
-%   % * Ends with a count of the test sections that passed and did not pass,
-%   %   % and the names of those that did not
-%   % * New optional third output, testResults, so that an automatic run
-%   %   % can stop on a failure. Calls with fewer outputs work as before
+% 2026_12_24 by Claude (Anthropic's AI assistant), with Sean Brennan:
+%   the release check ends with a count of the test sections that passed
+%   and did not pass, and returns the test results (W076);
+%   checkMATLABRelease tested on R2019a and R2024b too (W058, W064)
+%   (full notes in README.md, "Major release versions")
 
 % TO-DO:
 %

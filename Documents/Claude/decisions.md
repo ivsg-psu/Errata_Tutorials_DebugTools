@@ -584,3 +584,7 @@ Affects: W057 closed unbuilt; replaces the Someday part of D099 (Q143).
 The release check, `fcn_DebugTools_testRepoForRelease`, ends with a count of passed and failed test sections and the names of the failed ones, and returns the test results as an optional third output ← Q172: A ("Count + output (Recommended)"). A failed section does not stop the check with an error (option C, not chosen).
 Why: a failure was easy to miss, and an automatic run could not detect it (Templates' request W056).
 Affects: W076; released with the next DebugTools release (L033).
+
+## D129 · 2026-12-24, 11:32 PM ET · Sean Brennan
+W076 is merged and released now instead of waiting for a later release: "Let's merge and prep a release now so we can close Card #1."
+Affects: W076, MRG11; release DebugTools_2026_12_24 (name proposed by Claude), which also carries the notes that checkMATLABRelease is tested on R2019a and R2024b.

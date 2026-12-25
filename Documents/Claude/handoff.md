@@ -1,3 +1,12 @@
+# Handoff — 2026-12-24 11:42 PM ET
+Was doing: releasing W076 as DebugTools_2026_12_24 (Sean, D129). MRG11 and the release notes are in the chat of 12-24.
+Tested hidden (R2025b): all 53 other test scripts PASSED (timeQueryNTPserver timed out once with five runs sharing the network, passed alone); TESTs 20001-20013 of the release check PASSED; layout 0 Code Analyzer messages. The full release check on DebugTools ran to its end: 995 of 1153 sections passed; the other 158 are W077 (sections that use earlier sections' variables; the scripts pass when run whole).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: after Sean's merge and release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_24')`; then the Done line in `Requests\Templates\RCPT_DebugTools_for_Templates_W056.md`, close W076, and a new branch from `origin/main`.
+Requests out: REQ_DebugTools_W055: MapGenClassLibrary took it 11:18 PM (its W012); three repos have not answered.
+Open questions: none. Waiting on the user: MRG11 and the release; then the choice in W077.
+Context not carried over: none.
+
 # Handoff — 2026-12-24 11:04 PM ET
 Was doing: W076 (Templates' request W056; Q172: A, D128): the release check ends with a count of test sections and returns the results as a third output. Built; TESTs 20001-20013 of its test script PASSED hidden (R2025b). Not run: its DEMO case 10001 (the whole DebugTools check), and the colors in a desktop MATLAB.
 Work is on `claude/2026-12-23-DebugTools-records-after-23c`, pushed, NOT merged; this branch now holds a code change, not only text. No merge request until Sean wants a release (L033).

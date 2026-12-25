@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q173 · next S001 · next W077 · next D129 · next T010 · next B023 · next L034 · next R001**
+**ID ledger: next Q173 · next S001 · next W078 · next D130 · next T010 · next B023 · next L034 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -20,28 +20,43 @@
 - **Request, receipt, mailbox**: files in `%USERPROFILE%\Desktop\Claude\Requests\<repo>\` through which repos' sessions ask each other for changes (skill change-requests).
 - **Hidden run**: a MATLAB that Claude starts with `matlab -batch`, with no window on Sean's screen.
 - **Fast mode**: calling a function with `figNum` or `fid` = -1 (no checks, no prints).
-- **MRG11**: the number of Claude's next merge request to Sean.
+- **MRG12**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-24 23:04*
+*As of: 2026-12-24 23:42*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
 ### #1 The release check ends with a count of passed and failed test sections, in a released DebugTools
-*Built and tested on the branch; Templates asked for it. Only the release is left, and it waits for the next one Sean wants.*
-- **Status:** Waiting
+*Built and tested; Templates asked for it. Sean asked for the merge and release on 12-24 (D129). Left: Sean's merge (MRG11) and release, then Claude's check of it.*
+- **Status:** Now
 - **Goal:** G3
 - **What:** The release check prints how many test sections ran, passed and did not pass, names the failed ones, and returns MATLAB's test results as a third output.
 - **Why:** A failed test section was printed only where it happened; the check then ended "Done testing the repo for release!", as when all pass, so a failure was easy to miss (request from Templates, first noticed by Dijkstra).
 - **How:** `Functions/fcn_DebugTools_testRepoForRelease.m`, new internal function `fcn_INTERNAL_printTestSummary`; TESTs 20011 to 20013 of its test script.
-- **Then:** After the release, Claude adds the Done line to the receipt in Templates' mailbox and closes this card.
+- **Then:** After the release, Claude runs `scratch\claudeRun_checkRelease('DebugTools_2026_12_24')`, adds the Done line to the receipt in Templates' mailbox and closes this card.
 - **Next by:** Sean
-- **Next:** Say when the next DebugTools release should go out; Claude then prepares the merge request and the release notes.
+- **Next:** Merge MRG11 on GitHub, then publish the release DebugTools_2026_12_24.
 - **Sean's part:** Light: one merge and one release, about 10 min
 - **Duration:** Claude 30 min, Sean 10 min
-- **Can start:** with the next release
-- **Waits on:** the next release (fewer releases, L033)
-- **As of:** 2026-12-24 23:04
+- **Can start:** now
+- **As of:** 2026-12-24 23:40
 - **ID:** W076
+
+### #2 DebugTools passes its own release check, with no failed test section
+*The new count shows 158 of 1153 test sections failing when the release check runs DebugTools itself. Every test script passes when run whole, so this points at the test scripts, not at the functions.*
+- **Status:** Someday
+- **Goal:** G3
+- **What:** Make the 158 sections stand on their own, or make the release check run each script whole.
+- **Why:** While 158 sections always fail, a new, real failure is lost among them, and the check cannot say PASSED for DebugTools.
+- **How:** The check gives each section its own variables; most of the 158 use a variable set in an earlier section. The "Assertion failed" ones were not looked at one by one. List with each message: rerun `scratch\claudeRun_fullReleaseCheck.m` (3 min).
+- **Then:** Rides with a later release.
+- **Next by:** Sean
+- **Next:** Choose: fix the test scripts, or run scripts whole in the check (which gives up naming every failed section, since a script stops at its first failure).
+- **Sean's part:** Light: one choice
+- **Duration:** Claude 2 h (a guess), Sean 5 min
+- **Can start:** after the release of W076
+- **As of:** 2026-12-24 23:42
+- **ID:** W077
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
