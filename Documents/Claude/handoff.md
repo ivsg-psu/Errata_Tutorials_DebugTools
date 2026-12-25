@@ -1,3 +1,56 @@
+# Handoff — 2026-12-24 11:42 PM ET
+Was doing: releasing W076 as DebugTools_2026_12_24 (Sean, D129). MRG11 and the release notes are in the chat of 12-24.
+Tested hidden (R2025b): all 53 other test scripts PASSED (timeQueryNTPserver timed out once with five runs sharing the network, passed alone); TESTs 20001-20013 of the release check PASSED; layout 0 Code Analyzer messages. The full release check on DebugTools ran to its end: 995 of 1153 sections passed; the other 158 are W077 (sections that use earlier sections' variables; the scripts pass when run whole).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: after Sean's merge and release, `scratch\claudeRun_checkRelease('DebugTools_2026_12_24')`; then the Done line in `Requests\Templates\RCPT_DebugTools_for_Templates_W056.md`, close W076, and a new branch from `origin/main`.
+Requests out: REQ_DebugTools_W055: MapGenClassLibrary took it 11:18 PM (its W012); three repos have not answered.
+Open questions: none. Waiting on the user: MRG11 and the release; then the choice in W077.
+Context not carried over: none.
+
+# Handoff — 2026-12-24 11:04 PM ET
+Was doing: W076 (Templates' request W056; Q172: A, D128): the release check ends with a count of test sections and returns the results as a third output. Built; TESTs 20001-20013 of its test script PASSED hidden (R2025b). Not run: its DEMO case 10001 (the whole DebugTools check), and the colors in a desktop MATLAB.
+Work is on `claude/2026-12-23-DebugTools-records-after-23c`, pushed, NOT merged; this branch now holds a code change, not only text. No merge request until Sean wants a release (L033).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: when Sean wants a release: full test suite (`scratch\claudeRun_releaseTests.m`, its parts at the same time), `thisInstallerRelease`, merge request MRG11 and release notes; after it, the Done line in `Requests\Templates\RCPT_DebugTools_for_Templates_W056.md`.
+Requests out: REQ_DebugTools_W055 to four repos, no receipts yet (see below).
+Open questions: none. Waiting on the user: when to release; optional: `Project_DebugTools\delete_ready.txt`.
+To rerun the W076 checks: `scratch\claudeRun_testW076.m` ('printout', 'testsA', 'testsB').
+Context not carried over: none.
+
+# Handoff — 2026-12-24 1:28 AM ET   (session closed by Sean: "let's prepare for a handoff and shutdown")
+Was doing: nothing open. No cards. Newest release: DebugTools_2026_12_23c (main 1dbd0e9, PR #41), checked. MATLAB R2019a, R2024b and R2025b are installed here for hidden tests.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none planned; read the mailbox, then ask Sean. **Work on this branch, `claude/2026-12-23-DebugTools-records-after-23c`: it is pushed, NOT merged** (records, and "tested on R2019a, R2024b and R2025b" notes; text only). No merge request until an install breaks or Sean wants a release (L033).
+Requests out: REQ_DebugTools_W055 to DataCleanClassLibrary, DataPipe, LoadRawDataToMATLAB, MapGenClassLibrary: Sean says none has been loaded with an agent yet (1:27 AM), so no answer is expected soon. Until then their old calls stop with an error that gives the replacement.
+Open questions: none. (Q069, Q070 wait on the Kit.)
+Waiting on the user: optional: review `Project_DebugTools\delete_ready.txt` (27 files from 12-12, old scan scripts and their results).
+Gotchas found this session: L032 (ask a repo before calling a card blocked on it), L033 (fewer releases). A release tag typed without `DebugTools_` leaves the old copy installed in other repos: always run `scratch\claudeRun_checkRelease.m` after a release.
+Commit message ready: none pending.
+Context not carried over: none.
+
+# Handoff — 2026-12-24 1:24 AM ET
+W057 dropped by Sean (D127). No open cards. Records and text-only notes are on `claude/2026-12-23-DebugTools-records-after-23c`; NO merge request (L033), they ride with the next release.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none; new work comes from Sean or the mailbox. Four repos may answer REQ_DebugTools_W055.
+Open questions: none.
+Context not carried over: none.
+
+# Handoff — 2026-12-24 1:11 AM ET
+W058 and W064 closed: Sean installed R2024b and R2019a; checkMATLABRelease passes on both. Only W057 (parked) is left on the cards.
+Was doing: text-only updates ("tested on R2019a, R2024b and R2025b") on `claude/2026-12-23-DebugTools-records-after-23c`; NO merge request (L033), they ride with the next release.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none that Claude should start alone. Four repos may answer REQ_DebugTools_W055 (no receipts yet).
+Open questions: none.
+Context not carried over: none.
+
+# Handoff — 2026-12-23 5:58 AM ET
+DebugTools_2026_12_23c merged (main 1dbd0e9, PR #41) and released by Sean; release check ALL PASSED after the tag was corrected. W055 closed.
+Was doing: records only, on `claude/2026-12-23-DebugTools-records-after-23c`; NO merge request (L033: Sean finds the merges and releases too many). Small fixes collect on this branch.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none that Claude should start alone. W064 then W058 are optional and wait for Sean; W057 is parked. Four repos may answer REQ_DebugTools_W055.
+Open questions: none.
+Context not carried over: none.
+
 # Handoff — 2026-12-23 5:49 AM ET
 Was doing: W055 (Sean: "Please finish Card 1"): the three folder tools are error-only pointers to RepoCensus, with MATLAB replacements in the message; built and tested on `claude/2026-12-23-DebugTools-records-after-23b`, release name DebugTools_2026_12_23c. MRG10 and the release notes are in the chat of 12-23.
 Files touched (uncommitted): none. Running now: nothing.

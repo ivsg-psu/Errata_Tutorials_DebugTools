@@ -39,6 +39,12 @@
 %   % * TESTs 20007-20009: long history entries of past releases (W056)
 %   % * TEST 20010: a forbidden text stops the check, a warning text does
 %   %   % not (W055: the check has its own text search now)
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DebugTools_testRepoForRelease (W076, Templates'
+%   request W056)
+%   % * TESTs 20011-20013: the count of test sections at the end, with a
+%   %   % failed section, with none failed, and with no test scripts
 
 % TO-DO:
 % 
@@ -347,6 +353,55 @@ flagFinished = fcn_INTERNAL_checkTinyRepo('[]', figNum, {[warningText ' = 1;']})
 assert(flagFinished);
 assert(contains(lastwarn, sprintf('A "%s" string was found', warningText)));
 
+%% TEST case: W076 test results, a failed section is counted and named
+% Templates' request W056. The failure is in the first of two test scripts,
+% where it used to scroll away while the second one printed
+figNum = 20011;
+titleString = sprintf('TEST case: W076 test results, a failed section is counted and named');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+failingTest = {fullfile('Functions','script_test_fcn_Tiny_one.m'), ...
+    sprintf('%% script_test_fcn_Tiny_one\n%%%% Good section\nassert(fcn_Tiny_one(2)==2);\n%%%% Bad section\nassert(fcn_Tiny_one(2)==3);\n')};
+[flagFinished, ~, ~, testResults, printedText] = fcn_INTERNAL_checkTinyRepo('[]', figNum, {}, [fcn_INTERNAL_secondFunctionFiles; failingTest]);
+
+% Check variable values. The check still runs to its end, without an error
+assert(flagFinished);
+assert(isequal([testResults.Passed], [true false true]));
+assert(contains(testResults(2).Name, 'script_test_fcn_Tiny_one'));
+% The summary comes after everything else, and names the failed section
+summaryText = extractAfter(printedText, 'TEST RESULTS:');
+assert(contains(summaryText, '3 test sections run, 2 passed, 1 did not pass'));
+assert(contains(summaryText, testResults(2).Name));
+assert(~contains(summaryText, testResults(1).Name) && ~contains(summaryText, testResults(3).Name));
+
+%% TEST case: W076 test results, all sections pass
+figNum = 20012;
+titleString = sprintf('TEST case: W076 test results, all sections pass');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[~, ~, ~, testResults, printedText] = fcn_INTERNAL_checkTinyRepo('[]', figNum, {}, fcn_INTERNAL_secondFunctionFiles);
+
+% Check variable values
+assert(numel(testResults)==2 && all([testResults.Passed]));
+summaryText = extractAfter(printedText, 'TEST RESULTS:');
+assert(contains(summaryText, '2 test sections run, 2 passed, 0 did not pass'));
+assert(~contains(summaryText, 'script_test_'));
+
+%% TEST case: W076 test results, a repo with no test scripts
+% Nothing was tested, so the summary must not read as a pass
+figNum = 20013;
+titleString = sprintf('TEST case: W076 test results, a repo with no test scripts');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+noTest = {fullfile('Functions','script_test_fcn_Tiny_one.m'), []};
+[flagFinished, ~, ~, testResults, printedText] = fcn_INTERNAL_checkTinyRepo('[]', figNum, {}, noTest);
+
+% Check variable values
+assert(flagFinished);
+assert(isempty(testResults) && isempty([testResults.Passed]));
+summaryText = extractAfter(printedText, 'TEST RESULTS:');
+assert(contains(summaryText, 'no test sections were run'));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -424,16 +479,29 @@ demoText = [sprintf('%% script_demo_Tiny\n\n%% REVISION HISTORY:\n%%\n'), histor
 [~, ~, historyWarnings] = fcn_INTERNAL_checkTinyRepo('[]', figNum, {}, [{'script_demo_Tiny.m', demoText}; extraFiles]);
 end % Ends fcn_INTERNAL_checkTinyHistory
 
+%% fcn_INTERNAL_secondFunctionFiles
+function extraFiles = fcn_INTERNAL_secondFunctionFiles
+% A second function for the tiny made-up repo, and its test script, which
+% passes: one row per file, {path in the repo, text}
+extraFiles = { ...
+    fullfile('Functions','fcn_Tiny_two.m'), ...
+    sprintf('function y = fcn_Tiny_two(x)\n%% REVISION HISTORY:\n%% TO-DO:\n%% MATLABFLAG_TINY_FLAG_CHECK_INPUTS MATLABFLAG_TINY_FLAG_DO_DEBUG\ny = 2*x;\nend\n'); ...
+    fullfile('Functions','script_test_fcn_Tiny_two.m'), ...
+    sprintf('%% script_test_fcn_Tiny_two\n%%%% Test 1\nassert(fcn_Tiny_two(2)==4);\n')};
+end % Ends fcn_INTERNAL_secondFunctionFiles
+
 %% fcn_INTERNAL_checkTinyRepo
-function [flagFinished, dependencyWarnings, historyWarnings] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, codeLines, extraFiles)
+function [flagFinished, dependencyWarnings, historyWarnings, testResults, printedText] = fcn_INTERNAL_checkTinyRepo(dependencyText, figNum, codeLines, extraFiles)
 % Makes a tiny made-up repo, Tiny, in tempdir (a demo, a README, one
 % function, its test script, and a dependencies.json holding
 % dependencyText), runs the release check on it, and removes it. Returns
-% true when the check ran to its end, and the check's two lists of warnings.
+% true when the check ran to its end, the check's two lists of warnings, its
+% test results and, only when asked for, the text it printed.
 % The current folder and the path are put back even if the check errors.
 %   codeLines: lines of code put into the function, where they are read by
 %   the check but never run. Default: one call of fcn_Other_go.
-%   extraFiles: more files to make, one per row: {path in the repo, text}
+%   extraFiles: more files to make, one per row: {path in the repo, text}.
+%   A file already made is replaced, or removed when its text is [].
 if nargin < 3
     codeLines = {'y = fcn_Other_go(x);'};
 end
@@ -458,6 +526,10 @@ fcn_INTERNAL_writeText(fullfile(tinyRoot,'Functions','script_test_fcn_Tiny_one.m
     sprintf('%% script_test_fcn_Tiny_one\n%%%% Test 1\nassert(fcn_Tiny_one(2)==2);\n'));
 for ith_file = 1:size(extraFiles,1)
     thisFile = fullfile(tinyRoot, extraFiles{ith_file,1});
+    if isnumeric(extraFiles{ith_file,2})
+        delete(thisFile);
+        continue
+    end
     if ~isfolder(fileparts(thisFile))
         mkdir(fileparts(thisFile));
     end
@@ -469,7 +541,13 @@ addpath(fullfile(tinyRoot,'Functions'));
 cleanupObj = onCleanup(@() fcn_INTERNAL_removeTinyRepo(oldFolder, tinyRoot));
 
 % An error in the check stops here, before flagFinished is set
-[dependencyWarnings, historyWarnings] = fcn_DebugTools_testRepoForRelease('_Tiny_', []);
+if nargout < 5
+    [dependencyWarnings, historyWarnings, testResults] = fcn_DebugTools_testRepoForRelease('_Tiny_', []);
+else
+    [printedText, dependencyWarnings, historyWarnings, testResults] = ...
+        evalc('fcn_DebugTools_testRepoForRelease(''_Tiny_'', [])');
+    fprintf(1, '%s', printedText);
+end
 flagFinished = true;
 end % Ends fcn_INTERNAL_checkTinyRepo
 

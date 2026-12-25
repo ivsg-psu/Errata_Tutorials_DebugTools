@@ -574,3 +574,17 @@ Affects: W074, B017; release DebugTools_2026_12_23b (name proposed by Claude).
 ## D126 · 2026-12-23, 5:29 AM ET · Sean Brennan
 The README's table of MATLAB replacements is released as written, after its column checks were corrected for empty arrays (82bb4ae) ← Q169: A ("Yes, as written").
 Affects: W073; README, "Using MATLAB's own functions instead"; release DebugTools_2026_12_23b.
+
+## D127 · 2026-12-24, 1:24 AM ET · Sean Brennan
+W057 is dropped: `fcn_DebugTools_cleanPath` keeps deciding by looking at the folders already on the path, not from RepoCensus's data. "Drop W057 and close the card".
+Why (Claude's points, given just before): RepoCensus is private and cleanPath runs on students' computers, so its list would have to be published and kept up to date; the folder check would still be needed for repos not on the list; no open bug asks for it.
+Affects: W057 closed unbuilt; replaces the Someday part of D099 (Q143).
+
+## D128 · 2026-12-24, about 11:00 PM ET · Sean Brennan
+The release check, `fcn_DebugTools_testRepoForRelease`, ends with a count of passed and failed test sections and the names of the failed ones, and returns the test results as an optional third output ← Q172: A ("Count + output (Recommended)"). A failed section does not stop the check with an error (option C, not chosen).
+Why: a failure was easy to miss, and an automatic run could not detect it (Templates' request W056).
+Affects: W076; released with the next DebugTools release (L033).
+
+## D129 · 2026-12-24, 11:32 PM ET · Sean Brennan
+W076 is merged and released now instead of waiting for a later release: "Let's merge and prep a release now so we can close Card #1."
+Affects: W076, MRG11; release DebugTools_2026_12_24 (name proposed by Claude), which also carries the notes that checkMATLABRelease is tested on R2019a and R2024b.

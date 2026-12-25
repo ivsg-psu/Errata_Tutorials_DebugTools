@@ -21,12 +21,14 @@ function varargout = fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %   % {'REVISION HISTORY', 'TO-DO','FLAG_CHECK_INPUTS','FLAG_DO_DEBUG'}
 % * Checks that all functions do not contain forbiddenStrings: 
 %   % 'cl'+'c') and 'clear'+' all'
-% * Loops through all the test scripts to make sure they run
-% 
+% * Loops through all the test scripts to make sure they run, then prints
+%   % how many test sections passed and did not pass, and names those that
+%   % did not. A failed section does not stop the check with an error
+%
 %
 % FORMAT:
 %
-%      [(dependencyWarnings), (historyWarnings)] = fcn_DebugTools_testRepoForRelease(repoShortName, (figNum))
+%      [(dependencyWarnings), (historyWarnings), (testResults)] = fcn_DebugTools_testRepoForRelease(repoShortName, (figNum))
 %
 % INPUTS:
 %
@@ -54,6 +56,11 @@ function varargout = fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 %      historyWarnings: the same for the main demo's revision history:
 %      past releases still written out in full, or a README with no
 %      release notes
+%
+%      testResults: MATLAB's test results (matlab.unittest.TestResult), one
+%      per test section of every test script; empty when no test ran. To
+%      stop an automatic run on a failure:
+%      assert(~isempty(testResults) && all([testResults.Passed]))
 %
 % DEPENDENCIES:
 %
@@ -161,6 +168,14 @@ function varargout = fcn_DebugTools_testRepoForRelease(repoShortName, varargin)
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DebugTools_testRepoForRelease (W055)
 %   % * Own text search, fcn_INTERNAL_findStringInFiles (the old one moved)
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_testRepoForRelease (W076, Templates' request W056)
+%   % * Ends with a count of the test sections that passed and did not pass,
+%   %   % and the names of those that did not (new
+%   %   % fcn_INTERNAL_printTestSummary). Before, a failure was printed only
+%   %   % where it happened, and the check ended as if all had passed
+%   % * New optional third output, testResults
 
 % TO-DO:
 % - 2026_01_22 by Sean Brennan, sbrennan@psu.edu
@@ -627,9 +642,14 @@ if flag_do_plots
     % end
 end % Ends the flag_do_plot if statement
 
-% The lists of warnings, only when the caller asks for them
+% The count of test sections, printed last so that a failure cannot scroll
+% away behind the test scripts that ran after it
+testResults = [matlab.unittest.TestResult.empty(1,0), allResults{:}];
+fcn_INTERNAL_printTestSummary(testResults);
+
+% The lists of warnings and the test results, only when the caller asks
 if nargout > 0
-    varargout = {dependencyWarnings, historyWarnings};
+    varargout = {dependencyWarnings, historyWarnings, testResults};
 end
 
 if flag_do_debug
@@ -650,6 +670,28 @@ end % Ends the function
 %                                               
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_printTestSummary
+function fcn_INTERNAL_printTestSummary(testResults)
+% Prints how many test sections ran, passed and did not pass, then PASSED,
+% or FAILED with the name of each section that did not pass. A section that
+% did not run to its end counts as not passed. With no sections at all,
+% nothing was tested, so it says that instead of PASSED.
+flagsPassed = logical([testResults.Passed]);
+fprintf(1,'\nTEST RESULTS: ');
+if isempty(testResults)
+    fcn_DebugTools_cprintf('*Red','%s\n','no test sections were run.');
+    return
+end
+fprintf(1,'%.0f test sections run, %.0f passed, %.0f did not pass. ', ...
+    numel(flagsPassed), sum(flagsPassed), sum(~flagsPassed));
+if all(flagsPassed)
+    fcn_DebugTools_cprintf('*Green','%s\n','PASSED.');
+else
+    fcn_DebugTools_cprintf('*Red','%s\n','FAILED. These did not pass:');
+    fprintf(1,'\t%s\n', testResults(~flagsPassed).Name);
+end
+end % Ends fcn_INTERNAL_printTestSummary
 
 %% fcn_INTERNAL_findStringInFiles
 function flagsStringWasFoundInFiles = fcn_INTERNAL_findStringInFiles(fileList, queryString, flagPrintTable)

@@ -25,11 +25,15 @@
 %
 % 2026_12_14 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - first write of the code (W058, D105-D108)
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Run on R2019a, R2024b and R2025b: every case passes (W064). No change
+%   % to the code
 
 % TO-DO:
 %
 % 2026_12_14 by Sean Brennan, sbrennan@psu.edu
-% - Run on the older releases once installed (W064)
+% - (none open)
 
 
 %% Set up the workspace

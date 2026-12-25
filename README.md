@@ -1375,9 +1375,9 @@ fcn_DebugTools_checkMATLABRelease('R2025a', 'Report', 'detailedWarning', ...
     'BlockingFeatures', {'names longer than 63 characters', 'R2025a'; 'dictionary', 'R2022b'});
 ```
 
-**Tested so far on R2025b only.** It is written to run on older releases, but has not been run on one yet.
+**Tested on R2019a, R2024b and R2025b.** It is written to run on releases older than R2019a too, but has not been run on one.
 
-On R2024b, the last call should warn (the expected text, not yet from a real run):
+On R2024b, the last call warns:
 
 ```
 This code needs MATLAB R2025a or newer, but MATLAB R2024b is running.
@@ -2853,11 +2853,28 @@ README's release notes, and leave a short summary. The date of the last
 release comes from GitHub or, with no internet, from the README's release
 notes. A README with no release notes gives a warning too.
 
-To get both lists of warnings as cell arrays, call the function with
-outputs:
+The last thing printed is the count of test sections that ran, passed and
+did not pass, then PASSED, or FAILED with the names of the sections that did
+not pass:
+
+```
+TEST RESULTS: 2 test sections run, 1 passed, 1 did not pass. FAILED. These did not pass:
+	script_test_fcn_Tiny_one/BadSection
+```
+
+The check runs each section (each part that starts with %%) with its own
+variables. A section that uses a variable made in an earlier section
+therefore fails here with "Unrecognized function or variable", even when
+the whole script runs without an error. To fix it, set the variable again
+inside the section that uses it.
+
+A failed test section does not stop the check with an error. To get both
+lists of warnings as cell arrays, and MATLAB's test results, call the
+function with outputs; an automatic run can then stop on a failure:
 
 ```Matlab
-[dependencyWarnings, historyWarnings] = fcn_DebugTools_testRepoForRelease('_DebugTools_');
+[dependencyWarnings, historyWarnings, testResults] = fcn_DebugTools_testRepoForRelease('_DebugTools_');
+assert(~isempty(testResults) && all([testResults.Passed]));
 ```
 
 <a href="#debugtools">Back to top</a>
@@ -2950,6 +2967,15 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing).
+The 2026-12-24 release includes the following changes, asked for by the Templates project and decided by Sean Brennan (2026-12-24). The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. Existing calls still work:
+
+* In fcn_DebugTools_testRepoForRelease
+  * New: the last thing printed is the count of test sections that ran, passed and did not pass, then PASSED, or FAILED with the names of the sections that did not pass. Before, a failure was printed only where it happened, and the check ended as if all tests had passed
+  * New optional third output, testResults: MATLAB's test results, so that an automatic run can stop on a failure. A failed test section still does not stop the check with an error
+  * A repo may now see FAILED for sections that always failed unnoticed: the check gives each section its own variables, so a section that uses a variable from an earlier section fails, though the whole script runs. DebugTools has 158 such sections of 1153 itself; every one of its test scripts passes when run whole
+* fcn_DebugTools_checkMATLABRelease is now tested on R2019a and R2024b as well as R2025b. No change to its code
+* Tests: new test cases for the count, with a failed section, with none failed, and with no test scripts
+
 The 2026-12-23c release includes the following changes, decided by Sean Brennan (2026-12-12): tools that search or change folders do not belong in a public repo. The work was done by Claude (Anthropic's AI assistant), with Sean Brennan. **Calls of three functions now stop with an error:**
 
 * fcn_DebugTools_listDirectoryContents, fcn_DebugTools_directoryStringQuery and fcn_DebugTools_replaceStringInDirectory moved to RepoCensus, a private IVSG repo
