@@ -1,3 +1,13 @@
+# Handoff — 2026-12-24 11:45 PM ET
+DebugTools_2026_12_24 merged (main 822396e, PR #42) and released by Sean; release check ALL PASSED. W076 closed; Templates has the Done receipt.
+Was doing: records only, on `claude/2026-12-24-DebugTools-records-after-24`; NO merge request (L033), they ride with the next release.
+Files touched (uncommitted): none. Running now: nothing.
+Next step: W077, the one open card (158 test sections of DebugTools fail in its own release check): Sean chooses how; see the card.
+Requests out: REQ_DebugTools_W055: MapGenClassLibrary took it 11:18 PM 12-24 (its W012); DataCleanClassLibrary, DataPipe and LoadRawDataToMATLAB have not answered.
+Open questions: none. (Q069, Q070: the kit's git-workflow skill now settles Claude's side; nothing for human users yet.)
+Waiting on the user: the choice in W077; optional: `Project_DebugTools\delete_ready.txt`.
+Context not carried over: none.
+
 # Handoff — 2026-12-24 11:42 PM ET
 Was doing: releasing W076 as DebugTools_2026_12_24 (Sean, D129). MRG11 and the release notes are in the chat of 12-24.
 Tested hidden (R2025b): all 53 other test scripts PASSED (timeQueryNTPserver timed out once with five runs sharing the network, passed alone); TESTs 20001-20013 of the release check PASSED; layout 0 Code Analyzer messages. The full release check on DebugTools ran to its end: 995 of 1153 sections passed; the other 158 are W077 (sections that use earlier sections' variables; the scripts pass when run whole).

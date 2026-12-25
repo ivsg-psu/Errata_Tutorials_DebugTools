@@ -23,26 +23,10 @@
 - **MRG12**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-24 23:42*
+*As of: 2026-12-24 23:45*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 The release check ends with a count of passed and failed test sections, in a released DebugTools
-*Built and tested; Templates asked for it. Sean asked for the merge and release on 12-24 (D129). Left: Sean's merge (MRG11) and release, then Claude's check of it.*
-- **Status:** Now
-- **Goal:** G3
-- **What:** The release check prints how many test sections ran, passed and did not pass, names the failed ones, and returns MATLAB's test results as a third output.
-- **Why:** A failed test section was printed only where it happened; the check then ended "Done testing the repo for release!", as when all pass, so a failure was easy to miss (request from Templates, first noticed by Dijkstra).
-- **How:** `Functions/fcn_DebugTools_testRepoForRelease.m`, new internal function `fcn_INTERNAL_printTestSummary`; TESTs 20011 to 20013 of its test script.
-- **Then:** After the release, Claude runs `scratch\claudeRun_checkRelease('DebugTools_2026_12_24')`, adds the Done line to the receipt in Templates' mailbox and closes this card.
-- **Next by:** Sean
-- **Next:** Merge MRG11 on GitHub, then publish the release DebugTools_2026_12_24.
-- **Sean's part:** Light: one merge and one release, about 10 min
-- **Duration:** Claude 30 min, Sean 10 min
-- **Can start:** now
-- **As of:** 2026-12-24 23:40
-- **ID:** W076
-
-### #2 DebugTools passes its own release check, with no failed test section
+### #1 DebugTools passes its own release check, with no failed test section
 *The new count shows 158 of 1153 test sections failing when the release check runs DebugTools itself. Every test script passes when run whole, so this points at the test scripts, not at the functions.*
 - **Status:** Someday
 - **Goal:** G3
@@ -54,8 +38,8 @@
 - **Next:** Choose: fix the test scripts, or run scripts whole in the check (which gives up naming every failed section, since a script stops at its first failure).
 - **Sean's part:** Light: one choice
 - **Duration:** Claude 2 h (a guess), Sean 5 min
-- **Can start:** after the release of W076
-- **As of:** 2026-12-24 23:42
+- **Can start:** now
+- **As of:** 2026-12-24 23:45
 - **ID:** W077
 
 ## Waiting on the user
@@ -239,6 +223,7 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W076~~ (closed 11:45 PM 12-24) The release check ends with a count of passed and failed test sections, names the failed ones, and returns the test results as an optional third output (D128, D129; request REQ_Templates_W056). Released in DebugTools_2026_12_24 (main 822396e, PR #42; release check ALL PASSED); Templates told
 - [x] ~~W057~~ (DROPPED by Sean, 1:24 AM 12-24, D127; nothing built) `cleanPath` deciding from RepoCensus's data instead of looking at the folders on the path
 - [x] ~~W058~~ (closed 1:11 AM 12-24) `fcn_DebugTools_checkMATLABRelease`: every test case passes on R2019a, R2024b and R2025b (hidden runs); the function was released in DebugTools_2026_12_22. The "tested on R2025b only" notes are gone from its header and the README, on branch `claude/2026-12-23-DebugTools-records-after-23c`; they ride with the next release (text only, no code change)
 - [x] ~~W064~~ (closed 1:11 AM 12-24) Sean installed R2024b and R2019a in the standard folder; `"C:\Program Files\MATLAB\<release>\bin\matlab.exe" -batch` runs hidden with no prompt trouble. Extra runs: on R2024b, 45 test scripts pass (parts 'other' and 'folders'; the installer's and the internet functions' scripts not run); the published installer installs and updates in a made-up repo on R2024b and R2019a. Not tested: the other functions on R2019a (those with an arguments block cannot run there)
