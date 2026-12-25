@@ -1,4 +1,4 @@
-%% script_test_fcn_DebugTools_queryNumberRange
+% script_test_fcn_DebugTools_queryNumberRange
 % Tests: fcn_DebugTools_queryNumberRange
 % Every answer is scripted in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025),
 % so every case runs with no person, also under matlab -batch.
@@ -33,21 +33,31 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none open)
 
-%% Set up the workspace
-close all
+% Used by most sections. This is above the first section title on purpose:
+% when the release check runs each section on its own, MATLAB runs this
+% part before every one of them (W077).
 
-% Keep whatever list was set before this script, and start with none
+% Keep whatever list was set before this script
 responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 % Flags used by most cases: 1 = "done", 0 = "not done". The first 0 is at
 % 3, so the default start is 3; the next 1 after it is at 6, so the
 % default end is 5.
 flags_toCheck = [1 1 0 0 0 1 1 0 0 1]';
+
+%% Set up the workspace
+close all
+
+% Start with no list of answers
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -262,6 +272,8 @@ end
 figNum = 20011;
 fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
 
+directory_filelist = dir(fullfile(cd, 'Functions', 'fcn_DebugTools_*.m'));
+directory_filelist = directory_filelist(1:10);
 % A quit answer is listed, so a call that wrongly runs would quit, not wait
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','q');
 % Each input given both ways

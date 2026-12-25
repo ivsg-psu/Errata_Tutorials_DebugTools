@@ -25,6 +25,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2026_08_25 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
@@ -181,6 +185,8 @@ end
 figNum = 20003;
 titleString = sprintf('TEST case: wrong calls stop with an error');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+seedString = "Quiz01";
+inStrings = 'Example';
 % FlagOutputs given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_hashStrings(seedString, inStrings, 0, FlagOutputs=0)), ...
     'DebugTools:hashStrings:bothForms'));

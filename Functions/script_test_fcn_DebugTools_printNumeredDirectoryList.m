@@ -32,6 +32,10 @@
 % - In script_test_fcn_DebugTools_printNumeredDirectoryList (W055)
 %   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
@@ -133,14 +137,15 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 fprintf(1,'Figure %.0f: TEST case: every form of the options gives the same printout\n', figNum);
 % A made-up listing: two files in one made-up folder
+% (used inside evalc text below, which the Code Analyzer does not see)
 madeUpListing = struct( ...
     'name',   {'a.txt', 'b.txt'}, ...
     'folder', {'C:\made\up\sub', 'C:\made\up\sub'}, ...
     'bytes',  {100, 200}, ...
-    'isdir',  {false, false});
-madeUpHeaders = {'file name   ', 'big?   ', 'bytes   '};
-madeUpValues  = {'a.txt', 'yes', 100; 'b.txt', 'yes', 200};
-madeUpRoot    = 'C:\made\up';
+    'isdir',  {false, false}); %#ok<NASGU>
+madeUpHeaders = {'file name   ', 'big?   ', 'bytes   '};        %#ok<NASGU>
+madeUpValues  = {'a.txt', 'yes', 100; 'b.txt', 'yes', 200};     %#ok<NASGU>
+madeUpRoot    = 'C:\made\up';                                   %#ok<NASGU>
 
 % With the root: the folder is printed relative to it
 printedWithRoot = evalc('fcn_DebugTools_printNumeredDirectoryList(madeUpListing, madeUpHeaders, madeUpValues, madeUpRoot, 1);');
@@ -168,6 +173,14 @@ assert(strcmp(evalc('fcn_DebugTools_printNumeredDirectoryList(madeUpListing, mad
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20002;
 fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+madeUpListing = struct( ...
+    'name',   {'a.txt', 'b.txt'}, ...
+    'folder', {'C:\made\up\sub', 'C:\made\up\sub'}, ...
+    'bytes',  {100, 200}, ...
+    'isdir',  {false, false});
+madeUpHeaders = {'file name   ', 'big?   ', 'bytes   '};
+madeUpValues  = {'a.txt', 'yes', 100; 'b.txt', 'yes', 200};
+madeUpRoot    = 'C:\made\up';
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_printNumeredDirectoryList(madeUpListing, madeUpHeaders, madeUpValues, madeUpRoot, DirectoryRoot=madeUpRoot)), ...
     'DebugTools:printNumeredDirectoryList:bothForms'));

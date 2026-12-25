@@ -31,6 +31,10 @@
 % - In script_test_fcn_DebugTools_compareDirectoryListings (W055)
 %   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none)
@@ -209,6 +213,10 @@ assert(isequal(fcn_DebugTools_compareDirectoryListings(directoryListing_source, 
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20002;
 fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+sourceRootString      = fullfile(cd,'Data','Example_compareDirectoryListings','SourceDirectory');
+destinationRootString = fullfile(cd,'Data','Example_compareDirectoryListings','DestinationDirectory');
+directoryListing_source = dir(fullfile(sourceRootString,'**','TestFolder*'));
+directoryListing_source = directoryListing_source([directoryListing_source.isdir]); % Only folders
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_compareDirectoryListings(directoryListing_source, sourceRootString, destinationRootString, 3, FlagMatchingType=3)), ...
     'DebugTools:compareDirectoryListings:bothForms'));

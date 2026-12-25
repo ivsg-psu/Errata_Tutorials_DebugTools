@@ -21,6 +21,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 
 % 2026_10_19 by Sean Brennan, sbrennan@psu.edu
@@ -298,6 +302,9 @@ figNum = 20002;
 titleString = sprintf('TEST case: wrong calls stop with an error');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+toStructure = struct('value', {1, 2, 3});
+fromStructure = struct('value', {10, 20, 30, 40, 50});
+
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_copyStructureSelections(toStructure, fromStructure, 3:5, RangeToPickFrom=3:5)), ...
     'DebugTools:copyStructureSelections:bothForms'));
@@ -335,6 +342,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Basic example - NO FIGURE
 figNum = 80001;
+titleString = 'FAST mode, empty figNum';
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
@@ -378,6 +386,7 @@ assert(~any(figHandles==figNum));
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
+titleString = 'FAST mode, figNum=-1';
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 

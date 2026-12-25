@@ -30,19 +30,25 @@
 % - Run on R2019a, R2024b and R2025b: every case passes (W064). No change
 %   % to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_12_14 by Sean Brennan, sbrennan@psu.edu
 % - (none open)
 
 
-%% Set up the workspace
-% (no "close all": see DEPARTURES above)
-
 % The release running, and the next one after it, worked out here so the
-% cases need no fake release
+% cases need no fake release. This is above the first section title on
+% purpose: when the release check runs each section on its own, MATLAB runs
+% this part before every one of them (W077).
 thisRelease = ['R' version('-release')];
 nextRelease = fcn_INTERNAL_nextRelease(thisRelease);
+
+%% Set up the workspace
+% (no "close all": see DEPARTURES above)
 fprintf(1,'Testing on MATLAB %s (the next release would be %s)\n', thisRelease, nextRelease);
 
 %% Code demos start here

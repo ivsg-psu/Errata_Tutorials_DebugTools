@@ -31,6 +31,10 @@
 % - In script_test_fcn_DebugTools_sortDirectoryListingByTime (W055)
 %   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
@@ -113,6 +117,12 @@ end
 %% TEST case: FID=1 prints, in both forms (B016)
 figNum = 20002;
 fprintf(1,'Figure %.0f: TEST case: FID=1 prints, in both forms (B016)\n', figNum);
+% (used inside evalc text below, which the Code Analyzer does not see)
+madeUpListing = struct('name', { ...
+    'bag_2024-08-05-14-45-26_0.txt', ...
+    'bag_2023-01-02-03-04-05_0.txt', ...
+    'bag_2024-08-05-09-00-00_0.txt'}); %#ok<NASGU>
+expectedOrder = {'bag_2023-01-02-03-04-05_0.txt', 'bag_2024-08-05-09-00-00_0.txt', 'bag_2024-08-05-14-45-26_0.txt'};
 % Before B016's fix, any FID above 0 stopped with "Unrecognized function or
 % variable 'full_path_directory_to_create'" (a copy-paste leftover)
 printedOld = evalc('sortedListing = fcn_DebugTools_sortDirectoryListingByTime(madeUpListing, 1);');
@@ -127,6 +137,7 @@ assert(isempty(printedNone));
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20003;
 fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+madeUpListing = struct('name', {'bag_2024-08-05-14-45-26_0.txt', 'bag_2023-01-02-03-04-05_0.txt'});
 % FID given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_sortDirectoryListingByTime(madeUpListing, 1, FID=1)), ...
     'DebugTools:sortDirectoryListingByTime:bothForms'));
@@ -158,6 +169,11 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% FAST case: -1 gives the same order and prints nothing
 figNum = 80001;
 fprintf(1,'Figure %.0f: FAST case: -1 gives the same order and prints nothing\n', figNum);
+madeUpListing = struct('name', { ...
+    'bag_2024-08-05-14-45-26_0.txt', ...
+    'bag_2023-01-02-03-04-05_0.txt', ...
+    'bag_2024-08-05-09-00-00_0.txt'});
+expectedOrder = {'bag_2023-01-02-03-04-05_0.txt', 'bag_2024-08-05-09-00-00_0.txt', 'bag_2024-08-05-14-45-26_0.txt'};
 printedFast = evalc('sortedListing = fcn_DebugTools_sortDirectoryListingByTime(madeUpListing, -1);');
 assert(isequal({sortedListing.name}, expectedOrder));
 assert(isempty(printedFast));

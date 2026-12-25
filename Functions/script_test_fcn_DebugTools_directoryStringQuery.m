@@ -26,6 +26,10 @@
 %   % * The function moved to RepoCensus, and its tests with it. The cases
 %   %   % here check the error, and the MATLAB replacement it gives
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none open)
@@ -134,6 +138,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 figNum = 80001;
 fprintf(1,'Figure %.0f: FAST mode, figNum = -1 stops too\n', figNum);
 
+fileList = dir(fullfile(pwd,'Functions','*.m'));
 thisError = [];
 try
     flagsFound = fcn_DebugTools_directoryStringQuery(fileList, 'needle', -1);

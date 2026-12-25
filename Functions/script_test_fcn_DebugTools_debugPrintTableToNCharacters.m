@@ -50,6 +50,10 @@
 % - In script_test_fcn_DebugTools_debugPrintTableToNCharacters (W074, B017)
 %   % * FAST 80001: FID=-1 prints nothing (TEST 20002 expected a printout)
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
@@ -504,6 +508,10 @@ end
 figNum = 20003;
 titleString = sprintf('TEST case: wrong calls stop with an error');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+table_data = [1 2.5; 3 4.25];
+header_strings = {'ID', 'Value'};
+formatter_strings = {'%.0f', '%.2f'};
+numChars = 8;
 % FID given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_debugPrintTableToNCharacters(table_data, header_strings, formatter_strings, numChars, 1, FID=1)), ...
     'DebugTools:debugPrintTableToNCharacters:bothForms'));

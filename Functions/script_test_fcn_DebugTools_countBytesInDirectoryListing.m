@@ -31,6 +31,10 @@
 % - In script_test_fcn_DebugTools_countBytesInDirectoryListing (W055)
 %   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none)
@@ -159,6 +163,11 @@ assert(contains(printedOld, 'containing 800 bytes') && strcmp(printedOld, printe
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20002;
 fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+madeUpListing = struct( ...
+    'name',   {'a.txt', 'b.txt', 'c.txt', '.'}, ...
+    'folder', {'C:\made\up', 'C:\made\up', 'C:\made\up', 'C:\made\up'}, ...
+    'bytes',  {100, 200, 700, 0}, ...
+    'isdir',  {false, false, false, true});
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_countBytesInDirectoryListing(madeUpListing, [1 3], Indices=[1 3])), ...
     'DebugTools:countBytesInDirectoryListing:bothForms'));
@@ -192,6 +201,11 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% FAST case: -1 gives the same counts and prints nothing
 figNum = 80001;
 fprintf(1,'Figure %.0f: FAST case: -1 gives the same counts and prints nothing\n', figNum);
+madeUpListing = struct( ...
+    'name',   {'a.txt', 'b.txt', 'c.txt', '.'}, ...
+    'folder', {'C:\made\up', 'C:\made\up', 'C:\made\up', 'C:\made\up'}, ...
+    'bytes',  {100, 200, 700, 0}, ...
+    'isdir',  {false, false, false, true});
 printedFast = evalc('[totalBytes, Nfolders, Nfiles] = fcn_DebugTools_countBytesInDirectoryListing(madeUpListing, [1 3], -1);');
 assert(totalBytes==800 && Nfolders==0 && Nfiles==2);
 assert(isempty(printedFast));

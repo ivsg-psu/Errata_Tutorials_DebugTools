@@ -175,6 +175,11 @@
 %   and did not pass, and returns the test results (W076);
 %   checkMATLABRelease tested on R2019a and R2024b too (W058, W064)
 %   (full notes in README.md, "Major release versions")
+% Next release (in progress) by Claude (Anthropic's AI assistant), with
+% Sean Brennan:
+% - Test scripts only (W077): every section sets the variables it uses, so
+%   % the release check no longer counts sections of DebugTools as failed
+%   % that pass when the whole script runs. No function changed
 
 % TO-DO:
 %

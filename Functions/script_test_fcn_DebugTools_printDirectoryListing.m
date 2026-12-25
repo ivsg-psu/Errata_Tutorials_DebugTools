@@ -33,6 +33,10 @@
 % - In script_test_fcn_DebugTools_printDirectoryListing (W055)
 %   % * Listings come from MATLAB's dir (listDirectoryContents moved)
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
@@ -115,13 +119,14 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 fprintf(1,'Figure %.0f: TEST case: every form of the options gives the same printout\n', figNum);
 % A made-up listing: two files in one made-up folder
+% (used inside evalc text below, which the Code Analyzer does not see)
 madeUpListing = struct( ...
     'name',   {'a.txt', 'b.txt'}, ...
     'folder', {'C:\made\up\sub', 'C:\made\up\sub'}, ...
     'bytes',  {100, 200}, ...
-    'isdir',  {false, false});
+    'isdir',  {false, false}); %#ok<NASGU>
 madeUpTitle = 'Made-up files';
-madeUpRoot  = 'C:\made\up';
+madeUpRoot  = 'C:\made\up'; %#ok<NASGU>
 
 % Title and root: markdown style, folder relative to the root
 printedMarkdown = evalc('fcn_DebugTools_printDirectoryListing(madeUpListing, madeUpTitle, madeUpRoot, 1);');
@@ -162,6 +167,13 @@ end
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20002;
 fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+madeUpListing = struct( ...
+    'name',   {'a.txt', 'b.txt'}, ...
+    'folder', {'C:\made\up\sub', 'C:\made\up\sub'}, ...
+    'bytes',  {100, 200}, ...
+    'isdir',  {false, false});
+madeUpTitle = 'Made-up files';
+madeUpRoot  = 'C:\made\up';
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_printDirectoryListing(madeUpListing, madeUpTitle, TitleString=madeUpTitle)), ...
     'DebugTools:printDirectoryListing:bothForms'));

@@ -25,6 +25,10 @@
 %   %   % function left from the starter code)
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none)
@@ -82,6 +86,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 %% TEST case: every form of FID gives the same result (W026, L016)
 figNum = 20001;
 fprintf(1,'Figure %.0f: TEST case: every form of FID gives the same result\n', figNum);
+flags_binary = [0; 1; 0];
 callsToTry = {
     @() fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, [])          % old positional form, empty
     @() fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, 1)           % old positional form
@@ -100,6 +105,7 @@ end
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20002;
 fprintf(1,'Figure %.0f: TEST case: wrong calls stop with an error\n', figNum);
+flags_binary = [0; 1; 0];
 % FID given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_convertBinaryToYesNoStrings(flags_binary, 1, FID=1)), ...
     'DebugTools:convertBinaryToYesNoStrings:bothForms'));

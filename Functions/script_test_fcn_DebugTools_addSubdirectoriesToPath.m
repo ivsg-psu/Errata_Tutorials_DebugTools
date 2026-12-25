@@ -20,11 +20,21 @@
 %   % 80001-80003, fail conditions.
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
 
+
+% Used by most sections. This is above the first section title on purpose:
+% when the release check runs each section on its own, MATLAB runs this
+% part before every one of them (W077).
+testRoot = fullfile(tempdir, 'DebugTools_test_addSubdirectoriesToPath');
+originalPath = path;
 
 %% Set up the workspace
 close all
@@ -33,9 +43,7 @@ close all
 %   <root>\Functions\fcn_testAddSubdirs_inFunctions.m
 %   <root>\Data\Inner\fcn_testAddSubdirs_inData.m   (one folder deeper)
 % and remove it at the end.
-testRoot = fullfile(tempdir, 'DebugTools_test_addSubdirectoriesToPath');
 fcn_INTERNAL_makeTestFolders(testRoot);
-originalPath = path;
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

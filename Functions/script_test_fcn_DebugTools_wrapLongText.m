@@ -22,6 +22,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_01_18 by Sean Brennan, sbrennan@psu.edu
@@ -124,6 +128,7 @@ assert(contains(expectedText,'\n'));
 figNum = 20002;
 titleString = sprintf('TEST case: wrong calls stop with an error');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+originalText = 'This is a very long string that needs to be broken into something much, much smaller so that it is more readable';
 % FID given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_wrapLongText(originalText, 40, 1, FID=1)), ...
     'DebugTools:wrapLongText:bothForms'));

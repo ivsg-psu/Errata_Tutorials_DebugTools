@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q173 · next S001 · next W078 · next D130 · next T010 · next B023 · next L034 · next R001**
+**ID ledger: next Q173 · next S001 · next W078 · next D131 · next T010 · next B023 · next L034 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,24 +23,10 @@
 - **MRG12**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-24 23:45*
+*As of: 2026-12-25 00:15*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-### #1 DebugTools passes its own release check, with no failed test section
-*The new count shows 158 of 1153 test sections failing when the release check runs DebugTools itself. Every test script passes when run whole, so this points at the test scripts, not at the functions.*
-- **Status:** Someday
-- **Goal:** G3
-- **What:** Make the 158 sections stand on their own, or make the release check run each script whole.
-- **Why:** While 158 sections always fail, a new, real failure is lost among them, and the check cannot say PASSED for DebugTools.
-- **How:** The check gives each section its own variables; most of the 158 use a variable set in an earlier section. The "Assertion failed" ones were not looked at one by one. List with each message: rerun `scratch\claudeRun_fullReleaseCheck.m` (3 min).
-- **Then:** Rides with a later release.
-- **Next by:** Sean
-- **Next:** Choose: fix the test scripts, or run scripts whole in the check (which gives up naming every failed section, since a script stops at its first failure).
-- **Sean's part:** Light: one choice
-- **Duration:** Claude 2 h (a guess), Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-24 23:45
-- **ID:** W077
+**No open cards** (since 2026-12-25 12:15 AM). New work starts from Sean or from a request in the mailbox. W077's test-script changes wait on the branch for the next release (L033).
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
@@ -223,6 +209,7 @@
 - (moved to W005, 2026-12-03 02:27) GitHub API rate limit. Set aside there: a token from an environment variable (5000/hour; helps only Sean's own auto-testing, never given to students; Claude never handles tokens). Sean, 02:18: "I've hit that rate limit MANY times when testing this repo, especially with auto-testing." Sean, 02:23, on falling back to an installed release: "already baked into the autoInstaller. It's actually what the student's code did, automatically (and correctly) thereby letting the student finish the exam."
 
 ## Finished (newest first)
+- [x] ~~W077~~ (closed 12:15 AM 12-25, D130) DebugTools passes its own release check: 1150 of 1150 test sections (before: 995 of 1153). 37 test scripts changed, no function: sections set the variables they use, and the installer's test goes back to the starting folder (it had left the scripts after it in the wrong one). On branch `claude/2026-12-24-DebugTools-records-after-24`, not merged; rides with the next release
 - [x] ~~W076~~ (closed 11:45 PM 12-24) The release check ends with a count of passed and failed test sections, names the failed ones, and returns the test results as an optional third output (D128, D129; request REQ_Templates_W056). Released in DebugTools_2026_12_24 (main 822396e, PR #42; release check ALL PASSED); Templates told
 - [x] ~~W057~~ (DROPPED by Sean, 1:24 AM 12-24, D127; nothing built) `cleanPath` deciding from RepoCensus's data instead of looking at the folders on the path
 - [x] ~~W058~~ (closed 1:11 AM 12-24) `fcn_DebugTools_checkMATLABRelease`: every test case passes on R2019a, R2024b and R2025b (hidden runs); the function was released in DebugTools_2026_12_22. The "tested on R2025b only" notes are gone from its header and the README, on branch `claude/2026-12-23-DebugTools-records-after-23c`; they ride with the next release (text only, no code change)

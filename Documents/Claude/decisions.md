@@ -588,3 +588,9 @@ Affects: W076; released with the next DebugTools release (L033).
 ## D129 · 2026-12-24, 11:32 PM ET · Sean Brennan
 W076 is merged and released now instead of waiting for a later release: "Let's merge and prep a release now so we can close Card #1."
 Affects: W076, MRG11; release DebugTools_2026_12_24 (name proposed by Claude), which also carries the notes that checkMATLABRelease is tested on R2019a and R2024b.
+
+## D130 · 2026-12-24, 11:47 PM ET · Sean Brennan
+The 158 failing test sections are fixed in the test scripts, not by changing how the release check runs them: "GO W077, fix the test scripts (option 1)".
+Why (Claude's point, given just before): every failed section still gets named, and the check stays the same for every repo that uses it.
+How (Claude's choice): variables used by most sections stand above the first %% title, which MATLAB runs before every section; the others are set again in the section that uses them.
+Affects: W077; 37 test scripts, README.

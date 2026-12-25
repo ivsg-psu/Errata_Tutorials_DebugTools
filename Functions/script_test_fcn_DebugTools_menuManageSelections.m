@@ -79,6 +79,10 @@
 %   request W005)
 %   % * TEST 20024: the "really submit?" question starts on its own line
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -151,6 +155,39 @@ assert(isequal(answers(1:2), {'7'; 'Arthur'}));
 %% DEMO case: the same menu with header lines and question breaks
 figNum = 10002;
 fprintf(1,'\n\nDEMO %d: the same menu with header lines and question breaks\n', figNum);
+
+% The menu of DEMO 10001 (each field is explained there)
+selections = struct;
+selections(1).MenuChar = '1';
+selections(1).ProblemTagString = 'FavoriteNumber';
+selections(1).Text = ') What is your favorite integer?';
+selections(1).AnswerDefault = '-missing-';
+selections(1).AnswerType = '1column_of_integers';
+selections(1).AnswerConversionFunction = 'str2double';
+selections(1).AnswerTypeOptions = [1 1];
+selections(1).AnswerPrintFormat = '%.0f';
+selections(1).FunctionMore = '';
+selections(1).FunctionMoreInputs = [];
+selections(1).FunctionSubmission = '[answers, numBadOptionInputs, flag_exitMain] = fcn_INTERNAL_enterData(answers, selections, selectedOptionCharacters, numBadOptionInputs)';
+selections(1).FunctionSubmissionOptions = {'.'};
+selections(1).isAllowableMenuOption = true;
+selections(1).AssignmentString = 'menuDemo';
+
+selections(2) = selections(1);
+selections(2).MenuChar = '2';
+selections(2).ProblemTagString = 'YourName';
+selections(2).Text = ') What is your name?';
+selections(2).AnswerType = '_of_char_strings';
+selections(2).AnswerConversionFunction = '';
+selections(2).AnswerTypeOptions = [];
+selections(2).AnswerPrintFormat = '%s';
+
+selections(3) = selections(1);
+selections(3).MenuChar = 'q';
+selections(3).ProblemTagString = 'Quit';
+selections(3).Text = '(Q)uit this menu.';
+selections(3).AnswerDefault = ' ';
+selections(3).FunctionSubmission = 'flag_exitMain = 1;';
 
 % Lines above the table: one entry per line ('' is a blank line)
 selections(1).MenuHeader = {'Week 1 Homework: a warm-up', ...

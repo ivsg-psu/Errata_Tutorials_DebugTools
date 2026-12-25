@@ -32,20 +32,28 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
 % - (none yet)
 
-%% Set up the workspace
-close all
-
+% Used by most sections. This is above the first section title on purpose:
+% when the release check runs each section on its own, MATLAB runs this
+% part before every one of them (W077).
 testFolder = fullfile(tempdir,'claudeTest_readDependencyList');
-if isfolder(testFolder), rmdir(testFolder,'s'); end
-mkdir(testFolder);
 listFile = fullfile(testFolder,'dependencies.json');
 pathClassURL = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
 vdClassURL   = 'https://github.com/ivsg-psu/VehicleDynamics_VDClass';
+
+%% Set up the workspace
+close all
+
+if isfolder(testFolder), rmdir(testFolder,'s'); end
+mkdir(testFolder);
 
 %% Code demos start here
 %   _____                              _____  _             _

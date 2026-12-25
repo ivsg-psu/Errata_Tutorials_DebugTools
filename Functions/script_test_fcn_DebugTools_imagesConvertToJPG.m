@@ -33,6 +33,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -239,12 +243,14 @@ for ith_call = 1:numel(callsToTry)
         assert(thisInfo.Width==16 && thisInfo.Height==16);
     end
 end
+fcn_INTERNAL_removeTestFolder(sourceDirectory);
 
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20005;
 titleString = sprintf('TEST case: wrong calls stop with an error');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-destinationDirectory = fullfile(testRoot, 'wrongCalls');
+sourceDirectory = fcn_INTERNAL_makeTestImages;
+destinationDirectory = fullfile(fileparts(sourceDirectory), 'wrongCalls');
 % FigNum given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_imagesConvertToJPG(sourceDirectory, destinationDirectory, 16, 5, FigNum=5)), ...
     'DebugTools:imagesConvertToJPG:bothForms'));

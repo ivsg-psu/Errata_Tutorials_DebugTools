@@ -27,6 +27,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_01_19 by Sean Brennan, sbrennan@psu.edu
@@ -192,6 +196,7 @@ end
 
 %% TEST case: Port and TimeoutSecs reach the code, in both forms (W026, L016)
 fprintf(1,'Figure 20003: TEST case: Port and TimeoutSecs reach the code, in both forms\n');
+server = 'pool.ntp.org';
 % Port 9 does not answer NTP, so a short wait ends in a timeout error.
 % Both forms must stop the same way, and quickly (TimeoutSecs is used).
 tic;
@@ -203,6 +208,7 @@ assert(elapsedSeconds < 2*3, 'Two 0.5 s timeouts took %.1f s: TimeoutSecs seems 
 
 %% TEST case: wrong calls stop with an error (W026, L016)
 fprintf(1,'Figure 20004: TEST case: wrong calls stop with an error\n');
+server = 'pool.ntp.org';
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_timeQueryNTPserver(server, 123, Port=123)), ...
     'DebugTools:timeQueryNTPserver:bothForms'));

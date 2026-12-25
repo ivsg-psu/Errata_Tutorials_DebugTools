@@ -1,3 +1,13 @@
+# Handoff — 2026-12-25 12:15 AM ET
+W077 closed: DebugTools passes its own release check, 1150 of 1150 test sections (hidden, R2025b). 37 test scripts changed, no function. Every script also passes when run whole; Code Analyzer 0 messages.
+Work is on `claude/2026-12-24-DebugTools-records-after-24`, pushed, NOT merged; no merge request until Sean wants a release (L033).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none planned; read the mailbox, then ask Sean.
+Requests out: REQ_DebugTools_W055: MapGenClassLibrary took it (its W012); DataCleanClassLibrary, DataPipe and LoadRawDataToMATLAB have not answered.
+Checks to reuse (`Project_DebugTools\scratch\`): `claudeRun_sectionTests.m` (every section on its own, in parallel parts), `claudeRun_findSharedVariables.m` (sections that borrow variables; the 15 it still lists are harmless), `claudeRun_fullReleaseCheck.m` (the real check, 3-4 min). Never run the installer's tests inside evalc: they read their output through diary, which gets nothing there.
+Open questions: none. Waiting on the user: optional: `Project_DebugTools\delete_ready.txt`.
+Context not carried over: none.
+
 # Handoff — 2026-12-24 11:45 PM ET
 DebugTools_2026_12_24 merged (main 822396e, PR #42) and released by Sean; release check ALL PASSED. W076 closed; Templates has the Done receipt.
 Was doing: records only, on `claude/2026-12-24-DebugTools-records-after-24`; NO merge request (L033), they ride with the next release.

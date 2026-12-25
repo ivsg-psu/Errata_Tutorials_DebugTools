@@ -27,11 +27,20 @@
 %   %   % template's example files. No change to the code
 
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_01_26 by Sean Brennan, sbrennan@psu.edu
 % - (fill in items here)
 
+
+% The folder used by most sections. This is above the first section title on
+% purpose: when the release check runs each section on its own, MATLAB runs
+% this part before every one of them (W077).
+testFolder = fullfile(tempdir,'DebugTools_imagesAddLabelsInteractive_test');
 
 %% Set up the workspace
 close all
@@ -43,7 +52,6 @@ setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 %    a_car.png         a colour image of a "vehicle"
 %    b_carNoSlip.png   'NoSlip' in the name, so isVehicle is false
 %    c_gray.png        a grayscale image
-testFolder = fullfile(tempdir,'DebugTools_imagesAddLabelsInteractive_test');
 fcn_INTERNAL_makeImages(testFolder);
 
 %% Code demos start here

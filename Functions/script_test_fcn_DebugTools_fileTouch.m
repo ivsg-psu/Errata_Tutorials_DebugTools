@@ -28,6 +28,11 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). TEST 20004 also checks that
+%   % no wrong call makes the file
+
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
@@ -372,10 +377,17 @@ assert(contains(printedOld,'Success in touching file') && strcmp(printedOld, pri
 printedNone = evalc('fcn_DebugTools_fileTouch(fileNameString);');
 assert(isempty(printedNone));
 
+% Remove this test's file and folder
+delete(fileNameString);
+rmdir(testFolder);
+
 %% TEST case: wrong calls stop with an error (W026, L016)
 figNum = 20004;
 titleString = sprintf('TEST case: wrong calls stop with an error');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+% A file name in a folder that is there; every call must stop before it
+% makes the file
+fileNameString = fullfile(tempdir, 'DebugTools_fileTouch_wrongCalls.txt');
 % FID given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString, 1, FID=1)), ...
     'DebugTools:fileTouch:bothForms'));
@@ -385,10 +397,7 @@ assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString
 assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString, Color=5))));
 % Too many inputs
 assert(~isempty(fcn_INTERNAL_errorID(@() fcn_DebugTools_fileTouch(fileNameString, [], 3))));
-
-% Remove this test's file and folder
-delete(fileNameString);
-rmdir(testFolder);
+assert(~isfile(fileNameString));
 
 
 %% Fast Mode Tests

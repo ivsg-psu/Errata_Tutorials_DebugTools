@@ -99,6 +99,13 @@
 %   %   % repo's libraries come back on the path after a switch
 %   % * TEST 20024: the installer ignores the old folder-named flag
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+% - The temporary folder has a fixed name for each MATLAB, and the last
+%   % section always goes back to the starting folder. Before, the release
+%   % check ran the scripts after this one in the wrong folder
+
 % TO-DO:
 % 
 % 2025_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -106,6 +113,18 @@
 % - Add fastmode tests
 
 
+
+% Used by many sections. This is above the first section title on purpose:
+% when the release check runs each section on its own, MATLAB runs this
+% part before every one of them (W077).
+% The copy checks below read the installer that MATLAB will actually run,
+% which is not always the one in Functions (a copy being tested elsewhere
+% may come first on the path; W017)
+installerSourceFile = which('fcn_DebugTools_autoInstallRepos');
+debugURL = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools';
+% The same folder for every section, and another one for every MATLAB, so
+% two MATLABs can run these tests at the same time
+testRootFolder = fullfile(tempdir, sprintf('DebugTools_test_autoInstallRepos_%d', feature('getpid')));
 
 %% Set up the workspace
 close all
@@ -115,14 +134,12 @@ close all
 % DebugTools itself (W008), and these tests delete <current folder>\Utilities.
 % This script is run from the DebugTools root folder, after the demo's
 % path setup, so the DebugTools functions are already on the path.
-debugToolsRootFolder = pwd;
-installerSourceFile  = fullfile(debugToolsRootFolder,'Functions','fcn_DebugTools_autoInstallRepos.m');
-assert(isfile(installerSourceFile), 'Run this script from the DebugTools root folder.');
-% The copy checks below read the installer that MATLAB will actually run,
-% which is not always the one in Functions (a copy being tested elsewhere
-% may come first on the path; W017)
-installerSourceFile  = which('fcn_DebugTools_autoInstallRepos');
-testRootFolder = tempname;
+assert(isfile(fullfile(pwd,'Functions','fcn_DebugTools_autoInstallRepos.m')), 'Run this script from the DebugTools root folder.');
+% Keep the starting folder where the last section can read it
+setappdata(groot, 'DebugTools_test_autoInstallRepos_startFolder', pwd);
+if isfolder(testRootFolder)
+    rmdir(testRootFolder,'s');   % left by a run that stopped halfway
+end
 mkdir(testRootFolder);
 cd(testRootFolder);
 fprintf(1,'Installer tests run in the temporary folder: %s\n', testRootFolder);
@@ -1094,8 +1111,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % GitHub even when it should not).
 fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
 clear global FLAG_*
-debugURL = 'https://github.com/ivsg-psu/Errata_Tutorials_DebugTools';
-fakeURL  = 'https://github.com/ivsg-psu/Claude_Test_FakeLibrary';
+fakeURL = 'https://github.com/ivsg-psu/Claude_Test_FakeLibrary';
 mkdir(fullfile(pwd,'Utilities','DebugTools_2026_12_03','Functions'));
 mkdir(fullfile(pwd,'Utilities','DebugTools_2026_12_03','Data'));
 fcn_INTERNAL_writeText(fullfile(pwd,'Utilities','DebugTools_2026_12_03','installedFrom.txt'), debugURL);
@@ -1549,7 +1565,8 @@ end
 
 %% Return to the DebugTools folder and remove the temporary folder
 fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
-cd(debugToolsRootFolder);
+cd(getappdata(groot, 'DebugTools_test_autoInstallRepos_startFolder'));
+rmappdata(groot, 'DebugTools_test_autoInstallRepos_startFolder');
 rmdir(testRootFolder,'s');
 
 

@@ -1,4 +1,4 @@
-%% script_test_fcn_DebugTools_confirmTimeToProcessDirectory
+% script_test_fcn_DebugTools_confirmTimeToProcessDirectory
 % Tests: fcn_DebugTools_confirmTimeToProcessDirectory
 % The Y/N answer is scripted in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES (W025),
 % so every case runs with no person, also under matlab -batch.
@@ -36,16 +36,20 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none open)
 
-%% Set up the workspace
-close all
+% Used by most sections. This is above the first section title on purpose:
+% when the release check runs each section on its own, MATLAB runs this
+% part before every one of them (W077).
 
-% Keep whatever list was set before this script, and start with none
+% Keep whatever list was set before this script
 responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
-setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 % A made-up directory listing: three files of 100, 200 and 700 bytes
 directory_listing = struct( ...
@@ -53,6 +57,12 @@ directory_listing = struct( ...
     'folder', {'C:\made\up', 'C:\made\up', 'C:\made\up'}, ...
     'bytes', {100, 200, 700}, ...
     'isdir', {false, false, false});
+
+%% Set up the workspace
+close all
+
+% Start with no list of answers
+setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

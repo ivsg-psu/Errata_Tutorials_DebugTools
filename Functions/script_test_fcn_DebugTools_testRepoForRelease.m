@@ -45,6 +45,10 @@
 %   request W056)
 %   % * TESTs 20011-20013: the count of test sections at the end, with a
 %   %   % failed section, with none failed, and with no test scripts
+%
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when it
+%   % is run on its own (W077). No check changed
 
 % TO-DO:
 % 
@@ -295,6 +299,13 @@ figNum = 20008;
 titleString = sprintf('TEST case: W056 history check, a README with no release notes');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+% The README and histories of TEST 20007
+readmeFile = {'README.md', sprintf(['# Tiny\nStarted 2027-01-01.\n## Release notes\n' ...
+    'The 2026-05-10 release:\n* a change\n\nThe 2026-03-01 release:\n* a change\n## License\nSince 2027-02-02\n'])};
+longPast   = [fcn_INTERNAL_historyEntry('2026_03_01', 7), fcn_INTERNAL_historyEntry('2026_04_01', 6), ...
+    fcn_INTERNAL_historyEntry('2026_05_10', 9)];
+inProgress = [fcn_INTERNAL_historyEntry('2026_05_10b', 20), fcn_INTERNAL_historyEntry('2026_06_01', 20)];
+
 shortHistory = fcn_INTERNAL_historyEntry('2026_03_01', 1);
 % No release notes at all: one warning
 historyWarnings = fcn_INTERNAL_checkTinyHistory(shortHistory, {'README.md', '# Tiny'}, figNum);
@@ -321,6 +332,7 @@ figNum = 20009;
 titleString = sprintf('TEST case: W056 history check, the last release is read from GitHub');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+readmeFile = {'README.md', sprintf('# Tiny\n## Release notes\nThe 2026-05-10 release:\n* a change\n')};
 gitConfig = {fullfile('.git','config'), ...
     sprintf('[remote "origin"]\n\turl = https://github.com/ivsg-psu/Errata_Tutorials_DebugTools.git\n')};
 historyWarnings = fcn_INTERNAL_checkTinyHistory( ...

@@ -35,9 +35,20 @@
 %   %   % was in; the path and folder are put back at the end.
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+% - New fcn_INTERNAL_newestRelease asks GitHub once and keeps the answer
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
+
+% Used by most sections. This is above the first section title on purpose:
+% when the release check runs each section on its own, MATLAB runs this
+% part before every one of them (W077).
+originalPath = path;
+workFolder = fullfile(tempdir, 'DebugTools_test_installDependencies');
 
 %% Set up the workspace
 close all
@@ -47,26 +58,13 @@ clear global FLAG_*
 
 % The function installs under the current folder, so the cases run in a
 % folder of their own in tempdir. The folder and path are put back at the
-% end.
-originalFolder = cd;
-originalPath = path;
-workFolder = fullfile(tempdir, 'DebugTools_test_installDependencies');
+% end; the starting folder is kept where the last section can read it.
+setappdata(groot, 'DebugTools_test_installDependencies_startFolder', cd);
 if isfolder(workFolder)
     rmdir(workFolder, 's');
 end
 mkdir(workFolder);
 cd(workFolder);
-
-%% Find the newest release once, for all the cases below
-% Ask GitHub for the newest release, so this test never names a release
-% that might later be removed (the same approach as autoInstallRepos).
-% Asking once, here, uses only one of GitHub's limited hourly requests.
-owner    = 'ivsg-psu';
-repoName = 'Errata_Tutorials_DebugTools';
-latestReleaseStruct = fcn_DebugTools_findLatestGitHubRelease(owner, repoName, (-1));
-latestTag = latestReleaseStruct.tag_name;
-latestURL = cat(2,'https://github.com/',owner,'/',repoName, ...
-    '/archive/refs/tags/',latestTag,'.zip');
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -89,6 +87,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 %% DEMO case: install the newest release into Utilities
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: install the newest release into Utilities\n', figNum);
+[latestTag, latestURL] = fcn_INTERNAL_newestRelease;   % name and zip address
 
 % NOTE: this installs under the current directory!
 % Define the name of subfolder to be created in "Utilities" subfolder
@@ -124,6 +123,7 @@ rmdir(fullfile(workFolder,'Utilities'),'s');
 %% DEMO case: called again, the global flag stops a second install
 figNum = 10002;
 fprintf(1,'Figure %.0f: DEMO case: called again, the global flag stops a second install\n', figNum);
+[latestTag, latestURL] = fcn_INTERNAL_newestRelease;   % name and zip address
 
 % Define the name of subfolder to be created in "Utilities" subfolder
 dependency_name = latestTag;
@@ -161,9 +161,15 @@ assert(~isfolder(fullfile(workFolder,'Utilities')));
 %% DEMO case: the override flag installs even with the global flag set
 figNum = 10003;
 fprintf(1,'Figure %.0f: DEMO case: the override flag installs even with the global flag set\n', figNum);
+[latestTag, latestURL] = fcn_INTERNAL_newestRelease;   % name and zip address
 
 % Define the name of subfolder to be created in "Utilities" subfolder
 dependency_name = latestTag;
+
+% Set the install flag by hand, as in the case above
+flag_varname = upper(cat(2,'flag_',dependency_name,'_Folders_Initialized'));
+eval(sprintf('global %s',flag_varname));
+eval(sprintf('%s = 1;',flag_varname));
 
 % Define sub-subfolders that are in the code package that also need to be
 % added to the MATLAB path after install. Leave empty ({}) to only add
@@ -175,8 +181,7 @@ dependency_subfolders = {'Functions','Data'};
 % package on GitHub:
 dependency_url = latestURL;
 
-% Call the function to do the install, with override (the global flag
-% from the case above is still set)
+% Call the function to do the install, with override
 override = 1;
 fcn_DebugTools_installDependencies(dependency_name, dependency_subfolders, dependency_url,override)
 
@@ -216,7 +221,7 @@ fprintf(1,'Figure %.0f: TEST case: too few inputs stop with an error (nothing is
 
 errorMessage = '';
 try
-    fcn_DebugTools_installDependencies(latestTag);
+    fcn_DebugTools_installDependencies('DebugTools_2026_12_24');
 catch thisError
     errorMessage = thisError.message;
 end
@@ -265,11 +270,42 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% Fail conditions
 if 1==0
     % Incorrect arguments
-    fcn_DebugTools_installDependencies(dependency_name);
+    fcn_DebugTools_installDependencies('DebugTools_2026_12_24');
 end
 
 %% Clean up: back to the starting folder and path, made-up folder removed
-cd(originalFolder);
+cd(getappdata(groot, 'DebugTools_test_installDependencies_startFolder'));
+rmappdata(groot, 'DebugTools_test_installDependencies_startFolder');
 path(originalPath);
 rmdir(workFolder, 's');
 clear global FLAG_*
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_newestRelease
+function [releaseTag, zipURL] = fcn_INTERNAL_newestRelease
+% The name of DebugTools' newest release, and the address of its zip file.
+% Asks GitHub, so this test never names a release that might later be
+% removed (the same approach as autoInstallRepos). The answer is kept, so
+% GitHub is asked once, however many cases use it.
+persistent keptTag
+owner    = 'ivsg-psu';
+repoName = 'Errata_Tutorials_DebugTools';
+if isempty(keptTag)
+    latestReleaseStruct = fcn_DebugTools_findLatestGitHubRelease(owner, repoName, (-1));
+    keptTag = latestReleaseStruct.tag_name;
+end
+releaseTag = keptTag;
+zipURL = cat(2,'https://github.com/',owner,'/',repoName, ...
+    '/archive/refs/tags/',releaseTag,'.zip');
+end % Ends fcn_INTERNAL_newestRelease

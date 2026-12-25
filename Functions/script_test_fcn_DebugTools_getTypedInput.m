@@ -1,4 +1,4 @@
-%% script_test_fcn_DebugTools_getTypedInput
+% script_test_fcn_DebugTools_getTypedInput
 % Tests: fcn_DebugTools_getTypedInput
 % Every case lists its answers in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES, so
 % no person is needed, and clears the list afterwards. The one path that
@@ -30,15 +30,23 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - (none yet)
 
+% Keep whatever list was set before this script. This is above the first
+% section title on purpose: when the release check runs each section on its
+% own, MATLAB runs this part before every one of them (W077).
+responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+
 %% Set up the workspace
 close all
 
-% Keep whatever list was set before this script, and start with none
-responsesBeforeTest = getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES');
+% Start with no list of answers
 setenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES','');
 
 %% Code demos start here

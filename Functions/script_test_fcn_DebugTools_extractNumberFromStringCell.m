@@ -29,6 +29,10 @@
 %   %   % sections shown
 %   % * The "IVSG template: test script v1.0" line added (W027 e); no change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none)
@@ -256,6 +260,8 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% FAST case: fast mode in every form, FigNum=-1 (W026, L016)
 figNum = 80001;
 fprintf(1,'Figure %.0f: FAST case: fast mode in every form\n', figNum);
+inputStringCell = {'1 turtle'};
+expected = {'1'};
 assert(isequal(fcn_DebugTools_extractNumberFromStringCell(inputStringCell, -1), expected));             % old positional form
 assert(isequal(fcn_DebugTools_extractNumberFromStringCell(inputStringCell, FigNum=-1), expected));      % Name=Value
 assert(isequal(fcn_DebugTools_extractNumberFromStringCell(inputStringCell, 'FigNum', -1), expected));   % 'Name',value pair

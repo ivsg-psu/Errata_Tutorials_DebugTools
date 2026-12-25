@@ -25,6 +25,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 
 % 2026_01_09 by Sean Brennan, sbrennan@psu.edu
@@ -173,6 +177,8 @@ assert(strcmp(fcn_DebugTools_time2String(Time=knownTime), expected));           
 %% TEST case: every form of FigNum gives the same result (W026, L016)
 fprintf(1,'Figure 20004: TEST case: every form of FigNum gives the same result\n');
 % (a figure number makes the function print the time and the string)
+knownTime = datetime(2026,12,7,15,49,0);
+expected = '20261207_154900';
 assert(strcmp(fcn_DebugTools_time2String(knownTime, []), expected));                      % old positional form, empty
 assert(strcmp(fcn_DebugTools_time2String(knownTime, 20004), expected));                   % old positional form
 assert(strcmp(fcn_DebugTools_time2String(knownTime, FigNum=20004), expected));            % positional time, Name=Value FigNum
@@ -183,6 +189,8 @@ assert(strcmp(fcn_DebugTools_time2String(knownTime, 'fignum', []), expected));  
 
 %% TEST case: fast mode in every form, FigNum=-1 (W026, L016)
 fprintf(1,'Figure 20005: TEST case: fast mode in every form\n');
+knownTime = datetime(2026,12,7,15,49,0);
+expected = '20261207_154900';
 assert(strcmp(fcn_DebugTools_time2String(knownTime, -1), expected));                      % old positional form
 assert(strcmp(fcn_DebugTools_time2String(TimeInput=knownTime, FigNum=-1), expected));     % Name=Value
 assert(strcmp(fcn_DebugTools_time2String('TimeInput', knownTime, 'FigNum', -1), expected)); % 'Name',value pairs
@@ -190,6 +198,7 @@ assert(ischar(fcn_DebugTools_time2String(FigNum=-1)));                          
 
 %% TEST case: wrong calls stop with an error (W026, L016)
 fprintf(1,'Figure 20006: TEST case: wrong calls stop with an error\n');
+knownTime = datetime(2026,12,7,15,49,0);
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_time2String(knownTime, TimeInput=knownTime)), ...
     'DebugTools:time2String:bothForms'));

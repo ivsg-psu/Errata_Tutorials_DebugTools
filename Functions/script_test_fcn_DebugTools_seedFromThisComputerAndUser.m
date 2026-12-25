@@ -24,6 +24,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2026_10_07 by Sean Brennan, sbrennan@psu.edu
 % - Add to-do items here
@@ -108,6 +112,7 @@ assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(Fig=20001), expected))
 
 %% TEST case: fast mode in every form, FigNum=-1 (W026, L016)
 fprintf(1,'Figure 20002: TEST case: fast mode in every form\n');
+expected = fcn_DebugTools_seedFromThisComputerAndUser;                                % no FigNum
 assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(-1), expected));            % old positional form
 assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser(FigNum=-1), expected));     % Name=Value
 assert(isequal(fcn_DebugTools_seedFromThisComputerAndUser('FigNum', -1), expected));  % 'Name',value pair
@@ -145,6 +150,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Basic example - NO FIGURE
 figNum = 80001;
+titleString = 'FAST mode, empty figNum';
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
@@ -172,6 +178,7 @@ assert(~any(figHandles==figNum));
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
+titleString = 'FAST mode, figNum=-1';
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 

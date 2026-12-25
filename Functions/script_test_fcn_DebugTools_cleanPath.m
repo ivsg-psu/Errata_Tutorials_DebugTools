@@ -40,13 +40,18 @@
 %   % * BUG 90001 (other repos' folders, cloned or from a zip), 90002
 %   %   % (library names with digits, releases with an ending): B021
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
 % - (none yet)
 
-%% Set up the workspace
-close all
+% Used by most sections. This is above the first section title on purpose:
+% when the release check runs each section on its own, MATLAB runs this
+% part before every one of them (W077).
 
 % Made-up folders (never created: the listing is made up too)
 repoRoot = fullfile('C:','Fake','VDCore');
@@ -71,6 +76,13 @@ fakeList = @(folder) fcn_INTERNAL_lookup(contentsOf, folder);
 
 cleanPathList = {lib(repoRoot,'DebugTools_2026_12_03'), lib(repoRoot,'VDClass_2026_11_13d'), fullfile(repoRoot,'Functions'), ...
 	fullfile(matlabroot,'toolbox','matlab','general')};
+% The same path after other projects ran first: another repo's copy, another
+% project, an old release, a personal folder
+crowdedPath = [cleanPathList, lib(repoRoot,'DebugTools_2026_11_17'), lib(fall,'DebugTools_2026_12_03'), fullfile(fall,'Functions'), ...
+	lib(other,'DebugTools_2026_11_17'), fullfile(other,'Functions'), mine];
+
+%% Set up the workspace
+close all
 
 %% Code demos start here
 %   _____                              _____  _             _
@@ -134,8 +146,7 @@ assert(isempty(removedFolders));
 %% TEST case: Sean's 2026-12-03 MATLAB (other projects ran first)
 figNum = 20002;
 fprintf(1,'\n\nTEST %d: another repo''s copy, another project, an old release, a personal folder\n', figNum);
-crowdedPath = [cleanPathList, lib(repoRoot,'DebugTools_2026_11_17'), lib(fall,'DebugTools_2026_12_03'), fullfile(fall,'Functions'), ...
-	lib(other,'DebugTools_2026_11_17'), fullfile(other,'Functions'), mine];
+% (crowdedPath is made at the top of this script)
 [removedFolders, reasonList] = fcn_DebugTools_cleanPath(RepoRoot=repoRoot, PathList=crowdedPath, ListFunctions=fakeList, FlagApply=false);
 expected = {lib(repoRoot,'DebugTools_2026_11_17'), lib(fall,'DebugTools_2026_12_03'), fullfile(fall,'Functions'), lib(other,'DebugTools_2026_11_17'), mine}';
 assert(isequal(sort(removedFolders), sort(expected)), 'Wrong folders removed');

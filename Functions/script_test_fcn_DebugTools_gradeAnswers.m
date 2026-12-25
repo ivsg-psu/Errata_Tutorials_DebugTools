@@ -66,6 +66,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2026_01_12 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
@@ -399,6 +403,8 @@ assert(isequal(possibleFast, possibleNormal));
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode comparison\n',figNum);
 
+selections = fcn_INTERNAL_exampleQuizSelections();
+answers = {'900000000'; '2'; 'B'; 'Grail'; '2.5'; ''; ''; ''};
 Niterations = 50;
 tic;
 for ith_test = 1:Niterations

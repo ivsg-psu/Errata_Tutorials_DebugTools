@@ -35,6 +35,10 @@
 %   % * Added the "IVSG template: test script v1.0" line, as in the
 %   %   % template's example files. No change to the code
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 %
 % 2026_09_17 by Sean Brennan, sbrennan@psu.edu
@@ -140,6 +144,7 @@ assert(isequal(fcn_DebugTools_currentSectionName(Fig=5), expected));    % a shor
 
 %% TEST case 20004: fast mode in every form, FigNum=-1 (W026, L016)
 fprintf(1,'Figure 20004: TEST case: fast mode in every form\n');
+expected = fcn_DebugTools_currentSectionName;   % no FigNum
 assert(isequal(fcn_DebugTools_currentSectionName(-1), expected));             % old positional form
 assert(isequal(fcn_DebugTools_currentSectionName(FigNum=-1), expected));      % Name=Value
 assert(isequal(fcn_DebugTools_currentSectionName('FigNum', -1), expected));   % 'Name',value pair

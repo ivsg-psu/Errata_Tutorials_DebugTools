@@ -1,4 +1,4 @@
-%% script_test_fcn_DebugTools_replaceStringInDirectory
+% script_test_fcn_DebugTools_replaceStringInDirectory
 % Tests fcn_DebugTools_replaceStringInDirectory, which has moved to
 % RepoCensus: every call must stop with an error that says what to use, and
 % change no file
@@ -19,12 +19,25 @@
 %   %   % here check the error, that no file changes, and the MATLAB
 %   %   % replacement the error gives
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_11_20 by Sean Brennan, sbrennan@psu.edu
 % - (none open)
 
+% The made-up folder and file used by every case. This is above the first
+% section title on purpose: when the release check runs each section on its
+% own, MATLAB runs this part before every one of them (W077).
+folder = fullfile(tempdir,'DebugTools_test_replaceStringInDirectory');
+fileName = fullfile(folder,'sample.m');
+
 %% Set up the workspace
 close all
+if ~isfolder(folder)
+    mkdir(folder);
+end
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -47,10 +60,7 @@ fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: what to type instead, with MATLAB''s own functions\n', figNum);
 
-% For automatic testing only: a made-up file in a new folder
-folder = tempname;
-mkdir(folder);
-fileName = fullfile(folder,'sample.m');
+% For automatic testing only: a made-up file (fileName is set at the top)
 writelines(["x = oldName;"; "% oldName in a comment"], fileName);
 
 % Read the file's lines, replace oldName with newName in all of them
@@ -123,6 +133,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 figNum = 80001;
 fprintf(1,'Figure %.0f: FAST mode, figNum = -1 stops too\n', figNum);
 
+writelines("x = oldName;", fileName);
 thisError = [];
 try
     fcn_DebugTools_replaceStringInDirectory(folder, 'oldName', 'newName', 'sample', 0, -1);

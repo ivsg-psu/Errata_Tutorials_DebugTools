@@ -28,6 +28,10 @@
 %   % * Two outputs that were never used are taken as ~, clearing Code
 %   %   % Analyzer messages. No change to the checks
 
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every section now sets the variables it uses, so it also passes when the
+%   % release check runs it on its own (W077). No check changed
+
 % TO-DO:
 % 2025_12_18 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
@@ -265,6 +269,13 @@ assert(isempty(printedNone));
 figNum = 20002;
 titleString = sprintf('TEST case: wrong calls stop with an error');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolderNameString = 'Testing_FilenameForTestCase';
+if ~isfolder(testFolderNameString)
+    mkdir(testFolderNameString);
+end
+directoryToCheck = fullfile(pwd,testFolderNameString);
+filePrefixString = 'Example_Case';
 
 % Each input given both ways
 assert(strcmp(fcn_INTERNAL_errorID(@() fcn_DebugTools_filenameForTestCase(directoryToCheck, filePrefixString, 2, NdigitsInCount=2)), ...

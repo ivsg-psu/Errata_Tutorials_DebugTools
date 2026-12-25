@@ -2866,7 +2866,10 @@ The check runs each section (each part that starts with %%) with its own
 variables. A section that uses a variable made in an earlier section
 therefore fails here with "Unrecognized function or variable", even when
 the whole script runs without an error. To fix it, set the variable again
-inside the section that uses it.
+inside the section that uses it. If most sections use it, set it once above
+the first %% title of the script instead: MATLAB runs that part before
+every section. (The script's own first line must then start with one %,
+not two.)
 
 A failed test section does not stop the check with an error. To get both
 lists of warnings as cell arrays, and MATLAB's test results, call the
