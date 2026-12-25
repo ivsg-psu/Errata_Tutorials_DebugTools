@@ -1,3 +1,14 @@
+# Handoff — 2026-12-25 12:51 AM ET   (Sean is closing the session)
+Was doing: nothing open. No cards. Newest release: DebugTools_2026_12_24 (main 822396e, PR #42), checked.
+Work on this branch, `claude/2026-12-24-DebugTools-records-after-24`: pushed, NOT merged (W077: 37 test scripts, README, records; no function changed). It rides with the next release; no merge request until Sean wants one (L033).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: none planned; read the mailbox, then ask Sean.
+Requests out: REQ_DebugTools_W055: MapGenClassLibrary is Done (its release MapGenClass_v2026_12_24, by its receipt; not checked here). DataCleanClassLibrary, DataPipe and LoadRawDataToMATLAB have not answered; until they change, their old calls stop with an error that gives the replacement.
+Open questions: none. Q069 and Q070 (should people get a commit-message function too?) are parked; the kit's git-workflow skill now settles only Claude's side.
+Waiting on the user: nothing. (`delete_ready.txt` is empty: Sean reviewed it 1:32 AM 12-24; later notes of 27 files were out of date.)
+Not checked: the changed test scripts in a desktop MATLAB, or on R2019a and R2024b.
+Context not carried over: none.
+
 # Handoff — 2026-12-25 12:15 AM ET
 W077 closed: DebugTools passes its own release check, 1150 of 1150 test sections (hidden, R2025b). 37 test scripts changed, no function. Every script also passes when run whole; Code Analyzer 0 messages.
 Work is on `claude/2026-12-24-DebugTools-records-after-24`, pushed, NOT merged; no merge request until Sean wants a release (L033).
