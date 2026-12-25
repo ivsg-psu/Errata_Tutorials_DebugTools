@@ -1,5 +1,5 @@
 # Work queue: DebugTools
-**ID ledger: next Q172 · next S001 · next W076 · next D128 · next T010 · next B023 · next L034 · next R001**
+**ID ledger: next Q173 · next S001 · next W077 · next D129 · next T010 · next B023 · next L034 · next R001**
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top. Claude updates the ID ledger in the same edit that assigns an ID. Card form: skill session-handoff, cards.md. -->
 
 ## Goals
@@ -23,16 +23,31 @@
 - **MRG11**: the number of Claude's next merge request to Sean.
 
 ## Priorities
-*As of: 2026-12-24 01:24*
+*As of: 2026-12-24 23:04*
 *Cards in Sean's order, converted from the old High/Medium/Low list on 2026-12-15 (its text is kept under Item notes). Not cards, since they are not W- or T-items: Q069 and Q070 (under Waiting on the user), the GitHub-token idea (under Item notes).*
 
-**No open cards** (since 2026-12-24 1:24 AM). New work starts from Sean or from a request in the mailbox.
+### #1 The release check ends with a count of passed and failed test sections, in a released DebugTools
+*Built and tested on the branch; Templates asked for it. Only the release is left, and it waits for the next one Sean wants.*
+- **Status:** Waiting
+- **Goal:** G3
+- **What:** The release check prints how many test sections ran, passed and did not pass, names the failed ones, and returns MATLAB's test results as a third output.
+- **Why:** A failed test section was printed only where it happened; the check then ended "Done testing the repo for release!", as when all pass, so a failure was easy to miss (request from Templates, first noticed by Dijkstra).
+- **How:** `Functions/fcn_DebugTools_testRepoForRelease.m`, new internal function `fcn_INTERNAL_printTestSummary`; TESTs 20011 to 20013 of its test script.
+- **Then:** After the release, Claude adds the Done line to the receipt in Templates' mailbox and closes this card.
+- **Next by:** Sean
+- **Next:** Say when the next DebugTools release should go out; Claude then prepares the merge request and the release notes.
+- **Sean's part:** Light: one merge and one release, about 10 min
+- **Duration:** Claude 30 min, Sean 10 min
+- **Can start:** with the next release
+- **Waits on:** the next release (fewer releases, L033)
+- **As of:** 2026-12-24 23:04
+- **ID:** W076
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-**None open for Sean now.** (Q169 answered by Sean, 5:29 AM 12-23: D126.) (Q170 answered by Sean, read 4:54 AM 12-23: D125. Q171, the stash, done 4:55 AM: `.claude/settings.json` restored, commit 82f2ea8.) (Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
+**None open for Sean now.** (Q172 answered by Sean, 12-24: D128.) (Q169 answered by Sean, 5:29 AM 12-23: D126.) (Q170 answered by Sean, read 4:54 AM 12-23: D125. Q171, the stash, done 4:55 AM: `.claude/settings.json` restored, commit 82f2ea8.) (Q168 answered by Sean, 3:34 AM 12-23: D124.) (Q167 answered by Sean, 12-23: all four, D123.) (Q163-Q166 answered by Sean, 12-23: D120-D122.) (Q161 and Q162 answered by Sean, 12-23: D118, D119.) (Q156-Q158 answered by Sean, read 9:05 PM 12-22: D113-D115; Q159, 10:37 PM: D116; Q160, read 1:17 AM 12-23: D117.) (Q152, the draft goals, answered by Sean 1:24 AM 12-15: D110.) Q069 and Q070 wait on the Kit (below). (Q144, W060, answered by Sean 11:54 AM 12-13: D100.) (Q141–Q143, W054, answered by Sean, read 5:29 AM 12-12: D099.)
 - (Q139 and Q140, W050, answered by Sean about 4:00 AM 12-12 in his own words: D098.)
 - (Q135–Q138, W051, all answered by Sean 2026-12-12 between 3:12 and 3:25 AM: D097.)
 **Staged 2026-12-11 12:3x AM (Q125–Q129): all answered** by ~1:15 AM (Q125 checked, Q126–Q129: A; D091–D093). None open.

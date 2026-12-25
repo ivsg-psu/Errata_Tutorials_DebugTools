@@ -2853,11 +2853,22 @@ README's release notes, and leave a short summary. The date of the last
 release comes from GitHub or, with no internet, from the README's release
 notes. A README with no release notes gives a warning too.
 
-To get both lists of warnings as cell arrays, call the function with
-outputs:
+The last thing printed is the count of test sections that ran, passed and
+did not pass, then PASSED, or FAILED with the names of the sections that did
+not pass:
+
+```
+TEST RESULTS: 2 test sections run, 1 passed, 1 did not pass. FAILED. These did not pass:
+	script_test_fcn_Tiny_one/BadSection
+```
+
+A failed test section does not stop the check with an error. To get both
+lists of warnings as cell arrays, and MATLAB's test results, call the
+function with outputs; an automatic run can then stop on a failure:
 
 ```Matlab
-[dependencyWarnings, historyWarnings] = fcn_DebugTools_testRepoForRelease('_DebugTools_');
+[dependencyWarnings, historyWarnings, testResults] = fcn_DebugTools_testRepoForRelease('_DebugTools_');
+assert(~isempty(testResults) && all([testResults.Passed]));
 ```
 
 <a href="#debugtools">Back to top</a>

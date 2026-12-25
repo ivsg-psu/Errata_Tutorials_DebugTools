@@ -579,3 +579,8 @@ Affects: W073; README, "Using MATLAB's own functions instead"; release DebugTool
 W057 is dropped: `fcn_DebugTools_cleanPath` keeps deciding by looking at the folders already on the path, not from RepoCensus's data. "Drop W057 and close the card".
 Why (Claude's points, given just before): RepoCensus is private and cleanPath runs on students' computers, so its list would have to be published and kept up to date; the folder check would still be needed for repos not on the list; no open bug asks for it.
 Affects: W057 closed unbuilt; replaces the Someday part of D099 (Q143).
+
+## D128 · 2026-12-24, about 11:00 PM ET · Sean Brennan
+The release check, `fcn_DebugTools_testRepoForRelease`, ends with a count of passed and failed test sections and the names of the failed ones, and returns the test results as an optional third output ← Q172: A ("Count + output (Recommended)"). A failed section does not stop the check with an error (option C, not chosen).
+Why: a failure was easy to miss, and an automatic run could not detect it (Templates' request W056).
+Affects: W076; released with the next DebugTools release (L033).

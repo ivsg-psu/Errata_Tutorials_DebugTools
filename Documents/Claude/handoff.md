@@ -1,3 +1,13 @@
+# Handoff — 2026-12-24 11:04 PM ET
+Was doing: W076 (Templates' request W056; Q172: A, D128): the release check ends with a count of test sections and returns the results as a third output. Built; TESTs 20001-20013 of its test script PASSED hidden (R2025b). Not run: its DEMO case 10001 (the whole DebugTools check), and the colors in a desktop MATLAB.
+Work is on `claude/2026-12-23-DebugTools-records-after-23c`, pushed, NOT merged; this branch now holds a code change, not only text. No merge request until Sean wants a release (L033).
+Files touched (uncommitted): none. Running now: nothing.
+Next step: when Sean wants a release: full test suite (`scratch\claudeRun_releaseTests.m`, its parts at the same time), `thisInstallerRelease`, merge request MRG11 and release notes; after it, the Done line in `Requests\Templates\RCPT_DebugTools_for_Templates_W056.md`.
+Requests out: REQ_DebugTools_W055 to four repos, no receipts yet (see below).
+Open questions: none. Waiting on the user: when to release; optional: `Project_DebugTools\delete_ready.txt`.
+To rerun the W076 checks: `scratch\claudeRun_testW076.m` ('printout', 'testsA', 'testsB').
+Context not carried over: none.
+
 # Handoff — 2026-12-24 1:28 AM ET   (session closed by Sean: "let's prepare for a handoff and shutdown")
 Was doing: nothing open. No cards. Newest release: DebugTools_2026_12_23c (main 1dbd0e9, PR #41), checked. MATLAB R2019a, R2024b and R2025b are installed here for hidden tests.
 Files touched (uncommitted): none. Running now: nothing.
